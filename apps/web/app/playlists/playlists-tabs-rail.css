@@ -362,7 +362,7 @@ body .playlists-tabs-row {
 .playlists-page .playlist-index-row-shell:hover .playlist-index-row,
 .playlists-page .playlist-index .playlist-create-row:hover {
   border-color: var(--border-subtle) !important;
-  background: var(--bg-hover) !important;
+  background: var(--web-playlist-create-hover) !important;
   transform: none !important;
 }
 
@@ -441,7 +441,7 @@ body .playlists-tabs-row {
 }
 
 .playlists-page .playlist-index > .playlist-create-row.playlist-index-row:hover {
-  background: var(--bg-hover) !important;
+  background: var(--web-playlist-create-hover) !important;
 }
 
 .playlists-page .playlist-index .playlist-create-row .playlist-create-mark {
