@@ -1574,6 +1574,7 @@ export default function MusicPage() {
         </button>
 
         <GlobalMusicSearchField
+          variant="standard"
           value={search}
           onChange={setSearch}
           onClear={clearReferenceSearch}
