@@ -15,7 +15,7 @@
 @media (max-width: 980px) {
   .playlists-page .playlist-library .playlist-gallery,
   .playlists-page .playlist-skeleton-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-template-columns: repeat(var(--web-playlist-columns, 2), minmax(0, 1fr)) !important;
   }
 
   .playlists-page .playlist-gallery-art {
