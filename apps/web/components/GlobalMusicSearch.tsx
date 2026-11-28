@@ -9,18 +9,21 @@ type GlobalMusicSearchProps = {
   fieldClassName?: string;
   clearButtonClassName?: string;
   showSubmitArrow?: boolean;
+  variant?: "standard" | "custom";
 };
 
 export default function GlobalMusicSearch({
   fieldClassName,
   clearButtonClassName,
   showSubmitArrow = false,
+  variant = "custom",
 }: GlobalMusicSearchProps = {}) {
   const router = useRouter();
   const [query, setQuery] = useState("");
 
   return (
     <GlobalMusicSearchField
+      variant={variant}
       value={query}
       onChange={setQuery}
       onClear={() => setQuery("")}
