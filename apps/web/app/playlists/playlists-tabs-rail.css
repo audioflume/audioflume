@@ -211,6 +211,7 @@ body .playlists-tabs-row {
   --web-playlist-art-height: auto;
   --web-playlist-art-ratio: 1 / 1;
   --web-playlist-special-surface: light-dark(#f7f7f5, var(--filmwave-search-surface));
+  --web-playlist-special-hover: color-mix(in srgb, var(--web-playlist-special-surface) 88%, var(--text-primary) 12%);
 }
 
 @media (max-width: 1250px) {
@@ -446,12 +447,12 @@ body .playlists-tabs-row {
   height: 50px !important;
   border: 0 !important;
   border-radius: 0 !important;
-  background: var(--filmwave-neutral-surface) !important;
+  background: var(--web-playlist-special-surface) !important;
   transition: background 0.15s ease !important;
 }
 
 .playlists-page .playlist-index > .playlist-create-row.playlist-index-row:hover .playlist-create-mark {
-  background: color-mix(in srgb, var(--filmwave-neutral-surface) 88%, var(--text-primary) 12%) !important;
+  background: var(--web-playlist-special-hover) !important;
 }
 
 .playlists-page .playlist-index .playlist-create-row .playlist-create-copy {
@@ -712,13 +713,13 @@ section.curated-playlists-page-layer section.mt-10 h2 {
 
 .playlists-page .playlist-create-card .playlist-create-mark {
   border: 0 !important;
-  background: color-mix(in srgb, var(--bg-primary) 86%, var(--text-primary) 14%) !important;
+  background: var(--web-playlist-special-hover) !important;
   transition: background 0.15s ease !important;
 }
 
 .playlists-page .playlist-create-card:hover .playlist-create-mark {
   border: 0 !important;
-  background: color-mix(in srgb, var(--bg-primary) 78%, var(--text-primary) 22%) !important;
+  background: color-mix(in srgb, var(--web-playlist-special-surface) 80%, var(--text-primary) 20%) !important;
 }
 
 .playlists-page .playlist-create-card .playlist-create-copy span {
