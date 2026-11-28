@@ -147,33 +147,7 @@ export default function PlaylistsTemplate({ children }: { children: ReactNode })
     function collectTargets() {
       const targets: PublicIconTarget[] = [];
 
-      if (pathname === "/playlists") {
-        document
-          .querySelectorAll<HTMLAnchorElement>(
-            '.playlist-gallery-card a[href^="/playlists/"], .playlist-index-row-shell a[href^="/playlists/"]',
-          )
-          .forEach((link) => {
-            const idMatch = link
-              .getAttribute("href")
-              ?.match(/^\/playlists\/(\d+)$/);
-            const playlistId = Number(idMatch?.[1]);
-            const playlist = playlists.find((item) => item.id === playlistId);
-
-            if (!playlist?.is_public) return;
-
-            const gridName = link.querySelector<HTMLElement>(
-              ".playlist-gallery-content h3",
-            );
-            if (!gridName) return;
-
-            targets.push({
-              key: `playlist-${playlist.id}`,
-              element: gridName,
-              detail: false,
-              list: false,
-            });
-          });
-      } else {
+      if (pathname !== "/playlists") {
         const detailId = pathname.match(/^\/playlists\/(\d+)$/)?.[1];
         const playlist = playlists.find((item) => String(item.id) === detailId);
         const meta = document.querySelector<HTMLElement>(
