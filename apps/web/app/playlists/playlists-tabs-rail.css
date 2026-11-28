@@ -205,6 +205,14 @@ body .playlists-tabs-row {
   display: none !important;
 }
 
+.playlists-page {
+  --web-playlist-columns: 4;
+  --web-playlist-gap: 20px;
+  --web-playlist-art-height: auto;
+  --web-playlist-art-ratio: 1 / 1;
+  --web-playlist-special-surface: light-dark(#f7f7f5, var(--filmwave-search-surface));
+}
+
 .playlists-page .playlist-library {
   padding-top: 0 !important;
 }
@@ -482,7 +490,7 @@ section.curated-playlists-page-layer section.mt-10 h2 {
 }
 
 .playlists-page .playlist-gallery-art {
-  height: calc(30vw / 2.38) !important;
+  height: auto !important;
   overflow: hidden !important;
   border-radius: 0 !important;
 }
@@ -540,7 +548,7 @@ section.curated-playlists-page-layer section.mt-10 h2 {
 .playlists-page .playlist-gallery {
   grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   column-gap: 20px !important;
-  row-gap: 48px !important;
+  row-gap: 40px !important;
 }
 
 .playlists-page .playlist-gallery-art-wrap {
@@ -562,11 +570,11 @@ section.curated-playlists-page-layer section.mt-10 h2 {
   }
 
   .playlists-page .playlist-gallery-art {
-    height: calc(52vw / 2.38) !important;
+    height: auto !important;
   }
 
   .playlists-page .playlist-gallery-card:not(.is-reordering) .playlist-card-menu-wrap {
-    top: calc((52vw / 2.38) + 9px) !important;
+    top: auto !important;
   }
 }
 
@@ -577,11 +585,11 @@ section.curated-playlists-page-layer section.mt-10 h2 {
   }
 
   .playlists-page .playlist-gallery-art {
-    height: calc(78vw / 2.38) !important;
+    height: auto !important;
   }
 
   .playlists-page .playlist-gallery-card:not(.is-reordering) .playlist-card-menu-wrap {
-    top: calc((78vw / 2.38) + 9px) !important;
+    top: auto !important;
   }
 }
 
@@ -610,9 +618,9 @@ section.curated-playlists-page-layer section.mt-10 h2 {
 
 .playlists-page .playlist-gallery-card:not(.is-reordering) .playlist-card-menu-wrap {
   position: absolute !important;
-  top: calc((30vw / 2.38) + 9px) !important;
+  top: auto !important;
   right: 0 !important;
-  bottom: auto !important;
+  bottom: 20px !important;
   left: auto !important;
   z-index: 8 !important;
   display: flex !important;
