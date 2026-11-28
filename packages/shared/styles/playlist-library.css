@@ -6,8 +6,8 @@
 
 .playlists-page .playlist-library .playlist-gallery,
 .playlists-page .playlist-skeleton-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  column-gap: 10px !important;
+  grid-template-columns: repeat(var(--web-playlist-columns, 3), minmax(0, 1fr)) !important;
+  column-gap: var(--web-playlist-gap, 10px) !important;
   row-gap: 40px !important;
   align-items: start !important;
 }
@@ -19,24 +19,24 @@
   }
 
   .playlists-page .playlist-gallery-art {
-    height: calc(52vw / 2.38) !important;
+    height: var(--web-playlist-art-height, calc(52vw / 2.38)) !important;
   }
 }
 
 @media (max-width: 620px) {
   .playlists-page .playlist-library .playlist-gallery,
   .playlists-page .playlist-skeleton-grid {
-    column-gap: 10px !important;
+    column-gap: var(--web-playlist-gap, 10px) !important;
     row-gap: 32px !important;
   }
 
   .playlists-page .playlist-gallery-art {
-    height: calc(78vw / 2.38) !important;
+    height: var(--web-playlist-art-height, calc(78vw / 2.38)) !important;
   }
 }
 
 .playlists-page .playlist-gallery-card a[href="/favorites"] .playlist-gallery-art {
-  background: var(--filmwave-neutral-surface) !important;
+  background: var(--web-playlist-special-surface, var(--filmwave-neutral-surface)) !important;
 }
 
 /* Shared playlist gallery card surface. */
@@ -72,8 +72,8 @@
   inset: auto !important;
   display: block !important;
   width: 100% !important;
-  height: calc(40vw / 2.38) !important;
-  aspect-ratio: auto !important;
+  height: var(--web-playlist-art-height, calc(40vw / 2.38)) !important;
+  aspect-ratio: var(--web-playlist-art-ratio, auto) !important;
   overflow: hidden !important;
   border-radius: 0 !important;
   background-size: cover !important;
