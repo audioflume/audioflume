@@ -36,7 +36,7 @@
 }
 
 .playlists-page .playlist-gallery-card a[href="/favorites"] .playlist-gallery-art {
-  background: var(--web-playlist-special-surface, var(--filmwave-neutral-surface)) !important;
+  background: var(--web-playlist-favorites-current-surface, var(--web-playlist-special-surface, var(--filmwave-neutral-surface))) !important;
 }
 
 /* Shared playlist gallery card surface. */
@@ -307,7 +307,7 @@
   height: 42px !important;
   border: 1.25px solid var(--border) !important;
   border-radius: 0 !important;
-  background: var(--web-playlist-special-hover, var(--bg-secondary)) !important;
+  background: var(--web-playlist-special-surface, var(--bg-secondary)) !important;
 }
 
 .playlist-gallery-card:hover .playlist-gallery-art-wrap,
