@@ -214,7 +214,7 @@ body .playlists-tabs-row {
   --web-playlist-special-hover: light-dark(#e5e5df, color-mix(in srgb, var(--text-primary) 10%, color-mix(in srgb, white 7%, var(--filmwave-web-user-menu-bg))));
   --web-playlist-create-surface: var(--filmwave-web-user-menu-bg);
   --web-playlist-create-hover: light-dark(#f7f7f5, color-mix(in srgb, white 7%, var(--filmwave-web-user-menu-bg)));
-  --web-playlist-special-icon: light-dark(#4d4d4d, var(--text-primary));
+  --web-playlist-special-icon: var(--text-primary);
 }
 
 @media (max-width: 1250px) {
