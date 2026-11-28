@@ -1202,8 +1202,8 @@ export default function PlaylistsPage() {
         .playlist-index-row-shell:hover .playlist-menu-btn, .playlist-index-row-shell .playlist-menu-btn.is-open { opacity: 1; }
         .playlist-index-row-shell .playlist-menu-btn:hover, .playlist-index-row-shell .playlist-menu-btn.is-open { background: var(--icon-button-hover); color: var(--text-primary); }
         .playlist-create-card { position: relative; display: block; width: 100%; min-width: 0; border: 0; background: transparent; padding: 0; color: inherit; cursor: pointer; text-align: left; }
-        .playlist-create-art { display: flex; width: 100%; height: auto; aspect-ratio: 1 / 1; align-items: center; justify-content: center; overflow: hidden; border: 1.25px dashed var(--border); border-radius: 0; background: light-dark(#f7f7f5, var(--filmwave-search-surface)); transition: border-color 150ms ease, background-color 150ms ease; }
-        .playlist-create-card:hover .playlist-create-art { border-color: var(--border-hover); background: color-mix(in srgb, light-dark(#f7f7f5, var(--filmwave-search-surface)) 92%, var(--text-primary) 8%); }
+        .playlist-create-art { display: flex; width: 100%; height: auto; aspect-ratio: 1 / 1; align-items: center; justify-content: center; overflow: hidden; border: 1.25px dashed var(--border); border-radius: 0; background: var(--web-playlist-create-surface); transition: border-color 150ms ease, background-color 150ms ease; }
+        .playlist-create-card:hover .playlist-create-art { border-color: var(--border-hover); background: var(--web-playlist-create-hover); }
         .playlist-create-row { grid-template-columns: 34px minmax(0, 1fr) 34px; padding: 11px 46px 11px 18px; border: 1.25px dashed var(--border); background: var(--bg-card); }
         .playlist-create-row .playlist-create-mark { width: 34px; height: 34px; grid-column: 1; }
         .playlist-create-row .playlist-create-copy { grid-column: 2; align-items: center; text-align: center; }
