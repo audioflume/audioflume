@@ -53,6 +53,7 @@ export default function GlobalSearchBar({
         </Link>
 
         <GlobalMusicSearch
+          variant={musicFieldStyle ? "standard" : "custom"}
           fieldClassName={musicFieldStyle ? styles.musicField : styles.field}
           clearButtonClassName={musicFieldStyle ? styles.musicClear : styles.clear}
         />
