@@ -23,7 +23,7 @@ html body .projects-route-shell .projects-page .projects-row:not(.projects-row-s
 html body .playlists-route-shell .playlists-page .playlist-index-row-shell:hover > .playlist-index-row,
 html body .projects-route-shell .projects-page .projects-row:not(.projects-row-skeleton):hover {
   border-bottom-color: transparent !important;
-  background: var(--bg-hover) !important;
+  background: var(--web-playlist-create-hover, var(--bg-hover)) !important;
   transform: none !important;
 }
 
