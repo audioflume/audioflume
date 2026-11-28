@@ -206,8 +206,8 @@ body .playlists-tabs-row {
 }
 
 .playlists-page {
-  --web-playlist-columns: 4;
-  --web-playlist-gap: 20px;
+  --web-playlist-columns: 5;
+  --web-playlist-gap: 30px;
   --web-playlist-art-height: auto;
   --web-playlist-art-ratio: 1 / 1;
   --web-playlist-special-surface: light-dark(#f7f7f5, var(--filmwave-search-surface));
@@ -546,8 +546,8 @@ section.curated-playlists-page-layer section.mt-10 h2 {
 }
 
 .playlists-page .playlist-gallery {
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  column-gap: 20px !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  column-gap: 30px !important;
   row-gap: 40px !important;
 }
 
@@ -580,7 +580,7 @@ section.curated-playlists-page-layer section.mt-10 h2 {
 
 @media (max-width: 620px) {
   .playlists-page .playlist-gallery {
-    column-gap: 20px !important;
+    column-gap: 30px !important;
     row-gap: 32px !important;
   }
 
