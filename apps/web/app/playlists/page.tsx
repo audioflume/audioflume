@@ -1098,7 +1098,7 @@ export default function PlaylistsPage() {
         .playlist-library { padding-top: 0; }
         .playlist-gallery {
           display: grid;
-          grid-template-columns: repeat(5, minmax(0, 1fr));
+          grid-template-columns: repeat(var(--web-playlist-columns, 5), minmax(0, 1fr));
           column-gap: 40px;
           row-gap: 40px;
         }
@@ -1159,9 +1159,6 @@ export default function PlaylistsPage() {
           line-height: 1.45;
         }
         @media (max-width: 980px) {
-          .playlist-gallery {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-          }
           .playlist-gallery-art {
             height: auto; aspect-ratio: 1 / 1;
           }
@@ -1224,7 +1221,7 @@ export default function PlaylistsPage() {
         .playlist-skeleton-block { position: relative; overflow: hidden; background: var(--bg-tertiary); }
         .playlist-skeleton-block::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--bg-hover) 72%, transparent), transparent); animation: playlist-skeleton-shimmer 1.6s ease-in-out infinite; }
         @keyframes playlist-skeleton-shimmer { 100% { transform: translateX(100%); } }
-        .playlist-skeleton-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); column-gap: 40px; row-gap: 40px; }
+        .playlist-skeleton-grid { display: grid; grid-template-columns: repeat(var(--web-playlist-columns, 5), minmax(0, 1fr)); column-gap: 40px; row-gap: 40px; }
         .playlist-skeleton-gallery-card { min-width: 0; animation: skeleton-fade-in 0.3s ease-out both; }
         .playlist-skeleton-gallery-art { position: relative; width: 100%; height: auto; aspect-ratio: 1 / 1; border-radius: 0; border: 0; background: var(--bg-tertiary); overflow: hidden; }
         .playlist-skeleton-gallery-art::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--bg-hover) 48%, transparent), transparent); animation: playlist-skeleton-shimmer 1.6s ease-in-out infinite; }
@@ -1242,7 +1239,6 @@ export default function PlaylistsPage() {
         .playlist-skeleton-row-menu { justify-self: end; width: 28px; height: 28px; }
         @media (max-width: 980px) {
           .playlists-control-bar { margin-top: -34px; }
-          .playlist-skeleton-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
           .playlist-create-art, .playlist-skeleton-gallery-art { height: auto; aspect-ratio: 1 / 1; }
         }
         @media (max-width: 720px) {
