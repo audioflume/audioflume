@@ -210,8 +210,11 @@ body .playlists-tabs-row {
   --web-playlist-gap: min(var(--filmwave-page-gutter), 48px);
   --web-playlist-art-height: auto;
   --web-playlist-art-ratio: 1 / 1;
-  --web-playlist-special-surface: light-dark(#f7f7f5, var(--filmwave-search-surface));
-  --web-playlist-special-hover: color-mix(in srgb, var(--web-playlist-special-surface) 88%, var(--text-primary) 12%);
+  --web-playlist-special-surface: light-dark(#f3f3f2, color-mix(in srgb, var(--text-primary) 10%, var(--filmwave-web-user-menu-bg)));
+  --web-playlist-special-hover: light-dark(#e5e5df, color-mix(in srgb, var(--text-primary) 10%, color-mix(in srgb, white 7%, var(--filmwave-web-user-menu-bg))));
+  --web-playlist-create-surface: var(--filmwave-web-user-menu-bg);
+  --web-playlist-create-hover: light-dark(#f7f7f5, color-mix(in srgb, white 7%, var(--filmwave-web-user-menu-bg)));
+  --web-playlist-special-icon: light-dark(#4d4d4d, var(--text-primary));
 }
 
 @media (max-width: 1250px) {
@@ -448,6 +451,7 @@ body .playlists-tabs-row {
   border: 0 !important;
   border-radius: 0 !important;
   background: var(--web-playlist-special-surface) !important;
+  color: var(--web-playlist-special-icon);
   transition: background 0.15s ease !important;
 }
 
@@ -713,13 +717,14 @@ section.curated-playlists-page-layer section.mt-10 h2 {
 
 .playlists-page .playlist-create-card .playlist-create-mark {
   border: 0 !important;
-  background: var(--web-playlist-special-hover) !important;
+  background: var(--web-playlist-special-surface) !important;
+  color: var(--web-playlist-special-icon);
   transition: background 0.15s ease !important;
 }
 
 .playlists-page .playlist-create-card:hover .playlist-create-mark {
   border: 0 !important;
-  background: color-mix(in srgb, var(--web-playlist-special-surface) 80%, var(--text-primary) 20%) !important;
+  background: var(--web-playlist-special-hover) !important;
 }
 
 .playlists-page .playlist-create-card .playlist-create-copy span {
