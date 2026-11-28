@@ -31,11 +31,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--filmwave-neutral-surface);
+  background: var(--web-playlist-special-surface, light-dark(#f7f7f5, var(--filmwave-search-surface)));
   transition: background 0.15s ease;
 }
 
 :global(.playlists-page .playlist-index-row-shell:hover) .rowCoverSurface {
-  background: color-mix(in srgb, var(--filmwave-neutral-surface) 88%, var(--text-primary) 12%);
+  background: var(--web-playlist-special-hover, color-mix(in srgb, light-dark(#f7f7f5, var(--filmwave-search-surface)) 88%, var(--text-primary) 12%));
 }
 
