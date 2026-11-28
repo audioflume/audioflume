@@ -3,15 +3,9 @@
 @import "./fw-hero.css";
 @import "../home-page.css";
 
-:where(html:not(.light):not([data-theme="light"])) body:has(.audioflume-music-page) {
-  --audioflume-music-search-input-background: var(--filmwave-search-surface);
-}
-
 :where(html.light, html[data-theme="light"]) .audioflume-music-page {
-  --audioflume-music-search-input-background: #f7f7f5;
   --audioflume-music-hover-background: #f7f7f5;
   --filmwave-filter-clear-all-background: #f3f3f2;
-  --audioflume-music-input-focus-color: #111;
 }
 
 .audioflume-music-page {
@@ -118,85 +112,8 @@
 }
 
 .audioflume-music-page-searchbar .audioflume-home-reference-searchbar-field {
-  box-sizing: border-box;
   width: min(720px, calc(100% - 32px));
-  gap: 12px;
   margin: 12px 12px 12px 0;
-  border-radius: 0;
-  background: var(--audioflume-music-search-input-background, #1b1b1b);
-  padding: 0 16px;
-  color: light-dark(#555, #444444);
-}
-
-.audioflume-music-page-searchbar
-  .audioflume-home-reference-searchbar-field:focus-within {
-  color: var(--audioflume-music-input-focus-color, #fff);
-}
-
-.audioflume-music-page-searchbar .audioflume-home-reference-searchbar-field > svg {
-  width: 21px;
-  height: 21px;
-  flex: 0 0 21px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-width: 1.4;
-  transition: color 150ms ease;
-}
-
-.audioflume-music-page-searchbar .audioflume-home-reference-searchbar-field input {
-  width: 100%;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--text-primary);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 300;
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.audioflume-music-page-searchbar
-  .audioflume-home-reference-searchbar-field
-  input::-webkit-search-cancel-button,
-.audioflume-music-page-searchbar
-  .audioflume-home-reference-searchbar-field
-  input::-webkit-search-decoration {
-  display: none;
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.audioflume-music-page-searchbar
-  .audioflume-home-reference-searchbar-field
-  input::placeholder {
-  color: light-dark(#555, #444444);
-  opacity: 1;
-}
-
-.audioflume-music-page-searchbar .audioflume-home-reference-searchbar-clear {
-  display: grid;
-  width: 22px;
-  height: 22px;
-  flex: 0 0 auto;
-  place-items: center;
-  border: 0;
-  background: transparent;
-  color: #777;
-  padding: 0;
-  cursor: pointer;
-  transition: color 150ms ease;
-}
-
-.audioflume-music-page-searchbar .audioflume-home-reference-searchbar-clear svg {
-  width: 18px;
-  height: 18px;
-}
-
-.audioflume-music-page-searchbar .audioflume-home-reference-searchbar-clear:hover,
-.audioflume-music-page-searchbar .audioflume-home-reference-searchbar-clear:focus-visible {
-  color: #fff;
 }
 
 .audioflume-music-page-searchbar .audioflume-music-page-searchbar-sort {
@@ -654,41 +571,6 @@ main
 }
 
 
-
-:where(html.light, html[data-theme="light"])
-  .audioflume-music-page-searchbar
-  .audioflume-home-reference-searchbar-field {
-  background: var(--audioflume-music-search-input-background, #f7f7f5);
-  color: #999;
-}
-
-:where(html.light, html[data-theme="light"])
-  .audioflume-music-page-searchbar
-  .audioflume-home-reference-searchbar-field:focus-within {
-  color: var(--text-primary);
-}
-
-:where(html.light, html[data-theme="light"])
-  .audioflume-music-page-searchbar
-  .audioflume-home-reference-searchbar-field
-  input::placeholder {
-  color: #aaa;
-}
-
-:where(html.light, html[data-theme="light"])
-  .audioflume-music-page-searchbar
-  .audioflume-home-reference-searchbar-clear {
-  color: #777;
-}
-
-:where(html.light, html[data-theme="light"])
-  .audioflume-music-page-searchbar
-  .audioflume-home-reference-searchbar-clear:hover,
-:where(html.light, html[data-theme="light"])
-  .audioflume-music-page-searchbar
-  .audioflume-home-reference-searchbar-clear:focus-visible {
-  color: var(--text-primary);
-}
 
 /* Web music page now uses the full-width search bar as the only search/filter chrome. */
 .audioflume-music-page {
