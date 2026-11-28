@@ -30,7 +30,7 @@ import {
 } from "@/context/UserPreferencesContext";
 import { usePlaylists } from "@/hooks/usePlaylists";
 import { toSmartTitleCaseInput } from "@/lib/smartTitleCase";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useAccountSession } from "@/context/AccountSessionContext";
 import {
   DndContext,
@@ -310,6 +310,25 @@ function PlaylistRenameInput({
   );
 }
 
+function PlaylistGalleryTitle({
+  playlist,
+  children,
+}: {
+  playlist: Playlist;
+  children: ReactNode;
+}) {
+  if (!playlist.is_public) return <>{children}</>;
+
+  return (
+    <div className="playlist-gallery-public-title">
+      {children}
+      <span className="playlist-public-icon-host">
+        <PublicPlaylistIcon className="playlist-public-name-icon" />
+      </span>
+    </div>
+  );
+}
+
 function SortablePlaylistItem({
   playlist,
   index,
@@ -430,9 +449,17 @@ function SortablePlaylistItem({
               />
               <small>{formatGenres(stats?.topGenres ?? [])}</small>
             </div>
-            <div className="playlist-row-count">
-              {formatSongCount(stats?.songCount ?? 0)}
-            </div>
+            <ListRowStatusCount
+              status={
+                playlist.is_public ? (
+                  <PublicPlaylistIcon className="playlist-public-name-icon" />
+                ) : undefined
+              }
+              statusLabel="Public playlist"
+              count={formatSongCount(stats?.songCount ?? 0)}
+              statusClassName="playlist-row-public-status"
+              countClassName="playlist-row-count"
+            />
           </div>
         </div>
       );
@@ -549,15 +576,17 @@ function SortablePlaylistItem({
               </div>
             </div>
             <div className="playlist-gallery-content">
-              <PlaylistRenameInput
-                playlist={playlist}
-                value={renameName}
-                saving={isSavingRename}
-                className="playlist-gallery-rename-input"
-                onChange={setRenameName}
-                onSave={() => saveRename(playlist)}
-                onCancel={cancelRename}
-              />
+              <PlaylistGalleryTitle playlist={playlist}>
+                <PlaylistRenameInput
+                  playlist={playlist}
+                  value={renameName}
+                  saving={isSavingRename}
+                  className="playlist-gallery-rename-input"
+                  onChange={setRenameName}
+                  onSave={() => saveRename(playlist)}
+                  onCancel={cancelRename}
+                />
+              </PlaylistGalleryTitle>
               <p>{formatSongCount(stats?.songCount ?? 0)}</p>
             </div>
           </div>
@@ -592,7 +621,9 @@ function SortablePlaylistItem({
               </div>
             </div>
             <div className="playlist-gallery-content">
-              <h3>{playlist.name}</h3>
+              <PlaylistGalleryTitle playlist={playlist}>
+                <h3>{playlist.name}</h3>
+              </PlaylistGalleryTitle>
               <p>{formatSongCount(stats?.songCount ?? 0)}</p>
             </div>
         </>
@@ -1174,6 +1205,10 @@ export default function PlaylistsPage() {
         }
         .playlist-rename-input { box-sizing: border-box; width: 100%; min-width: 0; height: auto; border: 0 !important; border-radius: 0 !important; outline: 0 !important; background: transparent !important; padding: 0 !important; color: var(--text-primary); box-shadow: none !important; font-family: inherit; }
         .playlist-rename-input:focus { border: 0 !important; outline: 0 !important; box-shadow: none !important; }
+        .playlist-gallery-public-title { display: flex; align-items: center; min-width: 0; height: 18.4px; --web-playlist-rename-width: auto; }
+        .playlist-gallery-public-title > h3, .playlist-gallery-public-title > input { min-width: 0; flex: 0 1 auto; }
+        .playlist-gallery-public-title > input { field-sizing: content; }
+        .playlist-gallery-public-title > .playlist-public-icon-host { flex: 0 0 auto; top: 0; }
         .playlist-gallery-rename-input { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--discover-playlist-card-title-font-family, inherit); font-size: 16px; font-weight: 400; line-height: 1.15; letter-spacing: -0.015em; }
         .playlist-row-rename-input { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; font-weight: 500; line-height: 1.35; letter-spacing: normal; }
         .playlist-gallery-handle { display: flex; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 999px; border: 1.25px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.1); color: rgba(255, 255, 255, 0.72); backdrop-filter: blur(12px); }
