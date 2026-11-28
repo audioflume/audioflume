@@ -1,11 +1,10 @@
 "use client";
 
-import { HeaderSearchBar } from "@filmwave/shared";
+import GlobalMusicSearchField from "@/components/GlobalMusicSearchField";
 import CreateProjectModal from "@/components/CreateProjectModal";
 import DropdownShell from "@/components/DropdownShell";
 import MoreIcon from "@/components/icons/MoreIcon";
 import PlusIcon from "@/components/icons/PlusIcon";
-import XIcon from "@/components/icons/XIcon";
 import ListRowStatusCount from "@/components/ListRowStatusCount";
 import { FolderGlyph } from "@/components/project-browser/ProjectBrowserGlyphs";
 import Toast from "@/components/Toast";
@@ -75,28 +74,6 @@ function StatusLabel({ statusMode }: { statusMode: ProjectStatusMode }) {
   return (
     PROJECT_STATUS_OPTIONS.find((option) => option.value === statusMode)?.label ||
     "Active"
-  );
-}
-
-function SearchIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-      <circle
-        cx="11"
-        cy="11"
-        r="6.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-      />
-      <path
-        d="m16 16 4.5 4.5"
-        fill="none"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeWidth="1.4"
-      />
-    </svg>
   );
 }
 
@@ -528,7 +505,7 @@ export default function ProjectsPage() {
           height: 40px !important;
           min-height: 40px !important;
           border: 1.25px solid var(--border) !important;
-          border-radius: 4px !important;
+          border-radius: 3px !important;
           background: transparent !important;
           color: var(--text-primary) !important;
           cursor: pointer !important;
@@ -955,17 +932,16 @@ export default function ProjectsPage() {
               ))}
             </DropdownShell>
 
-            <HeaderSearchBar
-              variant="control"
-              renderForm={false}
-              searchIcon={<SearchIcon />}
-              clearIcon={<XIcon size={21} strokeWidth={1.4} />}
-              searchValue={query}
-              searchPlaceholder="Search projects"
-              searchAriaLabel="Search projects"
-              clearAriaLabel="Clear project search"
-              onSearchChange={setQuery}
-            />
+            <GlobalMusicSearchField
+          variant="utility"
+          className=""
+          clearButtonClassName=""
+          value={query}
+          onChange={setQuery}
+          onClear={() => setQuery("")}
+          placeholder="Search projects"
+          clearLabel="Clear project search"
+        />
 
             <div className="projects-control-right">
               <DropdownShell
