@@ -1,9 +1,10 @@
 .art {
-  background: light-dark(#f7f7f5, var(--filmwave-search-surface));
-  transition: transform 180ms ease;
+  background: var(--web-playlist-special-surface);
+  transition: background-color 100ms ease, transform 180ms ease;
 }
 
 :global(.playlists-page .playlist-gallery-card:hover) .art {
+  --web-playlist-favorites-current-surface: var(--web-playlist-special-hover);
   transform: none;
 }
 
@@ -14,7 +15,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-primary);
+  color: var(--web-playlist-special-icon, var(--text-primary));
   pointer-events: none;
 }
 
@@ -22,7 +23,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-primary);
+  color: var(--web-playlist-special-icon, var(--text-primary));
 }
 
 .rowCoverSurface {
@@ -31,11 +32,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--web-playlist-special-surface, light-dark(#f7f7f5, var(--filmwave-search-surface)));
+  background: var(--web-playlist-special-surface);
   transition: background 0.15s ease;
 }
 
 :global(.playlists-page .playlist-index-row-shell:hover) .rowCoverSurface {
-  background: var(--web-playlist-special-hover, color-mix(in srgb, light-dark(#f7f7f5, var(--filmwave-search-surface)) 88%, var(--text-primary) 12%));
+  background: var(--web-playlist-special-hover);
 }
 
