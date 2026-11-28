@@ -1218,7 +1218,7 @@ export default function PlaylistsPage() {
         .playlist-index-row-shell.is-renaming { cursor: default; }
         .playlist-index-row { position: relative; min-height: 76px; display: grid; grid-template-columns: 40px 50px minmax(0, 1fr) minmax(84px, 120px); gap: 14px; align-items: center; border: 1.25px solid var(--border-subtle); border-radius: 16px; background: var(--bg-card); padding: 11px 50px 11px 13px; color: inherit; text-decoration: none; cursor: pointer; transition: background 0.15s ease, transform 0.15s ease; }
         .playlist-index-row.is-reordering { grid-template-columns: 16px 40px 50px minmax(0, 1fr) minmax(84px, 120px); padding-right: 18px; }
-        .playlist-index-row:hover, .playlist-index-row-shell:hover .playlist-index-row { background: var(--bg-hover); border-color: var(--border); transform: translateY(-1px); }
+        .playlist-index-row:hover, .playlist-index-row-shell:hover .playlist-index-row { background: var(--web-playlist-create-hover); border-color: var(--border); transform: translateY(-1px); }
         .playlist-row-handle { width: 16px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); }
         .playlist-row-number { font-size: 10px; font-weight: 600; color: var(--text-muted); letter-spacing: 0.05em; }
         .playlist-row-cover { position: relative; width: 50px; height: 50px; border-radius: 10px; overflow: hidden; background: var(--bg-secondary); }
@@ -1242,7 +1242,7 @@ export default function PlaylistsPage() {
         .playlist-create-row { grid-template-columns: 34px minmax(0, 1fr) 34px; padding: 11px 46px 11px 18px; border: 1.25px dashed var(--border); background: var(--bg-card); }
         .playlist-create-row .playlist-create-mark { width: 34px; height: 34px; grid-column: 1; }
         .playlist-create-row .playlist-create-copy { grid-column: 2; align-items: center; text-align: center; }
-        .playlist-create-row:hover { border-color: var(--border-hover); background: var(--bg-hover); transform: translateY(-1px); }
+        .playlist-create-row:hover { border-color: var(--border-hover); background: var(--web-playlist-create-hover); transform: translateY(-1px); }
         .playlist-create-mark { width: 38px; height: 38px; border-radius: 0; display: flex; align-items: center; justify-content: center; background: var(--bg-card); color: var(--text-primary); transition: background 0.15s ease; }
         .playlist-create-card:hover .playlist-create-mark, .playlist-create-row:hover .playlist-create-mark { background: var(--bg-hover-strong); }
         .playlist-create-copy { display: flex; flex-direction: column; gap: 0; min-width: 0; margin-top: 9px; }
