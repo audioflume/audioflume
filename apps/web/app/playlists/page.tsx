@@ -1100,7 +1100,7 @@ export default function PlaylistsPage() {
           display: grid;
           grid-template-columns: repeat(4, minmax(0, 1fr));
           column-gap: 20px;
-          row-gap: 48px;
+          row-gap: 40px;
         }
         .playlist-gallery-card { position: relative; min-width: 0; cursor: pointer; }
         .playlist-gallery-link { display: block; color: inherit; text-decoration: none; }
@@ -1117,7 +1117,7 @@ export default function PlaylistsPage() {
         .playlist-gallery-art {
           position: relative;
           width: 100%;
-          height: calc(30vw / 2.38);
+          height: auto; aspect-ratio: 1 / 1;
           overflow: hidden;
           border-radius: 0;
           background: var(--bg-secondary);
@@ -1163,7 +1163,7 @@ export default function PlaylistsPage() {
             grid-template-columns: repeat(2, minmax(0, 1fr));
           }
           .playlist-gallery-art {
-            height: calc(52vw / 2.38);
+            height: auto; aspect-ratio: 1 / 1;
           }
         }
         @media (max-width: 620px) {
@@ -1172,7 +1172,7 @@ export default function PlaylistsPage() {
             row-gap: 32px;
           }
           .playlist-gallery-art {
-            height: calc(78vw / 2.38);
+            height: auto; aspect-ratio: 1 / 1;
           }
         }
         .playlist-rename-input { box-sizing: border-box; width: 100%; min-width: 0; height: auto; border: 0 !important; border-radius: 0 !important; outline: 0 !important; background: transparent !important; padding: 0 !important; color: var(--text-primary); box-shadow: none !important; font-family: inherit; }
@@ -1205,7 +1205,7 @@ export default function PlaylistsPage() {
         .playlist-index-row-shell:hover .playlist-menu-btn, .playlist-index-row-shell .playlist-menu-btn.is-open { opacity: 1; }
         .playlist-index-row-shell .playlist-menu-btn:hover, .playlist-index-row-shell .playlist-menu-btn.is-open { background: var(--icon-button-hover); color: var(--text-primary); }
         .playlist-create-card { position: relative; display: block; width: 100%; min-width: 0; border: 0; background: transparent; padding: 0; color: inherit; cursor: pointer; text-align: left; }
-        .playlist-create-art { display: flex; width: 100%; height: calc(30vw / 2.38); align-items: center; justify-content: center; overflow: hidden; border: 1.25px dashed var(--border); border-radius: 0; background: light-dark(#f7f7f5, var(--filmwave-search-surface)); transition: border-color 150ms ease, background-color 150ms ease; }
+        .playlist-create-art { display: flex; width: 100%; height: auto; aspect-ratio: 1 / 1; align-items: center; justify-content: center; overflow: hidden; border: 1.25px dashed var(--border); border-radius: 0; background: light-dark(#f7f7f5, var(--filmwave-search-surface)); transition: border-color 150ms ease, background-color 150ms ease; }
         .playlist-create-card:hover .playlist-create-art { border-color: var(--border-hover); background: color-mix(in srgb, light-dark(#f7f7f5, var(--filmwave-search-surface)) 92%, var(--text-primary) 8%); }
         .playlist-create-row { grid-template-columns: 34px minmax(0, 1fr) 34px; padding: 11px 46px 11px 18px; border: 1.25px dashed var(--border); background: var(--bg-card); }
         .playlist-create-row .playlist-create-mark { width: 34px; height: 34px; grid-column: 1; }
@@ -1224,9 +1224,9 @@ export default function PlaylistsPage() {
         .playlist-skeleton-block { position: relative; overflow: hidden; background: var(--bg-tertiary); }
         .playlist-skeleton-block::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--bg-hover) 72%, transparent), transparent); animation: playlist-skeleton-shimmer 1.6s ease-in-out infinite; }
         @keyframes playlist-skeleton-shimmer { 100% { transform: translateX(100%); } }
-        .playlist-skeleton-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 20px; row-gap: 48px; }
+        .playlist-skeleton-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 20px; row-gap: 40px; }
         .playlist-skeleton-gallery-card { min-width: 0; animation: skeleton-fade-in 0.3s ease-out both; }
-        .playlist-skeleton-gallery-art { position: relative; width: 100%; height: calc(30vw / 2.38); border-radius: 0; border: 0; background: var(--bg-tertiary); overflow: hidden; }
+        .playlist-skeleton-gallery-art { position: relative; width: 100%; height: auto; aspect-ratio: 1 / 1; border-radius: 0; border: 0; background: var(--bg-tertiary); overflow: hidden; }
         .playlist-skeleton-gallery-art::after { content: ""; position: absolute; inset: 0; transform: translateX(-100%); background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--bg-hover) 48%, transparent), transparent); animation: playlist-skeleton-shimmer 1.6s ease-in-out infinite; }
         .playlist-skeleton-gallery-copy { margin-top: 9px; }
         .playlist-skeleton-gallery-title { width: 58%; height: 10px; }
@@ -1243,7 +1243,7 @@ export default function PlaylistsPage() {
         @media (max-width: 980px) {
           .playlists-control-bar { margin-top: -34px; }
           .playlist-skeleton-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-          .playlist-create-art, .playlist-skeleton-gallery-art { height: calc(52vw / 2.38); }
+          .playlist-create-art, .playlist-skeleton-gallery-art { height: auto; aspect-ratio: 1 / 1; }
         }
         @media (max-width: 720px) {
           .playlists-hero { padding-top: 88px; }
@@ -1252,7 +1252,7 @@ export default function PlaylistsPage() {
         }
         @media (max-width: 620px) {
           .playlist-skeleton-grid { column-gap: 20px; row-gap: 32px; }
-          .playlist-create-art, .playlist-skeleton-gallery-art { height: calc(78vw / 2.38); }
+          .playlist-create-art, .playlist-skeleton-gallery-art { height: auto; aspect-ratio: 1 / 1; }
         }
         @media (max-width: 520px) {
           .playlist-index-row { grid-template-columns: 18px 50px minmax(0, 1fr) minmax(70px, 96px); gap: 12px; padding: 11px 46px 11px 13px; }
