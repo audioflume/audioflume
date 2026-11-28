@@ -404,7 +404,7 @@
 /* Keep inline rename controls identical to the text they replace. */
 .playlists-page .playlist-gallery-rename-input {
   display: block !important;
-  width: 100% !important;
+  width: var(--web-playlist-rename-width, 100%) !important;
   height: 18.4px !important;
   min-height: 18.4px !important;
   margin: 0 !important;
