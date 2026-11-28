@@ -207,7 +207,7 @@ body .playlists-tabs-row {
 
 .playlists-page {
   --web-playlist-columns: 5;
-  --web-playlist-gap: clamp(min(40px, var(--filmwave-page-gutter)), 4vw, 40px);
+  --web-playlist-gap: min(var(--filmwave-page-gutter), 48px);
   --web-playlist-art-height: auto;
   --web-playlist-art-ratio: 1 / 1;
   --web-playlist-special-surface: light-dark(#f7f7f5, var(--filmwave-search-surface));
