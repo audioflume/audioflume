@@ -307,7 +307,7 @@
   height: 42px !important;
   border: 1.25px solid var(--border) !important;
   border-radius: 0 !important;
-  background: var(--bg-secondary) !important;
+  background: var(--web-playlist-special-hover, var(--bg-secondary)) !important;
 }
 
 .playlist-gallery-card:hover .playlist-gallery-art-wrap,
