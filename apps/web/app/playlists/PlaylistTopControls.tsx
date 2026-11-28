@@ -1,13 +1,12 @@
 "use client";
 
-import { HeaderSearchBar } from "@filmwave/shared";
+import GlobalMusicSearchField from "@/components/GlobalMusicSearchField";
 import DropdownShell from "@/components/DropdownShell";
 import Toast from "@/components/Toast";
 import GridViewIcon from "@/components/icons/GridViewIcon";
 import { BackendDragHandleGlyph } from "@/components/backend/BackendDragHandle";
 import ListViewIcon from "@/components/icons/ListViewIcon";
 import PlusIcon from "@/components/icons/PlusIcon";
-import XIcon from "@/components/icons/XIcon";
 import { usePlayer } from "@/context/PlayerContext";
 import { useUserPreferences } from "@/context/UserPreferencesContext";
 import { usePlaylists } from "@/hooks/usePlaylists";
@@ -41,28 +40,6 @@ const PLAYLIST_GRADIENTS = [
 ];
 
 type PlaylistScopeOption = (typeof PLAYLIST_SCOPE_OPTIONS)[number];
-
-function SearchIcon() {
-  return (
-    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-      <circle
-        cx="11"
-        cy="11"
-        r="6.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.4"
-      />
-      <path
-        d="m16 16 4.5 4.5"
-        fill="none"
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeWidth="1.4"
-      />
-    </svg>
-  );
-}
 
 function ChevronIcon() {
   return (
@@ -663,7 +640,7 @@ export default function PlaylistTopControls() {
           height: 40px !important;
           min-height: 40px !important;
           border: 1.25px solid var(--border) !important;
-          border-radius: 4px !important;
+          border-radius: 3px !important;
           background: transparent !important;
           transition:
             border-color 150ms ease,
@@ -874,7 +851,7 @@ export default function PlaylistTopControls() {
             flex: 0 0 40px !important;
             padding: 0 !important;
             border: 1.25px solid var(--border) !important;
-            border-radius: 4px !important;
+            border-radius: 3px !important;
             background: transparent !important;
           }
 
@@ -986,16 +963,15 @@ export default function PlaylistTopControls() {
           ))}
         </DropdownShell>
 
-        <HeaderSearchBar
-          variant="control"
-          renderForm={false}
-          searchIcon={<SearchIcon />}
-          clearIcon={<XIcon size={21} strokeWidth={1.4} />}
-          searchValue={query}
-          searchPlaceholder="Search playlists"
-          searchAriaLabel="Search playlists"
-          clearAriaLabel="Clear playlist search"
-          onSearchChange={setQuery}
+        <GlobalMusicSearchField
+          variant="utility"
+          className=""
+          clearButtonClassName=""
+          value={query}
+          onChange={setQuery}
+          onClear={() => setQuery("")}
+          placeholder="Search playlists"
+          clearLabel="Clear playlist search"
         />
 
         {preferencesLoaded && (
