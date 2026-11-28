@@ -1,10 +1,6 @@
 "use client";
 
-import type {
-  FormEventHandler,
-  Ref,
-} from "react";
-
+import type { FormEventHandler, Ref } from "react";
 import XIcon from "@/components/icons/XIcon";
 import ArrowUpRightIcon from "@/components/icons/ArrowUpRightIcon";
 
@@ -20,48 +16,11 @@ type GlobalMusicSearchFieldProps = {
   className?: string;
   clearButtonClassName?: string;
   showSubmitArrow?: boolean;
+  placeholder?: string;
+  ariaLabel?: string;
+  clearLabel?: string;
+  variant?: "standard" | "modal" | "utility" | "custom";
 };
-
-function SearchFieldContent({
-  value,
-  onChange,
-  onClear,
-  inputRef,
-  clearButtonClassName = "audioflume-home-reference-searchbar-clear",
-  showSubmitArrow = false,
-}: Omit<GlobalMusicSearchFieldProps, "onSubmit" | "className">) {
-  return (
-    <>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="11" cy="11" r="6.5" />
-        <path d="m16 16 4.5 4.5" />
-      </svg>
-      <input
-        ref={inputRef}
-        type="search"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        placeholder={GLOBAL_MUSIC_SEARCH_PLACEHOLDER}
-        aria-label={GLOBAL_MUSIC_SEARCH_PLACEHOLDER}
-      />
-      {value.length > 0 ? (
-        <button
-          type="button"
-          className={clearButtonClassName}
-          onClick={onClear}
-          aria-label="Clear search"
-        >
-          <XIcon size={8} strokeWidth={1.4} />
-        </button>
-      ) : null}
-      {showSubmitArrow ? (
-        <button type="submit" className="audioflume-home-landing-search-submit" aria-label="Submit music search">
-          <ArrowUpRightIcon size={18} strokeWidth={1.5} />
-        </button>
-      ) : null}
-    </>
-  );
-}
 
 export default function GlobalMusicSearchField({
   value,
@@ -72,34 +31,67 @@ export default function GlobalMusicSearchField({
   className = "audioflume-home-reference-searchbar-field",
   clearButtonClassName = "audioflume-home-reference-searchbar-clear",
   showSubmitArrow = false,
+  placeholder = GLOBAL_MUSIC_SEARCH_PLACEHOLDER,
+  ariaLabel = placeholder,
+  clearLabel = "Clear search",
+  variant = "custom",
 }: GlobalMusicSearchFieldProps) {
-  if (onSubmit) {
-    return (
-      <form
-        className={className}
-        onSubmit={onSubmit}
-      >
-        <SearchFieldContent
-          value={value}
-          onChange={onChange}
-          onClear={onClear}
-          inputRef={inputRef}
-          clearButtonClassName={clearButtonClassName}
-          showSubmitArrow={showSubmitArrow}
-        />
-      </form>
-    );
-  }
-
-  return (
-    <label className={className}>
-      <SearchFieldContent
+  const standard = variant !== "custom";
+  const fieldClassName = [
+    standard ? "filmwave-web-search-field" : "",
+    standard ? `filmwave-web-search-field--${variant}` : "",
+    className,
+  ].filter(Boolean).join(" ");
+  const content = (
+    <>
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="6.5" />
+        <path d="m16 16 4.5 4.5" />
+      </svg>
+      <input
+        ref={inputRef}
+        type={variant === "modal" || variant === "utility" ? "text" : "search"}
         value={value}
-        onChange={onChange}
-        onClear={onClear}
-        inputRef={inputRef}
-        clearButtonClassName={clearButtonClassName}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        aria-label={ariaLabel}
+        data-transparent-input={standard ? true : undefined}
       />
+      {value.length > 0 ? (
+        <button
+          type="button"
+          className={[standard ? "filmwave-web-search-clear" : "", clearButtonClassName].filter(Boolean).join(" ")}
+          onClick={(event) => {
+            if (variant === "utility") {
+              event.preventDefault();
+              event.stopPropagation();
+              const input = event.currentTarget.parentElement?.querySelector("input");
+              onClear();
+              window.requestAnimationFrame(() => input?.focus());
+            } else {
+              onClear();
+            }
+          }}
+          aria-label={clearLabel}
+        >
+          <XIcon size={8} strokeWidth={1.4} />
+        </button>
+      ) : null}
+      {onSubmit && showSubmitArrow ? (
+        <button type="submit" className="audioflume-home-landing-search-submit" aria-label="Submit music search">
+          <ArrowUpRightIcon size={18} strokeWidth={1.5} />
+        </button>
+      ) : null}
+    </>
+  );
+
+  return onSubmit ? (
+    <form className={fieldClassName} onSubmit={onSubmit}>
+      {content}
+    </form>
+  ) : (
+    <label className={fieldClassName}>
+      {content}
     </label>
   );
 }
