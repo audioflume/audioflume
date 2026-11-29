@@ -1,7 +1,6 @@
 "use client";
 
 import { MusicListShell } from "@filmwave/shared";
-import Link from "next/link";
 import EditPlaylistModal from "@/components/EditPlaylistModal";
 import Footer from "@/components/Footer";
 import SkeletonSongList from "@/components/SkeletonSongCard";
@@ -75,26 +74,6 @@ function ShareGlyph() {
       <circle cx="5.5" cy="10" r="2.25" stroke="currentColor" strokeWidth="1.4" />
       <circle cx="14.5" cy="15.5" r="2.25" stroke="currentColor" strokeWidth="1.4" />
       <path d="m7.5 8.9 5-3.1M7.5 11.1l5 3.1" stroke="currentColor" strokeWidth="1.4" />
-    </svg>
-  );
-}
-
-function NortheastArrowGlyph() {
-  return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M7 17L17 7"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M9 7H17V15"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
     </svg>
   );
 }
@@ -514,7 +493,7 @@ export default function PlaylistDetailPage() {
           </div>
         </div>
 
-        <div className="playlist-detail-stage" style={stageStyle}>
+        <div className="playlist-detail-stage" style={stageStyle} data-explore-similar-href={similarSoundsHref}>
           {showPlaylistLoading ? (
             <PlaylistDetailSkeleton />
           ) : !playlist ? (
@@ -590,15 +569,6 @@ export default function PlaylistDetailPage() {
                       </button>
                     </div>
 
-                    <div className="playlist-detail-hero-secondary-actions">
-                      <Link
-                        href={similarSoundsHref}
-                        className="playlist-detail-hero-secondary-action playlist-detail-explore-similar-action"
-                      >
-                        Explore Similar Sounds
-                        <NortheastArrowGlyph />
-                      </Link>
-                    </div>
                   </div>
                 </section>
 
