@@ -1196,15 +1196,14 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
   min-height: 50px;
   box-sizing: border-box;
   margin-inline: -10px;
-  padding-inline: 9px;
-  border: 1px solid transparent;
-  border-bottom-color: var(--border-subtle);
+  padding-inline: 10px;
+  border-bottom: 1px solid var(--border-subtle);
   color: var(--text-primary);
   font-size: 14px;
 }
 .playlist-track-row:first-child:is(:hover, :has(:focus-visible), :has([aria-expanded="true"])),
 .fw-song-list:not(:has(.playlist-track-row:hover)) .playlist-track-row:first-child.is-current {
-  border-top-color: var(--border-subtle);
+  box-shadow: inset 0 1px 0 var(--border-subtle);
 }
 .playlist-track-row:hover,
 .playlist-track-row:has(:focus-visible),
