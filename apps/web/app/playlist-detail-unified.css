@@ -943,7 +943,7 @@
   --playlist-cover-column: 1;
   --playlist-cover-row: 4;
   --playlist-heading-bottom-gap: 16px;
-  --playlist-cover-offset: calc(12px + var(--playlist-heading-bottom-gap));
+  --playlist-cover-offset: var(--playlist-heading-bottom-gap);
   --playlist-song-section-margin: var(--playlist-heading-bottom-gap) 0 0;
   --playlist-actions-row: 1;
   --playlist-meta-row: 2;
