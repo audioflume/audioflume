@@ -2,6 +2,7 @@
 
 import { MusicListShell } from "@filmwave/shared";
 import Footer from "@/components/Footer";
+import PlaylistContributingArtists from "@/components/PlaylistContributingArtists";
 import RecentPlaylistTracker from "@/components/RecentPlaylistTracker";
 import SkeletonSongList from "@/components/SkeletonSongCard";
 import SongCard from "@/components/SongCard";
@@ -610,6 +611,7 @@ export default function CuratedPlaylistDetailPage() {
               </div>
             </div>
           )}
+          {!loading && !error && playlist && <PlaylistContributingArtists songs={songs} />}
         </div>
 
         {!loading && (
