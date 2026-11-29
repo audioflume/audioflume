@@ -224,7 +224,7 @@ export default function SongCard({
             <SongCardStemsSlot stems={stems} open={stemsOpen} onOpenChange={setStemsOpen} />
           </div>
           <span className="playlist-track-duration">{durationLabel}</span>
-          <button type="button" className="playlist-track-play" aria-label={actuallyPlaying ? "Pause song" : "Play song"} onClick={() => togglePlayPause(song)}>{actuallyPlaying ? <PauseIcon size={16} /> : <PlayIconSmall size={16} />}</button>
+          <button type="button" className="playlist-track-play" aria-label={actuallyPlaying ? "Pause song" : "Play song"} onClick={() => togglePlayPause(song)}><PlaybackStateIcon playing={actuallyPlaying} size={16} /></button>
         </article>
       ) : <SongCardShell
         cardRef={cardRef}

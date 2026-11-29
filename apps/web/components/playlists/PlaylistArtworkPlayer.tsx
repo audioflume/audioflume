@@ -5,8 +5,7 @@ import { usePlayer, usePlayerProgress } from "@/context/PlayerContext";
 import { useFavorites } from "@/context/FavoritesContext";
 import HeartIcon from "@/components/icons/HeartIcon";
 import DownloadIcon from "@/components/icons/DownloadIcon";
-import PauseIcon from "@/components/icons/PauseIcon";
-import PlayIconSmall from "@/components/icons/PlayIconSmall";
+import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
 import SongLicenseModal from "@/components/SongLicenseModal";
 import type { Song } from "@/lib/types";
 
@@ -39,7 +38,7 @@ export default function PlaylistArtworkPlayer({ songs }: { songs: Song[] }) {
     <div className="playlist-art-controls">
       <button type="button" disabled={!song} aria-label="Favorite song" aria-pressed={Boolean(song && isFavorite(song.id))} onClick={() => song && toggleFavorite(song)}><HeartIcon filled={Boolean(song && isFavorite(song.id))} /></button>
       <button type="button" disabled={playable.length < 2} aria-label="Previous song" onClick={() => skip(-1)}><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M5 5h2v14H5zM19 5v14L8 12z" /></svg></button>
-      <button type="button" className="playlist-art-play" disabled={!song} aria-label={playing ? "Pause playlist" : "Play playlist"} onClick={() => song && togglePlayPause(song)}>{playing ? <PauseIcon size={15} /> : <PlayIconSmall size={15} />}</button>
+      <button type="button" className="playlist-art-play" disabled={!song} aria-label={playing ? "Pause playlist" : "Play playlist"} onClick={() => song && togglePlayPause(song)}><PlaybackStateIcon playing={playing} size={15} /></button>
       <button type="button" disabled={playable.length < 2} aria-label="Next song" onClick={() => skip(1)}><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M17 5h2v14h-2zM5 5l11 7-11 7z" /></svg></button>
       <button type="button" disabled={!song} aria-label="License song" onClick={() => song && setLicenseSong(song)}><DownloadIcon size={14.5} /></button>
     </div>
