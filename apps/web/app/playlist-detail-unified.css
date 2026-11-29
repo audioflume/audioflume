@@ -82,20 +82,21 @@
 .playlist-detail-stage::before {
   content: var(--playlist-backdrop-content, "");
   position: absolute;
-  top: -14px;
+  top: var(--playlist-backdrop-top, -14px);
   right: -14px;
   left: -14px;
   z-index: -2;
-  height: calc(clamp(640px, 68vw, 920px) + 28px);
+  height: var(--playlist-backdrop-height, calc(clamp(640px, 68vw, 920px) + 28px));
   background-image:
     linear-gradient(rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.08)),
     var(--playlist-detail-cover-image);
   background-position: center top;
   background-repeat: no-repeat;
   background-size: cover;
-  filter: blur(7px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+  filter: var(--playlist-backdrop-filter, blur(7px));
+  opacity: var(--playlist-backdrop-opacity, 1);
+  -webkit-mask-image: var(--playlist-backdrop-mask, linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%));
+  mask-image: var(--playlist-backdrop-mask, linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%));
   pointer-events: none;
 }
 
@@ -523,7 +524,7 @@
   --filmwave-border-color: color-mix(in srgb, var(--filmwave-white) 5%, transparent);
   --waveform-color: #2d2d2d;
   --waveform-progress: var(--filmwave-white);
-  background: var(--filmwave-black);
+  background: var(--playlist-dark-list-surface, var(--filmwave-black));
   color: var(--filmwave-white);
 }
 
@@ -853,7 +854,7 @@
   }
 
   .playlist-detail-stage::before {
-    height: 708px;
+    height: var(--playlist-backdrop-height, 708px);
   }
 
   .playlist-detail-hero {
@@ -1040,4 +1041,22 @@
     --playlist-meta-pill-inset: 0px;
     --playlist-similar-padding: 48px var(--filmwave-page-gutter) 0;
   }
+}
+
+/* Dark playlist interiors: reuse the cover backdrop behind the header. */
+:where(html:not(.light):not([data-theme="light"])) .playlist-detail-page.is-album-cover-layout {
+  --playlist-page-top-margin: 0px;
+  --playlist-stage-padding: calc(var(--filmwave-header-height) + clamp(24px, 3vw, 48px)) 0 clamp(24px, 3vw, 48px);
+  --playlist-backdrop-content: "";
+  --playlist-backdrop-top: 0px;
+  --playlist-backdrop-height: var(--playlist-backdrop-measured-height, calc(var(--filmwave-header-height) + 480px));
+  --playlist-backdrop-filter: blur(18px) saturate(0.65);
+  --playlist-backdrop-opacity: 0.17;
+  --playlist-backdrop-mask: linear-gradient(to bottom, #000 0%, #000 18%, transparent 100%);
+  --playlist-dark-list-surface: transparent;
+}
+
+:where(html:not(.light):not([data-theme="light"])) body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header:not(.is-page-scrolled):not(.has-open-mobile-nav):not(:has(.filmwave-header-nav-item-playlists.is-open)) {
+  --audioflume-home-header-background: transparent;
+  --audioflume-home-header-border: transparent;
 }
