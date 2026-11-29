@@ -1104,8 +1104,10 @@
 }
 
 
-:where(html:not(.light):not([data-theme="light"])) body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header:not(.is-page-scrolled):not(.has-open-mobile-nav):not(:has(.filmwave-header-nav-item-playlists.is-open)) {
+:where(html:not(.light):not([data-theme="light"])) body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header:not(.has-open-mobile-nav):not(:has(.filmwave-header-nav-item-playlists.is-open)) {
   --audioflume-home-header-background: transparent;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 
 body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
@@ -1208,11 +1210,11 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
 .playlist-track-row:has(:focus-visible),
 .playlist-track-row:has([aria-expanded="true"]),
 .fw-song-list:not(:has(.playlist-track-row:hover)) .playlist-track-row.is-current {
-  background: var(--playlist-track-interaction-bg, var(--bg-hover));
+  background: var(--playlist-track-interaction-bg, var(--filmwave-song-card-state-surface));
   backdrop-filter: var(--playlist-track-interaction-filter, none);
-  border-radius: 8px;
-  border-color: var(--border-subtle);
-  background-clip: padding-box;
+  border-radius: 0;
+  border-color: transparent;
+  background-clip: border-box;
 }
 :where(html:not(.light):not([data-theme="light"])) .playlist-detail-page.is-album-cover-layout {
   --playlist-track-interaction-bg: color-mix(in srgb, var(--filmwave-song-card-state-surface, var(--bg-hover)) 35%, transparent);
