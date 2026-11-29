@@ -1078,7 +1078,7 @@
 :where(html:not(.light):not([data-theme="light"])) .playlist-detail-page.is-album-cover-layout {
   --playlist-page-top-margin: 0px;
   --playlist-stage-padding: calc(var(--filmwave-header-height) + var(--playlist-stage-top-space)) 0 clamp(24px, 3vw, 48px);
-  --playlist-backdrop-content: none;
+  --playlist-backdrop-content: "";
   --playlist-backdrop-top: 0px;
   --playlist-backdrop-height: calc(var(--playlist-backdrop-measured-height, calc(var(--filmwave-header-height) + 480px)) + 200px);
   --playlist-backdrop-filter: saturate(0.65);
