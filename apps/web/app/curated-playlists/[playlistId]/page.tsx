@@ -79,12 +79,12 @@ function PlaylistDetailSkeleton() {
               <div className="playlist-detail-skeleton-meta-line skeleton-block" />
               <div className="playlist-detail-skeleton-meta-line short skeleton-block" />
             </div>
-            <div className="playlist-detail-actions">
-              <div className="playlist-detail-skeleton-button skeleton-block" />
-              <div className="playlist-detail-skeleton-button secondary skeleton-block" />
-            </div>
           </div>
         </section>
+        <div className="playlist-detail-actions">
+          <div className="playlist-detail-skeleton-button skeleton-block" />
+          <div className="playlist-detail-skeleton-button secondary skeleton-block" />
+        </div>
         <section className="playlist-detail-section">
           <SkeletonSongList />
         </section>
@@ -523,33 +523,33 @@ export default function CuratedPlaylistDetailPage() {
                       )}
                     </p>
 
-                    <div className="playlist-detail-actions">
-                      <button
-                        type="button"
-                        onClick={() => void toggleMyPlaylistsSave()}
-                        disabled={savingToPlaylists}
-                        className={artistDrawerStyles.roundAction}
-                        aria-label={
-                          savedToPlaylists
-                            ? `Remove ${playlist?.name || "playlist"} from My Playlists`
-                            : `Save ${playlist?.name || "playlist"} to My Playlists`
-                        }
-                        aria-pressed={savedToPlaylists}
-                      >
-                        <BookmarkGlyph filled={savedToPlaylists} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void sharePlaylist()}
-                        className={artistDrawerStyles.roundAction}
-                        aria-label={`Share ${playlist?.name || "playlist"}`}
-                      >
-                        <ShareGlyph />
-                      </button>
-                    </div>
-
                   </div>
                 </section>
+
+                <div className="playlist-detail-actions">
+                  <button
+                    type="button"
+                    onClick={() => void toggleMyPlaylistsSave()}
+                    disabled={savingToPlaylists}
+                    className={artistDrawerStyles.roundAction}
+                    aria-label={
+                      savedToPlaylists
+                        ? `Remove ${playlist?.name || "playlist"} from My Playlists`
+                        : `Save ${playlist?.name || "playlist"} to My Playlists`
+                    }
+                    aria-pressed={savedToPlaylists}
+                  >
+                    <BookmarkGlyph filled={savedToPlaylists} />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void sharePlaylist()}
+                    className={artistDrawerStyles.roundAction}
+                    aria-label={`Share ${playlist?.name || "playlist"}`}
+                  >
+                    <ShareGlyph />
+                  </button>
+                </div>
 
                 <div className="playlist-detail-quick-row">
                   {QUICK_FILTERS.map((filter) => {
