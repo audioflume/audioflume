@@ -837,10 +837,10 @@
 
   .fw-hero-section,
   .fw-song-list {
-    margin-left: 12px;
-    margin-right: 12px;
-    padding-left: 12px;
-    padding-right: 12px;
+    margin-left: var(--playlist-narrow-list-margin, 12px);
+    margin-right: var(--playlist-narrow-list-margin, 12px);
+    padding-left: var(--playlist-narrow-list-padding, 12px);
+    padding-right: var(--playlist-narrow-list-padding, 12px);
   }
 
   .fw-toolbar-filters-label {
