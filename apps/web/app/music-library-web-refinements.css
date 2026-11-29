@@ -278,7 +278,7 @@ main > section[class*="pt-14"] {
 .playlist-detail-page,
 .favorites-page,
 .project-detail-page {
-  margin-top: var(--filmwave-header-height) !important;
+  margin-top: var(--playlist-page-top-margin, var(--filmwave-header-height)) !important;
   min-height: calc(100vh - var(--filmwave-header-height)) !important;
 }
 
