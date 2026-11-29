@@ -450,38 +450,40 @@ export default function CommunityPlaylistDetailPage() {
                     {playlist?.name || "Playlist"}
                   </h1>
 
-                  <p className="playlist-detail-meta">
-                    <span className="playlist-detail-creator">
-                      {playlist?.creator.imageUrl ? (
-                        <img src={playlist.creator.imageUrl} alt="" />
-                      ) : (
-                        <span
-                          className="playlist-detail-creator-placeholder"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <span>{playlist?.creator.name}</span>
-                    </span>
-                    <span className="playlist-detail-dot">·</span>
-                    <span>{formatSongCount(songs.length)}</span>
-                    {categories.length > 0 && (
-                      <>
-                        <span className="playlist-detail-dot">·</span>
-                        <span>{categories.join(" · ")}</span>
-                      </>
-                    )}
-                    {topGenres.length > 0 && (
-                      <>
-                        <span className="playlist-detail-dot">·</span>
-                        <span>{topGenres.join(" · ")}</span>
-                      </>
-                    )}
-                  </p>
+
 
                 </div>
               </section>
 
               <div className="playlist-detail-actions" />
+
+              <p className="playlist-detail-meta">
+                <span className="playlist-detail-creator">
+                  {playlist?.creator.imageUrl ? (
+                    <img src={playlist.creator.imageUrl} alt="" />
+                  ) : (
+                    <span
+                      className="playlist-detail-creator-placeholder"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span>{playlist?.creator.name}</span>
+                </span>
+                <span className="playlist-detail-dot">·</span>
+                <span>{formatSongCount(songs.length)}</span>
+                {categories.length > 0 && (
+                  <>
+                    <span className="playlist-detail-dot">·</span>
+                    <span>{categories.join(" · ")}</span>
+                  </>
+                )}
+                {topGenres.length > 0 && (
+                  <>
+                    <span className="playlist-detail-dot">·</span>
+                    <span>{topGenres.join(" · ")}</span>
+                  </>
+                )}
+              </p>
 
               <div className="playlist-detail-quick-row">
                 {QUICK_FILTERS.map((filter) => {
