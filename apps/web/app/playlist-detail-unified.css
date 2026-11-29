@@ -1199,6 +1199,10 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
   color: var(--text-primary);
   font-size: 14px;
 }
+.playlist-track-row:has(+ .playlist-track-row:is(:hover, :has(:focus-visible), :has([aria-expanded="true"]))),
+.fw-song-list:not(:has(.playlist-track-row:hover)) .playlist-track-row:has(+ .playlist-track-row.is-current) {
+  border-bottom-color: transparent;
+}
 .playlist-track-row:hover,
 .playlist-track-row:has(:focus-visible),
 .playlist-track-row:has([aria-expanded="true"]),
