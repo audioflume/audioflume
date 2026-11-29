@@ -1106,8 +1106,7 @@
 
 :where(html:not(.light):not([data-theme="light"])) body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header:not(.has-open-mobile-nav):not(:has(.filmwave-header-nav-item-playlists.is-open)) {
   --audioflume-home-header-background: transparent;
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  --filmwave-header-backdrop-filter: blur(10px);
 }
 
 body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
@@ -1213,7 +1212,7 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
   background: var(--playlist-track-interaction-bg, var(--filmwave-song-card-state-surface));
   backdrop-filter: var(--playlist-track-interaction-filter, none);
   border-radius: 0;
-  border-color: transparent;
+  border-color: var(--border-subtle) transparent;
   background-clip: border-box;
 }
 :where(html:not(.light):not([data-theme="light"])) .playlist-detail-page.is-album-cover-layout {
