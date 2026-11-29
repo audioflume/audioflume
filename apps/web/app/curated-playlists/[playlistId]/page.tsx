@@ -147,6 +147,26 @@ function buildSimilarSoundsHref(tags: SimilarSoundTag[]) {
   return `/music?${params.toString()}`;
 }
 
+function formatLastUpdated(timestamp: string) {
+  const seconds = Math.max(0, (Date.now() - Date.parse(timestamp)) / 1000);
+  if (seconds < 60) return "just now";
+  const units = [
+    ["year", 31536000],
+    ["month", 2629800],
+    ["week", 604800],
+    ["day", 86400],
+    ["hour", 3600],
+    ["minute", 60],
+  ] as const;
+  for (const [unit, duration] of units) {
+    if (seconds >= duration) {
+      const count = Math.floor(seconds / duration);
+      return `${count} ${unit}${count === 1 ? "" : "s"} ago`;
+    }
+  }
+  return "just now";
+}
+
 function formatSongCount(count: number) {
   return `${count} song${count === 1 ? "" : "s"}`;
 }
@@ -484,7 +504,7 @@ export default function CuratedPlaylistDetailPage() {
                   <div className="playlist-detail-featured-stats">
                     <span className="playlist-detail-stat-count">{formatSongCount(filteredSongs.length)}</span>
                     {playlist?.updated_at && Number.isFinite(Date.parse(playlist.updated_at)) && (
-                      <time className="playlist-detail-stat-count" dateTime={playlist.updated_at}>Last updated {new Date(playlist.updated_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</time>
+                      <time className="playlist-detail-stat-count" dateTime={playlist.updated_at}>Last updated {formatLastUpdated(playlist.updated_at)}</time>
                     )}
                   </div>
                   {topGenres.length > 0 && (
