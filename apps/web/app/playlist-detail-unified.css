@@ -336,6 +336,7 @@
 }
 
 .playlist-detail-stat-count {
+  font-size: var(--playlist-stat-count-size, inherit);
   color: var(--playlist-info-kicker-color);
 }
 
@@ -937,6 +938,7 @@
   --playlist-meta-align-self: end;
   --playlist-meta-margin: 8px 0 0;
   --playlist-meta-size: 22px;
+  --playlist-stat-count-size: 19px;
   --playlist-meta-spacing: var(--playlist-info-title-spacing);
   --playlist-meta-line: 1.15;
   --playlist-info-column: 1;
