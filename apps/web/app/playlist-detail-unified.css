@@ -949,7 +949,10 @@
   --playlist-hero-top: calc(var(--filmwave-header-height) + var(--playlist-stage-top-space));
   --playlist-hero-align-self: start;
   --playlist-hero-row: 1 / -1;
-  --playlist-interior-rows: auto auto auto auto minmax(0, 1fr);
+  --playlist-art-player-height: 118px;
+  --playlist-centered-region-height: max(0px, calc(100dvh - var(--filmwave-header-height) - var(--playlist-player-reserved-height) - 2 * var(--playlist-stage-top-space)));
+  --playlist-art-top-offset: max(0px, calc((var(--playlist-centered-region-height) - var(--playlist-art-column-width) - var(--playlist-art-player-height)) / 2));
+  --playlist-interior-rows: var(--playlist-art-top-offset) auto auto auto minmax(0, 1fr);
   --playlist-info-grid-row: 2;
   --playlist-info-align-self: start;
   --playlist-meta-align-self: end;
@@ -967,7 +970,7 @@
   --playlist-cover-row: 4;
   --playlist-heading-bottom-gap: 28px;
   --playlist-cover-offset: 0px;
-  --playlist-song-section-margin: 16px 0 0;
+  --playlist-song-section-margin: 32px 0 0;
   --playlist-actions-row: 1;
   --playlist-meta-row: 3;
   --playlist-filter-row: 4;
@@ -1112,12 +1115,23 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
 /* Playlist-only artwork player and track table. */
 @media (width > 1100px) {
   .playlist-detail-page.is-album-cover-layout .playlist-detail-hero {
-    height: max(0px, calc(100dvh - var(--filmwave-header-height) - var(--playlist-player-reserved-height) - 2 * var(--playlist-stage-top-space)));
+    height: var(--playlist-centered-region-height);
     justify-content: center;
   }
   .playlist-detail-page.is-album-cover-layout .playlist-detail-cover,
   .playlist-detail-page.is-album-cover-layout .playlist-art-player {
     flex-shrink: 0;
+  }
+  .playlist-detail-page.is-album-cover-layout .playlist-art-player {
+    box-sizing: border-box;
+    height: var(--playlist-art-player-height);
+    grid-template-rows: 40px 2px 18px;
+  }
+  .playlist-detail-page.is-album-cover-layout .playlist-art-progress {
+    margin: 0;
+  }
+  .playlist-detail-page.is-album-cover-layout .playlist-detail-actions {
+    align-self: end;
   }
 }
 .playlist-detail-page.is-album-cover-layout .playlist-detail-heading {
