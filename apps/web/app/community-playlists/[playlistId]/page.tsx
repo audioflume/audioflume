@@ -2,6 +2,7 @@
 
 import { MusicListShell } from "@filmwave/shared";
 import Footer from "@/components/Footer";
+import PlaylistContributingArtists from "@/components/PlaylistContributingArtists";
 import SkeletonSongList from "@/components/SkeletonSongCard";
 import SongCard from "@/components/SongCard";
 import PauseIcon from "@/components/icons/PauseIcon";
@@ -542,6 +543,7 @@ export default function CommunityPlaylistDetailPage() {
             </div>
           </div>
         )}
+        {!loading && !error && playlist && <PlaylistContributingArtists songs={songs} />}
       </div>
 
       {!loading && (
