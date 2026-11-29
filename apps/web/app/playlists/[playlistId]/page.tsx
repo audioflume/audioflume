@@ -91,12 +91,12 @@ function PlaylistDetailSkeleton() {
               <div className="playlist-detail-skeleton-meta-line skeleton-block" />
               <div className="playlist-detail-skeleton-meta-line short skeleton-block" />
             </div>
-            <div className="playlist-detail-actions">
-              <div className="playlist-detail-skeleton-button skeleton-block" />
-              <div className="playlist-detail-skeleton-button secondary skeleton-block" />
-            </div>
           </div>
         </section>
+        <div className="playlist-detail-actions">
+          <div className="playlist-detail-skeleton-button skeleton-block" />
+          <div className="playlist-detail-skeleton-button secondary skeleton-block" />
+        </div>
         <section className="playlist-detail-section">
           <SkeletonSongList />
         </section>
@@ -558,19 +558,19 @@ export default function PlaylistDetailPage() {
                       )}
                     </p>
 
-                    <div className="playlist-detail-actions">
-                      <button
-                        type="button"
-                        onClick={sharePlaylist}
-                        className={artistDrawerStyles.roundAction}
-                        aria-label={`Share ${playlist.name}`}
-                      >
-                        <ShareGlyph />
-                      </button>
-                    </div>
-
                   </div>
                 </section>
+
+                <div className="playlist-detail-actions">
+                  <button
+                    type="button"
+                    onClick={sharePlaylist}
+                    className={artistDrawerStyles.roundAction}
+                    aria-label={`Share ${playlist.name}`}
+                  >
+                    <ShareGlyph />
+                  </button>
+                </div>
 
                 <div className="playlist-detail-quick-row">
                   {QUICK_FILTERS.map((filter) => {
