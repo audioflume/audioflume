@@ -788,9 +788,9 @@
 
 .playlist-detail-footer-shell {
   width: calc(
-    100% - var(--filmwave-editorial-inset) - var(--filmwave-editorial-inset)
+    100% - var(--playlist-content-inset, var(--filmwave-editorial-inset)) - var(--playlist-content-inset, var(--filmwave-editorial-inset))
   );
-  max-width: var(--filmwave-editorial-max-width);
+  max-width: var(--playlist-content-max, var(--filmwave-editorial-max-width));
   margin: 0 auto;
   padding-top: 0;
 }
