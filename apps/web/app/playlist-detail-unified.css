@@ -936,7 +936,7 @@
   --playlist-content-inset: var(--filmwave-page-gutter);
   --playlist-content-max: 1680px;
   --playlist-interior-display: grid;
-  --playlist-art-column-width: clamp(240px, 27vw, 400px);
+  --playlist-art-column-width: clamp(280px, 32vw, 480px);
   --playlist-interior-columns: minmax(0, var(--playlist-art-column-width)) minmax(0, 1fr);
   --playlist-interior-gap: clamp(32px, 5vw, 88px);
   --playlist-hero-columns: minmax(0, 1fr);
