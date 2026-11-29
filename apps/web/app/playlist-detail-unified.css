@@ -499,12 +499,6 @@
   padding: var(--playlist-song-padding, var(--filmwave-page-gutter));
 }
 
-.is-album-cover-layout .filmwave-song-info > .filmwave-song-title,
-.is-album-cover-layout .filmwave-song-info > .filmwave-song-artist {
-  flex: 1 1 0;
-  min-width: 0;
-}
-
 .playlist-detail-section .fw-song-list {
   margin-top: 0;
   margin-bottom: 0;
@@ -1001,12 +995,6 @@
   --playlist-filter-inline-padding: 0px;
   --playlist-song-padding: 0px;
   --playlist-track-cover-size: 38px;
-  --playlist-track-info-max: 380px;
-  --playlist-track-info-flex: 0 1 clamp(210px, 30cqw, 360px);
-  --playlist-track-info-direction: row;
-  --playlist-track-info-align: center;
-  --playlist-track-info-gap: 16px;
-  --playlist-track-artist-margin: 0px;
   --playlist-track-min-height: 76px;
   --playlist-track-wave-height: 14px;
   --playlist-track-divider: 1.25px solid var(--border-subtle);
