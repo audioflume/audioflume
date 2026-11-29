@@ -943,7 +943,7 @@
   --playlist-info-height: 0px;
   --playlist-info-padding: 0px;
   --playlist-info-blur: none;
-  --playlist-info-title-size: clamp(26px, 2vw, 45px);
+  --playlist-info-title-size: 32px;
   --playlist-info-title-line: 1.05;
   --playlist-info-title-spacing: -.045em;
   --playlist-info-kicker-size: var(--playlist-info-title-size);
