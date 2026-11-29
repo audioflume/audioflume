@@ -927,7 +927,8 @@
 /* Album-cover layout, opt-in for website playlist interiors only. */
 .playlist-detail-page.is-album-cover-layout {
   --playlist-stage-surface: var(--bg-primary);
-  --playlist-stage-padding: clamp(24px, 3vw, 48px) 0;
+  --playlist-stage-top-space: clamp(24px, 3vw, 48px);
+  --playlist-stage-padding: var(--playlist-stage-top-space) 0;
   --playlist-backdrop-content: none;
   --playlist-content-inset: var(--filmwave-page-gutter);
   --playlist-content-max: 1680px;
@@ -1028,6 +1029,7 @@
 
 @media (max-width: 1100px) {
   .playlist-detail-page.is-album-cover-layout {
+    --playlist-stage-top-space: clamp(48px, 6vw, 72px);
     --playlist-interior-columns: minmax(0, 1fr) auto;
     --playlist-interior-gap: clamp(12px, 2vw, 24px);
     --playlist-interior-rows: auto auto auto auto;
@@ -1035,11 +1037,11 @@
     --playlist-info-column: 1;
     --playlist-info-align-self: start;
     --playlist-meta-align-self: start;
-    --playlist-meta-margin: 14px 0 0;
+    --playlist-meta-margin: 28px 0 0;
     --playlist-meta-column: 1 / -1;
     --playlist-cover-display: none;
     --playlist-cover-offset: 0px;
-    --playlist-song-section-margin: calc(24px + var(--playlist-heading-bottom-gap)) 0 0;
+    --playlist-song-section-margin: calc(36px + var(--playlist-heading-bottom-gap)) 0 0;
     --playlist-actions-row: 1;
     --playlist-meta-row: 2;
     --playlist-filter-row: 3;
@@ -1048,14 +1050,15 @@
     --playlist-actions-margin: 0px;
     --playlist-list-column: 1 / -1;
     --playlist-meta-pill-inset: 0px;
-    --playlist-similar-padding: 48px var(--filmwave-page-gutter) 0;
+    --playlist-contributing-artists-gap: 72px;
+    --playlist-similar-padding: 72px var(--filmwave-page-gutter) 0;
   }
 }
 
 /* Dark playlist interiors: reuse the cover backdrop behind the header. */
 :where(html:not(.light):not([data-theme="light"])) .playlist-detail-page.is-album-cover-layout {
   --playlist-page-top-margin: 0px;
-  --playlist-stage-padding: calc(var(--filmwave-header-height) + clamp(24px, 3vw, 48px)) 0 clamp(24px, 3vw, 48px);
+  --playlist-stage-padding: calc(var(--filmwave-header-height) + var(--playlist-stage-top-space)) 0 clamp(24px, 3vw, 48px);
   --playlist-backdrop-content: "";
   --playlist-backdrop-top: 0px;
   --playlist-backdrop-height: calc(var(--playlist-backdrop-measured-height, calc(var(--filmwave-header-height) + 480px)) + 200px);
