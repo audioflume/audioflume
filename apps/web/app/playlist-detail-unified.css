@@ -356,14 +356,14 @@
 }
 
 :where(html.light, html[data-theme="light"]) .playlist-detail-actions > button {
-  border-color: var(--filmwave-white);
+  border-color: var(--playlist-action-border, var(--filmwave-white));
   background: var(--filmwave-white);
   color: var(--filmwave-black);
 }
 
 :where(html.light, html[data-theme="light"]) .playlist-detail-actions > button:hover,
 :where(html.light, html[data-theme="light"]) .playlist-detail-actions > button:focus-visible {
-  border-color: #f2f2f2;
+  border-color: var(--playlist-action-border, #f2f2f2);
   background: #f2f2f2;
   color: var(--filmwave-black);
 }
@@ -371,7 +371,7 @@
 :where(:root:not(.light):not([data-theme="light"]))
   .playlist-detail-actions
   > button {
-  border-color: var(--filmwave-white);
+  border-color: var(--playlist-action-border, var(--filmwave-white));
   background: var(--filmwave-white);
   color: var(--filmwave-black);
 }
@@ -382,7 +382,7 @@
 :where(:root:not(.light):not([data-theme="light"]))
   .playlist-detail-actions
   > button:focus-visible {
-  border-color: var(--filmwave-white);
+  border-color: var(--playlist-action-border, var(--filmwave-white));
   background: var(--filmwave-white);
   color: var(--filmwave-black);
 }
@@ -586,14 +586,15 @@
 }
 
 .playlist-detail-more-button {
+  box-sizing: border-box;
   display: inline-flex;
-  width: 28px;
-  min-width: 28px;
+  width: var(--playlist-more-width, 28px);
+  min-width: var(--playlist-more-width, 28px);
   height: 42px;
   align-items: center;
   justify-content: center;
-  border: 0;
-  border-radius: 0;
+  border: var(--playlist-more-border, 0);
+  border-radius: var(--playlist-more-radius, 0);
   background: transparent;
   padding: 0;
   color: var(--playlist-info-text, var(--filmwave-white));
@@ -934,7 +935,11 @@
   --playlist-info-actions-margin: 16px;
   --playlist-list-column: 2;
   --playlist-list-margin: 0px;
-  --playlist-filter-padding: 0 0 8px;
+  --playlist-filter-padding: 0 0 24px;
+  --playlist-action-border: var(--playlist-info-border);
+  --playlist-more-width: 42px;
+  --playlist-more-border: 1.25px solid var(--playlist-info-border);
+  --playlist-more-radius: 999px;
   --playlist-filter-inline-padding: 0px;
   --playlist-song-padding: 0px;
   --playlist-similar-width: 100%;
@@ -972,7 +977,7 @@
     --playlist-actions-margin: 24px;
     --playlist-actions-bottom: 0px;
     --playlist-list-column: 1;
-    --playlist-hero-gap: 20px;
+    --playlist-hero-gap: 36px;
     --playlist-list-margin: 24px 0 0;
     --playlist-similar-padding: 48px var(--filmwave-page-gutter) 0;
   }
