@@ -936,7 +936,7 @@
   --playlist-content-inset: clamp(32px, 7vw, 118px);
   --playlist-content-max: 1680px;
   --playlist-interior-display: grid;
-  --playlist-player-reserved-height: var(--filmwave-sidebar-bottom-offset, 0px);
+  --playlist-player-reserved-height: var(--filmwave-player-height, 72px);
   --playlist-art-column-width: min(clamp(280px, 33vw, 480px), max(160px, calc(100dvh - var(--filmwave-header-height) - clamp(56px, 5vw, 84px) - var(--playlist-player-reserved-height) - 150px)));
   --playlist-interior-columns: minmax(0, var(--playlist-art-column-width)) minmax(0, 1fr);
   --playlist-interior-gap: clamp(32px, 8.7vw, 148px);
