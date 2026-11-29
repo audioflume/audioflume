@@ -221,6 +221,7 @@
 .playlist-detail-hero > .min-w-0 {
   grid-row: var(--playlist-info-grid-row, auto);
   grid-column: var(--playlist-info-column, auto);
+  align-self: var(--playlist-info-align-self, auto);
   --text-primary: var(--playlist-info-text, var(--filmwave-white));
   --text-secondary: var(--playlist-info-muted, rgba(255, 255, 255, 0.75));
   --text-muted: var(--playlist-info-muted, rgba(255, 255, 255, 0.68));
@@ -311,13 +312,14 @@
   order: var(--playlist-info-meta-order, 0);
   grid-column: var(--playlist-list-column, auto);
   grid-row: var(--playlist-meta-row, auto);
+  align-self: var(--playlist-meta-align-self, auto);
   padding-left: var(--playlist-meta-inset, 0px);
   color: var(--playlist-meta-color, var(--text-muted));
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  margin: 14px 0 0;
+  margin: var(--playlist-meta-margin, 14px 0 0);
 }
 
 .playlist-detail-dot {
@@ -875,7 +877,7 @@
 /* Album-cover layout, opt-in for website playlist interiors only. */
 .playlist-detail-page.is-album-cover-layout {
   --playlist-stage-surface: var(--bg-primary);
-  --playlist-stage-padding: clamp(48px, 6vw, 96px) 0;
+  --playlist-stage-padding: clamp(24px, 3vw, 48px) 0;
   --playlist-backdrop-content: none;
   --playlist-content-inset: var(--filmwave-page-gutter);
   --playlist-content-max: 1680px;
@@ -888,7 +890,10 @@
   --playlist-hero-display: contents;
   --playlist-hero-row: auto;
   --playlist-interior-rows: auto auto auto auto;
-  --playlist-info-grid-row: 1 / span 3;
+  --playlist-info-grid-row: 1 / span 2;
+  --playlist-info-align-self: end;
+  --playlist-meta-align-self: end;
+  --playlist-meta-margin: 0px;
   --playlist-info-column: 1;
   --playlist-cover-column: 1;
   --playlist-cover-row: 4;
@@ -902,7 +907,7 @@
   --playlist-actions-column: 2;
   --playlist-actions-justify: flex-end;
   --playlist-actions-margin: 0px;
-  --playlist-actions-bottom: 20px;
+  --playlist-actions-bottom: 0px;
   --playlist-hero-gap: 24px;
   --playlist-info-text: var(--text-primary);
   --playlist-info-muted: var(--text-secondary);
@@ -929,7 +934,7 @@
   --playlist-info-actions-margin: 16px;
   --playlist-list-column: 2;
   --playlist-list-margin: 0px;
-  --playlist-filter-padding: 0 0 20px;
+  --playlist-filter-padding: 0 0 8px;
   --playlist-filter-inline-padding: 0px;
   --playlist-song-padding: 0px;
   --playlist-similar-width: 100%;
@@ -952,6 +957,9 @@
     --playlist-hero-row: auto;
     --playlist-interior-rows: none;
     --playlist-info-grid-row: 1;
+    --playlist-info-align-self: auto;
+    --playlist-meta-align-self: auto;
+    --playlist-meta-margin: 14px 0 0;
     --playlist-info-column: auto;
     --playlist-cover-column: auto;
     --playlist-cover-row: auto;
