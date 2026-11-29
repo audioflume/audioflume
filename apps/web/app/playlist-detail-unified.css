@@ -947,6 +947,7 @@
   --playlist-track-cover-size: 50px;
   --playlist-track-min-height: 74px;
   --playlist-track-divider: 1.25px solid var(--border-subtle);
+  --playlist-track-list-gap: 0px;
   --playlist-narrow-list-margin: 0px;
   --playlist-narrow-list-padding: 0px;
   --playlist-similar-width: 100%;
