@@ -1194,8 +1194,9 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
   min-height: 50px;
   box-sizing: border-box;
   margin-inline: -10px;
-  padding-inline: 10px;
-  border-bottom: 1px solid var(--border-subtle);
+  padding-inline: 9px;
+  border: 1px solid transparent;
+  border-bottom-color: var(--border-subtle);
   color: var(--text-primary);
   font-size: 14px;
 }
@@ -1210,8 +1211,8 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
   background: var(--playlist-track-interaction-bg, var(--bg-hover));
   backdrop-filter: var(--playlist-track-interaction-filter, none);
   border-radius: 8px;
-  border-bottom-color: transparent;
-  box-shadow: inset 0 0 0 1px var(--border-subtle);
+  border-color: var(--border-subtle);
+  background-clip: padding-box;
 }
 :where(html:not(.light):not([data-theme="light"])) .playlist-detail-page.is-album-cover-layout {
   --playlist-track-interaction-bg: color-mix(in srgb, var(--filmwave-song-card-state-surface, var(--bg-hover)) 35%, transparent);
