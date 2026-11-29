@@ -468,7 +468,7 @@ export default function PlaylistDetailPage() {
 
   return (
     <>
-      <main className="playlist-detail-page">
+      <main className="playlist-detail-page is-album-cover-layout">
         <div className="playlist-detail-shell">
           <div className="playlist-detail-search-sticky">
             <div
