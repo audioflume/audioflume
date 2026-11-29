@@ -53,8 +53,8 @@ export function SongCardShell({
 }: SongCardShellProps) {
   const rootClassName = `filmwave-song-card${expandedContent ? " has-expanded-content" : ""}${className ? ` ${className}` : ""}`;
   const baseStyle = {
-    "--filmwave-song-card-cover-size": "62px",
-    "--filmwave-song-card-min-height": "86px",
+    "--filmwave-song-card-cover-size": "var(--playlist-track-cover-size, 62px)",
+    "--filmwave-song-card-min-height": "var(--playlist-track-min-height, 86px)",
     ...(showDivider ? {} : { borderBottom: 0 }),
   } as CSSProperties;
   const expandedStyle: CSSProperties | undefined = expandedContent
@@ -62,7 +62,7 @@ export function SongCardShell({
         ...baseStyle,
         borderTop: 0,
         borderRight: 0,
-        borderBottom: 0,
+        borderBottom: showDivider ? "var(--playlist-track-divider, 0)" : 0,
         borderLeft: 0,
         background: "var(--filmwave-song-card-hover-bg)",
         paddingBottom: "calc(var(--filmwave-song-card-padding-y) - 4px)",
