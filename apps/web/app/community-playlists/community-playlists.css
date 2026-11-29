@@ -28,7 +28,10 @@ body:has(.community-playlists-page-root) {
 }
 
 .community-page-pill-browser {
-  margin-top: 24px;
+  box-sizing: border-box;
+  min-height: calc(var(--audioflume-catalogue-intro-height) - 75px);
+  justify-content: center;
+  margin-top: 0;
 }
 
 .community-page-pill-browser .discover-category-description {
@@ -538,6 +541,8 @@ body:has(.community-playlists-page-root) {
 }
 
 .community-page-skeleton {
+  display: grid;
+  grid-template-rows: auto auto auto;
   padding-top: 0;
 }
 
@@ -614,7 +619,7 @@ body:has(.community-playlists-page-root) {
 
 .community-skeleton-grid-wrap {
   width: 100%;
-  margin: 75px 0 0;
+  margin: max(0px, calc(var(--audioflume-catalogue-intro-height) - 64px - 64px - 62px - 32px)) 0 0;
 }
 
 .community-page-playlist-grid,
