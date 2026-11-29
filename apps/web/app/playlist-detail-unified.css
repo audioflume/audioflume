@@ -397,23 +397,23 @@
 
 :where(html.light, html[data-theme="light"]) .playlist-detail-actions > button {
   border-color: var(--playlist-action-border, var(--filmwave-white));
-  background: var(--filmwave-white);
-  color: var(--filmwave-black);
+  background: var(--playlist-action-bg, var(--filmwave-white));
+  color: var(--playlist-action-color, var(--filmwave-black));
 }
 
 :where(html.light, html[data-theme="light"]) .playlist-detail-actions > button:hover,
 :where(html.light, html[data-theme="light"]) .playlist-detail-actions > button:focus-visible {
-  border-color: var(--playlist-action-border, #f2f2f2);
-  background: #f2f2f2;
-  color: var(--filmwave-black);
+  border-color: var(--playlist-action-hover-border, var(--playlist-action-border, #f2f2f2));
+  background: var(--playlist-action-hover-bg, #f2f2f2);
+  color: var(--playlist-action-color, var(--filmwave-black));
 }
 
 :where(:root:not(.light):not([data-theme="light"]))
   .playlist-detail-actions
   > button {
   border-color: var(--playlist-action-border, var(--filmwave-white));
-  background: var(--filmwave-white);
-  color: var(--filmwave-black);
+  background: var(--playlist-action-bg, var(--filmwave-white));
+  color: var(--playlist-action-color, var(--filmwave-black));
 }
 
 :where(:root:not(.light):not([data-theme="light"]))
@@ -422,9 +422,9 @@
 :where(:root:not(.light):not([data-theme="light"]))
   .playlist-detail-actions
   > button:focus-visible {
-  border-color: var(--playlist-action-border, var(--filmwave-white));
-  background: var(--filmwave-white);
-  color: var(--filmwave-black);
+  border-color: var(--playlist-action-hover-border, var(--playlist-action-border, var(--filmwave-white)));
+  background: var(--playlist-action-hover-bg, var(--filmwave-white));
+  color: var(--playlist-action-color, var(--filmwave-black));
 }
 
 .playlist-detail-hero-secondary-actions {
@@ -653,18 +653,19 @@
   justify-content: center;
   border: var(--playlist-more-border, 0);
   border-radius: var(--playlist-more-radius, 0);
-  background: transparent;
+  background: var(--playlist-action-bg, transparent);
   padding: 0;
-  color: var(--playlist-info-text, var(--filmwave-white));
+  color: var(--playlist-action-color, var(--playlist-info-text, var(--filmwave-white)));
   cursor: pointer;
-  transition: opacity 150ms ease, background 150ms ease;
+  transition: border-color 150ms ease, background-color 150ms ease, opacity 150ms ease;
 }
 
 .playlist-detail-more-button:hover,
 .playlist-detail-more-button:focus-visible,
 .playlist-detail-more-button.is-active {
+  border-color: var(--playlist-action-hover-border, currentColor);
   background: var(--playlist-more-hover-bg, transparent);
-  color: var(--playlist-info-text, var(--filmwave-white));
+  color: var(--playlist-action-color, var(--playlist-info-text, var(--filmwave-white)));
   opacity: var(--playlist-more-hover-opacity, 0.62);
   outline: none;
 }
@@ -999,11 +1000,15 @@
   --playlist-list-column: 2;
   --playlist-list-margin: 0px;
   --playlist-filter-padding: 0 0 8px;
-  --playlist-action-border: var(--playlist-info-border);
+  --playlist-action-border: var(--border);
+  --playlist-action-bg: var(--bg-primary);
+  --playlist-action-color: var(--text-primary);
+  --playlist-action-hover-border: var(--text-muted);
+  --playlist-action-hover-bg: var(--bg-hover);
   --playlist-more-width: 42px;
   --playlist-more-border: 1.25px solid var(--playlist-info-border);
   --playlist-more-radius: 999px;
-  --playlist-more-hover-bg: light-dark(#f2f2f2, var(--filmwave-white));
+  --playlist-more-hover-bg: var(--playlist-action-hover-bg);
   --playlist-more-hover-opacity: 1;
   --playlist-filter-inline-padding: 0px;
   --playlist-song-padding: 0px;
