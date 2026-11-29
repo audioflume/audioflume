@@ -555,7 +555,9 @@ export default function Header() {
           transition:
             background-color 180ms ease,
             border-color 180ms ease,
-            color 180ms ease !important;
+            color 180ms ease,
+            -webkit-backdrop-filter 180ms ease,
+            backdrop-filter 180ms ease !important;
         }
 
         .filmwave-web-header .filmwave-header-inner {
