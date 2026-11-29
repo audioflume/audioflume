@@ -12,9 +12,12 @@ import type { Song } from "@/lib/types";
 
 export function PlaylistArtworkCaption({ songs }: { songs: Song[] }) {
   const { currentSong } = usePlayer();
-  const song = songs.find(item => item.id === currentSong?.id) ?? songs[0];
+  const song = songs.find(item => item.id === currentSong?.id);
   if (!song) return null;
-  return <div className="playlist-detail-art-caption"><strong>{song.title}</strong><span>{song.artist}</span></div>;
+  return <>
+    {song.coverArt && <div className="playlist-detail-song-art" style={{ backgroundImage: `url(${JSON.stringify(song.coverArt)})` }} aria-hidden="true" />}
+    <div className="playlist-detail-art-caption"><strong>{song.title}</strong><span>{song.artist}</span></div>
+  </>;
 }
 
 export default function PlaylistArtworkPlayer({ songs }: { songs: Song[] }) {

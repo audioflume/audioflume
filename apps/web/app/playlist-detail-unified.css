@@ -930,14 +930,14 @@
 /* Album-cover layout, opt-in for website playlist interiors only. */
 .playlist-detail-page.is-album-cover-layout {
   --playlist-stage-surface: var(--bg-primary);
-  --playlist-stage-top-space: clamp(56px, 5vw, 84px);
+  --playlist-stage-top-space: clamp(12px, 1.5vw, 24px);
   --playlist-stage-padding: var(--playlist-stage-top-space) 0;
   --playlist-backdrop-content: none;
   --playlist-content-inset: clamp(32px, 7vw, 118px);
   --playlist-content-max: 1680px;
   --playlist-interior-display: grid;
   --playlist-player-reserved-height: 72px;
-  --playlist-art-column-width: min(clamp(280px, 33vw, 480px), max(160px, calc(100dvh - var(--playlist-hero-top) - var(--playlist-player-reserved-height) - 150px)));
+  --playlist-art-column-width: min(clamp(280px, 33vw, 480px), max(160px, calc(100dvh - var(--filmwave-header-height) - clamp(56px, 5vw, 84px) - var(--playlist-player-reserved-height) - 150px)));
   --playlist-interior-columns: minmax(0, var(--playlist-art-column-width)) minmax(0, 1fr);
   --playlist-interior-gap: clamp(32px, 8.7vw, 148px);
   --playlist-hero-columns: minmax(0, 1fr);
@@ -1041,7 +1041,7 @@
 
 @media (max-width: 1100px) {
   .playlist-detail-page.is-album-cover-layout {
-    --playlist-stage-top-space: clamp(48px, 6vw, 72px);
+    --playlist-stage-top-space: clamp(12px, 2vw, 24px);
     --playlist-hero-display: block;
     --playlist-hero-position: relative;
     --playlist-hero-top: auto;
@@ -1129,6 +1129,13 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
   color: var(--playlist-info-kicker-color);
   font-size: 12px;
 }
+.playlist-detail-song-art {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  pointer-events: none;
+}
 .playlist-detail-art-caption {
   position: absolute;
   bottom: 0;
@@ -1157,7 +1164,7 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
 .playlist-track-row {
   position: relative;
   display: grid;
-  grid-template-columns: 30px minmax(0, 1fr) minmax(0, 1fr) auto 42px 24px;
+  grid-template-columns: 30px repeat(3, minmax(0, 1fr)) auto 36px 24px;
   gap: clamp(8px, 1.5vw, 28px);
   align-items: center;
   min-height: 50px;
@@ -1180,22 +1187,21 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
 .playlist-track-row .playlist-track-name, .playlist-track-row .playlist-track-artist { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .playlist-track-row .playlist-track-artist, .playlist-track-row .playlist-track-license { color: var(--text-secondary); }
 .playlist-track-license { display: flex; align-items: center; gap: 6px; }
-.playlist-track-duration { text-align: right; }
+.playlist-track-duration { text-align: right; font-size: 11.5px; }
 .playlist-track-play { display: grid; place-items: center; min-height: 32px; }
-.playlist-track-extras { position: absolute; top: 50%; right: 146px; transform: translateY(-50%); display: flex; align-items: center; gap: 4px; background: var(--bg-primary); border-radius: 4px; z-index: 2; }
-.playlist-track-row:not(:hover):not(:focus-within) .playlist-track-extras { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-.playlist-track-row:focus-within .playlist-track-extras, .playlist-track-row:hover .playlist-track-extras { width: auto; height: auto; }
+.playlist-track-extras { display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; }
 @media (max-width: 1100px) {
   .playlist-detail-page.is-album-cover-layout .playlist-detail-heading { grid-column: 1; grid-row: 1; }
   .playlist-detail-page.is-album-cover-layout .playlist-detail-hero { grid-column: 1 / -1; max-width: min(480px, max(160px, calc(100dvh - var(--filmwave-header-height) - var(--playlist-player-reserved-height) - 150px))); width: 100%; justify-self: center; }
 }
 @media (max-width: 560px) {
-  .playlist-track-row { grid-template-columns: 30px minmax(0, 1fr) auto 32px 20px; gap: 8px; font-size: 12px; }
+  .playlist-track-row { grid-template-columns: 30px minmax(0, 1fr) auto auto 32px 20px; gap: 4px; font-size: 12px; }
   .playlist-track-row .playlist-track-artist { grid-column: 2; grid-row: 2; font-size: 11px; }
-  .playlist-track-row .playlist-track-cover, .playlist-track-row .playlist-track-license, .playlist-track-row .playlist-track-duration, .playlist-track-row .playlist-track-play { grid-row: 1 / span 2; }
+  .playlist-track-row .playlist-track-cover, .playlist-track-row .playlist-track-license, .playlist-track-row .playlist-track-extras, .playlist-track-row .playlist-track-duration, .playlist-track-row .playlist-track-play { grid-row: 1 / span 2; }
   .playlist-track-row .playlist-track-license { grid-column: 3; }
-  .playlist-track-row .playlist-track-duration { grid-column: 4; }
-  .playlist-track-row .playlist-track-play { grid-column: 5; }
+  .playlist-track-row .playlist-track-extras { grid-column: 4; }
+  .playlist-track-row .playlist-track-duration { grid-column: 5; }
+  .playlist-track-row .playlist-track-play { grid-column: 6; }
   .playlist-track-row .playlist-track-name { align-self: end; }
   .playlist-track-row .playlist-track-artist { align-self: start; }
 }
