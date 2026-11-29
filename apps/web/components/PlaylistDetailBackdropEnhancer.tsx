@@ -10,6 +10,7 @@ export default function PlaylistDetailBackdropEnhancer() {
   const [stage, setStage] = useState<HTMLElement | null>(null);
   const [coverImageUrl, setCoverImageUrl] = useState<string | null>(null);
   const [showSimilarSounds, setShowSimilarSounds] = useState(false);
+  const [exploreHref, setExploreHref] = useState<string | undefined>();
   const { averageColor, isReady } = useAverageImageColor(coverImageUrl);
   const backdropReady = Boolean(coverImageUrl && isReady);
 
@@ -40,6 +41,7 @@ export default function PlaylistDetailBackdropEnhancer() {
         setCoverImageUrl((currentUrl) =>
           currentUrl === nextCoverImageUrl ? currentUrl : nextCoverImageUrl,
         );
+        setExploreHref(nextStage?.dataset.exploreSimilarHref);
         setShowSimilarSounds(
           Boolean(nextStage?.querySelector(".playlist-detail-title")),
         );
@@ -52,7 +54,7 @@ export default function PlaylistDetailBackdropEnhancer() {
       attributes: true,
       childList: true,
       subtree: true,
-      attributeFilter: ["src", "poster"],
+      attributeFilter: ["src", "poster", "data-explore-similar-href"],
     });
 
     return () => {
@@ -86,5 +88,5 @@ export default function PlaylistDetailBackdropEnhancer() {
 
   if (!stage || !showSimilarSounds) return null;
 
-  return createPortal(<PlaylistSimilarSounds />, stage);
+  return createPortal(<PlaylistSimilarSounds exploreHref={exploreHref} />, stage);
 }
