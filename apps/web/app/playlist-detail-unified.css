@@ -1117,7 +1117,7 @@
 }
 
 :where(html:not(.light):not([data-theme="light"])) .playlist-detail-page.is-album-cover-layout .playlist-detail-stage::before {
-  --playlist-backdrop-height: calc(var(--playlist-backdrop-measured-height, calc(var(--filmwave-header-height) + 480px)) + 200px);
+  --playlist-backdrop-height: 100svh;
   max-height: 100%;
 }
 
