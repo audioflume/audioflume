@@ -948,11 +948,11 @@
   --playlist-hero-top: calc(var(--filmwave-header-height) + var(--playlist-stage-top-space));
   --playlist-hero-align-self: start;
   --playlist-hero-row: 1 / -1;
-  --playlist-interior-rows: max-content max-content max-content minmax(max-content, 1fr);
+  --playlist-interior-rows: calc(var(--playlist-info-title-size) * var(--playlist-info-title-line)) calc(var(--playlist-info-kicker-size) * var(--playlist-info-kicker-line)) max-content minmax(max-content, 1fr);
   --playlist-info-grid-row: 1 / span 2;
   --playlist-info-align-self: start;
   --playlist-meta-align-self: end;
-  --playlist-meta-margin: 8px 0 0;
+  --playlist-meta-margin: 0;
   --playlist-meta-size: 22px;
   --playlist-genre-height: 28px;
   --playlist-genre-border: 1.25px solid var(--filmwave-border-color);
@@ -1035,6 +1035,16 @@
   --playlist-similar-card-gap: clamp(20px, 2.25vw, 36px);
   --playlist-similar-card-width: clamp(120px, 11vw, 185px);
   --playlist-similar-card-min: 120px;
+}
+
+@media (width > 1100px) {
+  .playlist-detail-page.is-album-cover-layout .playlist-detail-featured-stats::before {
+    content: "\\00a0";
+    width: 0;
+    margin-right: -12px;
+    font-size: var(--playlist-info-kicker-size);
+    line-height: var(--playlist-info-kicker-line);
+  }
 }
 
 @media (max-width: 1100px) {
