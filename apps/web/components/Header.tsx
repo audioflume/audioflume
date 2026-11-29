@@ -160,7 +160,7 @@ export default function Header() {
     mobileNavOpen ? "has-open-mobile-nav" : "",
     homeChromeRoute && scrolledPastThreshold ? "is-home-scrolled" : "",
     hideBorderOnScroll && scrolledPastThreshold ? "is-page-scrolled" : "",
-    useScrolledBackdrop && scrolledPastThreshold && !mobileNavOpen && !mobileAccountOpen && !menuOpen ? "has-scrolled-backdrop" : "",
+    useScrolledBackdrop && scrolledPastThreshold && (!mobileNavOpen || mobileAccountOpen) ? "has-scrolled-backdrop" : "",
   ]
     .filter(Boolean)
     .join(" ");
