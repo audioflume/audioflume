@@ -1091,7 +1091,6 @@
   --playlist-stage-padding: calc(var(--filmwave-header-height) + var(--playlist-stage-top-space)) 0 clamp(24px, 3vw, 48px);
   --playlist-backdrop-content: "";
   --playlist-backdrop-top: 0px;
-  --playlist-backdrop-height: calc(var(--playlist-backdrop-measured-height, calc(var(--filmwave-header-height) + 480px)) + 200px);
   --playlist-backdrop-filter: saturate(0.65);
   --playlist-backdrop-opacity: 0.17;
   --playlist-backdrop-mask: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.94) 15%, rgba(0, 0, 0, 0.65) 40%, rgba(0, 0, 0, 0.25) 70%, rgba(0, 0, 0, 0.06) 90%, transparent 100%);
@@ -1104,9 +1103,15 @@
   --playlist-genre-filter: none;
 }
 
+:where(html:not(.light):not([data-theme="light"])) .playlist-detail-page.is-album-cover-layout .playlist-detail-stage::before {
+  --playlist-backdrop-height: calc(var(--playlist-backdrop-measured-height, calc(var(--filmwave-header-height) + 480px)) + 200px);
+  max-height: max(0px, calc(100% - var(--playlist-backdrop-effective-offset, 0px)));
+}
+
 @media (prefers-reduced-motion: no-preference) {
   :where(html:not(.light):not([data-theme="light"])) .playlist-detail-page.is-album-cover-layout .playlist-detail-stage::before {
-    transform: translateY(var(--playlist-backdrop-parallax-offset, 0px));
+    --playlist-backdrop-effective-offset: var(--playlist-backdrop-parallax-offset, 0px);
+    transform: translateY(var(--playlist-backdrop-effective-offset));
   }
 }
 
