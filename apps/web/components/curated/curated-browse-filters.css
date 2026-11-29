@@ -38,7 +38,7 @@
   cursor: pointer;
   border: 1.25px solid transparent;
   border-radius: 999px;
-  background: var(--filmwave-neutral-surface);
+  background: var(--curated-category-pill-background, var(--filmwave-neutral-surface));
   color: rgba(255, 255, 255, 0.82);
   font-family: var(--font-aktiv-grotesk), sans-serif;
   font-size: 12px;
