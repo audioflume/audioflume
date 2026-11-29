@@ -335,13 +335,14 @@
   flex-direction: row;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: var(--playlist-stat-gap, 12px);
   color: var(--text-primary);
 }
 
 .playlist-detail-stat-count {
   font-size: var(--playlist-stat-count-size, inherit);
-  color: var(--playlist-info-kicker-color);
+  color: var(--playlist-stat-color, var(--playlist-info-kicker-color));
+  font-weight: var(--playlist-stat-weight, inherit);
 }
 
 .playlist-detail-genre-pills {
@@ -960,6 +961,9 @@
   --playlist-genre-padding: 0;
   --playlist-genre-line: 1;
   --playlist-stat-count-size: 12px;
+  --playlist-stat-gap: calc(8px + var(--playlist-meta-pill-inset, 16px));
+  --playlist-stat-color: var(--playlist-genre-color, light-dark(var(--text-secondary), rgba(255, 255, 255, 0.55)));
+  --playlist-stat-weight: var(--playlist-genre-weight, 400);
   --playlist-meta-spacing: var(--playlist-info-title-spacing);
   --playlist-meta-line: 1.15;
   --playlist-info-column: 2;
