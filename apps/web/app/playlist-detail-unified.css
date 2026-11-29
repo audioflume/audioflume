@@ -1004,8 +1004,9 @@
   --playlist-more-radius: 999px;
   --playlist-filter-inline-padding: 0px;
   --playlist-song-padding: 0px;
-  --playlist-track-cover-size: 42px;
-  --playlist-track-min-height: 66px;
+  --playlist-track-cover-size: 38px;
+  --playlist-track-min-height: 62px;
+  --playlist-track-wave-height: 18px;
   --playlist-track-divider: 1.25px solid var(--border-subtle);
   --playlist-track-list-gap: 0px;
   --playlist-narrow-list-margin: 0px;
