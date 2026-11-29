@@ -952,7 +952,7 @@
   --playlist-similar-title-size: clamp(21px, 1.6vw, 36px);
   --playlist-similar-title-weight: 400;
   --playlist-similar-title-spacing: var(--playlist-info-title-spacing);
-  --playlist-similar-card-gap: clamp(16px, 1.75vw, 28px);
+  --playlist-similar-card-gap: clamp(20px, 2.25vw, 36px);
   --playlist-similar-card-width: clamp(120px, 11vw, 185px);
   --playlist-similar-card-min: 120px;
 }
