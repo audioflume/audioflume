@@ -513,7 +513,6 @@ export default function CuratedPlaylistDetailPage() {
 
                 <div className="playlist-detail-meta">
                   <div className="playlist-detail-featured-stats">
-                    {playlist?.playlist_group && <span>{playlist.playlist_group}</span>}
                     <span className="playlist-detail-stat-count">{formatSongCount(filteredSongs.length)}</span>
                   </div>
                   {topGenres.length > 0 && (
