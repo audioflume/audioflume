@@ -372,7 +372,7 @@ export default function ReferenceSearchModal({
             }}
           >
             <label className={styles.field}>
-              <WaveformIcon size={20} />
+              <WaveformIcon size={16} />
               <input
                 ref={inputRef}
                 type="text"
