@@ -191,6 +191,16 @@
   background: var(--bg-tertiary);
 }
 
+.playlist-detail-page.is-album-cover-layout .playlist-detail-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  border-radius: inherit;
+  box-shadow: var(--audioflume-image-inset-border);
+  pointer-events: none;
+}
+
 .playlist-detail-cover img,
 .playlist-detail-cover video {
   display: block;
