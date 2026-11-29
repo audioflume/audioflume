@@ -986,7 +986,7 @@
   --playlist-list-margin: 0px;
   --playlist-filter-padding: 0 0 8px;
   --playlist-action-border: var(--border);
-  --playlist-action-bg: var(--bg-primary);
+  --playlist-action-bg: transparent;
   --playlist-action-color: var(--text-primary);
   --playlist-action-hover-border: var(--text-muted);
   --playlist-action-hover-bg: var(--bg-hover);
