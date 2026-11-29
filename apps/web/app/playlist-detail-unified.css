@@ -1213,7 +1213,7 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
   background: var(--playlist-track-interaction-bg, var(--filmwave-song-card-state-surface));
   backdrop-filter: var(--playlist-track-interaction-filter, none);
   border-radius: 0;
-  background-clip: padding-box;
+  background-clip: border-box;
 }
 :where(html:not(.light):not([data-theme="light"])) .playlist-detail-page.is-album-cover-layout {
   --playlist-track-interaction-bg: color-mix(in srgb, var(--filmwave-song-card-state-surface, var(--bg-hover)) 35%, transparent);
