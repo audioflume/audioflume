@@ -944,6 +944,8 @@
   --playlist-more-radius: 999px;
   --playlist-filter-inline-padding: 0px;
   --playlist-song-padding: 0px;
+  --playlist-narrow-list-margin: 0px;
+  --playlist-narrow-list-padding: 0px;
   --playlist-similar-width: 100%;
   --playlist-similar-max-width: none;
   --playlist-similar-padding: 64px var(--filmwave-page-gutter) 0;
