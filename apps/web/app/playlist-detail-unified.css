@@ -351,10 +351,10 @@
 .playlist-detail-genre-pill {
   display: inline-flex;
   align-items: center;
-  border: 1px solid var(--border);
+  border: 1px solid light-dark(var(--border), rgba(255, 255, 255, 0.15));
   border-radius: 999px;
   padding: 5px 10px;
-  color: var(--text-secondary);
+  color: light-dark(var(--text-secondary), rgba(255, 255, 255, 0.55));
   font-size: 11px;
   font-weight: 400;
   letter-spacing: normal;
