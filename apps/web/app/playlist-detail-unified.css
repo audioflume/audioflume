@@ -1132,11 +1132,6 @@
 }
 
 
-:where(html:not(.light):not([data-theme="light"])) body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header:not(.is-page-scrolled):not(.has-open-mobile-nav):not(:has(.filmwave-header-nav-item-playlists.is-open)) {
-  --audioflume-home-header-background: transparent;
-  --filmwave-header-backdrop-filter: none;
-}
-
 body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
   --audioflume-home-header-border: transparent;
 }

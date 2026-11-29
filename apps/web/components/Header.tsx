@@ -148,7 +148,6 @@ export default function Header() {
   const homeChromeRoute = pathname === "/" || pathname === "/discover3" || pathname === "/curated-playlists" || pathname === "/community-playlists" || pathname === "/artists" || pathname === "/pricing";
   const transparentAtTop = pathname === "/founding-artists";
   const hideBorderOnScroll = !isBackendPage && pathname !== "/music" && pathname !== "/sound-fx";
-  const useScrolledBackdrop = !isBackendPage && (pathname === "/" || /^(?:\/discover[23]?|\/artist2|\/curated-playlists|\/community-playlists|\/playlists|\/favorites|\/projects|\/albums)(?:\/|$)/.test(pathname ?? "") || (Boolean(pathname?.startsWith("/artists/")) && !/^\/artists\/(?:apply|claim)(?:\/|$)/.test(pathname ?? "")) || pathname === "/artists");
   const headerIsSolid =
     !transparentAtTop || scrolledPastThreshold || playlistsMenuOpen;
   const headerClassName = [
@@ -160,7 +159,6 @@ export default function Header() {
     mobileNavOpen ? "has-open-mobile-nav" : "",
     homeChromeRoute && scrolledPastThreshold ? "is-home-scrolled" : "",
     hideBorderOnScroll && scrolledPastThreshold ? "is-page-scrolled" : "",
-    useScrolledBackdrop && scrolledPastThreshold && (!mobileNavOpen || mobileAccountOpen) ? "has-scrolled-backdrop" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -555,9 +553,7 @@ export default function Header() {
           transition:
             background-color 180ms ease,
             border-color 180ms ease,
-            color 180ms ease,
-            -webkit-backdrop-filter 180ms ease,
-            backdrop-filter 180ms ease !important;
+            color 180ms ease !important;
         }
 
         .filmwave-web-header .filmwave-header-inner {
@@ -784,18 +780,6 @@ export default function Header() {
           background: transparent !important;
           background-color: transparent !important;
           color: var(--filmwave-transparent-header-hover-text) !important;
-        }
-
-        :where(html:not(.light):not([data-theme="light"])) .filmwave-web-header.has-scrolled-backdrop {
-          --filmwave-header-backdrop-filter: blur(16px);
-        }
-
-        :where(html:not(.light):not([data-theme="light"])) .filmwave-web-header.has-scrolled-backdrop:not(:has(.filmwave-header-nav-item-playlists.is-open)) {
-          --audioflume-home-header-background: transparent;
-        }
-
-        :where(html:not(.light):not([data-theme="light"])) .filmwave-web-header.has-scrolled-backdrop:has(.filmwave-header-nav-item-playlists.is-open) {
-          --audioflume-home-header-background: var(--bg-primary);
         }
 
         .filmwave-web-header.is-page-scrolled {
