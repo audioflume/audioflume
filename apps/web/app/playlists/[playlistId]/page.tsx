@@ -3,6 +3,7 @@
 import { MusicListShell } from "@filmwave/shared";
 import EditPlaylistModal from "@/components/EditPlaylistModal";
 import Footer from "@/components/Footer";
+import PlaylistContributingArtists from "@/components/PlaylistContributingArtists";
 import SkeletonSongList from "@/components/SkeletonSongCard";
 import SongCard from "@/components/SongCard";
 import Toast from "@/components/Toast";
@@ -643,6 +644,7 @@ export default function PlaylistDetailPage() {
               </div>
             </div>
           )}
+          {!showPlaylistLoading && !songsLoading && playlist && !error && <PlaylistContributingArtists songs={songs} />}
         </div>
 
         {!showPlaylistLoading && (
