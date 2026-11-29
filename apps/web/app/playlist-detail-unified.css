@@ -1202,9 +1202,9 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
   color: var(--text-primary);
   font-size: 14px;
 }
-.playlist-track-row:has(+ .playlist-track-row:is(:hover, :has(:focus-visible), :has([aria-expanded="true"]))),
-.fw-song-list:not(:has(.playlist-track-row:hover)) .playlist-track-row:has(+ .playlist-track-row.is-current) {
-  border-bottom-color: transparent;
+.playlist-track-row:first-child:is(:hover, :has(:focus-visible), :has([aria-expanded="true"])),
+.fw-song-list:not(:has(.playlist-track-row:hover)) .playlist-track-row:first-child.is-current {
+  border-top-color: var(--border-subtle);
 }
 .playlist-track-row:hover,
 .playlist-track-row:has(:focus-visible),
@@ -1213,8 +1213,7 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
   background: var(--playlist-track-interaction-bg, var(--filmwave-song-card-state-surface));
   backdrop-filter: var(--playlist-track-interaction-filter, none);
   border-radius: 0;
-  border-color: var(--border-subtle) transparent;
-  background-clip: border-box;
+  background-clip: padding-box;
 }
 :where(html:not(.light):not([data-theme="light"])) .playlist-detail-page.is-album-cover-layout {
   --playlist-track-interaction-bg: color-mix(in srgb, var(--filmwave-song-card-state-surface, var(--bg-hover)) 35%, transparent);
