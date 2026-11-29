@@ -459,6 +459,18 @@
   padding: var(--playlist-song-padding, var(--filmwave-page-gutter));
 }
 
+.is-album-cover-layout .filmwave-song-track-number {
+  flex: 0 0 24px;
+  text-align: right;
+  font-family: var(--font-aktiv-grotesk), sans-serif;
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: var(--playlist-info-title-spacing);
+  line-height: var(--playlist-info-title-line);
+  color: var(--playlist-info-kicker-color);
+  font-variant-numeric: tabular-nums;
+}
+
 .playlist-detail-section .fw-song-list {
   margin-top: 0;
   margin-bottom: 0;
