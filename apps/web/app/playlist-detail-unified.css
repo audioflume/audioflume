@@ -1050,7 +1050,7 @@
   --playlist-backdrop-content: "";
   --playlist-backdrop-top: 0px;
   --playlist-backdrop-height: var(--playlist-backdrop-measured-height, calc(var(--filmwave-header-height) + 480px));
-  --playlist-backdrop-filter: blur(18px) saturate(0.65);
+  --playlist-backdrop-filter: saturate(0.65);
   --playlist-backdrop-opacity: 0.17;
   --playlist-backdrop-mask: linear-gradient(to bottom, #000 0%, #000 18%, transparent 100%);
   --playlist-dark-list-surface: transparent;
