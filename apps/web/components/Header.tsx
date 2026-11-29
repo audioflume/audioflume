@@ -1225,6 +1225,13 @@ export default function Header() {
               visibility 0s linear 280ms;
           }
 
+          .filmwave-mobile-nav-panel:not(.is-account-menu) {
+            color-scheme: light;
+            --bg-primary: var(--filmwave-white);
+            --text-primary: var(--filmwave-black);
+            --text-secondary: color-mix(in srgb, var(--filmwave-black) 48%, transparent);
+          }
+
           .filmwave-mobile-nav-panel.is-account-menu {
             --filmwave-mobile-panel-background: var(--bg-primary);
           }
