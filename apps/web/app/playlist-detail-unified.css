@@ -1016,7 +1016,8 @@
   --playlist-narrow-list-padding: 0px;
   --playlist-similar-width: 100%;
   --playlist-similar-max-width: none;
-  --playlist-similar-padding: 64px var(--filmwave-page-gutter) 0;
+  --playlist-contributing-artists-gap: 88px;
+  --playlist-similar-padding: 88px var(--filmwave-page-gutter) 0;
   --playlist-similar-shelf-inset: var(--filmwave-page-gutter);
   --playlist-similar-heading-gap: 20px;
   --playlist-similar-title-size: clamp(21px, 1.6vw, 36px);
@@ -1050,8 +1051,8 @@
     --playlist-actions-margin: 0px;
     --playlist-list-column: 1 / -1;
     --playlist-meta-pill-inset: 0px;
-    --playlist-contributing-artists-gap: 72px;
-    --playlist-similar-padding: 72px var(--filmwave-page-gutter) 0;
+    --playlist-contributing-artists-gap: 96px;
+    --playlist-similar-padding: 96px var(--filmwave-page-gutter) 0;
   }
 }
 
@@ -1081,5 +1082,8 @@
 
 :where(html:not(.light):not([data-theme="light"])) body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header:not(.is-page-scrolled):not(.has-open-mobile-nav):not(:has(.filmwave-header-nav-item-playlists.is-open)) {
   --audioflume-home-header-background: transparent;
+}
+
+body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
   --audioflume-home-header-border: transparent;
 }
