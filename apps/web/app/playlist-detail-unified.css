@@ -1146,6 +1146,8 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
   .playlist-detail-page.is-album-cover-layout .playlist-detail-hero {
     height: var(--playlist-centered-region-height);
     justify-content: center;
+    align-items: center;
+    min-width: 0;
   }
   .playlist-detail-page.is-album-cover-layout .playlist-detail-cover,
   .playlist-detail-page.is-album-cover-layout .playlist-art-player {
@@ -1153,6 +1155,8 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
   }
   .playlist-detail-page.is-album-cover-layout .playlist-art-player {
     box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
     height: var(--playlist-art-player-height);
     grid-template-rows: 42px 2px 18px;
   }
