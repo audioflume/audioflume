@@ -1,0 +1,76 @@
+.section {
+  box-sizing: border-box;
+  width: calc(100% - 2 * var(--filmwave-page-gutter));
+  max-width: var(--playlist-content-max, 1680px);
+  margin: clamp(36px, 4vw, 64px) auto 0;
+  color: var(--text-primary);
+}
+
+.section h2 {
+  margin: 0 0 20px;
+  font-family: var(--filmwave-section-title-font-family);
+  font-size: var(--playlist-similar-title-size, 24px);
+  font-weight: 400;
+  letter-spacing: -.045em;
+  line-height: 1.05;
+}
+
+.artists {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  gap: 14px clamp(16px, 2vw, 32px);
+}
+
+.artist {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.portrait {
+  display: grid;
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--filmwave-neutral-surface);
+  color: var(--text-muted);
+  font-size: 20px;
+  font-weight: 300;
+}
+
+.portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.copy {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+
+.count {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+a.artist:hover .name,
+a.artist:focus-visible .name {
+  color: var(--text-secondary);
+}
