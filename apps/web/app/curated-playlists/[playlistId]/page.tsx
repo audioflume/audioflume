@@ -601,7 +601,7 @@ export default function CuratedPlaylistDetailPage() {
                           song={song}
                           isFirst={index === 0}
                           isLast={index === filteredSongs.length - 1}
-                          showDivider={false}
+                          showDivider={index < filteredSongs.length - 1}
                           showEditPointMarkers={showEditPointMarkers}
                         />
                       ))}
