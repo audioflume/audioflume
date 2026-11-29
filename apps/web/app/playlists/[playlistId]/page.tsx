@@ -624,6 +624,7 @@ export default function PlaylistDetailPage() {
                           song={song}
                           isFirst={index === 0}
                           isLast={index === filteredSongs.length - 1}
+                          trackNumber={index + 1}
                           showDivider={index < filteredSongs.length - 1}
                           playlistId={ownedPlaylist ? playlistId : undefined}
                           onRemoveFromPlaylist={
