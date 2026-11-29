@@ -160,7 +160,7 @@ export default function Header() {
     mobileNavOpen ? "has-open-mobile-nav" : "",
     homeChromeRoute && scrolledPastThreshold ? "is-home-scrolled" : "",
     hideBorderOnScroll && scrolledPastThreshold ? "is-page-scrolled" : "",
-    useScrolledBackdrop && scrolledPastThreshold && !mobileNavOpen && !mobileAccountOpen && !menuOpen && !playlistsMenuOpen ? "has-scrolled-backdrop" : "",
+    useScrolledBackdrop && scrolledPastThreshold && !mobileNavOpen && !mobileAccountOpen && !menuOpen ? "has-scrolled-backdrop" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -785,8 +785,15 @@ export default function Header() {
         }
 
         :where(html:not(.light):not([data-theme="light"])) .filmwave-web-header.has-scrolled-backdrop {
-          --audioflume-home-header-background: rgba(17, 17, 17, 0.65);
           --filmwave-header-backdrop-filter: blur(16px);
+        }
+
+        :where(html:not(.light):not([data-theme="light"])) .filmwave-web-header.has-scrolled-backdrop:not(:has(.filmwave-header-nav-item-playlists.is-open)) {
+          --audioflume-home-header-background: rgba(17, 17, 17, 0.65);
+        }
+
+        :where(html:not(.light):not([data-theme="light"])) .filmwave-web-header.has-scrolled-backdrop:has(.filmwave-header-nav-item-playlists.is-open) {
+          --audioflume-home-header-background: var(--bg-primary);
         }
 
         .filmwave-web-header.is-page-scrolled {
