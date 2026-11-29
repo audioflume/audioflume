@@ -552,15 +552,18 @@ export default function PlaylistDetailPage() {
                   </div>
                 </section>
 
-                <p className="playlist-detail-meta">
-                  <span>{formatSongCount(filteredSongs.length)}</span>
+                <div className="playlist-detail-meta">
+                  <div className="playlist-detail-featured-stats">
+                    <span className="playlist-detail-stat-count">{formatSongCount(filteredSongs.length)}</span>
+                  </div>
                   {topGenres.length > 0 && (
-                    <>
-                      <span className="playlist-detail-dot">·</span>
-                      <span>{topGenres.join(" · ")}</span>
-                    </>
+                    <div className="playlist-detail-genre-pills">
+                      {topGenres.map((genre) => (
+                        <span key={genre} className="playlist-detail-genre-pill">{genre}</span>
+                      ))}
+                    </div>
                   )}
-                </p>
+                </div>
 
                 <div className="playlist-detail-actions">
                   <button
