@@ -7,6 +7,7 @@ type SongCardShellProps = {
   className?: string;
   dataSongCardId?: string;
   cover: ReactNode;
+  trackNumber?: number;
   coverBadge?: ReactNode;
   coverLabel: string;
   playOverlay: ReactNode;
@@ -32,6 +33,7 @@ export function SongCardShell({
   className = "",
   dataSongCardId,
   cover,
+  trackNumber,
   coverBadge,
   coverLabel,
   playOverlay,
@@ -95,6 +97,10 @@ export function SongCardShell({
         <style>
           {`.filmwave-song-card.has-expanded-content > .filmwave-song-wave-wrap { flex-basis: 0 !important; } .filmwave-song-card.has-expanded-content .filmwave-song-actions { width: var(--filmwave-song-card-actions-width); flex: 0 0 var(--filmwave-song-card-actions-width); } .filmwave-song-card.has-expanded-content .filmwave-song-stem-card { background: var(--filmwave-song-card-hover-bg); }`}
         </style>
+      )}
+
+      {trackNumber !== undefined && (
+        <span className="filmwave-song-track-number">{trackNumber}</span>
       )}
 
       <button
