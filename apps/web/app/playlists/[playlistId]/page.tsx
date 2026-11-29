@@ -429,7 +429,7 @@ export default function PlaylistDetailPage() {
 
   return (
     <>
-      <main className="playlist-detail-page is-album-cover-layout">
+      <main className={`playlist-detail-page is-album-cover-layout${playerVisible ? " has-player" : ""}`}>
         <div className="playlist-detail-shell">
           <div className="playlist-detail-search-sticky">
             <div
