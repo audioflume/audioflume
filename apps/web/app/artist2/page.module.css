@@ -1,6 +1,6 @@
 .page {
   --catalogue-intro-top: 115px;
-  --catalogue-intro-gap: 118px;
+  --catalogue-intro-gap: 115px;
   --catalogue-intro-bottom: 32px;
   --catalogue-heading-font-size: 55px;
   --catalogue-heading-height: auto;
@@ -703,7 +703,10 @@
 
 .artist2Intro {
   text-align: center;
-  margin: 0 auto var(--catalogue-intro-bottom, 32px);
+  box-sizing: border-box;
+  min-height: calc(var(--audioflume-catalogue-intro-height) - var(--catalogue-intro-top));
+  margin: 0 auto;
+  padding-bottom: var(--catalogue-intro-bottom, 32px);
 }
 
 .artist2Intro h1 {
