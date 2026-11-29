@@ -355,6 +355,7 @@ export type CuratedPlaylist = {
   discover_button_enabled: boolean;
   discover_button_text: string;
   created_at?: string;
+  updated_at?: string;
   song_count?: number;
 };
 
@@ -385,6 +386,7 @@ type CuratedPlaylistRow = {
   discover_button_enabled?: boolean | null;
   discover_button_text?: string | null;
   created_at?: string | null;
+  updated_at?: string | null;
   song_count?: number | null;
 };
 
@@ -450,6 +452,7 @@ export function normalizeCuratedPlaylist(
     discover_button_enabled: row.discover_button_enabled !== false,
     discover_button_text: String(row.discover_button_text || DEFAULT_DISCOVER_BUTTON_TEXT),
     created_at: row.created_at ? String(row.created_at) : undefined,
+    updated_at: row.updated_at ? String(row.updated_at) : undefined,
     song_count: Number(row.song_count || 0),
   };
 }

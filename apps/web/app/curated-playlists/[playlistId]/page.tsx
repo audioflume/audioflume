@@ -483,6 +483,9 @@ export default function CuratedPlaylistDetailPage() {
                 <div className="playlist-detail-meta">
                   <div className="playlist-detail-featured-stats">
                     <span className="playlist-detail-stat-count">{formatSongCount(filteredSongs.length)}</span>
+                    {playlist?.updated_at && Number.isFinite(Date.parse(playlist.updated_at)) && (
+                      <time className="playlist-detail-stat-count" dateTime={playlist.updated_at}>Last updated {new Date(playlist.updated_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</time>
+                    )}
                   </div>
                   {topGenres.length > 0 && (
                     <div className="playlist-detail-genre-pills">

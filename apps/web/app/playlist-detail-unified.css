@@ -971,7 +971,7 @@
   --playlist-heading-bottom-gap: 28px;
   --playlist-cover-offset: 0px;
   --playlist-song-section-margin: 32px 0 0;
-  --playlist-actions-row: 1;
+  --playlist-actions-row: 2;
   --playlist-meta-row: 3;
   --playlist-filter-row: 4;
   --playlist-songs-row: 5;
@@ -1132,7 +1132,10 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
     margin: 0;
   }
   .playlist-detail-page.is-album-cover-layout .playlist-detail-actions {
-    align-self: end;
+    align-self: start;
+  }
+  .playlist-detail-page.is-album-cover-layout .playlist-detail-card-inner:has(> .playlist-detail-actions:not(:empty)) > .playlist-detail-heading {
+    padding-right: 166px;
   }
 }
 .playlist-detail-page.is-album-cover-layout .playlist-detail-heading {
