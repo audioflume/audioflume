@@ -893,8 +893,8 @@
   --playlist-interior-rows: auto auto auto auto;
   --playlist-info-grid-row: 1 / span 2;
   --playlist-info-align-self: end;
-  --playlist-meta-align-self: end;
-  --playlist-meta-margin: 0px;
+  --playlist-meta-align-self: auto;
+  --playlist-meta-margin: 14px 0 0;
   --playlist-info-column: 1;
   --playlist-cover-column: 1;
   --playlist-cover-row: 4;
@@ -905,7 +905,7 @@
   --playlist-meta-row: 2;
   --playlist-filter-row: 3;
   --playlist-songs-row: 4;
-  --playlist-meta-inset: 12px;
+  --playlist-meta-inset: 0px;
   --playlist-meta-color: light-dark(rgba(0,0,0,.42), rgba(255,255,255,.4));
   --playlist-actions-column: 2;
   --playlist-actions-justify: flex-end;
@@ -930,7 +930,7 @@
   --playlist-info-kicker-margin: 0px;
   --playlist-info-kicker-order: 1;
   --playlist-info-title-order: 0;
-  --playlist-info-meta-order: 0;
+  --playlist-info-meta-order: 2;
   --playlist-info-controls-order: 0;
   --playlist-info-kicker-color: light-dark(#c0c0c0, #777);
   --playlist-info-actions-position: static;
