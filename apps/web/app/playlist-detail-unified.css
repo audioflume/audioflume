@@ -899,11 +899,7 @@
   --playlist-cover-column: 1;
   --playlist-cover-row: 4;
   --playlist-heading-bottom-gap: 16px;
-  --playlist-track-cover-size: 42px;
-  --playlist-track-min-height: 54px;
-  --playlist-track-padding-y: 6px;
-  --playlist-track-padding-x: 12px;
-  --playlist-cover-offset: calc(var(--playlist-track-padding-y) + var(--playlist-heading-bottom-gap));
+  --playlist-cover-offset: calc(12px + var(--playlist-heading-bottom-gap));
   --playlist-song-section-margin: var(--playlist-heading-bottom-gap) 0 0;
   --playlist-actions-row: 1;
   --playlist-meta-row: 2;
