@@ -335,6 +335,7 @@
 }
 
 .playlist-detail-stat-count {
+  font-size: 16px;
   color: var(--playlist-info-kicker-color);
 }
 
@@ -656,15 +657,15 @@
   padding: 0;
   color: var(--playlist-info-text, var(--filmwave-white));
   cursor: pointer;
-  transition: opacity 150ms ease;
+  transition: opacity 150ms ease, background 150ms ease;
 }
 
 .playlist-detail-more-button:hover,
 .playlist-detail-more-button:focus-visible,
 .playlist-detail-more-button.is-active {
-  background: transparent;
+  background: var(--playlist-more-hover-bg, transparent);
   color: var(--playlist-info-text, var(--filmwave-white));
-  opacity: 0.62;
+  opacity: var(--playlist-more-hover-opacity, 0.62);
   outline: none;
 }
 
@@ -1002,6 +1003,8 @@
   --playlist-more-width: 42px;
   --playlist-more-border: 1.25px solid var(--playlist-info-border);
   --playlist-more-radius: 999px;
+  --playlist-more-hover-bg: light-dark(#f2f2f2, var(--filmwave-white));
+  --playlist-more-hover-opacity: 1;
   --playlist-filter-inline-padding: 0px;
   --playlist-song-padding: 0px;
   --playlist-track-cover-size: 38px;
