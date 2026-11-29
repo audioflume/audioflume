@@ -44,6 +44,7 @@ export default function PlaylistArtworkPlayer({ songs }: { songs: Song[] }) {
       <button type="button" className={miniPlayerStyles.miniPlayerExtraControl} disabled={!song} aria-label="License song" onClick={() => song && setLicenseSong(song)}><DownloadIcon size={14.5} /></button>
     </div>
     <input className="playlist-art-progress" type="range" min={0} max={100} step={0.1} value={progress} disabled={!song} aria-label="Song playback progress" onChange={event => song && seekTo(song, Number(event.target.value) / 100, playing)} />
+    <span className="playlist-art-count">{songs.length} {songs.length === 1 ? "song" : "songs"}</span>
     {licenseSong && <SongLicenseModal song={licenseSong} onClose={() => setLicenseSong(null)} />}
   </div>;
 }
