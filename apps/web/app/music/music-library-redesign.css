@@ -27,7 +27,7 @@
     230px;
   align-items: stretch;
   transition: grid-template-columns 180ms ease;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1.25px solid var(--filmwave-border-color);
   background: #fff;
   color: var(--text-primary);
   overscroll-behavior: none;
