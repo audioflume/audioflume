@@ -86,6 +86,42 @@ export default function PlaylistDetailBackdropEnhancer() {
     };
   }, [averageColor, backdropReady, coverImageUrl, stage]);
 
+  useEffect(() => {
+    if (!stage?.closest(".is-album-cover-layout")) return;
+
+    const cover = stage.querySelector<HTMLElement>(".playlist-detail-cover");
+    const songSection = stage.querySelector<HTMLElement>(".playlist-detail-section");
+    const cardInner = stage.querySelector<HTMLElement>(".playlist-detail-card-inner");
+    let frame = 0;
+
+    function measureBackdrop() {
+      window.cancelAnimationFrame(frame);
+      frame = window.requestAnimationFrame(() => {
+        if (!stage) return;
+        const stageTop = stage.getBoundingClientRect().top;
+        const coverBounds = cover?.getBoundingClientRect();
+        const bottom = coverBounds && coverBounds.height > 0
+          ? coverBounds.bottom
+          : songSection?.getBoundingClientRect().top;
+        if (bottom !== undefined && bottom > stageTop) {
+          stage.style.setProperty("--playlist-backdrop-measured-height", `${Math.ceil(bottom - stageTop)}px`);
+        }
+      });
+    }
+
+    const observer = new ResizeObserver(measureBackdrop);
+    for (const element of [stage, cardInner, cover, songSection]) {
+      if (element) observer.observe(element);
+    }
+    measureBackdrop();
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer.disconnect();
+      stage.style.removeProperty("--playlist-backdrop-measured-height");
+    };
+  }, [stage, coverImageUrl, showSimilarSounds]);
+
   if (!stage || !showSimilarSounds) return null;
 
   return createPortal(<PlaylistSimilarSounds exploreHref={exploreHref} />, stage);
