@@ -1093,7 +1093,20 @@
   --playlist-backdrop-top: 0px;
   --playlist-backdrop-filter: saturate(0.65);
   --playlist-backdrop-opacity: 0.17;
-  --playlist-backdrop-mask: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.94) 15%, rgba(0, 0, 0, 0.65) 40%, rgba(0, 0, 0, 0.25) 70%, rgba(0, 0, 0, 0.06) 90%, transparent 100%);
+  --playlist-backdrop-mask: linear-gradient(
+    to bottom,
+    #000 0%,
+    rgba(0, 0, 0, 0.96) 10%,
+    rgba(0, 0, 0, 0.84) 20%,
+    rgba(0, 0, 0, 0.65) 30%,
+    rgba(0, 0, 0, 0.43) 40%,
+    rgba(0, 0, 0, 0.24) 50%,
+    rgba(0, 0, 0, 0.10) 60%,
+    rgba(0, 0, 0, 0.025) 70%,
+    rgba(0, 0, 0, 0.005) 77%,
+    transparent 82%,
+    transparent 100%
+  );
   --playlist-dark-list-surface: transparent;
   --playlist-genre-border: 0;
   --playlist-genre-padding: 0;
