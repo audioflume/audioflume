@@ -783,7 +783,7 @@
 .fw-song-list {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--playlist-track-list-gap, 4px);
   margin: 10px 20px 28px;
 }
 
