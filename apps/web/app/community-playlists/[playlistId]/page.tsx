@@ -1,7 +1,6 @@
 "use client";
 
 import { MusicListShell } from "@filmwave/shared";
-import Link from "next/link";
 import Footer from "@/components/Footer";
 import SkeletonSongList from "@/components/SkeletonSongCard";
 import SongCard from "@/components/SongCard";
@@ -66,26 +65,6 @@ type CommunityPlaylistDetailResponse = {
   playlist: CommunityPlaylistDetail;
   songs: CommunityPlaylistSong[];
 };
-
-function NortheastArrowGlyph() {
-  return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M7 17L17 7"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M9 7H17V15"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 function PlaylistDetailSkeleton() {
   return (
@@ -414,7 +393,7 @@ export default function CommunityPlaylistDetailPage() {
         </div>
       </div>
 
-      <div className="playlist-detail-stage" style={stageStyle}>
+      <div className="playlist-detail-stage" style={stageStyle} data-explore-similar-href={similarSoundsHref}>
         {loading ? (
           <PlaylistDetailSkeleton />
         ) : error ? (
@@ -501,15 +480,6 @@ export default function CommunityPlaylistDetailPage() {
 
                   <div className="playlist-detail-actions" />
 
-                  <div className="playlist-detail-hero-secondary-actions">
-                    <Link
-                      href={similarSoundsHref}
-                      className="playlist-detail-hero-secondary-action playlist-detail-explore-similar-action"
-                    >
-                      Explore Similar Sounds
-                      <NortheastArrowGlyph />
-                    </Link>
-                  </div>
                 </div>
               </section>
 
