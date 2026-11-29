@@ -71,6 +71,15 @@ export default function PlaylistContributingArtists({ songs }: { songs: Song[] }
             <div key={artist.id || artist.name} className={styles.artist}>{content}</div>
           );
         })}
+        {Array.from({ length: Math.max(0, 8 - artists.length) }, (_, index) => (
+          <div key={`preview-${index}`} className={styles.artist}>
+            <span className={styles.portrait} aria-hidden="true">{String.fromCharCode(65 + index)}</span>
+            <span className={styles.copy}>
+              <span className={styles.name}>Artist {index + 1}</span>
+              <span className={styles.count}>Placeholder</span>
+            </span>
+          </div>
+        ))}
       </div>
     </section>
   );
