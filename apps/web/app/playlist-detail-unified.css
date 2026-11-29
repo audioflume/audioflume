@@ -1044,7 +1044,7 @@
 
 @media (max-width: 1100px) {
   .playlist-detail-page.is-album-cover-layout {
-    --playlist-stage-top-space: clamp(12px, 2vw, 24px);
+    --playlist-stage-top-space: clamp(32px, 4vw, 48px);
     --playlist-hero-display: block;
     --playlist-hero-position: relative;
     --playlist-hero-top: auto;
@@ -1190,7 +1190,7 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
 .playlist-track-row {
   position: relative;
   display: grid;
-  grid-template-columns: 30px minmax(0, 1.4fr) minmax(0, 1fr) minmax(max-content, 0.5fr) max-content max-content 24px;
+  grid-template-columns: 30px minmax(0, 1.4fr) minmax(0, 1fr) max-content max-content max-content 24px;
   gap: clamp(8px, 1.5vw, 28px);
   align-items: center;
   min-height: 50px;
@@ -1227,6 +1227,7 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
 .playlist-track-play { display: grid; place-items: center; min-height: 32px; }
 .playlist-track-extras { display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; }
 @media (width > 560px) {
+  .playlist-track-extras { padding-inline: clamp(8px, 1.5vw, 28px); }
   .fw-song-list:not(:has(.playlist-track-extras .filmwave-song-stems-wrap)) .playlist-track-extras .filmwave-song-stems-placeholder { display: none; }
 }
 @media (max-width: 1100px) {
