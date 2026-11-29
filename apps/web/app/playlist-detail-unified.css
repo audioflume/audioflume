@@ -945,7 +945,7 @@
   --playlist-content-max: 1680px;
   --playlist-interior-display: grid;
   --playlist-player-reserved-height: 0px;
-  --playlist-art-column-width: min(clamp(280px, 33vw, 480px), max(160px, calc(100dvh - var(--filmwave-header-height) - clamp(56px, 5vw, 84px) - var(--filmwave-player-height, 72px) - 150px)));
+  --playlist-art-column-width: clamp(280px, 33vw, 480px);
   --playlist-interior-columns: minmax(0, var(--playlist-art-column-width)) minmax(0, 1fr);
   --playlist-interior-gap: clamp(32px, 8.7vw, 148px);
   --playlist-hero-columns: minmax(0, 1fr);
@@ -1146,7 +1146,7 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
   .playlist-detail-page.is-album-cover-layout .playlist-detail-hero {
     height: calc(var(--playlist-art-column-width) + var(--playlist-art-player-height));
     margin-top: var(--playlist-art-top-offset);
-    top: calc(var(--playlist-hero-top) + var(--playlist-art-sticky-offset));
+    top: min(calc(var(--playlist-hero-top) + var(--playlist-art-sticky-offset)), calc(100dvh - var(--playlist-player-reserved-height) - var(--playlist-stage-top-space) - var(--playlist-art-column-width) - var(--playlist-art-player-height)));
     justify-content: flex-start;
   }
   .playlist-detail-page.is-album-cover-layout .playlist-detail-cover,
@@ -1268,7 +1268,7 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
     --playlist-art-player-padding: 48px 0 40px;
   }
   .playlist-detail-page.is-album-cover-layout .playlist-detail-heading { grid-column: 1; grid-row: 1; margin-bottom: 40px; }
-  .playlist-detail-page.is-album-cover-layout .playlist-detail-hero { grid-column: 1 / -1; max-width: min(480px, max(160px, calc(100dvh - var(--filmwave-header-height) - var(--filmwave-player-height, 72px) - 150px))); width: 100%; justify-self: center; }
+  .playlist-detail-page.is-album-cover-layout .playlist-detail-hero { grid-column: 1 / -1; max-width: 480px; width: 100%; justify-self: center; }
 }
 @media (max-width: 560px) {
   .playlist-track-row {
