@@ -507,6 +507,21 @@ export default function CuratedPlaylistDetailPage() {
                     <h1 className="playlist-detail-title">
                       {playlist?.name || "Playlist"}
                     </h1>
+                    <p className="playlist-detail-meta">
+                      {playlist?.playlist_group && (
+                        <>
+                          <span>{playlist.playlist_group}</span>
+                          <span className="playlist-detail-dot">·</span>
+                        </>
+                      )}
+                      <span>{formatSongCount(filteredSongs.length)}</span>
+                      {topGenres.length > 0 && (
+                        <>
+                          <span className="playlist-detail-dot">·</span>
+                          <span>{topGenres.join(" · ")}</span>
+                        </>
+                      )}
+                    </p>
 
 
                   </div>
@@ -536,22 +551,6 @@ export default function CuratedPlaylistDetailPage() {
                     <ShareGlyph />
                   </button>
                 </div>
-
-                <p className="playlist-detail-meta">
-                  {playlist?.playlist_group && (
-                    <>
-                      <span>{playlist.playlist_group}</span>
-                      <span className="playlist-detail-dot">·</span>
-                    </>
-                  )}
-                  <span>{formatSongCount(filteredSongs.length)}</span>
-                  {topGenres.length > 0 && (
-                    <>
-                      <span className="playlist-detail-dot">·</span>
-                      <span>{topGenres.join(" · ")}</span>
-                    </>
-                  )}
-                </p>
 
                 <div className="playlist-detail-quick-row">
                   {QUICK_FILTERS.map((filter) => {
