@@ -477,11 +477,6 @@
   color: var(--text-primary);
 }
 
-.is-album-cover-layout .fw-song-list .filmwave-song-card:is(:hover, .is-current, .is-playing, .is-track-playing),
-.is-album-cover-layout .fw-song-list .filmwave-song-card:has(+ .filmwave-song-card:is(:hover, .is-current, .is-playing, .is-track-playing)) {
-  --playlist-track-divider: 1.25px solid var(--filmwave-song-card-hover-bg);
-}
-
 .playlist-detail-section .fw-song-list {
   margin-top: 0;
   margin-bottom: 0;
