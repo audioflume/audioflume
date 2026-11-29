@@ -1076,9 +1076,14 @@
   --playlist-genre-filter: blur(10px);
 }
 
-:where(html:not(.light):not([data-theme="light"])) .playlist-detail-page.is-album-cover-layout .filmwave-song-card:hover {
+:where(html:not(.light):not([data-theme="light"])) .playlist-detail-page.is-album-cover-layout .filmwave-song-card {
   --filmwave-song-card-interaction-bg: color-mix(in srgb, var(--filmwave-song-card-state-surface) 35%, transparent);
   --filmwave-song-card-interaction-filter: blur(6px);
+}
+
+.playlist-detail-page.is-album-cover-layout .fw-song-list:has(.filmwave-song-card:hover) .filmwave-song-card:not(:hover) {
+  --filmwave-song-card-interaction-bg: transparent;
+  --filmwave-song-card-interaction-filter: none;
 }
 
 :where(html:not(.light):not([data-theme="light"])) body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header:not(.is-page-scrolled):not(.has-open-mobile-nav):not(:has(.filmwave-header-nav-item-playlists.is-open)) {
