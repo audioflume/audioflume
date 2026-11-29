@@ -79,12 +79,12 @@ function PlaylistDetailSkeleton() {
               <div className="playlist-detail-skeleton-meta-line skeleton-block" />
               <div className="playlist-detail-skeleton-meta-line short skeleton-block" />
             </div>
-            <div className="playlist-detail-actions">
-              <div className="playlist-detail-skeleton-button skeleton-block" />
-              <div className="playlist-detail-skeleton-button secondary skeleton-block" />
-            </div>
           </div>
         </section>
+        <div className="playlist-detail-actions">
+          <div className="playlist-detail-skeleton-button skeleton-block" />
+          <div className="playlist-detail-skeleton-button secondary skeleton-block" />
+        </div>
         <section className="playlist-detail-section">
           <SkeletonSongList />
         </section>
@@ -478,10 +478,10 @@ export default function CommunityPlaylistDetailPage() {
                     )}
                   </p>
 
-                  <div className="playlist-detail-actions" />
-
                 </div>
               </section>
+
+              <div className="playlist-detail-actions" />
 
               <div className="playlist-detail-quick-row">
                 {QUICK_FILTERS.map((filter) => {
