@@ -175,6 +175,7 @@
 }
 
 .playlist-detail-cover {
+  display: var(--playlist-cover-display, block);
   grid-column: var(--playlist-cover-column, auto);
   grid-row: var(--playlist-cover-row, auto);
   margin-top: var(--playlist-cover-offset, 0px);
@@ -1029,23 +1030,22 @@
 
 @media (max-width: 1100px) {
   .playlist-detail-page.is-album-cover-layout {
-    --playlist-art-column-width: clamp(100px, 32vw, 320px);
-    --playlist-interior-gap: clamp(16px, 3vw, 40px);
-    --playlist-interior-rows: auto 1fr 1fr auto auto;
-    --playlist-info-grid-row: 2;
-    --playlist-info-column: 2;
-    --playlist-info-align-self: end;
+    --playlist-interior-columns: minmax(0, 1fr) auto;
+    --playlist-interior-gap: clamp(12px, 2vw, 24px);
+    --playlist-interior-rows: auto auto auto auto;
+    --playlist-info-grid-row: 1;
+    --playlist-info-column: 1;
+    --playlist-info-align-self: start;
     --playlist-meta-align-self: start;
     --playlist-meta-margin: 14px 0 0;
-    --playlist-meta-column: 2;
-    --playlist-cover-column: 1;
-    --playlist-cover-row: 1 / span 3;
+    --playlist-meta-column: 1 / -1;
+    --playlist-cover-display: none;
     --playlist-cover-offset: 0px;
     --playlist-song-section-margin: calc(24px + var(--playlist-heading-bottom-gap)) 0 0;
     --playlist-actions-row: 1;
-    --playlist-meta-row: 3;
-    --playlist-filter-row: 4;
-    --playlist-songs-row: 5;
+    --playlist-meta-row: 2;
+    --playlist-filter-row: 3;
+    --playlist-songs-row: 4;
     --playlist-actions-column: 2;
     --playlist-actions-margin: 0px;
     --playlist-list-column: 1 / -1;
