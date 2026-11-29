@@ -945,7 +945,7 @@
   --playlist-content-max: 1680px;
   --playlist-interior-display: grid;
   --playlist-player-reserved-height: 0px;
-  --playlist-art-column-width: clamp(280px, 33vw, 480px);
+  --playlist-art-column-width: clamp(280px, 28vw, 420px);
   --playlist-interior-columns: minmax(0, var(--playlist-art-column-width)) minmax(0, 1fr);
   --playlist-interior-gap: clamp(32px, 8.7vw, 148px);
   --playlist-hero-columns: minmax(0, 1fr);
@@ -1268,7 +1268,7 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
     --playlist-art-player-padding: 48px 0 40px;
   }
   .playlist-detail-page.is-album-cover-layout .playlist-detail-heading { grid-column: 1; grid-row: 1; margin-bottom: 40px; }
-  .playlist-detail-page.is-album-cover-layout .playlist-detail-hero { grid-column: 1 / -1; max-width: 480px; width: 100%; justify-self: center; }
+  .playlist-detail-page.is-album-cover-layout .playlist-detail-hero { grid-column: 1 / -1; max-width: 420px; width: 100%; justify-self: center; }
 }
 @media (max-width: 560px) {
   .playlist-track-row {
