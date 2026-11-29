@@ -20,7 +20,8 @@
 @import "../../../packages/shared/styles/settings-side-nav.css";
 
 :root {
-  --audioflume-image-inset-border: inset 0 0 0 1px light-dark(transparent, rgba(255, 255, 255, .08));
+  --audioflume-image-inset-border: inset 0 0 0 1px light-dark(transparent, rgba(255, 255, 255, .04));
+  --audioflume-cta-bar-height: 0px;
 }
 
 body:has(.filmwave-web-header.is-editorial-header) {
