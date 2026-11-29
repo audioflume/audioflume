@@ -652,10 +652,8 @@
 
 .playlist-detail-similar {
   box-sizing: border-box;
-  width: calc(
-    100% - var(--playlist-content-inset, var(--filmwave-editorial-inset)) - var(--playlist-content-inset, var(--filmwave-editorial-inset))
-  );
-  max-width: var(--playlist-content-max, var(--filmwave-editorial-max-width));
+  width: var(--playlist-similar-width, calc(100% - var(--playlist-content-inset, var(--filmwave-editorial-inset)) - var(--playlist-content-inset, var(--filmwave-editorial-inset))));
+  max-width: var(--playlist-similar-max-width, var(--playlist-content-max, var(--filmwave-editorial-max-width)));
   margin: var(--playlist-detail-section-gap) auto 0;
   overflow: hidden;
   background: var(--bg-primary);
@@ -900,18 +898,17 @@
   --playlist-filter-padding: 0 0 20px;
   --playlist-filter-inline-padding: 0px;
   --playlist-song-padding: 0px;
-  --playlist-similar-padding: 64px 0 0 calc(var(--playlist-art-column-width) + var(--playlist-interior-gap));
-  --playlist-similar-shelf-inset: 0px;
+  --playlist-similar-width: 100%;
+  --playlist-similar-max-width: none;
+  --playlist-similar-padding: 64px var(--filmwave-page-gutter) 0;
+  --playlist-similar-shelf-inset: var(--filmwave-page-gutter);
   --playlist-similar-heading-gap: 20px;
   --playlist-similar-title-size: var(--playlist-info-title-size);
   --playlist-similar-title-weight: 400;
   --playlist-similar-title-spacing: var(--playlist-info-title-spacing);
   --playlist-similar-card-gap: clamp(12px, 1.25vw, 18px);
-  --playlist-similar-card-width: calc((100% - 4 * var(--playlist-similar-card-gap)) / 5);
+  --playlist-similar-card-width: clamp(120px, 12.2vw, 205px);
   --playlist-similar-card-min: 120px;
-  --playlist-secondary-border-width: 0px;
-  --playlist-secondary-padding: 0px;
-  --playlist-secondary-hover-color: var(--text-secondary);
 }
 
 @media (max-width: 1100px) {
@@ -921,8 +918,7 @@
     --playlist-list-column: 1;
     --playlist-hero-gap: 20px;
     --playlist-list-margin: 24px 0 0;
-    --playlist-similar-padding: 48px 0 0;
-    --playlist-similar-card-width: calc((100% - 3 * var(--playlist-similar-card-gap)) / 4);
+    --playlist-similar-padding: 48px var(--filmwave-page-gutter) 0;
   }
   .is-album-cover-layout .playlist-detail-hero {
     max-width: 480px;
