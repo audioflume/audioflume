@@ -503,7 +503,7 @@ body:has(.community-playlists-page-root) {
 }
 
 .community-page-reference-search {
-  width: min(100%, var(--filmwave-editorial-max-width));
+  width: 100%;
   margin: 56px auto 0;
 }
 
