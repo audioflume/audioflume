@@ -453,33 +453,30 @@ export default function CommunityPlaylistDetailPage() {
                 </div>
               </section>
 
-              <p className="playlist-detail-meta">
-                <span className="playlist-detail-creator">
-                  {playlist?.creator.imageUrl ? (
-                    <img src={playlist.creator.imageUrl} alt="" />
-                  ) : (
-                    <span
-                      className="playlist-detail-creator-placeholder"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span>{playlist?.creator.name}</span>
-                </span>
-                <span className="playlist-detail-dot">·</span>
-                <span>{formatSongCount(songs.length)}</span>
-                {categories.length > 0 && (
-                  <>
-                    <span className="playlist-detail-dot">·</span>
-                    <span>{categories.join(" · ")}</span>
-                  </>
-                )}
+              <div className="playlist-detail-meta">
+                <div className="playlist-detail-featured-stats">
+                  <span className="playlist-detail-creator">
+                      {playlist?.creator.imageUrl ? (
+                        <img src={playlist.creator.imageUrl} alt="" />
+                      ) : (
+                        <span
+                          className="playlist-detail-creator-placeholder"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span>{playlist?.creator.name}</span>
+                    </span>
+                  {categories.length > 0 && <span>{categories.join(" · ")}</span>}
+                  <span className="playlist-detail-stat-count">{formatSongCount(songs.length)}</span>
+                </div>
                 {topGenres.length > 0 && (
-                  <>
-                    <span className="playlist-detail-dot">·</span>
-                    <span>{topGenres.join(" · ")}</span>
-                  </>
+                  <div className="playlist-detail-genre-pills">
+                    {topGenres.map((genre) => (
+                      <span key={genre} className="playlist-detail-genre-pill">{genre}</span>
+                    ))}
+                  </div>
                 )}
-              </p>
+              </div>
 
               <div className="playlist-detail-actions" />
 
