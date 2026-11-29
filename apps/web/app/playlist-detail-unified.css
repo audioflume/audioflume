@@ -460,15 +460,21 @@
 }
 
 .is-album-cover-layout .filmwave-song-track-number {
-  flex: 0 0 24px;
-  text-align: right;
+  flex: 0 0 26px;
+  text-align: center;
   font-family: var(--font-aktiv-grotesk), sans-serif;
-  font-size: 20px;
+  font-size: 26px;
   font-weight: 400;
   letter-spacing: var(--playlist-info-title-spacing);
   line-height: var(--playlist-info-title-line);
   color: var(--playlist-info-kicker-color);
   font-variant-numeric: tabular-nums;
+  transition: color 140ms ease;
+}
+
+.is-album-cover-layout .filmwave-song-card:hover .filmwave-song-track-number,
+.is-album-cover-layout .filmwave-song-card.is-track-playing .filmwave-song-track-number {
+  color: var(--text-primary);
 }
 
 .playlist-detail-section .fw-song-list {
