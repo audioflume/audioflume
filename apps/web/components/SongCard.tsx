@@ -212,7 +212,7 @@ export default function SongCard({
         cardRef={cardRef}
         className={`group w-full scroll-mt-48 scroll-mb-40 transition-colors${
           isCurrentSong ? " is-current" : ""
-        }`}
+        }${trackNumber !== undefined && actuallyPlaying ? " is-track-playing" : ""}`}
         coverLabel={actuallyPlaying ? "Pause song" : "Play song"}
         onCoverClick={() => togglePlayPause(song)}
         cover={
