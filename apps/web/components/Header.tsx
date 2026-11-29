@@ -148,6 +148,7 @@ export default function Header() {
   const homeChromeRoute = pathname === "/" || pathname === "/discover3" || pathname === "/curated-playlists" || pathname === "/community-playlists" || pathname === "/artists" || pathname === "/pricing";
   const transparentAtTop = pathname === "/founding-artists";
   const hideBorderOnScroll = !isBackendPage && pathname !== "/music" && pathname !== "/sound-fx";
+  const useScrolledBackdrop = !isBackendPage && (pathname === "/" || /^(?:\/discover[23]?|\/artist2|\/curated-playlists|\/community-playlists|\/playlists|\/favorites|\/projects|\/albums)(?:\/|$)/.test(pathname ?? "") || (Boolean(pathname?.startsWith("/artists/")) && !/^\/artists\/(?:apply|claim)(?:\/|$)/.test(pathname ?? "")) || pathname === "/artists");
   const headerIsSolid =
     !transparentAtTop || scrolledPastThreshold || playlistsMenuOpen;
   const headerClassName = [
@@ -159,6 +160,7 @@ export default function Header() {
     mobileNavOpen ? "has-open-mobile-nav" : "",
     homeChromeRoute && scrolledPastThreshold ? "is-home-scrolled" : "",
     hideBorderOnScroll && scrolledPastThreshold ? "is-page-scrolled" : "",
+    useScrolledBackdrop && scrolledPastThreshold && !mobileNavOpen && !mobileAccountOpen && !menuOpen && !playlistsMenuOpen ? "has-scrolled-backdrop" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -780,6 +782,11 @@ export default function Header() {
           background: transparent !important;
           background-color: transparent !important;
           color: var(--filmwave-transparent-header-hover-text) !important;
+        }
+
+        :where(html:not(.light):not([data-theme="light"])) .filmwave-web-header.has-scrolled-backdrop {
+          --audioflume-home-header-background: rgba(17, 17, 17, 0.65);
+          --filmwave-header-backdrop-filter: blur(16px);
         }
 
         .filmwave-web-header.is-page-scrolled {
