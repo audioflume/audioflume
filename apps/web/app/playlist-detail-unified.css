@@ -156,6 +156,7 @@
   padding: 0;
   display: var(--playlist-interior-display, block);
   grid-template-columns: var(--playlist-interior-columns, none);
+  grid-template-rows: var(--playlist-interior-rows, none);
   column-gap: var(--playlist-interior-gap, 0px);
   align-items: start;
 }
@@ -215,6 +216,7 @@
 }
 
 .playlist-detail-hero > .min-w-0 {
+  grid-row: var(--playlist-info-grid-row, auto);
   --text-primary: var(--playlist-info-text, var(--filmwave-white));
   --text-secondary: var(--playlist-info-muted, rgba(255, 255, 255, 0.75));
   --text-muted: var(--playlist-info-muted, rgba(255, 255, 255, 0.68));
@@ -332,11 +334,14 @@
 }
 
 .playlist-detail-actions {
+  grid-column: var(--playlist-actions-column, auto);
+  justify-content: var(--playlist-actions-justify, normal);
   order: var(--playlist-info-controls-order, 0);
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-top: 24px;
+  margin-top: var(--playlist-actions-margin, 24px);
+  margin-bottom: var(--playlist-actions-bottom, 0px);
 }
 
 :where(html.light, html[data-theme="light"]) .playlist-detail-actions > button {
@@ -868,7 +873,13 @@
   --playlist-interior-gap: clamp(32px, 5vw, 88px);
   --playlist-hero-columns: minmax(0, 1fr);
   --playlist-hero-min-height: 0px;
-  --playlist-hero-row: 1 / span 2;
+  --playlist-hero-row: 1 / span 3;
+  --playlist-interior-rows: auto auto 1fr;
+  --playlist-info-grid-row: 1;
+  --playlist-actions-column: 2;
+  --playlist-actions-justify: flex-end;
+  --playlist-actions-margin: 0px;
+  --playlist-actions-bottom: 20px;
   --playlist-hero-gap: 24px;
   --playlist-info-text: var(--text-primary);
   --playlist-info-muted: var(--text-secondary);
@@ -889,7 +900,7 @@
   --playlist-info-kicker-order: 1;
   --playlist-info-title-order: 0;
   --playlist-info-meta-order: 2;
-  --playlist-info-controls-order: 3;
+  --playlist-info-controls-order: 0;
   --playlist-info-kicker-color: light-dark(#c0c0c0, #777);
   --playlist-info-actions-position: static;
   --playlist-info-actions-margin: 16px;
@@ -915,6 +926,10 @@
   .playlist-detail-page.is-album-cover-layout {
     --playlist-interior-columns: minmax(0, 1fr);
     --playlist-hero-row: auto;
+    --playlist-interior-rows: none;
+    --playlist-actions-column: 1;
+    --playlist-actions-margin: 24px;
+    --playlist-actions-bottom: 0px;
     --playlist-list-column: 1;
     --playlist-hero-gap: 20px;
     --playlist-list-margin: 24px 0 0;
