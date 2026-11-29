@@ -948,7 +948,7 @@
   --playlist-hero-top: calc(var(--filmwave-header-height) + var(--playlist-stage-top-space));
   --playlist-hero-align-self: start;
   --playlist-hero-row: 1 / -1;
-  --playlist-interior-rows: auto auto auto auto;
+  --playlist-interior-rows: max-content max-content max-content minmax(max-content, 1fr);
   --playlist-info-grid-row: 1 / span 2;
   --playlist-info-align-self: start;
   --playlist-meta-align-self: end;
