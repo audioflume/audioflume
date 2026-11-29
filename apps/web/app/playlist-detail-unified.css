@@ -1233,7 +1233,7 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
   .playlist-detail-page.is-album-cover-layout {
     --playlist-art-player-padding: 48px 0 40px;
   }
-  .playlist-detail-page.is-album-cover-layout .playlist-detail-heading { grid-column: 1; grid-row: 1; }
+  .playlist-detail-page.is-album-cover-layout .playlist-detail-heading { grid-column: 1; grid-row: 1; margin-bottom: 24px; }
   .playlist-detail-page.is-album-cover-layout .playlist-detail-hero { grid-column: 1 / -1; max-width: min(480px, max(160px, calc(100dvh - var(--filmwave-header-height) - var(--playlist-player-reserved-height) - 150px))); width: 100%; justify-self: center; }
 }
 @media (max-width: 560px) {
