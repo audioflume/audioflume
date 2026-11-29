@@ -947,7 +947,8 @@
   --playlist-meta-margin: 8px 0 0;
   --playlist-meta-size: 22px;
   --playlist-genre-height: 28px;
-  --playlist-genre-padding: 0 13px;
+  --playlist-genre-border: 1.25px solid var(--filmwave-border-color);
+  --playlist-genre-padding: 0 12.75px;
   --playlist-genre-line: 1;
   --playlist-stat-count-size: 19px;
   --playlist-meta-spacing: var(--playlist-info-title-spacing);
