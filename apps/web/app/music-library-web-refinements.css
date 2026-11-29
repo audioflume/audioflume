@@ -211,8 +211,8 @@ html body .fw-music-content-column .fw-filter-detail .fw-filter-option:not(.is-s
   .scroll-mt-48.scroll-mb-40.cursor-pointer.items-center:not(
     .audioflume-music-page *
   ) {
-  --filmwave-song-card-padding-left: var(--filmwave-song-card-padding-y) !important;
-  --filmwave-song-card-padding-right: var(--filmwave-song-card-padding-y) !important;
+  --filmwave-song-card-padding-left: var(--playlist-track-padding-x, var(--filmwave-song-card-padding-y)) !important;
+  --filmwave-song-card-padding-right: var(--playlist-track-padding-x, var(--filmwave-song-card-padding-y)) !important;
 }
 
 :is(
