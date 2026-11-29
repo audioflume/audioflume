@@ -950,7 +950,7 @@
   --playlist-hero-row: 1 / -1;
   --playlist-interior-rows: auto auto auto auto;
   --playlist-info-grid-row: 1 / span 2;
-  --playlist-info-align-self: end;
+  --playlist-info-align-self: start;
   --playlist-meta-align-self: end;
   --playlist-meta-margin: 8px 0 0;
   --playlist-meta-size: 22px;
