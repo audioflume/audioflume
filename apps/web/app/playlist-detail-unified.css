@@ -1049,10 +1049,10 @@
   --playlist-stage-padding: calc(var(--filmwave-header-height) + clamp(24px, 3vw, 48px)) 0 clamp(24px, 3vw, 48px);
   --playlist-backdrop-content: "";
   --playlist-backdrop-top: 0px;
-  --playlist-backdrop-height: var(--playlist-backdrop-measured-height, calc(var(--filmwave-header-height) + 480px));
+  --playlist-backdrop-height: calc(var(--playlist-backdrop-measured-height, calc(var(--filmwave-header-height) + 480px)) + 200px);
   --playlist-backdrop-filter: saturate(0.65);
   --playlist-backdrop-opacity: 0.17;
-  --playlist-backdrop-mask: linear-gradient(to bottom, #000 0%, #000 18%, transparent 100%);
+  --playlist-backdrop-mask: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.94) 15%, rgba(0, 0, 0, 0.65) 40%, rgba(0, 0, 0, 0.25) 70%, rgba(0, 0, 0, 0.06) 90%, transparent 100%);
   --playlist-dark-list-surface: transparent;
 }
 
