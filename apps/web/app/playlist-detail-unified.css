@@ -1190,7 +1190,7 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
 .playlist-track-row {
   position: relative;
   display: grid;
-  grid-template-columns: 30px minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 0.8fr) auto 36px 24px;
+  grid-template-columns: 30px minmax(0, 1.4fr) minmax(0, 1fr) max-content max-content max-content 24px;
   gap: clamp(8px, 1.5vw, 28px);
   align-items: center;
   min-height: 50px;
