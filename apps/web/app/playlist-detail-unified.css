@@ -1192,21 +1192,28 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
   gap: clamp(8px, 1.5vw, 28px);
   align-items: center;
   min-height: 50px;
+  box-sizing: border-box;
+  margin-inline: -10px;
+  padding-inline: 10px;
   border-bottom: 1px solid var(--border-subtle);
   color: var(--text-primary);
   font-size: 14px;
 }
 .playlist-track-row:hover,
-.playlist-track-row:focus-within,
+.playlist-track-row:has(:focus-visible),
+.playlist-track-row:has([aria-expanded="true"]),
 .fw-song-list:not(:has(.playlist-track-row:hover)) .playlist-track-row.is-current {
   background: var(--playlist-track-interaction-bg, var(--bg-hover));
   backdrop-filter: var(--playlist-track-interaction-filter, none);
+  border-radius: 8px;
+  border-bottom-color: transparent;
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
 }
 :where(html:not(.light):not([data-theme="light"])) .playlist-detail-page.is-album-cover-layout {
   --playlist-track-interaction-bg: color-mix(in srgb, var(--filmwave-song-card-state-surface, var(--bg-hover)) 35%, transparent);
   --playlist-track-interaction-filter: blur(6px);
 }
-.playlist-track-row button { background: transparent; border: 0; padding: 0; color: inherit; cursor: pointer; }
+.playlist-track-row > button { background: transparent; border: 0; padding: 0; color: inherit; cursor: pointer; }
 .playlist-track-row .playlist-track-cover { position: relative; width: 30px; height: 30px; overflow: hidden; background: var(--bg-tertiary); }
 .playlist-track-row .playlist-track-name, .playlist-track-row .playlist-track-artist { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .playlist-track-row .playlist-track-artist, .playlist-track-row .playlist-track-license { color: var(--text-secondary); }
