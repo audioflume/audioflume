@@ -1105,14 +1105,7 @@
 
 :where(html:not(.light):not([data-theme="light"])) .playlist-detail-page.is-album-cover-layout .playlist-detail-stage::before {
   --playlist-backdrop-height: calc(var(--playlist-backdrop-measured-height, calc(var(--filmwave-header-height) + 480px)) + 200px);
-  max-height: max(0px, calc(100% - var(--playlist-backdrop-effective-offset, 0px)));
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  :where(html:not(.light):not([data-theme="light"])) .playlist-detail-page.is-album-cover-layout .playlist-detail-stage::before {
-    --playlist-backdrop-effective-offset: var(--playlist-backdrop-parallax-offset, 0px);
-    transform: translateY(var(--playlist-backdrop-effective-offset));
-  }
+  max-height: 100%;
 }
 
 :where(html:not(.light):not([data-theme="light"])) .playlist-detail-page.is-album-cover-layout .filmwave-song-card {

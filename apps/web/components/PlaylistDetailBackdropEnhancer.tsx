@@ -122,34 +122,6 @@ export default function PlaylistDetailBackdropEnhancer() {
     };
   }, [stage, coverImageUrl, showSimilarSounds]);
 
-  useEffect(() => {
-    if (!stage?.closest(".is-album-cover-layout")) return;
-
-    let frame: number | null = null;
-
-    function updateParallax() {
-      frame = null;
-      if (!stage) return;
-      const scrollDistance = Math.max(0, -stage.getBoundingClientRect().top);
-      stage.style.setProperty("--playlist-backdrop-parallax-offset", `${scrollDistance * 0.35}px`);
-    }
-
-    function scheduleParallax() {
-      if (frame === null) frame = window.requestAnimationFrame(updateParallax);
-    }
-
-    scheduleParallax();
-    window.addEventListener("scroll", scheduleParallax, { passive: true, capture: true });
-    window.addEventListener("resize", scheduleParallax);
-
-    return () => {
-      if (frame !== null) window.cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", scheduleParallax, true);
-      window.removeEventListener("resize", scheduleParallax);
-      stage.style.removeProperty("--playlist-backdrop-parallax-offset");
-    };
-  }, [stage]);
-
   if (!stage || !showSimilarSounds) return null;
 
   return createPortal(<PlaylistSimilarSounds exploreHref={exploreHref} />, stage);
