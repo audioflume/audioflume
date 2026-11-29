@@ -511,21 +511,19 @@ export default function CuratedPlaylistDetailPage() {
                   </div>
                 </section>
 
-                <p className="playlist-detail-meta">
-                  {playlist?.playlist_group && (
-                    <>
-                      <span>{playlist.playlist_group}</span>
-                      <span className="playlist-detail-dot">·</span>
-                    </>
-                  )}
-                  <span>{formatSongCount(filteredSongs.length)}</span>
+                <div className="playlist-detail-meta">
+                  <div className="playlist-detail-featured-stats">
+                    {playlist?.playlist_group && <span>{playlist.playlist_group}</span>}
+                    <span className="playlist-detail-stat-count">{formatSongCount(filteredSongs.length)}</span>
+                  </div>
                   {topGenres.length > 0 && (
-                    <>
-                      <span className="playlist-detail-dot">·</span>
-                      <span>{topGenres.join(" · ")}</span>
-                    </>
+                    <div className="playlist-detail-genre-pills">
+                      {topGenres.map((genre) => (
+                        <span key={genre} className="playlist-detail-genre-pill">{genre}</span>
+                      ))}
+                    </div>
                   )}
-                </p>
+                </div>
 
                 <div className="playlist-detail-actions">
                   <button
