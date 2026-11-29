@@ -147,6 +147,7 @@ export default function Header() {
   );
   const homeChromeRoute = pathname === "/" || pathname === "/discover3" || pathname === "/curated-playlists" || pathname === "/community-playlists" || pathname === "/artists" || pathname === "/pricing";
   const transparentAtTop = pathname === "/founding-artists";
+  const hideBorderOnScroll = !isBackendPage && pathname !== "/music" && pathname !== "/sound-fx";
   const headerIsSolid =
     !transparentAtTop || scrolledPastThreshold || playlistsMenuOpen;
   const headerClassName = [
@@ -157,6 +158,7 @@ export default function Header() {
     headerIsSolid ? "is-solid" : "is-transparent",
     mobileNavOpen ? "has-open-mobile-nav" : "",
     homeChromeRoute && scrolledPastThreshold ? "is-home-scrolled" : "",
+    hideBorderOnScroll && scrolledPastThreshold ? "is-page-scrolled" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -171,7 +173,7 @@ export default function Header() {
       });
     }
 
-    if (!transparentAtTop && !homeChromeRoute) {
+    if (!transparentAtTop && !homeChromeRoute && !hideBorderOnScroll) {
       setScrolledPastThreshold(false);
       return;
     }
@@ -183,7 +185,7 @@ export default function Header() {
       window.cancelAnimationFrame(frame);
       window.removeEventListener("scroll", syncScrollState);
     };
-  }, [transparentAtTop, homeChromeRoute, pathname]);
+  }, [transparentAtTop, homeChromeRoute, hideBorderOnScroll, pathname]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -780,11 +782,15 @@ export default function Header() {
           color: var(--filmwave-transparent-header-hover-text) !important;
         }
 
+        .filmwave-web-header.is-page-scrolled {
+          --filmwave-scrolled-header-border: transparent;
+        }
+
         .filmwave-web-header.is-solid,
         :where(html.light, html[data-theme="light"])
           .filmwave-web-header.is-discover-route.is-transparent {
           --filmwave-chrome-surface: var(--audioflume-home-header-background, var(--bg-primary));
-          border-bottom-color: var(--audioflume-mobile-menu-header-border, var(--audioflume-home-header-border, var(--border))) !important;
+          border-bottom-color: var(--filmwave-scrolled-header-border, var(--audioflume-mobile-menu-header-border, var(--audioflume-home-header-border, var(--border)))) !important;
           background: var(--audioflume-home-header-background, var(--bg-primary)) !important;
           background-color: var(--audioflume-home-header-background, var(--bg-primary)) !important;
           color: var(--audioflume-home-header-text, var(--text-primary)) !important;
