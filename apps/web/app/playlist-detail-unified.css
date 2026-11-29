@@ -353,14 +353,20 @@
 .playlist-detail-genre-pill {
   display: inline-flex;
   align-items: center;
-  border: 1px solid light-dark(var(--border), rgba(255, 255, 255, 0.15));
+  box-sizing: border-box;
+  min-height: var(--playlist-genre-height, 0px);
+  justify-content: center;
+  border: var(--playlist-genre-border, 1px solid light-dark(var(--border), rgba(255, 255, 255, 0.15)));
   border-radius: 999px;
-  padding: 5px 10px;
-  color: light-dark(var(--text-secondary), rgba(255, 255, 255, 0.55));
+  background: var(--playlist-genre-background, transparent);
+  padding: var(--playlist-genre-padding, 5px 10px);
+  color: var(--playlist-genre-color, light-dark(var(--text-secondary), rgba(255, 255, 255, 0.55)));
   font-size: 11px;
-  font-weight: 400;
+  font-weight: var(--playlist-genre-weight, 400);
   letter-spacing: normal;
-  line-height: 1.2;
+  line-height: var(--playlist-genre-line, 1.2);
+  -webkit-backdrop-filter: var(--playlist-genre-filter, none);
+  backdrop-filter: var(--playlist-genre-filter, none);
   white-space: nowrap;
 }
 
@@ -939,6 +945,9 @@
   --playlist-meta-align-self: end;
   --playlist-meta-margin: 8px 0 0;
   --playlist-meta-size: 22px;
+  --playlist-genre-height: 28px;
+  --playlist-genre-padding: 0 13px;
+  --playlist-genre-line: 1;
   --playlist-stat-count-size: 19px;
   --playlist-meta-spacing: var(--playlist-info-title-spacing);
   --playlist-meta-line: 1.15;
@@ -1054,6 +1063,12 @@
   --playlist-backdrop-opacity: 0.17;
   --playlist-backdrop-mask: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.94) 15%, rgba(0, 0, 0, 0.65) 40%, rgba(0, 0, 0, 0.25) 70%, rgba(0, 0, 0, 0.06) 90%, transparent 100%);
   --playlist-dark-list-surface: transparent;
+  --playlist-genre-border: 0;
+  --playlist-genre-padding: 0 14px;
+  --playlist-genre-background: rgba(255, 255, 255, 0.14);
+  --playlist-genre-color: rgba(255, 255, 255, 0.4);
+  --playlist-genre-weight: 300;
+  --playlist-genre-filter: blur(10px);
 }
 
 :where(html:not(.light):not([data-theme="light"])) .playlist-detail-page.is-album-cover-layout .filmwave-song-card:hover {
