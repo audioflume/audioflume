@@ -650,7 +650,7 @@ export default function PlaylistDetailPage() {
             className="playlist-detail-footer-shell"
             style={{ paddingBottom: playerVisible ? "72px" : "8px" }}
           >
-            <Footer />
+            <Footer pageGutter={false} showTopBorder={false} />
           </div>
         )}
       </main>
