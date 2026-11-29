@@ -57,7 +57,8 @@
 .copy {
   display: grid;
   min-width: 0;
-  gap: 1px;
+  gap: 0;
+  line-height: 1.15;
 }
 
 .name {
