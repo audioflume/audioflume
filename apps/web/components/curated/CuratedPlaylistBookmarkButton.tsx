@@ -40,7 +40,7 @@ export default function CuratedPlaylistBookmarkButton({
 }: CuratedPlaylistBookmarkButtonProps) {
   const { playlists, setPlaylists } = usePlaylists();
   const { currentSong } = usePlayer();
-  const [saving, setSaving] = useState(false);
+  const [pendingSaved, setPendingSaved] = useState<boolean | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const savedPlaylist = useMemo(
@@ -62,8 +62,8 @@ export default function CuratedPlaylistBookmarkButton({
     event.preventDefault();
     event.stopPropagation();
 
-    if (saving) return;
-    setSaving(true);
+    if (pendingSaved !== null) return;
+    setPendingSaved(!savedPlaylist);
 
     try {
       if (savedPlaylist) {
@@ -113,11 +113,11 @@ export default function CuratedPlaylistBookmarkButton({
         error instanceof Error ? error.message : "Failed to update playlist",
       );
     } finally {
-      setSaving(false);
+      setPendingSaved(null);
     }
   }
 
-  const saved = Boolean(savedPlaylist);
+  const saved = pendingSaved ?? Boolean(savedPlaylist);
 
   return (
     <>
@@ -125,7 +125,7 @@ export default function CuratedPlaylistBookmarkButton({
         type="button"
         className={className}
         onClick={handleClick}
-        disabled={saving}
+        aria-disabled={pendingSaved !== null}
         aria-label={
           saved
             ? `Remove ${playlist.name} from My Playlists`

@@ -2,6 +2,7 @@
 
 import { MusicListShell } from "@filmwave/shared";
 import Footer from "@/components/Footer";
+import CuratedPlaylistBookmarkButton from "@/components/curated/CuratedPlaylistBookmarkButton";
 import PlaylistContributingArtists from "@/components/PlaylistContributingArtists";
 import RecentPlaylistTracker from "@/components/RecentPlaylistTracker";
 import SkeletonSongList from "@/components/SkeletonSongCard";
@@ -40,20 +41,6 @@ type SimilarSoundTag = {
   type: "genre" | "mood";
   value: string;
 };
-
-function BookmarkGlyph({ filled }: { filled: boolean }) {
-  return (
-    <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-      <path
-        d="M5.5 3.25h9v13.5L10 14l-4.5 2.75V3.25Z"
-        fill={filled ? "currentColor" : "none"}
-        stroke="currentColor"
-        strokeWidth="1.4"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 function ShareGlyph() {
   return (
@@ -199,10 +186,7 @@ export default function CuratedPlaylistDetailPage() {
   const [search, setSearch] = useState("");
   const [quickFilter, setQuickFilter] = useState<QuickFilterValue>("default");
   const [error, setError] = useState("");
-  const [savingToPlaylists, setSavingToPlaylists] = useState(false);
-  const [savedPlaylistId, setSavedPlaylistId] = useState<number | string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const savedToPlaylists = savedPlaylistId !== null;
 
   useEffect(() => {
     let cancelled = false;
@@ -233,7 +217,6 @@ export default function CuratedPlaylistDetailPage() {
         if (!cancelled) {
           setPlaylist(playlistData);
           setSongs(songsData);
-          setSavedPlaylistId(null);
         }
       } catch (err) {
         if (!cancelled) {
@@ -321,70 +304,6 @@ export default function CuratedPlaylistDetailPage() {
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") return;
       showToast("Could not share playlist");
-    }
-  }
-
-  async function toggleMyPlaylistsSave() {
-    if (!playlist || savingToPlaylists) return;
-
-    setSavingToPlaylists(true);
-
-    try {
-      if (savedPlaylistId !== null) {
-        const removeRes = await fetch(
-          `/api/playlists/${encodeURIComponent(String(savedPlaylistId))}`,
-          { method: "DELETE" },
-        );
-        const removeData = await removeRes.json().catch(() => null);
-
-        if (!removeRes.ok) {
-          throw new Error(removeData?.error || "Failed to remove playlist");
-        }
-
-        setSavedPlaylistId(null);
-        showToast(`"${playlist.name}" removed from My Playlists`);
-        return;
-      }
-
-      const createRes = await fetch("/api/playlists", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: playlist.name,
-          cover_image_url: playlist.cover_image_url ?? null,
-          position: 0,
-        }),
-      });
-      const newPlaylist = await createRes.json().catch(() => null);
-
-      if (!createRes.ok || !newPlaylist?.id) {
-        throw new Error(newPlaylist?.error || "Failed to create playlist");
-      }
-
-      for (let index = 0; index < songs.length; index += 1) {
-        const song = songs[index];
-        const songId = song.song_id ?? song.id;
-        if (!songId) continue;
-
-        try {
-          await fetch(`/api/playlists/${newPlaylist.id}/songs`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ song_id: songId, position: index }),
-          });
-        } catch (songError) {
-          console.warn(`Error adding song ${songId}:`, songError);
-        }
-      }
-
-      setSavedPlaylistId(newPlaylist.id);
-      showToast(`"${playlist.name}" added to My Playlists`);
-    } catch (saveError) {
-      showToast(
-        saveError instanceof Error ? saveError.message : "Failed to update playlist",
-      );
-    } finally {
-      setSavingToPlaylists(false);
     }
   }
 
@@ -517,20 +436,12 @@ export default function CuratedPlaylistDetailPage() {
                 </div>
 
                 <div className="playlist-detail-actions">
-                  <button
-                    type="button"
-                    onClick={() => void toggleMyPlaylistsSave()}
-                    disabled={savingToPlaylists}
-                    className={artistDrawerStyles.roundAction}
-                    aria-label={
-                      savedToPlaylists
-                        ? `Remove ${playlist?.name || "playlist"} from My Playlists`
-                        : `Save ${playlist?.name || "playlist"} to My Playlists`
-                    }
-                    aria-pressed={savedToPlaylists}
-                  >
-                    <BookmarkGlyph filled={savedToPlaylists} />
-                  </button>
+                  {playlist && (
+                    <CuratedPlaylistBookmarkButton
+                      playlist={playlist}
+                      className={artistDrawerStyles.roundAction}
+                    />
+                  )}
                   <button
                     type="button"
                     onClick={() => void sharePlaylist()}
