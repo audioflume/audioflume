@@ -72,7 +72,7 @@
   position: relative;
   z-index: 1;
   width: 100%;
-  overflow: hidden;
+  overflow: var(--playlist-stage-overflow, hidden);
   margin-top: 0;
   background: var(--playlist-stage-surface, var(--bg-hover));
   padding: var(--playlist-stage-padding, 80px 0);
@@ -164,7 +164,10 @@
 
 .playlist-detail-hero {
   --playlist-detail-cover-size: clamp(230px, 22vw, 320px);
-  position: relative;
+  position: var(--playlist-hero-position, relative);
+  top: var(--playlist-hero-top, auto);
+  align-self: var(--playlist-hero-align-self, auto);
+  flex-direction: var(--playlist-hero-direction, row);
   display: var(--playlist-hero-display, grid);
   min-height: var(--playlist-hero-min-height, var(--playlist-detail-cover-size));
   grid-template-columns: var(--playlist-hero-columns, var(--playlist-detail-cover-size) minmax(0, 1fr));
@@ -938,8 +941,13 @@
   --playlist-interior-gap: clamp(32px, 5vw, 88px);
   --playlist-hero-columns: minmax(0, 1fr);
   --playlist-hero-min-height: 0px;
-  --playlist-hero-display: contents;
-  --playlist-hero-row: auto;
+  --playlist-stage-overflow: clip;
+  --playlist-hero-display: flex;
+  --playlist-hero-direction: column-reverse;
+  --playlist-hero-position: sticky;
+  --playlist-hero-top: calc(var(--filmwave-header-height) + var(--playlist-stage-top-space));
+  --playlist-hero-align-self: start;
+  --playlist-hero-row: 1 / -1;
   --playlist-interior-rows: auto auto auto auto;
   --playlist-info-grid-row: 1 / span 2;
   --playlist-info-align-self: end;
@@ -969,7 +977,7 @@
   --playlist-actions-justify: flex-end;
   --playlist-actions-margin: 0px;
   --playlist-actions-bottom: 0px;
-  --playlist-hero-gap: 24px;
+  --playlist-hero-gap: 0px;
   --playlist-info-text: var(--text-primary);
   --playlist-info-muted: var(--text-secondary);
   --playlist-info-border: var(--border);
@@ -1032,6 +1040,10 @@
 @media (max-width: 1100px) {
   .playlist-detail-page.is-album-cover-layout {
     --playlist-stage-top-space: clamp(48px, 6vw, 72px);
+    --playlist-hero-display: contents;
+    --playlist-hero-position: relative;
+    --playlist-hero-top: auto;
+    --playlist-hero-row: auto;
     --playlist-interior-columns: minmax(0, 1fr) auto;
     --playlist-interior-gap: clamp(12px, 2vw, 24px);
     --playlist-interior-rows: auto auto auto auto;
