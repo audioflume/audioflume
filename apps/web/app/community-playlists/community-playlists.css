@@ -619,7 +619,7 @@ body:has(.community-playlists-page-root) {
 .community-page-playlist-grid,
 .community-skeleton-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   column-gap: min(var(--filmwave-page-gutter), 48px);
   row-gap: 40px;
 }
@@ -680,13 +680,6 @@ body:has(.community-playlists-page-root) {
 
   50% {
     opacity: 0.9;
-  }
-}
-
-@media (max-width: 1250px) {
-  .community-page-playlist-grid,
-  .community-skeleton-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
