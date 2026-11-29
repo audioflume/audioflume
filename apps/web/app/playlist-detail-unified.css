@@ -995,7 +995,7 @@
   --playlist-filter-inline-padding: 0px;
   --playlist-song-padding: 0px;
   --playlist-track-cover-size: 38px;
-  --playlist-track-min-height: 86px;
+  --playlist-track-min-height: calc(var(--playlist-track-cover-size) + 24px);
   --playlist-track-wave-height: 14px;
   --playlist-track-divider: 1.25px solid var(--border-subtle);
   --playlist-track-list-gap: 0px;
