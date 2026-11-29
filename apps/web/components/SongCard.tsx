@@ -220,7 +220,6 @@ export default function SongCard({
           <button type="button" className="playlist-track-license" onClick={() => setLicenseOpen(true)}>License <DownloadIcon size={13} /></button>
           <div className="playlist-track-extras">
             <IconButton label={favorited ? "Remove song from favorites" : "Favorite song"} active={favorited} onClick={() => toggleFavorite(song)}><HeartIcon filled={favorited} /></IconButton>
-            <SongMoreDropdown open={moreOpen} onOpenChange={setMoreOpen} onAddToPlaylist={() => setPlaylistModalOpen(true)} onAddToProject={() => setProjectModalOpen(true)} onShortenTrack={() => setShortenTrackOpen(true)} onCreatePlaylist={() => setCreatePlaylistOpen(true)} onRemoveFromPlaylist={playlistId ? handleRemoveFromPlaylist : undefined} onRemoveFromProject={projectId ? handleRemoveFromProject : undefined} collisionPadding={{ top: 163, right: 16, bottom: playerVisible ? 85 : 13, left: 16 }} />
             <SongCardStemsSlot stems={stems} open={stemsOpen} onOpenChange={setStemsOpen} />
           </div>
           <span className="playlist-track-duration">{durationLabel}</span>
