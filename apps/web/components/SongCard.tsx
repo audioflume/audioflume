@@ -74,6 +74,7 @@ export default function SongCard({
   highlightedEditPointTypes = [],
   showEditPointMarkers: showEditPointMarkersProp,
   showDivider = true,
+  trackNumber,
   showDuration = true,
   showPlaybackStateIcon = true,
   onRemoveFromPlaylist,
@@ -87,6 +88,7 @@ export default function SongCard({
   highlightedEditPointTypes?: string[];
   showEditPointMarkers?: boolean;
   showDivider?: boolean;
+  trackNumber?: number;
   showDuration?: boolean;
   showPlaybackStateIcon?: boolean;
   onRemoveFromPlaylist?: (songId: string) => void;
@@ -269,6 +271,7 @@ export default function SongCard({
         keyMeta={showKeyMeta ? song.key || "—" : null}
         bpmMeta={showBpmMeta ? (song.bpm ? `${song.bpm} BPM` : "—") : null}
         showDivider={showDivider}
+        trackNumber={trackNumber}
         actions={
           <>
             <IconButton
