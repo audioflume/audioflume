@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -56,7 +57,7 @@ function buildRecommendationUrl(
   return `/api/playlist-recommendations?${params.toString()}`;
 }
 
-export default function PlaylistSimilarSounds() {
+export default function PlaylistSimilarSounds({ exploreHref }: { exploreHref?: string }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { currentSong, isPlaying, togglePlayPause } = usePlayer();
@@ -121,7 +122,8 @@ export default function PlaylistSimilarSounds() {
     return () => controller.abort();
   }, [recommendationUrl]);
 
-  if (!recommendationUrl || (!loading && recommendations.length === 0)) {
+  const showShelf = Boolean(recommendationUrl && (loading || recommendations.length > 0));
+  if (!showShelf && !exploreHref) {
     return null;
   }
 
@@ -129,8 +131,18 @@ export default function PlaylistSimilarSounds() {
     <section className="playlist-detail-similar" aria-labelledby="playlist-similar-heading">
       <div className="playlist-detail-similar-heading">
         <h2 id="playlist-similar-heading">Similar Sounds</h2>
+        {exploreHref && (
+          <Link href={exploreHref} className="playlist-detail-hero-secondary-action playlist-detail-explore-similar-action">
+            Explore Similar Sounds
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M7 17L17 7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+              <path d="M9 7H17V15" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </Link>
+        )}
       </div>
 
+      {showShelf && <>
       <div className="group/similar-shelf relative">
         <div
           ref={scrollerRef}
@@ -189,6 +201,7 @@ export default function PlaylistSimilarSounds() {
         onPrev={() => scrollShelf(-1)}
         onNext={() => scrollShelf(1)}
       />
+      </>}
     </section>
   );
 }
