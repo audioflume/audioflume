@@ -493,7 +493,7 @@ export default function CuratedPlaylistDetailPage() {
                 </section>
                 <div className="playlist-detail-heading">
                     <span className="playlist-detail-kicker">
-                      {playlist?.kicker || "Curated Playlist"}
+                      Curated selection
                     </span>
                     <h1 className="playlist-detail-title">
                       {playlist?.name || "Playlist"}
