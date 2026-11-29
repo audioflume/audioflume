@@ -789,7 +789,7 @@ export default function Header() {
         }
 
         :where(html:not(.light):not([data-theme="light"])) .filmwave-web-header.has-scrolled-backdrop:not(:has(.filmwave-header-nav-item-playlists.is-open)) {
-          --audioflume-home-header-background: rgba(17, 17, 17, 0.65);
+          --audioflume-home-header-background: transparent;
         }
 
         :where(html:not(.light):not([data-theme="light"])) .filmwave-web-header.has-scrolled-backdrop:has(.filmwave-header-nav-item-playlists.is-open) {
