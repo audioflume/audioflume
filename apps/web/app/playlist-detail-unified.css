@@ -1211,7 +1211,7 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
 }
 .playlist-detail-art-caption strong { font-size: 16px; font-weight: 500; }
 .playlist-detail-art-caption span { font-size: 13px; }
-.playlist-art-player { display: grid; justify-items: center; gap: 14px; padding: var(--playlist-art-player-padding, 30px 0 0); color: var(--playlist-info-text); }
+.playlist-art-player { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 14px; padding: var(--playlist-art-player-padding, 30px 0 0); color: var(--playlist-info-text); }
 :where(html.light, html[data-theme="light"]) .playlist-art-player {
   --mini-player-skip-color: var(--playlist-info-text);
   --mini-player-extra-color: var(--playlist-info-text);
