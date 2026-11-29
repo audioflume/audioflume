@@ -8,8 +8,7 @@ import SkeletonSongList from "@/components/SkeletonSongCard";
 import SongCard from "@/components/SongCard";
 import Toast from "@/components/Toast";
 import FilterTags from "@/components/FilterTags";
-import PauseIcon from "@/components/icons/PauseIcon";
-import PlayIconSmall from "@/components/icons/PlayIconSmall";
+import PlaylistArtworkPlayer, { PlaylistArtworkCaption } from "@/components/playlists/PlaylistArtworkPlayer";
 import SearchIcon from "@/components/icons/SearchIcon";
 import {
   quickFilterButtonClass,
@@ -166,7 +165,7 @@ function pauseCoverVideo(element: HTMLElement) {
 
 export default function CuratedPlaylistDetailPage() {
   const params = useParams();
-  const { currentSong, isPlaying, setQueue, togglePlayPause } = usePlayer();
+  const { currentSong, setQueue } = usePlayer();
   const { favoriteIdSet } = useFavorites();
   const { showEditPointMarkers, setShowEditPointMarkers } = useUserPreferences();
 
@@ -273,29 +272,11 @@ export default function CuratedPlaylistDetailPage() {
     () => buildSimilarSoundsHref(similarSoundTags),
     [similarSoundTags],
   );
-  const currentSongInPlaylist = Boolean(
-    currentSong && songs.some((song) => song.id === currentSong.id),
-  );
-  const playlistIsPlaying = currentSongInPlaylist && isPlaying;
 
   useEffect(() => {
     setQueue(filteredSongs.filter((song) => song.audioUrl));
   }, [filteredSongs, setQueue]);
 
-  function playFirstSong() {
-    const button = document.querySelector<HTMLButtonElement>(
-      '[aria-label="Play song"], [aria-label="Pause song"]',
-    );
-    button?.click();
-  }
-
-  function toggleCoverPlayback() {
-    if (playlistIsPlaying && currentSong) {
-      togglePlayPause(currentSong);
-      return;
-    }
-    playFirstSong();
-  }
 
   function showToast(message: string) {
     setToastMessage(message);
@@ -485,23 +466,12 @@ export default function CuratedPlaylistDetailPage() {
                       )
                     )}
 
-                    <button
-                      type="button"
-                      onClick={toggleCoverPlayback}
-                      disabled={filteredSongs.length === 0}
-                      className="playlist-detail-cover-play-button"
-                      aria-label={`${playlistIsPlaying ? "Pause" : "Play"} ${playlist?.name || "playlist"}`}
-                      aria-pressed={playlistIsPlaying}
-                    >
-                      {playlistIsPlaying ? (
-                        <PauseIcon size={18} />
-                      ) : (
-                        <PlayIconSmall size={18} />
-                      )}
-                    </button>
+                    <PlaylistArtworkCaption songs={filteredSongs} />
                   </div>
 
-                  <div className="min-w-0">
+                  <PlaylistArtworkPlayer songs={filteredSongs} />
+                </section>
+                <div className="playlist-detail-heading">
                     <span className="playlist-detail-kicker">
                       {playlist?.kicker || "Curated Playlist"}
                     </span>
@@ -509,7 +479,6 @@ export default function CuratedPlaylistDetailPage() {
                       {playlist?.name || "Playlist"}
                     </h1>
                   </div>
-                </section>
 
                 <div className="playlist-detail-meta">
                   <div className="playlist-detail-featured-stats">
@@ -595,6 +564,7 @@ export default function CuratedPlaylistDetailPage() {
                         <SongCard
                           key={song.id}
                           song={song}
+                          playlistCompact
                           isFirst={index === 0}
                           isLast={index === filteredSongs.length - 1}
                           showDivider={index < filteredSongs.length - 1}

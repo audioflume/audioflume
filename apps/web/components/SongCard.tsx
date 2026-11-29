@@ -77,6 +77,7 @@ export default function SongCard({
   trackNumber,
   showDuration = true,
   showPlaybackStateIcon = true,
+  playlistCompact = false,
   onRemoveFromPlaylist,
   onRemoveFromProject,
 }: {
@@ -91,6 +92,7 @@ export default function SongCard({
   trackNumber?: number;
   showDuration?: boolean;
   showPlaybackStateIcon?: boolean;
+  playlistCompact?: boolean;
   onRemoveFromPlaylist?: (songId: string) => void;
   onRemoveFromProject?: (songId: string) => void;
 }) {
@@ -208,7 +210,23 @@ export default function SongCard({
 
   return (
     <>
-      <SongCardShell
+      {playlistCompact ? (
+        <article ref={cardRef} data-song-card-id={song.id} className={`playlist-track-row${isCurrentSong ? " is-current" : ""}`}>
+          <button type="button" className="playlist-track-cover" aria-label={actuallyPlaying ? "Pause song" : "Play song"} onClick={() => togglePlayPause(song)}>
+            {coverArtUrl && <Image src={coverArtUrl} alt="" fill sizes="30px" className="object-cover" />}
+          </button>
+          <button type="button" className="playlist-track-name" onClick={() => togglePlayPause(song)}>{song.title}{isPremium ? <PremiumLabel /> : null}</button>
+          <span className="playlist-track-artist">{song.artistSlug ? <Link href={`/artists/${song.artistSlug}`}>{song.artist}</Link> : song.artist}</span>
+          <button type="button" className="playlist-track-license" onClick={() => setLicenseOpen(true)}>License <DownloadIcon size={13} /></button>
+          <span className="playlist-track-duration">{durationLabel}</span>
+          <button type="button" className="playlist-track-play" aria-label={actuallyPlaying ? "Pause song" : "Play song"} onClick={() => togglePlayPause(song)}>{actuallyPlaying ? <PauseIcon size={12} /> : <PlayIconSmall size={12} />}</button>
+          <div className="playlist-track-extras">
+            <IconButton label={favorited ? "Remove song from favorites" : "Favorite song"} active={favorited} onClick={() => toggleFavorite(song)}><HeartIcon filled={favorited} /></IconButton>
+            <SongMoreDropdown open={moreOpen} onOpenChange={setMoreOpen} onAddToPlaylist={() => setPlaylistModalOpen(true)} onAddToProject={() => setProjectModalOpen(true)} onShortenTrack={() => setShortenTrackOpen(true)} onCreatePlaylist={() => setCreatePlaylistOpen(true)} onRemoveFromPlaylist={playlistId ? handleRemoveFromPlaylist : undefined} onRemoveFromProject={projectId ? handleRemoveFromProject : undefined} collisionPadding={{ top: 163, right: 16, bottom: playerVisible ? 85 : 13, left: 16 }} />
+            <SongCardStemsSlot stems={stems} open={stemsOpen} onOpenChange={setStemsOpen} />
+          </div>
+        </article>
+      ) : <SongCardShell
         cardRef={cardRef}
         className={`group w-full scroll-mt-48 scroll-mb-40 transition-colors${
           isCurrentSong ? " is-current" : ""
@@ -310,7 +328,7 @@ export default function SongCard({
             </button>
           </>
         }
-      />
+      />}
 
       {licenseOpen && <SongLicenseModal song={song} onClose={() => setLicenseOpen(false)} />}
 

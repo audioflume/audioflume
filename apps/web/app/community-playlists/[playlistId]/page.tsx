@@ -5,8 +5,7 @@ import Footer from "@/components/Footer";
 import PlaylistContributingArtists from "@/components/PlaylistContributingArtists";
 import SkeletonSongList from "@/components/SkeletonSongCard";
 import SongCard from "@/components/SongCard";
-import PauseIcon from "@/components/icons/PauseIcon";
-import PlayIconSmall from "@/components/icons/PlayIconSmall";
+import PlaylistArtworkPlayer, { PlaylistArtworkCaption } from "@/components/playlists/PlaylistArtworkPlayer";
 import PublicPlaylistIcon from "@/components/icons/PublicPlaylistIcon";
 import SearchIcon from "@/components/icons/SearchIcon";
 import {
@@ -217,7 +216,7 @@ function recordCommunityPlaylistPlay(playlistId: number, songId: string) {
 
 export default function CommunityPlaylistDetailPage() {
   const params = useParams();
-  const { currentSong, isPlaying, setQueue, togglePlayPause } = usePlayer();
+  const { currentSong, setQueue } = usePlayer();
   const { favoriteIdSet } = useFavorites();
   const { showEditPointMarkers, setShowEditPointMarkers } = useUserPreferences();
 
@@ -338,34 +337,11 @@ export default function CommunityPlaylistDetailPage() {
         ...playlist.secondary_categories,
       ]
     : [];
-  const currentSongInPlaylist = Boolean(
-    currentSong && songs.some((song) => song.id === currentSong.id),
-  );
-  const playlistIsPlaying = currentSongInPlaylist && isPlaying;
 
   useEffect(() => {
     setQueue(filteredSongs.filter((song) => song.audioUrl));
   }, [filteredSongs, setQueue]);
 
-  function playFirstSong() {
-    const firstPlayableSong = filteredSongs.find((song) => Boolean(song.audioUrl));
-    if (!currentSongInPlaylist && playlist && firstPlayableSong) {
-      recordCommunityPlaylistPlay(playlist.id, firstPlayableSong.id);
-    }
-
-    const firstSongButton = document.querySelector<HTMLButtonElement>(
-      '[aria-label="Play song"], [aria-label="Pause song"]',
-    );
-    firstSongButton?.click();
-  }
-
-  function toggleCoverPlayback() {
-    if (playlistIsPlaying && currentSong) {
-      togglePlayPause(currentSong);
-      return;
-    }
-    playFirstSong();
-  }
 
   const stageStyle = playlist?.cover_image_url
     ? { backgroundImage: `url(${JSON.stringify(playlist.cover_image_url)})` }
@@ -422,23 +398,12 @@ export default function CommunityPlaylistDetailPage() {
                     <img src={playlist.cover_image_url} alt={playlist.name} />
                   )}
 
-                  <button
-                    type="button"
-                    onClick={toggleCoverPlayback}
-                    disabled={filteredSongs.length === 0}
-                    className="playlist-detail-cover-play-button"
-                    aria-label={`${playlistIsPlaying ? "Pause" : "Play"} ${playlist?.name || "playlist"}`}
-                    aria-pressed={playlistIsPlaying}
-                  >
-                    {playlistIsPlaying ? (
-                      <PauseIcon size={18} />
-                    ) : (
-                      <PlayIconSmall size={18} />
-                    )}
-                  </button>
+                  <PlaylistArtworkCaption songs={filteredSongs} />
                 </div>
 
-                <div className="min-w-0">
+                <PlaylistArtworkPlayer songs={filteredSongs} />
+                </section>
+                <div className="playlist-detail-heading">
                   <span className="playlist-detail-kicker playlist-detail-kicker-with-icon">
                     <PublicPlaylistIcon
                       className="playlist-detail-kicker-icon"
@@ -451,7 +416,6 @@ export default function CommunityPlaylistDetailPage() {
                     {playlist?.name || "Playlist"}
                   </h1>
                 </div>
-              </section>
 
               <div className="playlist-detail-meta">
                 <div className="playlist-detail-featured-stats">
@@ -526,6 +490,7 @@ export default function CommunityPlaylistDetailPage() {
                       <SongCard
                         key={song.id}
                         song={song}
+                          playlistCompact
                         isFirst={index === 0}
                         isLast={index === filteredSongs.length - 1}
                         showDivider={index < filteredSongs.length - 1}
