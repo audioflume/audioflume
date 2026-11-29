@@ -219,7 +219,7 @@
     height: 28px;
     border: 0;
     background: transparent;
-    color: #fff;
+    color: var(--mini-player-skip-color, #fff);
   }
 
   .miniPlayerSkip svg {
@@ -275,7 +275,7 @@
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  border: 0;
+  border: var(--mini-player-control-border, 0);
   border-radius: 50%;
   cursor: pointer;
 }
@@ -289,13 +289,13 @@
   width: 28px;
   height: 28px;
   background: transparent;
-  color: rgba(255, 255, 255, .65);
+  color: var(--mini-player-extra-color, rgba(255, 255, 255, .65));
   transition: color 160ms ease;
 }
 
 .miniPlayerExtraControl:is(:hover, :focus-visible),
 .miniPlayerExtraControl[aria-pressed="true"] {
-  color: #fff;
+  color: var(--mini-player-extra-active-color, #fff);
 }
 
 @container card-mini-player (max-width: 389.99px) {
@@ -307,8 +307,9 @@
 .miniPlayerListPlay {
   width: 42px;
   height: 42px;
-  background: #fff;
-  color: #111;
+  background: var(--mini-player-play-background, #fff);
+  color: var(--mini-player-play-color, #111);
+  --mini-player-control-border: var(--mini-player-play-border, 0);
   transition: transform 160ms ease;
 }
 
