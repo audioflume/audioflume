@@ -2,7 +2,7 @@
   box-sizing: border-box;
   width: calc(100% - 2 * var(--filmwave-page-gutter));
   max-width: var(--playlist-content-max, 1680px);
-  margin: clamp(36px, 4vw, 64px) auto 0;
+  margin: var(--playlist-contributing-artists-gap, clamp(36px, 4vw, 64px)) auto 0;
   color: var(--text-primary);
 }
 
