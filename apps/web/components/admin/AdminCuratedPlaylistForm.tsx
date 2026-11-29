@@ -31,6 +31,7 @@ import DragIconSmall from "@/components/icons/DragIconSmall";
 import PauseIcon from "@/components/icons/PauseIcon";
 import PlayIconSmall from "@/components/icons/PlayIconSmall";
 import AdminBrowseFilterSubcategoryGroup from "@/components/admin/AdminBrowseFilterSubcategoryGroup";
+import ArtistReleaseTrackPicker from "@/components/artists/ArtistReleaseTrackPicker";
 import AdminImageUpload from "@/components/admin/AdminImageUpload";
 import AdminVideoUpload from "@/components/admin/AdminVideoUpload";
 import { usePlayer } from "@/context/PlayerContext";
@@ -204,6 +205,8 @@ export default function AdminCuratedPlaylistForm({ mode, playlistId }: Props) {
   const [showOnCuratedFeature, setShowOnCuratedFeature] = useState(false);
   const [songs, setSongs] = useState<CuratedPlaylistSong[]>([]);
   const [activeSongRowId, setActiveSongRowId] = useState<number | null>(null);
+  const [addingSongs, setAddingSongs] = useState(false);
+  const [playlistLoaded, setPlaylistLoaded] = useState(false);
   const [loading, setLoading] = useState(mode === "edit");
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -264,6 +267,7 @@ export default function AdminCuratedPlaylistForm({ mode, playlistId }: Props) {
     async function loadPlaylist() {
       try {
         setLoading(true);
+        setPlaylistLoaded(false);
 
         const [playlistRes, songsRes] = await Promise.all([
           fetch(`/api/curated-playlists/${playlistId}`),
@@ -299,6 +303,7 @@ export default function AdminCuratedPlaylistForm({ mode, playlistId }: Props) {
             Boolean(playlistData.show_on_curated_feature),
           );
           setSongs(Array.isArray(songsData) ? songsData : []);
+          setPlaylistLoaded(true);
         }
       } catch (err) {
         if (!cancelled) {
@@ -362,7 +367,7 @@ export default function AdminCuratedPlaylistForm({ mode, playlistId }: Props) {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (saving || deleting) return;
+    if (saving || deleting || addingSongs) return;
 
     try {
       setSaving(true);
@@ -419,7 +424,7 @@ export default function AdminCuratedPlaylistForm({ mode, playlistId }: Props) {
   }
 
   async function handleDelete() {
-    if (mode !== "edit" || !playlistId || saving || deleting) return;
+    if (mode !== "edit" || !playlistId || saving || deleting || addingSongs) return;
 
     const confirmed = window.confirm(
       `Delete "${name || "this playlist"}"? This cannot be undone.`,
@@ -454,7 +459,7 @@ export default function AdminCuratedPlaylistForm({ mode, playlistId }: Props) {
 
     setActiveSongRowId(null);
 
-    if (!playlistId || !over || active.id === over.id) return;
+    if (!playlistId || addingSongs || !over || active.id === over.id) return;
 
     const oldIndex = songs.findIndex(
       (song) => song.curated_playlist_song_id === Number(active.id),
@@ -497,8 +502,46 @@ export default function AdminCuratedPlaylistForm({ mode, playlistId }: Props) {
     }
   }
 
+  async function addSongs(songIds: string[]) {
+    if (!playlistId || !playlistLoaded || addingSongs || saving || deleting) return;
+    const existingIds = new Set(songs.map((song) => song.id));
+    const newIds = [...new Set(songIds)].filter((id) => !existingIds.has(id));
+    if (!newIds.length) return;
+
+    setAddingSongs(true);
+    let added = 0;
+    let addError = "";
+    try {
+      for (const songId of newIds) {
+        const response = await fetch(`/api/admin/curated-playlists/${playlistId}/songs`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ song_id: songId }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data?.error || "Failed to add song");
+        added += 1;
+      }
+    } catch (err) {
+      addError = err instanceof Error ? err.message : "Failed to add songs";
+    }
+
+    try {
+      const response = await fetch(`/api/admin/curated-playlists/${playlistId}/songs`, { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok || !Array.isArray(data)) throw new Error("Failed to refresh playlist songs");
+      setSongs(data);
+      setToastMessage(addError ? `${added} song(s) added. ${addError}` : `${added} song${added === 1 ? "" : "s"} added`);
+    } catch {
+      setToastMessage(`${addError ? `${addError}. ` : ""}Unable to refresh songs. Reload the playlist to confirm additions.`);
+      setPlaylistLoaded(false);
+    } finally {
+      setAddingSongs(false);
+    }
+  }
+
   async function removeSong(songId: string) {
-    if (!playlistId) return;
+    if (!playlistId || addingSongs) return;
 
     try {
       const res = await fetch(
@@ -689,15 +732,26 @@ export default function AdminCuratedPlaylistForm({ mode, playlistId }: Props) {
                 Songs
               </h2>
             </div>
-            <span className="text-xs font-medium text-[var(--text-muted)]">
-              {songs.length} songs
-            </span>
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-medium text-[var(--text-muted)]">
+                {songs.length} songs
+              </span>
+              <ArtistReleaseTrackPicker
+                artistId=""
+                releaseType="playlist"
+                songsUrl="/api/admin/discover-featured-songs?picker=1"
+                buttonLabel={addingSongs ? "Adding..." : "Add songs"}
+                showAddIcon
+                existingTrackIds={songs.map((song) => song.id)}
+                disabled={loading || !playlistLoaded || addingSongs || saving || deleting || activeSongRowId !== null}
+                onAdd={(songIds) => void addSongs(songIds)}
+              />
+            </div>
           </div>
 
           {songs.length === 0 ? (
             <div className="rounded-xl border-[1.25px] border-dashed border-[var(--border)] p-6 text-sm font-normal leading-5 text-[var(--text-secondary)]">
-              No songs yet. Open a song in the admin music player and choose Add
-              to Playlist.
+              No songs yet. Choose Add songs to select tracks from the music library.
             </div>
           ) : (
             <DndContext
