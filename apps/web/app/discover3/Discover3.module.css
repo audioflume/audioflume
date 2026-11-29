@@ -15,7 +15,10 @@
 
 .intro {
   text-align: center;
-  margin: 115px var(--discover3-gutter) 0;
+  margin: 0 var(--discover3-gutter);
+  padding: 115px 0 32px;
+  min-height: var(--audioflume-catalogue-intro-height);
+  box-sizing: border-box;
 }
 .intro h1 {
   margin: 0;
@@ -34,11 +37,12 @@
 .introRating {
   display: flex;
   justify-content: center;
-  margin: 118px 0 32px;
+  margin: 118px 0 0;
 }
 .introRating :global(.audioflume-home-intro-rating) {
   justify-content: center;
   margin-top: 0;
+  line-height: 1.5;
 }
 
 .activeDiscoverShelf {
