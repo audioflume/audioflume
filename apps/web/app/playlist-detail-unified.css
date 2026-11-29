@@ -451,7 +451,7 @@
 }
 
 .playlist-detail-section {
-  margin: var(--playlist-list-margin, var(--playlist-detail-section-gap) 0 0);
+  margin: var(--playlist-song-section-margin, var(--playlist-list-margin, var(--playlist-detail-section-gap) 0 0));
   grid-column: var(--playlist-list-column, auto);
   grid-row: var(--playlist-songs-row, auto);
   min-width: 0;
@@ -898,7 +898,9 @@
   --playlist-info-column: 1;
   --playlist-cover-column: 1;
   --playlist-cover-row: 4;
-  --playlist-cover-offset: 12px;
+  --playlist-heading-bottom-gap: 16px;
+  --playlist-cover-offset: calc(12px + var(--playlist-heading-bottom-gap));
+  --playlist-song-section-margin: var(--playlist-heading-bottom-gap) 0 0;
   --playlist-actions-row: 1;
   --playlist-meta-row: 2;
   --playlist-filter-row: 3;
@@ -935,7 +937,7 @@
   --playlist-info-actions-margin: 16px;
   --playlist-list-column: 2;
   --playlist-list-margin: 0px;
-  --playlist-filter-padding: 0 0 24px;
+  --playlist-filter-padding: 0 0 8px;
   --playlist-action-border: var(--playlist-info-border);
   --playlist-more-width: 42px;
   --playlist-more-border: 1.25px solid var(--playlist-info-border);
@@ -969,6 +971,7 @@
     --playlist-cover-column: auto;
     --playlist-cover-row: auto;
     --playlist-cover-offset: 0px;
+    --playlist-song-section-margin: calc(24px + var(--playlist-heading-bottom-gap)) 0 0;
     --playlist-actions-row: auto;
     --playlist-meta-row: auto;
     --playlist-filter-row: auto;
