@@ -22,6 +22,39 @@ type Artist = {
   songs: Song[];
 };
 
+export function DiscoverArtistCardContents({ artist, index, featured, previewOpen, onOpen, onClose, player }: { artist: Artist; index: number; featured: boolean; previewOpen: boolean; onOpen: () => void; onClose: () => void; player: Pick<ReturnType<typeof usePlayer>, "currentSong" | "isPlaying" | "setQueue" | "togglePlayPause" | "seekTo"> }) {
+  const { currentSong, isPlaying, setQueue, togglePlayPause, seekTo } = player;
+  const playable = (artist.songs || []).filter((song) => Boolean(song.audioUrl));
+  const playing = isPlaying && playable.some((song) => song.id === currentSong?.id);
+  const genres = Array.from(new Set(artist.genres?.length ? artist.genres : playable.flatMap((song) => song.genres || []))).slice(0, 3);
+  const founding = featured || /founding/i.test(artist.designation || "") || artist.name.trim().toLowerCase() === "judah earl";
+  return (
+    <>
+      <img className={styles.artistImage} src={artist.hero_image_url || artist.profile_image_url || ""} alt="" draggable={false} loading={index < 3 ? "eager" : "lazy"} style={{ objectPosition: `${artist.hero_image_position_x ?? 50}% ${artist.hero_image_position_y ?? 50}%` }} />
+      <div className={styles.artistShade} />
+      {previewOpen ? (
+        <CardMiniPlayer wideHero={featured} artistName={artist.name} trackCount={playable.length} songs={playable} currentSongId={currentSong?.id} isPlaying={isPlaying}
+          onPlay={(song) => { setQueue(playable); togglePlayPause(song); }}
+          onSeek={(song, progress) => seekTo(song, progress, Boolean(isPlaying && currentSong?.id === song.id))}
+          onClose={onClose} />
+      ) : (
+        <>
+          <Link href={`/artists/${artist.slug}`} className={styles.artistLink} aria-label={`View ${artist.name}`} />
+          {featured && genres.length ? <div className={styles.genres}>{genres.map((genre) => <Link key={genre} href={`/music?genre=${encodeURIComponent(genre)}`}>{genre}</Link>)}</div> : null}
+          {founding ? <img className={styles.mark} src="/founding-artist-mark.svg" alt="Founding Artist" /> : null}
+          <div className={styles.identity}>
+            <span>{artist.name}</span>
+            <span>{artist.designation || "Musician / Composer"}</span>
+          </div>
+          <button className={styles.artistPlay} type="button" disabled={!playable.length} aria-label={`Preview music by ${artist.name}`} onClick={onOpen}>
+            <PlaybackStateIcon playing={playing} size={17} hoverIcon="list" />
+          </button>
+        </>
+      )}
+    </>
+  );
+}
+
 export default function Discover3ArtistShelves({ featured = false, source }: { featured?: boolean; source?: { artists: Artist[]; loading: boolean } }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const cancelScrollRef = useRef<(() => void) | null>(null);
@@ -128,33 +161,11 @@ export default function Discover3ArtistShelves({ featured = false, source }: { f
       <div className={styles.artistScroller} ref={scrollerRef} tabIndex={0} aria-label="Scroll through artists">
         {loading ? Array.from({ length: featured ? 2 : 3 }, (_, index) => <article className={styles.artistCard} key={index} aria-hidden="true" />) :
           artists.map((artist, index) => {
-            const playable = (artist.songs || []).filter((song) => Boolean(song.audioUrl));
-            const playing = isPlaying && playable.some((song) => song.id === currentSong?.id);
-            const genres = Array.from(new Set(artist.genres?.length ? artist.genres : playable.flatMap((song) => song.genres || []))).slice(0, 3);
-            const founding = featured || /founding/i.test(artist.designation || "") || artist.name.trim().toLowerCase() === "judah earl";
             return (
               <article className={styles.artistCard} key={artist.id}>
-                <img className={styles.artistImage} src={artist.hero_image_url || artist.profile_image_url || ""} alt="" draggable={false} loading={index < 3 ? "eager" : "lazy"} style={{ objectPosition: `${artist.hero_image_position_x ?? 50}% ${artist.hero_image_position_y ?? 50}%` }} />
-                <div className={styles.artistShade} />
-                {preview === artist.id ? (
-                  <CardMiniPlayer wideHero={featured} artistName={artist.name} trackCount={playable.length} songs={playable} currentSongId={currentSong?.id} isPlaying={isPlaying}
-                    onPlay={(song) => { setQueue(playable); togglePlayPause(song); }}
-                    onSeek={(song, progress) => seekTo(song, progress, Boolean(isPlaying && currentSong?.id === song.id))}
-                    onClose={() => setPreview(null)} />
-                ) : (
-                  <>
-                    <Link href={`/artists/${artist.slug}`} className={styles.artistLink} aria-label={`View ${artist.name}`} />
-                    {featured && genres.length ? <div className={styles.genres}>{genres.map((genre) => <Link key={genre} href={`/music?genre=${encodeURIComponent(genre)}`}>{genre}</Link>)}</div> : null}
-                    {founding ? <img className={styles.mark} src="/founding-artist-mark.svg" alt="Founding Artist" /> : null}
-                    <div className={styles.identity}>
-                      <span>{artist.name}</span>
-                      <span>{artist.designation || "Musician / Composer"}</span>
-                    </div>
-                    <button className={styles.artistPlay} type="button" disabled={!playable.length} aria-label={`Preview music by ${artist.name}`} onClick={() => { window.dispatchEvent(new Event("audioflume:discover3-preview-open")); setPreview(artist.id); }}>
-                      <PlaybackStateIcon playing={playing} size={17} hoverIcon="list" />
-                    </button>
-                  </>
-                )}
+                <DiscoverArtistCardContents artist={artist} index={index} featured={featured} previewOpen={preview === artist.id}
+                  onOpen={() => { window.dispatchEvent(new Event("audioflume:discover3-preview-open")); setPreview(artist.id); }}
+                  onClose={() => setPreview(null)} player={{ currentSong, isPlaying, setQueue, togglePlayPause, seekTo }} />
               </article>
             );
           })}

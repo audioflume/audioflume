@@ -13,11 +13,10 @@ import {
 } from "react";
 
 import Footer from "@/components/Footer";
-import Discover3ArtistShelves from "../discover3/Discover3ArtistShelves";
+import Discover3ArtistShelves, { DiscoverArtistCardContents } from "../discover3/Discover3ArtistShelves";
 import discover3Styles from "../discover3/Discover3.module.css";
 import FeaturedArtistShelf from "@/components/discover/FeaturedArtistShelf";
 import GlobalSearchBar from "@/components/GlobalSearchBar";
-import CardMiniPlayer from "@/components/playlists/CardMiniPlayer";
 import artist2Styles from "@/app/artist2/page.module.css";
 import SectionTitle from "@/components/SectionTitle";
 import ShelfNavigationControls from "@/components/ShelfNavigationControls";
@@ -765,7 +764,7 @@ export function DiscoverArchivedSections({
   );
 }
 
-export function Discover2FeaturedHero({ featuredArtists, featuredArtistsLoading, heroStyle, artistLabel = "Featured Artist" }: { featuredArtists: DiscoverFeaturedArtist[]; featuredArtistsLoading: boolean; heroStyle: CSSProperties; artistLabel?: string }) {
+export function Discover2FeaturedHero({ featuredArtists, featuredArtistsLoading, heroStyle }: { featuredArtists: DiscoverFeaturedArtist[]; featuredArtistsLoading: boolean; heroStyle: CSSProperties }) {
   const { currentSong, isPlaying, setQueue, togglePlayPause, seekTo } = usePlayer();
   const discover2HeroScrollerRef = useRef<HTMLDivElement>(null);
   const [heroPreviewArtistId, setHeroPreviewArtistId] = useState<string | null>(null);
@@ -860,78 +859,17 @@ export function Discover2FeaturedHero({ featuredArtists, featuredArtistsLoading,
                 </div>
               </section>
             ) : featuredArtists.map((artist, index) => {
-              const genres = Array.from(new Set(artist.songs.flatMap((song) =>
-                Array.isArray(song.genres) ? song.genres.filter(Boolean) : [],
-              ))).slice(0, 3);
-              const playable = artist.songs.filter((song) => Boolean(song.audioUrl));
-              const activeSong = Boolean(isPlaying && currentSong && playable.some((song) => song.id === currentSong.id));
               const previewOpen = heroPreviewArtistId === artist.id;
               return (
-                <section
-                  className={`discover-artist-hero discover2-hero-card${index === 0 ? " is-shelf-primary" : ""}${previewOpen ? " is-preview-open" : ""}`}
+                <article
+                  className={`${discover3Styles.artistCard} discover2-hero-card${index === 0 ? " is-shelf-primary" : ""}${previewOpen ? " is-preview-open" : ""}`}
                   key={artist.id}
                   aria-label={`Featured artist ${artist.name}`}
-                  style={{
-                    "--discover-artist-hero-image": artist.hero_image_url
-                      ? `url("${artist.hero_image_url.replaceAll('"', '\\\"')}")`
-                      : "linear-gradient(var(--bg-tertiary), var(--bg-tertiary))",
-                    "--discover-artist-hero-position": `${artist.hero_image_position_x}% ${artist.hero_image_position_y}%`,
-                  } as CSSProperties}
                 >
-                  {!previewOpen ? <div className="discover-artist-hero-inner">
-                    <img className="discover2-hero-founding-mark" src="/founding-artist-mark.svg" alt="Founding Artist" />
-                    <div className="discover-artist-hero-feature">
-                      <div className="discover-artist-hero-identity">
-                        <span className="discover-artist-hero-eyebrow">{artistLabel}</span>
-                        <h1>{artist.name}</h1>
-                        {artist.designation ? <span className="discover2-hero-artist-designation">{artist.designation}</span> : null}
-                        <div className="discover-artist-hero-genres">
-                          {genres.length ? genres.map((genre) => <span key={genre}>{genre}</span>) : (
-                            <>
-                              <span className="is-placeholder" aria-hidden="true" />
-                              <span className="is-placeholder" aria-hidden="true" />
-                              <span className="is-placeholder" aria-hidden="true" />
-                            </>
-                          )}
-                        </div>
-                      </div>
-                      <div className="discover-artist-hero-detail">
-                        <p>{artist.intro_text || ""}</p>
-                        <div className="discover-artist-hero-actions">
-                          <button
-                            type="button"
-                            className="discover-artist-hero-listen"
-                            disabled={!playable.length}
-                            aria-label={`Preview music by ${artist.name}`}
-                            onClick={() => {
-                              window.dispatchEvent(new Event("audioflume:discover2-preview-open"));
-                              setHeroPreviewArtistId(artist.id);
-                            }}
-                          >
-                            <PlayBadge isPlaying={activeSong} hoverList />
-                            <span>Listen now</span>
-                          </button>
-                          <Link href={`/artists/${artist.slug}`}>View license catalogue</Link>
-                        </div>
-                      </div>
-                    </div>
-                  </div> : (
-                    <CardMiniPlayer
-                      wideHero
-                      artistName={artist.name}
-                      trackCount={playable.length}
-                      songs={playable}
-                      currentSongId={currentSong?.id}
-                      isPlaying={isPlaying}
-                      onPlay={(song) => {
-                        setQueue(playable);
-                        togglePlayPause(song);
-                      }}
-                      onSeek={(song, progress) => seekTo(song, progress, Boolean(isPlaying && currentSong?.id === song.id))}
-                      onClose={() => setHeroPreviewArtistId(null)}
-                    />
-                  )}
-                </section>
+                  <DiscoverArtistCardContents artist={artist} index={index} featured previewOpen={previewOpen}
+                    onOpen={() => { window.dispatchEvent(new Event("audioflume:discover2-preview-open")); setHeroPreviewArtistId(artist.id); }}
+                    onClose={() => setHeroPreviewArtistId(null)} player={{ currentSong, isPlaying, setQueue, togglePlayPause, seekTo }} />
+                </article>
               );
             })}
           </div>
@@ -1250,7 +1188,7 @@ export default function DiscoverPage({ afterPlaylists, afterFeaturedSongs, topBa
       )}
 
       {discover2Layout ? (
-        <Discover2FeaturedHero featuredArtists={featuredArtists} featuredArtistsLoading={featuredArtistsLoading} heroStyle={heroStyle} artistLabel="Founding Artist" />
+        <Discover2FeaturedHero featuredArtists={featuredArtists} featuredArtistsLoading={featuredArtistsLoading} heroStyle={heroStyle} />
       ) : (
       <section
         className={`discover-artist-hero${featuredArtistsLoading ? " is-loading" : ""}`}

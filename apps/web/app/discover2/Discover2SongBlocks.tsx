@@ -57,7 +57,7 @@ export default function Discover2SongBlocks({ beforePlaylists = false }: { befor
       {!beforePlaylists ? (
       <>
       <h2 className="discover2-song-intro">Discover a thoughtfully curated collection of human-made music, crafted to bring stories to life.</h2>
-      <Discover2MixedCarousel songs={songs} />
+      <Discover2MixedCarousel songs={songs} variant="discover3" />
       </>
       ) : null}
       {beforePlaylists ? (loading ? (
