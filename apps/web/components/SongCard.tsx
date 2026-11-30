@@ -33,6 +33,7 @@ import PauseIcon from "@/components/icons/PauseIcon";
 import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
 import PlayIconSmall from "@/components/icons/PlayIconSmall";
 import IconButton from "@/components/IconButton";
+import { squareButtonClass } from "@/components/uiClasses";
 
 function AiGeneratedIcon() {
   return (
@@ -78,6 +79,7 @@ export default function SongCard({
   showDuration = true,
   showPlaybackStateIcon = true,
   playlistCompact = false,
+  musicLayout = false,
   onRemoveFromPlaylist,
   onRemoveFromProject,
 }: {
@@ -93,6 +95,7 @@ export default function SongCard({
   showDuration?: boolean;
   showPlaybackStateIcon?: boolean;
   playlistCompact?: boolean;
+  musicLayout?: boolean;
   onRemoveFromPlaylist?: (songId: string) => void;
   onRemoveFromProject?: (songId: string) => void;
 }) {
@@ -128,8 +131,8 @@ export default function SongCard({
   );
   const visibleGenres = song.genres.slice(0, 3);
   const showGenreSlot = cardWidth > 1080;
-  const showKeyMeta = cardWidth > 700;
-  const showBpmMeta = cardWidth > 820;
+  const showKeyMeta = !musicLayout && cardWidth > 700;
+  const showBpmMeta = !musicLayout && cardWidth > 820;
   const stems = getSongStemsFromRecord(song);
   const favorited = isFavorite(song.id);
   const durationLabel = formatDuration(song.duration);
@@ -227,6 +230,7 @@ export default function SongCard({
         </article>
       ) : <SongCardShell
         cardRef={cardRef}
+        musicLayout={musicLayout}
         className={`group w-full scroll-mt-48 scroll-mb-40 transition-colors${
           isCurrentSong ? " is-current" : ""
         }${trackNumber !== undefined && actuallyPlaying ? " is-track-playing" : ""}`}
@@ -284,13 +288,27 @@ export default function SongCard({
           />
         }
         duration={showDuration ? durationLabel : null}
-        genre={showGenreSlot ? (visibleGenres.length > 0 ? visibleGenres.join(", ") : "") : null}
+        genre={showGenreSlot ? (visibleGenres.length > 0 ? visibleGenres.join(musicLayout ? " · " : ", ") : "") : null}
         keyMeta={showKeyMeta ? song.key || "—" : null}
         bpmMeta={showBpmMeta ? (song.bpm ? `${song.bpm} BPM` : "—") : null}
         showDivider={showDivider}
         trackNumber={trackNumber}
         actions={
           <>
+            {musicLayout ? (
+              <a
+                href={song.audioUrl || undefined}
+                download={song.title || "audioflume-song"}
+                target="_blank"
+                rel="noreferrer"
+                aria-disabled={!song.audioUrl}
+                className={squareButtonClass}
+                onClick={event => { if (!song.audioUrl) event.preventDefault(); }}
+              >
+                <DownloadIcon size={13} />
+                <span>Download</span>
+              </a>
+            ) : <>
             <IconButton
               label={favorited ? "Remove song from favorites" : "Favorite song"}
               active={favorited}
@@ -315,6 +333,7 @@ export default function SongCard({
                 left: 16,
               }}
             />
+            </>}
 
             <button
               type="button"
@@ -323,7 +342,7 @@ export default function SongCard({
               className="ml-2 inline-flex h-7 cursor-pointer items-center justify-center gap-2 rounded-none bg-[var(--text-primary)] px-3 text-[11px] font-medium leading-none text-[var(--bg-primary)] transition hover:opacity-80"
             >
               <span>License</span>
-              <DownloadIcon size={13} />
+              {!musicLayout && <DownloadIcon size={13} />}
             </button>
           </>
         }

@@ -26,6 +26,7 @@ type SongCardShellProps = {
   onCoverClick?: () => void;
   onInfoClick?: () => void;
   showDivider?: boolean;
+  musicLayout?: boolean;
 };
 
 export function SongCardShell({
@@ -52,6 +53,7 @@ export function SongCardShell({
   onCoverClick,
   onInfoClick,
   showDivider = true,
+  musicLayout = false,
 }: SongCardShellProps) {
   const rootClassName = `filmwave-song-card${expandedContent ? " has-expanded-content" : ""}${className ? ` ${className}` : ""}`;
   const baseStyle = {
@@ -116,9 +118,9 @@ export function SongCardShell({
         </span>
       </button>
 
-      <span className="filmwave-song-vocal-indicator-slot" style={vocalIndicatorSlotStyle}>
+      {!musicLayout && <span className="filmwave-song-vocal-indicator-slot" style={vocalIndicatorSlotStyle}>
         {vocalIndicator}
-      </span>
+      </span>}
 
       {artistLink ? (
         <div className="filmwave-song-info" style={{ cursor: "default" }}>
@@ -136,9 +138,15 @@ export function SongCardShell({
         </button>
       )}
 
+      {musicLayout && genre && (
+        <div className="filmwave-song-genre-slot">
+          <span className="filmwave-song-genre">{genre}</span>
+        </div>
+      )}
+
       {waveform && (
         <div className="filmwave-song-wave-wrap">
-          <div className="filmwave-song-stems-slot">{stems}</div>
+          {!musicLayout && <div className="filmwave-song-stems-slot">{stems}</div>}
           <div className="filmwave-song-wave">{waveform}</div>
           {duration && (
             <span className="filmwave-song-duration">{duration}</span>
@@ -146,7 +154,7 @@ export function SongCardShell({
         </div>
       )}
 
-      {genre && (
+      {!musicLayout && genre && (
         <div className="filmwave-song-genre-slot">
           <span className="filmwave-song-genre">{genre}</span>
         </div>

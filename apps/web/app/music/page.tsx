@@ -118,41 +118,19 @@ function MusicFilterColumnSkeleton({ open }: { open: boolean }) {
 function MusicPageSkeleton() {
   return (
     <div className="audioflume-music-skeleton" aria-hidden="true">
-      <div className="audioflume-music-skeleton-feature-grid">
-        {[0, 1].map((index) => (
-          <div key={index} className="audioflume-music-skeleton-feature-card">
-            <div className="audioflume-music-skeleton-feature-copy">
-              <span className="audioflume-music-skeleton-block is-feature-title" />
-              <span className="audioflume-music-skeleton-block is-feature-artist" />
-              <div className="audioflume-music-skeleton-feature-pills">
-                <span className="audioflume-music-skeleton-block is-pill" />
-                <span className="audioflume-music-skeleton-block is-pill is-short" />
-                <span className="audioflume-music-skeleton-block is-pill" />
-                <span className="audioflume-music-skeleton-block is-pill is-short" />
-              </div>
-            </div>
-            <span className="audioflume-music-skeleton-block is-feature-play" />
-          </div>
-        ))}
-      </div>
-
       <div className="audioflume-music-skeleton-rows">
         {Array.from({ length: 6 }, (_, index) => (
           <div key={index} className="audioflume-music-skeleton-row">
             <span className="audioflume-music-skeleton-block is-cover" />
-            <span className="audioflume-music-skeleton-block is-vocal" />
             <div className="audioflume-music-skeleton-row-copy">
               <span className="audioflume-music-skeleton-block is-title" />
               <span className="audioflume-music-skeleton-block is-artist" />
             </div>
+            <span className="audioflume-music-skeleton-block is-genre" />
             <span className="audioflume-music-skeleton-block is-waveform" />
             <span className="audioflume-music-skeleton-block is-duration" />
-            <span className="audioflume-music-skeleton-block is-genre" />
-            <span className="audioflume-music-skeleton-block is-key" />
-            <span className="audioflume-music-skeleton-block is-bpm" />
             <div className="audioflume-music-skeleton-actions">
-              <span className="audioflume-music-skeleton-block is-action" />
-              <span className="audioflume-music-skeleton-block is-action" />
+              <span className="audioflume-music-skeleton-block is-license" />
               <span className="audioflume-music-skeleton-block is-license" />
             </div>
           </div>
@@ -1489,10 +1467,11 @@ export default function MusicPage() {
     };
   }, [activeFilterPills.length]);
 
-  const showOriginalsBanner = selectedArtists.some(
+  const showMusicBanners = false;
+  const showOriginalsBanner = showMusicBanners && selectedArtists.some(
     (artist) => normalizeFilterValue(artist) === normalizeFilterValue("Audioflume"),
   );
-  const showFeaturedSongShelf = true;
+  const showFeaturedSongShelf = showMusicBanners;
   const selectedBannerArtist = featuredBannerArtists.find(
     (artist) =>
       artist.id === selectedBannerArtistId &&
@@ -1825,7 +1804,7 @@ export default function MusicPage() {
                       </span>
                     </div>
                   </div>
-                ) : showFeaturedSongShelf || selectedBannerArtist ? (
+                ) : showMusicBanners && (showFeaturedSongShelf || selectedBannerArtist) ? (
                   <div className="audioflume-music-home-hero" style={{ "--audioflume-music-hero-bottom-gap": activeFilterPills.length > 0 ? "10px" : "32px" } as CSSProperties}>
                     <SlidingShelfShell label="featured artist banners" itemCount={selectedBannerArtist ? 1 : featuredBannerArtists.length || 1}>
                       {(selectedBannerArtist ? [selectedBannerArtist] : featuredBannerArtists.length ? featuredBannerArtists : [null]).map((artist, index) => (
@@ -1903,6 +1882,7 @@ export default function MusicPage() {
                     <SongCard
                       key={getMusicSongStableId(song, index)}
                       song={song}
+                      musicLayout
                       highlightedEditPointTypes={highlightedEditPointTypes}
                       showEditPointMarkers={effectiveShowEditPointMarkers}
                     />
