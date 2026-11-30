@@ -470,9 +470,9 @@ main
   .audioflume-music-page-searchbar
     .audioflume-music-page-searchbar-sort {
     box-sizing: border-box;
-    justify-content: center;
-    padding-right: 10px;
-    padding-left: 10px;
+    justify-content: flex-end;
+    padding-right: 0;
+    padding-left: 0;
   }
 
 
@@ -1343,7 +1343,7 @@ main
   --sliding-shelf-padding-left: var(--audioflume-music-banner-left-extension);
   --sliding-shelf-padding-right: var(--audioflume-music-banner-right-extension);
   --sliding-shelf-gap: calc(var(--audioflume-music-banner-right-extension) + 2px);
-  --audioflume-music-banner-slide-width: calc(100vw - 2 * var(--filmwave-page-gutter));
+  --audioflume-music-banner-slide-width: 100%;
   width: 100%;
   margin: 8px 0 var(--audioflume-music-hero-bottom-gap, 32px);
 }
@@ -1451,7 +1451,6 @@ main
   .audioflume-music-page .music-page-content-shell.is-filter-open .audioflume-music-home-hero {
     --audioflume-music-banner-left-extension: calc(var(--audioflume-music-content-gap) + 8px);
     --audioflume-music-banner-right-extension: calc(var(--audioflume-music-content-gap) + 12px);
-    --audioflume-music-banner-slide-width: calc(100vw - var(--audioflume-music-filter-width) - var(--audioflume-music-content-gap) * 2 - 20px);
   }
 }
 
@@ -2096,8 +2095,9 @@ main
     .audioflume-home-reference-searchbar-filters {
     box-sizing: border-box;
     gap: 0;
-    padding-right: 30px;
-    padding-left: 30px;
+    justify-content: flex-start;
+    padding-right: 0;
+    padding-left: 0;
   }
 
   .audioflume-music-page-searchbar
