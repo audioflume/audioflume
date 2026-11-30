@@ -21,7 +21,7 @@
   z-index: calc(var(--filmwave-z-search-filter, 60) + 3);
   display: grid;
   box-sizing: border-box;
-  padding-inline: var(--filmwave-page-gutter);
+  padding-inline: calc(var(--filmwave-page-gutter) + var(--audioflume-music-content-inset));
   height: var(--filmwave-searchbar-height, 75px);
   grid-template-columns:
     154px
@@ -1318,7 +1318,7 @@ main
   --audioflume-music-hero-padding: 39px;
   --audioflume-music-banner-left-extension: var(--filmwave-page-gutter);
   --audioflume-music-banner-right-extension: var(--filmwave-page-gutter);
-  --audioflume-music-banner-height: min(320px, calc((100vw - 2 * var(--filmwave-page-gutter) - 12px) / 3));
+  --audioflume-music-banner-height: 360px;
   --sliding-shelf-width: 100%;
   --sliding-shelf-margin-left: 0px;
   --sliding-shelf-padding-left: var(--audioflume-music-banner-left-extension);
@@ -1459,7 +1459,7 @@ main
   scroll-snap-align: start;
   scroll-snap-stop: always;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--audioflume-music-banner-height);
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 12px;
 }
 
@@ -1470,7 +1470,8 @@ main
 
 .audioflume-music-page .audioflume-music-banner-square {
   position: relative;
-  aspect-ratio: 1;
+  min-width: 0;
+  height: var(--audioflume-music-banner-height);
   background: var(--bg-secondary);
   overflow: hidden;
 }
@@ -2328,8 +2329,8 @@ main
 
 /* Music header content follows the same page gutter as the search row. */
 body:has(.audioflume-music-page) .filmwave-web-header {
-  --filmwave-header-padding-x: var(--filmwave-page-gutter);
-  --audioflume-reference-header-logo-inset: var(--filmwave-page-gutter);
+  --filmwave-header-padding-x: max(var(--filmwave-page-gutter), calc((100vw - 1280px) / 2));
+  --audioflume-reference-header-logo-inset: var(--filmwave-header-padding-x);
 }
 
 @media (max-width: 690px) {
