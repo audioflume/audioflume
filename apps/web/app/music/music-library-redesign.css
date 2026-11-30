@@ -400,8 +400,8 @@ main
   > section:has(.fw-music-content-column .fw-filter-panel-wrap)
   .fw-filter-rail
   .fw-filter-rail-item:hover {
-  background: var(--audioflume-music-hover-background, var(--bg-hover)) !important;
-  background-color: var(--audioflume-music-hover-background, var(--bg-hover)) !important;
+  background: transparent !important;
+  background-color: transparent !important;
   color: var(--text-primary) !important;
 }
 
@@ -783,6 +783,8 @@ main
   .fw-filter-panel-body {
   display: block !important;
   grid-template-columns: none !important;
+  min-width: 0;
+  overflow-x: hidden;
 }
 
 .audioflume-music-page
@@ -808,6 +810,10 @@ main
   .fw-filter-rail.is-accordion {
   width: 100% !important;
   max-width: 100% !important;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-x: none;
 }
 
 .audioflume-music-page
@@ -881,6 +887,8 @@ main
   .fw-filter-accordion-detail
   .fw-filter-option-list {
   width: 100% !important;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .audioflume-music-page
@@ -901,7 +909,11 @@ main
   break-inside: avoid;
 }
 
-.audioflume-music-page .audioflume-filter-exclude-row:hover > .fw-filter-option,
+.audioflume-music-page .audioflume-filter-exclude-row:hover > .fw-filter-option {
+  background: transparent;
+  color: var(--text-primary);
+}
+
 .audioflume-music-page .audioflume-filter-exclude-row:has(:focus-visible) > .fw-filter-option {
   background: var(--audioflume-music-hover-background, var(--bg-hover));
   color: var(--text-primary);
@@ -2339,4 +2351,9 @@ body:has(.audioflume-music-page) .filmwave-web-header {
   }
   .audioflume-music-page .audioflume-music-home-hero-frame { grid-template-columns: minmax(0, 1fr); }
   .audioflume-music-page .audioflume-music-banner-square { display: none; }
+}
+
+/* Music filter rows retain text feedback without a grey pointer-hover surface. */
+.audioflume-music-page .fw-filter-rail.is-accordion :is(.fw-filter-option, .fw-license-filter-option, .fw-filter-advanced-trigger):hover:not(:focus-visible) {
+  background: transparent;
 }
