@@ -118,18 +118,18 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--shelf-pill-tint, #555) calc(var(--shelf-pill-opacity, .52) * 100%), transparent);
   color: #fff;
-  -webkit-backdrop-filter: blur(40px) saturate(1.8);
-  backdrop-filter: blur(40px) saturate(1.8);
+  -webkit-backdrop-filter: blur(40px) saturate(2.8);
+  backdrop-filter: blur(40px) saturate(2.8);
   cursor: pointer;
   pointer-events: auto;
-  transition: background-color 260ms ease, opacity 160ms ease;
+  transition: background-color 260ms ease, opacity 320ms ease-in-out;
 }
 .sideNavigation button:hover:not(:disabled),
 .sideNavigation button:focus-visible {
   background: color-mix(in srgb, var(--shelf-pill-tint, #555) calc(var(--shelf-pill-hover-opacity, .64) * 100%), transparent);
 }
 .sideNavigation button:disabled {
-  visibility: hidden;
+  opacity: 0;
   pointer-events: none;
 }
 

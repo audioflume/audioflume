@@ -243,7 +243,7 @@ export default function ShelfIndicatorNavigation({
         button.style.setProperty("--shelf-pill-tint", `rgb(${shade} ${shade} ${shade})`);
       } else {
         // Brighten dark colours without diluting their hue into a grey tint.
-        const saturation = Math.round(Math.min(.96, Math.max(.76, color.saturation * 1.3)) * 100);
+        const saturation = Math.round(Math.min(1, Math.max(.92, color.saturation * 1.65)) * 100);
         const lightness = Math.round(53 - 18 * blend);
         button.style.setProperty("--shelf-pill-tint", `hsl(${Math.round(color.hue)} ${saturation}% ${lightness}%)`);
       }
