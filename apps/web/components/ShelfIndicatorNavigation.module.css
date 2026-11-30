@@ -110,25 +110,37 @@
 .sideNavigation button {
   display: grid;
   place-items: center;
-  flex: 0 0 36px;
-  width: 36px;
-  height: 80px;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 60px;
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: rgba(0, 0, 0, .18);
+  background: rgba(115, 115, 115, .52);
   color: #fff;
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   cursor: pointer;
   pointer-events: auto;
-  transition: background-color 160ms ease;
+  transition: background-color 160ms ease, opacity 160ms ease;
 }
 .sideNavigation button:hover:not(:disabled),
 .sideNavigation button:focus-visible {
-  background: rgba(0, 0, 0, .32);
+  background: rgba(115, 115, 115, .72);
 }
 .sideNavigation button:disabled {
   visibility: hidden;
   pointer-events: none;
+}
+
+@media (hover: hover) {
+  .sideNavigation button {
+    opacity: 0;
+    pointer-events: none;
+  }
+  section:hover > .sideNavigation button:not(:disabled),
+  section:focus-within > .sideNavigation button:not(:disabled) {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }

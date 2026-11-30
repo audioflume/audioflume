@@ -133,12 +133,12 @@ export default function ShelfIndicatorNavigation({
     return (
       <div className={styles.sideNavigation} aria-label={`${label} navigation`}>
         <button type="button" onClick={onPrev} disabled={disabled || !position.canPrev} aria-label={`Previous ${label}`}>
-          <svg width="10" height="16" viewBox="8 5 8 14" fill="none" aria-hidden="true">
+          <svg width="8" height="12" viewBox="8 5 8 14" fill="none" aria-hidden="true">
             <path d="M15 18L9 12L15 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="butt" strokeLinejoin="miter" />
           </svg>
         </button>
         <button type="button" onClick={onNext} disabled={disabled || !position.canNext} aria-label={`Next ${label}`}>
-          <svg width="10" height="16" viewBox="8 5 8 14" fill="none" aria-hidden="true">
+          <svg width="8" height="12" viewBox="8 5 8 14" fill="none" aria-hidden="true">
             <path d="M9 18L15 12L9 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="butt" strokeLinejoin="miter" />
           </svg>
         </button>
