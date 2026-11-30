@@ -261,7 +261,7 @@
 .sectionHeading { font-size: 119px; }
 .page > .sectionHeading {
   margin-block: 0;
-  padding-block: 110px 148px;
+  padding-block: 160px 198px;
 }
 .playlistHeading { font-size: clamp(48px, 4.6vw, 76px); }
 :is(.sectionHeading, .playlistHeading) a { color: inherit; text-decoration: none; }
