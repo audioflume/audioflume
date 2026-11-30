@@ -50,7 +50,6 @@ import PlayIconSmall from "@/components/icons/PlayIconSmall";
 import WaveformIcon from "@/components/icons/WaveformIcon";
 import XIcon from "@/components/icons/XIcon";
 import { AudioflumeOriginalsLogo } from "@/components/LifetimeAccessCard";
-import ArrowUpRightIcon from "@/components/icons/ArrowUpRightIcon";
 import SlidingShelfShell from "@/components/SlidingShelfShell";
 
 import "./music-library-redesign.css";
@@ -1553,17 +1552,23 @@ export default function MusicPage() {
                   <button
                     type="button"
                     className="audioflume-music-home-hero-link"
+                    disabled={!songs.some(song => normalizeFilterValue(song.artist) === normalizeFilterValue(artist?.name ?? "Judah Earl") && Boolean(song.audioUrl))}
                     onClick={() => {
-                       setSelectedBannerArtistId(artist?.id ?? null);
-                       setSelectedArtists([artist?.name ?? "Judah Earl"]);
-                     }}
+                      const name = artist?.name ?? "Judah Earl";
+                      const playable = songs.filter(song => normalizeFilterValue(song.artist) === normalizeFilterValue(name) && Boolean(song.audioUrl));
+                      const track = playable.find(song => song.id === currentSong?.id) ?? playable[0];
+                      if (!track) return;
+                      setSelectedBannerArtistId(artist?.id ?? null);
+                      setSelectedArtists([name]);
+                      setQueue(playable);
+                      togglePlayPause(track);
+                    }}
                   >
-                    Explore music from {artist?.name ?? "Judah Earl"} <ArrowUpRightIcon size={24} strokeWidth={1.5} />
+                    <span className="audioflume-music-home-hero-play-icon" aria-hidden="true">
+                      {isPlaying && normalizeFilterValue(currentSong?.artist ?? "") === normalizeFilterValue(artist?.name ?? "Judah Earl") ? <PauseIcon size={15} /> : <PlayIconSmall size={15} />}
+                    </span>
+                    {isPlaying && normalizeFilterValue(currentSong?.artist ?? "") === normalizeFilterValue(artist?.name ?? "Judah Earl") ? "Pause" : "Play"} {artist?.name ?? "Judah Earl"}
                   </button>
-                  <span className="audioflume-music-home-hero-credit">
-                    {artist?.name ?? "Judah Earl"}
-                    {artist?.designation ? <> <span aria-hidden="true">•</span> {artist.designation}</> : null}
-                  </span>
                 </div>
               </div>
               </div>
