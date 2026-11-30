@@ -78,7 +78,6 @@ export default function SongCard({
   showDuration = true,
   showPlaybackStateIcon = true,
   playlistCompact = false,
-  editorialMusicRow = false,
   onRemoveFromPlaylist,
   onRemoveFromProject,
 }: {
@@ -94,7 +93,6 @@ export default function SongCard({
   showDuration?: boolean;
   showPlaybackStateIcon?: boolean;
   playlistCompact?: boolean;
-  editorialMusicRow?: boolean;
   onRemoveFromPlaylist?: (songId: string) => void;
   onRemoveFromProject?: (songId: string) => void;
 }) {
@@ -129,9 +127,9 @@ export default function SongCard({
     <PlayIconSmall size={15} />
   );
   const visibleGenres = song.genres.slice(0, 3);
-  const showGenreSlot = cardWidth > (editorialMusicRow ? 940 : 1080);
-  const showKeyMeta = !editorialMusicRow && cardWidth > 700;
-  const showBpmMeta = !editorialMusicRow && cardWidth > 820;
+  const showGenreSlot = cardWidth > 1080;
+  const showKeyMeta = cardWidth > 700;
+  const showBpmMeta = cardWidth > 820;
   const stems = getSongStemsFromRecord(song);
   const favorited = isFavorite(song.id);
   const durationLabel = formatDuration(song.duration);
@@ -231,7 +229,7 @@ export default function SongCard({
         cardRef={cardRef}
         className={`group w-full scroll-mt-48 scroll-mb-40 transition-colors${
           isCurrentSong ? " is-current" : ""
-        }${trackNumber !== undefined && actuallyPlaying ? " is-track-playing" : ""}${editorialMusicRow ? " is-editorial-music-row" : ""}`}
+        }${trackNumber !== undefined && actuallyPlaying ? " is-track-playing" : ""}`}
         coverLabel={actuallyPlaying ? "Pause song" : "Play song"}
         onCoverClick={() => togglePlayPause(song)}
         cover={
@@ -286,7 +284,7 @@ export default function SongCard({
           />
         }
         duration={showDuration ? durationLabel : null}
-        genre={showGenreSlot ? (visibleGenres.length > 0 ? visibleGenres.join(editorialMusicRow ? " · " : ", ") : "") : null}
+        genre={showGenreSlot ? (visibleGenres.length > 0 ? visibleGenres.join(", ") : "") : null}
         keyMeta={showKeyMeta ? song.key || "—" : null}
         bpmMeta={showBpmMeta ? (song.bpm ? `${song.bpm} BPM` : "—") : null}
         showDivider={showDivider}
@@ -322,10 +320,10 @@ export default function SongCard({
               type="button"
               aria-label="License song"
               onClick={() => setLicenseOpen(true)}
-              className={editorialMusicRow ? "filmwave-music-editorial-license" : "ml-2 inline-flex h-7 cursor-pointer items-center justify-center gap-2 rounded-none bg-[var(--text-primary)] px-3 text-[11px] font-medium leading-none text-[var(--bg-primary)] transition hover:opacity-80"}
+              className="ml-2 inline-flex h-7 cursor-pointer items-center justify-center gap-2 rounded-none bg-[var(--text-primary)] px-3 text-[11px] font-medium leading-none text-[var(--bg-primary)] transition hover:opacity-80"
             >
               <span>License</span>
-              {!editorialMusicRow && <DownloadIcon size={13} />}
+              <DownloadIcon size={13} />
             </button>
           </>
         }
