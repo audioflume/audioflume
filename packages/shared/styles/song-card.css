@@ -164,18 +164,22 @@ html[data-theme="light"]
 }
 
 .filmwave-song-meta,
-.filmwave-song-duration,
-.desktop-song-duration,
 .desktop-song-key-bpm {
   color: var(--filmwave-song-secondary, var(--text-secondary));
   font-size: 11.5px;
+}
+
+.filmwave-song-duration,
+.desktop-song-duration {
+  color: var(--filmwave-song-secondary, var(--text-secondary));
+  font-size: .75rem;
 }
 
 .filmwave-song-genre,
 .desktop-song-genre,
 .desktop-song-genre-slot span {
   color: var(--filmwave-song-muted, var(--text-muted));
-  font-size: 11px;
+  font-size: .625rem;
   font-weight: 500;
   line-height: 1.25;
 }
