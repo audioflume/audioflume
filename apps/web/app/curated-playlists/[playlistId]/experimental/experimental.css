@@ -1,0 +1,112 @@
+.af-playlist-experiment {
+  --af-pe-inset: clamp(24px, 6vw, 96px);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  padding-top: 24px;
+}
+.af-playlist-experiment .af-pe-breadcrumb,
+.af-playlist-experiment .af-pe-content {
+  width: calc(100% - 2 * var(--af-pe-inset));
+  max-width: 1600px;
+  margin-inline: auto;
+}
+.af-playlist-experiment .af-pe-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+}
+.af-playlist-experiment .af-pe-breadcrumb a { color: inherit; text-decoration: none; }
+.af-playlist-experiment .af-pe-breadcrumb a:hover { color: var(--text-primary); }
+.af-playlist-experiment .af-pe-original { margin-left: auto; white-space: nowrap; }
+.af-playlist-experiment .af-pe-masthead {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #202220;
+  color: #fff;
+}
+.af-playlist-experiment .af-pe-landscape {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background-size: cover;
+  background-position: center 45%;
+}
+.af-playlist-experiment .af-pe-masthead::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(12,14,13,.94), rgba(12,14,13,.76) 42%, rgba(12,14,13,.32) 100%), linear-gradient(0deg, rgba(12,14,13,.45), transparent 70%);
+}
+.af-playlist-experiment .af-pe-hero-inner {
+  width: calc(100% - 2 * var(--af-pe-inset));
+  max-width: 1600px;
+  margin-inline: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(180px, 29%);
+  align-items: center;
+  gap: clamp(32px, 8vw, 144px);
+  padding: clamp(64px, 7vw, 112px) 0;
+}
+.af-playlist-experiment .af-pe-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.72);
+}
+.af-playlist-experiment .af-pe-dot { width: 7px; height: 7px; background: #d0dcab; border-radius: 50%; }
+.af-playlist-experiment .af-pe-rule { width: 24px; height: 1px; background: rgba(255,255,255,.35); }
+.af-playlist-experiment .af-pe-editorial h1 {
+  font-size: clamp(44px, 6.2vw, 100px);
+  letter-spacing: -.065em;
+  line-height: .98;
+  font-weight: 400;
+  margin: 28px 0 22px;
+  text-wrap: balance;
+}
+.af-playlist-experiment .af-pe-description { max-width: 560px; color: rgba(255,255,255,.76); font-size: 15px; line-height: 1.6; margin: 0 0 24px; }
+.af-playlist-experiment .af-pe-genres { display: flex; gap: 8px; flex-wrap: wrap; }
+.af-playlist-experiment .af-pe-genres span { border: 1px solid rgba(255,255,255,.26); padding: 6px 11px; font-size: 12px; border-radius: 30px; }
+.af-playlist-experiment .af-pe-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 34px; }
+.af-playlist-experiment .af-pe-play,
+.af-playlist-experiment .af-pe-icon-action { display: inline-flex; align-items: center; justify-content: center; height: 48px; cursor: pointer; }
+.af-playlist-experiment .af-pe-play { background: #fff; color: #111; border: 1px solid #fff; padding: 0 22px; gap: 12px; border-radius: 3px; font-size: 14px; }
+.af-playlist-experiment .af-pe-play:hover { background: #deded8; border-color: #deded8; }
+.af-playlist-experiment .af-pe-play:disabled { opacity: .4; cursor: default; }
+.af-playlist-experiment .af-pe-icon-action { width: 48px; background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); border-radius: 3px; }
+.af-playlist-experiment .af-pe-icon-action:hover { background: rgba(255,255,255,.12); }
+.af-playlist-experiment .af-pe-record { min-width: 0; }
+.af-playlist-experiment .af-pe-record-art { aspect-ratio: 1; background: #343832; box-shadow: 0 20px 70px rgba(0,0,0,.32); }
+.af-playlist-experiment .af-pe-record-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.af-playlist-experiment .af-pe-record-caption { display: flex; justify-content: space-between; gap: 12px; margin-top: 16px; font-size: 11px; color: rgba(255,255,255,.65); }
+.af-playlist-experiment .af-pe-content { padding-top: clamp(40px, 5vw, 80px); }
+.af-playlist-experiment .af-pe-track-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--border-subtle); }
+.af-playlist-experiment .af-pe-section-index { font-size: 10px; letter-spacing: .12em; color: var(--text-secondary); margin: 0 0 13px; }
+.af-playlist-experiment .af-pe-track-heading h2 { font-size: clamp(30px, 3vw, 46px); font-weight: 400; letter-spacing: -.055em; line-height: 1; margin: 0; }
+.af-playlist-experiment .af-pe-track-heading h2 span { color: var(--text-secondary); font-size: .48em; letter-spacing: -.02em; }
+.af-playlist-experiment .af-pe-tools { display: flex; align-items: center; gap: 8px; }
+.af-playlist-experiment .af-pe-search { display: flex; align-items: center; gap: 10px; background: var(--bg-hover); padding: 0 14px; height: 44px; color: var(--text-secondary); }
+.af-playlist-experiment .af-pe-search svg { width: 16px; height: 16px; flex-shrink: 0; }
+.af-playlist-experiment .af-pe-search input { width: 160px; min-width: 0; background: transparent; border: 0; color: var(--text-primary); font-size: 13px; }
+.af-playlist-experiment .af-pe-tools select { background: var(--bg-primary); color: var(--text-primary); border: 1px solid var(--border-subtle); padding: 0 12px; height: 44px; font-size: 13px; }
+.af-playlist-experiment .af-pe-list { padding-top: 12px; }
+.af-playlist-experiment .af-pe-empty { padding: 56px 0; color: var(--text-secondary); }
+.af-playlist-experiment .af-pe-credits { border-top: 1px solid var(--border-subtle); margin-top: 80px; padding: 32px 0 64px; }
+@media (max-width: 760px) {
+  .af-playlist-experiment .af-pe-hero-inner { grid-template-columns: minmax(0,1fr); gap: 36px; padding: 48px 0; }
+  .af-playlist-experiment .af-pe-record { width: min(260px, 100%); grid-row: 1; }
+  .af-playlist-experiment .af-pe-editorial h1 { margin-top: 18px; }
+  .af-playlist-experiment .af-pe-track-heading { align-items: stretch; flex-direction: column; }
+  .af-playlist-experiment .af-pe-tools { flex-wrap: wrap; }
+  .af-playlist-experiment .af-pe-search { flex: 1; min-width: 140px; }
+  .af-playlist-experiment .af-pe-search input { width: 100%; }
+}
