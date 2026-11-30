@@ -586,6 +586,17 @@ main
   --filmwave-filter-rail-chevron-hover-opacity: 1;
 }
 
+.audioflume-music-page .filmwave-song-card > .filmwave-song-cover .filmwave-song-play-overlay {
+  background: rgba(0, 0, 0, .55) !important;
+  color: #fff;
+}
+
+.audioflume-music-page .filmwave-song-card > .filmwave-song-cover .filmwave-song-play-button {
+  background: transparent;
+  color: #fff;
+  box-shadow: none;
+}
+
 .music-page-content-shell .filmwave-song-card {
   width: calc(
     100% + var(--filmwave-song-card-padding-left) +
