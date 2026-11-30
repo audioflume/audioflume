@@ -1,7 +1,108 @@
 "use client";
 
-import { useEffect, useState, type PointerEvent, type RefObject } from "react";
+import { useEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
 import styles from "./ShelfIndicatorNavigation.module.css";
+
+// Cache small artwork samples by URL across shelves, including repeated carousel cards.
+const SAMPLE_SIZE = 64;
+const artworkSamples = new Map<string, Promise<ImageData | null>>();
+const MAX_ARTWORK_SAMPLES = 96;
+
+function readArtwork(image: HTMLImageElement): ImageData | null {
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = SAMPLE_SIZE;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!context) return null;
+    context.drawImage(image, 0, 0, SAMPLE_SIZE, SAMPLE_SIZE);
+    return context.getImageData(0, 0, SAMPLE_SIZE, SAMPLE_SIZE);
+  } catch {
+    return null;
+  }
+}
+
+function getArtworkSample(image: HTMLImageElement) {
+  const url = image.currentSrc || image.src;
+  if (!url || !image.complete || !image.naturalWidth) return null;
+  const cached = artworkSamples.get(url);
+  if (cached) return cached;
+  const direct = readArtwork(image);
+  const sample = direct ? Promise.resolve(direct) : new Promise<ImageData | null>((resolve) => {
+    // The displayed image may have been loaded without CORS. Request only its
+    // existing URL anonymously; hosts that disallow pixel access use the fallback.
+    const copy = new Image();
+    copy.crossOrigin = "anonymous";
+    copy.decoding = "async";
+    copy.onload = () => resolve(readArtwork(copy));
+    copy.onerror = () => resolve(null);
+    copy.src = url;
+  });
+  if (artworkSamples.size >= MAX_ARTWORK_SAMPLES) {
+    const oldest = artworkSamples.keys().next().value;
+    if (oldest !== undefined) artworkSamples.delete(oldest);
+  }
+  artworkSamples.set(url, sample);
+  return sample;
+}
+
+function positionOffset(value: string, freeSpace: number) {
+  if (value.endsWith("%")) return freeSpace * (parseFloat(value) / 100);
+  if (value.endsWith("px")) return parseFloat(value);
+  if (value === "left" || value === "top") return 0;
+  if (value === "right" || value === "bottom") return freeSpace;
+  return freeSpace / 2;
+}
+
+function sampleBrightness(image: HTMLImageElement, pixels: ImageData, region: DOMRect) {
+  const rect = image.getBoundingClientRect();
+  const { objectFit, objectPosition } = getComputedStyle(image);
+  const naturalWidth = image.naturalWidth;
+  const naturalHeight = image.naturalHeight;
+  if (!rect.width || !rect.height || !naturalWidth || !naturalHeight) return null;
+  const contain = Math.min(rect.width / naturalWidth, rect.height / naturalHeight);
+  const scale = objectFit === "cover" ? Math.max(rect.width / naturalWidth, rect.height / naturalHeight)
+    : objectFit === "contain" ? contain
+    : objectFit === "scale-down" ? Math.min(1, contain) : 1;
+  const width = objectFit === "fill" ? rect.width : naturalWidth * scale;
+  const height = objectFit === "fill" ? rect.height : naturalHeight * scale;
+  const [positionX = "50%", positionY = "50%"] = objectPosition.split(/\s+/);
+  const left = rect.left + positionOffset(positionX, rect.width - width);
+  const top = rect.top + positionOffset(positionY, rect.height - height);
+  // Include the area immediately around the pill, not just the center pixel.
+  const x0 = Math.max(0, Math.floor((Math.max(rect.left, region.left - 24) - left) / width * SAMPLE_SIZE));
+  const x1 = Math.min(SAMPLE_SIZE, Math.ceil((Math.min(rect.right, region.right + 24) - left) / width * SAMPLE_SIZE));
+  const y0 = Math.max(0, Math.floor((Math.max(rect.top, region.top - 24) - top) / height * SAMPLE_SIZE));
+  const y1 = Math.min(SAMPLE_SIZE, Math.ceil((Math.min(rect.bottom, region.bottom + 24) - top) / height * SAMPLE_SIZE));
+  let total = 0;
+  let count = 0;
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const index = (y * SAMPLE_SIZE + x) * 4;
+      if (pixels.data[index + 3] < 128) continue;
+      total += .2126 * pixels.data[index] + .7152 * pixels.data[index + 1] + .0722 * pixels.data[index + 2];
+      count++;
+    }
+  }
+  return count ? total / count : null;
+}
+
+function findArtwork(scroller: HTMLDivElement, region: DOMRect) {
+  let best: HTMLImageElement | null = null;
+  let bestScore = 0;
+  const viewport = scroller.getBoundingClientRect();
+  for (const image of Array.from(scroller.querySelectorAll("img"))) {
+    const rect = image.getBoundingClientRect();
+    if (rect.width < 64 || rect.height < 64 || !image.complete || !image.naturalWidth) continue;
+    const overlapWidth = Math.max(0, Math.min(rect.right, viewport.right, region.right + 24) - Math.max(rect.left, viewport.left, region.left - 24));
+    const overlapHeight = Math.max(0, Math.min(rect.bottom, viewport.bottom, region.bottom + 24) - Math.max(rect.top, viewport.top, region.top - 24));
+    const score = overlapWidth * overlapHeight;
+    if (score > bestScore) {
+      best = image;
+      bestScore = score;
+    }
+  }
+  return best;
+}
 
 type Props = {
   label: string;
@@ -34,6 +135,7 @@ export default function ShelfIndicatorNavigation({
   onProgressPointerDown,
   onProgressPointerUp,
 }: Props) {
+  const sideNavigationRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({
     canPrev: false,
     canNext: false,
@@ -86,6 +188,86 @@ export default function ShelfIndicatorNavigation({
     };
   }, [scrollerRef, itemCount, loopItemCount]);
 
+  useEffect(() => {
+    if (!sideArrows) return;
+    const scroller = scrollerRef.current;
+    const navigation = sideNavigationRef.current;
+    const shelf = navigation?.parentElement;
+    if (!scroller || !navigation || !shelf) return;
+    const buttons = Array.from(navigation.querySelectorAll("button"));
+    const hoverCapable = window.matchMedia("(hover: hover)");
+    let active = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let revision = 0;
+
+    function applyTint(button: HTMLButtonElement, brightness: number | null) {
+      if (brightness === null) {
+        button.style.removeProperty("--shelf-pill-tint");
+        button.style.removeProperty("--shelf-pill-opacity");
+        button.style.removeProperty("--shelf-pill-hover-opacity");
+        return;
+      }
+      // Dark artwork gets a lighter neutral tint; bright artwork gets a dark
+      // tint. Keep the white glyph and avoid abrupt changes between samples.
+      const blend = Math.max(0, Math.min(1, (brightness - 65) / 105));
+      const shade = Math.round(165 - 145 * blend);
+      const alpha = .52 + .12 * blend;
+      button.style.setProperty("--shelf-pill-tint", String(shade));
+      button.style.setProperty("--shelf-pill-opacity", alpha.toFixed(3));
+      button.style.setProperty("--shelf-pill-hover-opacity", Math.min(.82, alpha + .12).toFixed(3));
+    }
+
+    function sample() {
+      timer = undefined;
+      if (!active || (hoverCapable.matches && !shelf!.matches(":hover, :focus-within"))) return;
+      const currentRevision = ++revision;
+      for (const button of buttons) {
+        if (button.disabled) continue;
+        const region = button.getBoundingClientRect();
+        const image = findArtwork(scroller!, region);
+        const pixels = image && getArtworkSample(image);
+        if (!image || !pixels) {
+          applyTint(button, null);
+          continue;
+        }
+        void pixels.then((data) => {
+          if (!active || currentRevision !== revision) return;
+          const currentRegion = button.getBoundingClientRect();
+          // Ignore an asynchronous result if another card has moved underneath.
+          if (findArtwork(scroller!, currentRegion) !== image) {
+            schedule();
+            return;
+          }
+          applyTint(button, data ? sampleBrightness(image, data, currentRegion) : null);
+        });
+      }
+    }
+
+    function schedule() {
+      if (!active || timer !== undefined) return;
+      timer = setTimeout(sample, 100);
+    }
+
+    shelf.addEventListener("pointerenter", schedule);
+    shelf.addEventListener("focusin", schedule);
+    scroller.addEventListener("scroll", schedule, { passive: true });
+    scroller.addEventListener("load", schedule, true);
+    window.addEventListener("resize", schedule);
+    const observer = new ResizeObserver(schedule);
+    observer.observe(scroller);
+    schedule();
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      observer.disconnect();
+      shelf.removeEventListener("pointerenter", schedule);
+      shelf.removeEventListener("focusin", schedule);
+      scroller.removeEventListener("scroll", schedule);
+      scroller.removeEventListener("load", schedule, true);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [sideArrows, scrollerRef, itemCount, centerY, position.canPrev, position.canNext]);
+
   function dragProgress(event: PointerEvent<HTMLDivElement>) {
     const scroller = scrollerRef.current;
     if (!scroller) return;
@@ -133,7 +315,7 @@ export default function ShelfIndicatorNavigation({
 
   if (sideArrows) {
     return (
-      <div className={styles.sideNavigation} aria-label={`${label} navigation`} style={centerY === undefined ? undefined : { top: 0, bottom: "auto", height: centerY * 2 }}>
+      <div ref={sideNavigationRef} className={styles.sideNavigation} aria-label={`${label} navigation`} style={centerY === undefined ? undefined : { top: 0, bottom: "auto", height: centerY * 2 }}>
         <button type="button" onClick={onPrev} disabled={disabled || !position.canPrev} aria-label={`Previous ${label}`}>
           <svg width="8" height="12" viewBox="8 5 8 14" fill="none" aria-hidden="true">
             <path d="M15 18L9 12L15 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="butt" strokeLinejoin="miter" />
