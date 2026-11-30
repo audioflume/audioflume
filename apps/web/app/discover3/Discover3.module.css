@@ -263,7 +263,11 @@
   margin-block: 0;
   padding-block: 160px 198px;
 }
-.playlistHeading { font-size: clamp(48px, 4.6vw, 76px); }
+.playlistHeading {
+  margin-block: 112px 122px;
+  padding-block: 50px;
+  font-size: clamp(48px, 4.6vw, 76px);
+}
 :is(.sectionHeading, .playlistHeading) a { color: inherit; text-decoration: none; }
 :is(.sectionHeading, .playlistHeading) a:hover { color: var(--text-primary); }
 
@@ -274,6 +278,7 @@
   max-width: 870px;
   width: calc(100% - 2 * var(--discover3-gutter));
   margin: 0 auto 165px;
+  padding-block: 50px;
   text-align: center;
   font-size: 33px;
   font-weight: 400;

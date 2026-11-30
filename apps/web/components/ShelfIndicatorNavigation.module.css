@@ -118,8 +118,8 @@
   border-radius: 999px;
   background: rgba(45, 45, 45, .32);
   color: #fff;
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(40px);
+  backdrop-filter: blur(40px);
   cursor: pointer;
   pointer-events: auto;
   transition: background-color 160ms ease, opacity 160ms ease;
