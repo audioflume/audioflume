@@ -1454,8 +1454,8 @@ main
     --audioflume-music-banner-left-extension: calc(var(--audioflume-music-content-gap) + 8px);
   }
 
-  .audioflume-music-page .music-page-content-shell.is-filter-open .audioflume-music-home-hero [aria-label="featured artist banners"] {
-    --audioflume-music-banner-fade-width: min(50px, var(--audioflume-music-banner-left-extension));
+  .audioflume-music-page .music-page-content-shell.is-filter-open .audioflume-music-home-hero [aria-label="featured artist banners"][data-scrolling] {
+    --audioflume-music-banner-fade-width: 90px;
     mask-image: linear-gradient(
       to right,
       transparent 0,
