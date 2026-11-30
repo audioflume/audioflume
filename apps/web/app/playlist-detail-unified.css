@@ -1258,7 +1258,8 @@ body:has(.playlist-detail-page.is-album-cover-layout) .filmwave-web-header {
 .playlist-track-row > button { background: transparent; border: 0; padding: 0; color: inherit; cursor: pointer; }
 .playlist-track-row .playlist-track-cover { position: relative; width: 30px; height: 30px; overflow: hidden; background: var(--bg-tertiary); }
 .playlist-track-row .playlist-track-name, .playlist-track-row .playlist-track-artist { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
-.playlist-track-row .playlist-track-artist, .playlist-track-row .playlist-track-license { color: var(--text-secondary); font-size: 13px; }
+.playlist-track-row .playlist-track-artist { color: var(--text-secondary); font-size: 13px; }
+.playlist-track-row .playlist-track-license { color: var(--text-secondary); font-size: .6875rem; }
 .playlist-track-license { display: var(--playlist-track-license-display, flex); align-items: center; gap: 6px; font-weight: 300; }
 .playlist-track-duration { text-align: right; font-size: .75rem; }
 .playlist-track-play { display: grid; place-items: center; min-height: 32px; }
