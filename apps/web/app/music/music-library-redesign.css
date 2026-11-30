@@ -575,6 +575,8 @@ main
 /* Web music page now uses the full-width search bar as the only search/filter chrome. */
 .audioflume-music-page {
   --audioflume-music-filter-width: 248px;
+  --filmwave-side-filter-outer-border: 0;
+  --playlist-track-cover-size: 50px;
   --audioflume-music-content-gap: 20px;
   --filmwave-filter-rail-chevron-opacity: 1;
   --filmwave-filter-rail-chevron-hover-opacity: 1;
@@ -1018,7 +1020,7 @@ main
   > .fw-filter-accordion-section {
   box-sizing: border-box;
   width: 100%;
-  min-height: 60px;
+  min-height: 50px;
   flex: 0 0 auto;
   border-bottom: 1.25px solid var(--border);
 }
@@ -1039,8 +1041,8 @@ main
 .audioflume-music-page
   .fw-filter-rail.is-accordion
   .fw-filter-rail-item {
-  height: calc(60px - 1.25px) !important;
-  min-height: calc(60px - 1.25px) !important;
+  height: calc(50px - 1.25px) !important;
+  min-height: calc(50px - 1.25px) !important;
 }
 
 .audioflume-music-page
@@ -1851,7 +1853,7 @@ main
   width: calc(100% + 12px + 16px);
   min-height: 86px;
   grid-template-columns:
-    62px
+    50px
     minmax(0, 220px)
     minmax(0, 150px)
     minmax(0, 1fr)
@@ -1865,8 +1867,8 @@ main
 }
 
 .audioflume-music-page .audioflume-music-skeleton-block.is-cover {
-  width: 62px;
-  height: 62px;
+  width: 50px;
+  height: 50px;
 }
 
 .audioflume-music-page .audioflume-music-skeleton-block.is-vocal {
@@ -1953,7 +1955,7 @@ main
 @media (max-width: 1050px) {
   .audioflume-music-page .audioflume-music-skeleton-row {
     grid-template-columns:
-      62px
+      50px
       minmax(0, 210px)
       minmax(0, 1fr)
       48px
@@ -1992,7 +1994,7 @@ main
   }
 
   .audioflume-music-page .audioflume-music-skeleton-row {
-    grid-template-columns: 62px minmax(0, 1fr) 180px;
+    grid-template-columns: 50px minmax(0, 1fr) 180px;
   }
 
   .audioflume-music-page .audioflume-music-skeleton-block.is-vocal,
@@ -2005,7 +2007,7 @@ main
 
 
 .audioflume-music-page .audioflume-music-filter-skeleton-wrap {
-  border-right: 1.25px solid var(--border);
+  border-right: 0;
 }
 
 .audioflume-music-page .audioflume-music-filter-skeleton-wrap .fw-filter-panel-body {
@@ -2020,7 +2022,7 @@ main
   box-sizing: border-box;
   display: flex;
   width: 100%;
-  min-height: 60px;
+  min-height: 50px;
   align-items: center;
   justify-content: space-between;
   border-bottom: 1.25px solid var(--border);
