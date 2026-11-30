@@ -263,7 +263,7 @@ html[data-theme="light"]
   flex: 999 1 clamp(120px, 36cqw, 360px);
   cursor: pointer;
   align-items: center;
-  gap: 14px;
+  gap: var(--filmwave-song-wave-gap, 14px);
   overflow: visible;
   border: 0;
   background: transparent;
@@ -561,6 +561,19 @@ html[data-theme="light"]
   text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.filmwave-song-card.is-music-layout {
+  --filmwave-song-wave-gap: 26px;
+}
+
+.filmwave-song-card.is-music-layout > .filmwave-song-genre-slot {
+  margin-left: 16px;
+  margin-right: 16px;
+}
+
+.filmwave-song-card.is-music-layout > .filmwave-song-wave-wrap {
+  margin-right: 16px;
 }
 
 .filmwave-song-compact-tail {
