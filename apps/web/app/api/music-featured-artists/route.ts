@@ -9,7 +9,7 @@ export async function GET() {
     const ids = (rows ?? []).map(row => row.artist_id);
     if (!ids.length) return NextResponse.json({ artists: [] });
     const { data: artists, error: artistError } = await supabaseServer.from("artists")
-      .select("id, name, designation, hero_image_url, status").in("id", ids).eq("status", "approved");
+      .select("id, name, designation, hero_image_url, profile_image_url, status").in("id", ids).eq("status", "approved");
     if (artistError) throw artistError;
     const byId = new Map((artists ?? []).map(a => [a.id, a]));
     return NextResponse.json({
@@ -21,6 +21,7 @@ export async function GET() {
           name: artist.name,
           designation: artist.designation,
           hero_image_url: artist.hero_image_url,
+          profile_image_url: artist.profile_image_url,
           hero_image_position_x: Number(row.focal_x),
           hero_image_position_y: Number(row.focal_y),
           overlay_opacity: Number(row.overlay_opacity),

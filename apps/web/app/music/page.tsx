@@ -407,6 +407,7 @@ export default function MusicPage() {
     name: string;
     designation: string | null;
     hero_image_url: string;
+    profile_image_url: string | null;
     hero_image_position_x: number;
     hero_image_position_y: number;
     overlay_opacity: number;
@@ -1471,7 +1472,7 @@ export default function MusicPage() {
   const showOriginalsBanner = showMusicBanners && selectedArtists.some(
     (artist) => normalizeFilterValue(artist) === normalizeFilterValue("Audioflume"),
   );
-  const showFeaturedSongShelf = showMusicBanners;
+  const showFeaturedSongShelf = true;
   const selectedBannerArtist = featuredBannerArtists.find(
     (artist) =>
       artist.id === selectedBannerArtistId &&
@@ -1504,6 +1505,7 @@ export default function MusicPage() {
               name: string;
               designation: string | null;
               hero_image_url: string;
+              profile_image_url: string | null;
               hero_image_position_x: number;
               hero_image_position_y: number;
               overlay_opacity: number;
@@ -1512,6 +1514,7 @@ export default function MusicPage() {
               name: artist.name,
               designation: artist.designation,
               hero_image_url: artist.hero_image_url,
+              profile_image_url: artist.profile_image_url,
               hero_image_position_x: artist.hero_image_position_x,
               hero_image_position_y: artist.hero_image_position_y,
               overlay_opacity: artist.overlay_opacity,
@@ -1528,6 +1531,50 @@ export default function MusicPage() {
 
   return (
     <main className="audioflume-music-page min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)]">
+      <div className="audioflume-music-home-hero">
+        <SlidingShelfShell label="featured artist banners" itemCount={selectedBannerArtist ? 1 : featuredBannerArtists.length || 1}>
+          {(selectedBannerArtist ? [selectedBannerArtist] : featuredBannerArtists.length ? featuredBannerArtists : [null]).map((artist, index) => (
+            <div
+              key={artist?.id ?? "music-banner-fallback"}
+              className="audioflume-music-home-hero-frame"
+              style={artist ? {
+                "--audioflume-music-featured-image": `url("${artist.hero_image_url.replaceAll('"', '\\"')}")`,
+                "--audioflume-music-featured-position": `${artist.hero_image_position_x}% ${artist.hero_image_position_y}%`,
+                "--audioflume-music-featured-overlay": artist.overlay_opacity / 100,
+              } as CSSProperties : undefined}
+            >
+              <div className="audioflume-music-banner-wide">
+              <HomeHeroBanner backgroundOnly />
+              <div className="audioflume-music-home-hero-content">
+                {(artist?.name ?? "Judah Earl").trim().toLowerCase() === "judah earl" ? (
+                  <img className="audioflume-music-home-hero-founding-mark" src="/founding-artist-mark.svg" alt="Founding Artist" />
+                ) : null}
+                <div className="audioflume-music-home-hero-footer">
+                  <button
+                    type="button"
+                    className="audioflume-music-home-hero-link"
+                    onClick={() => {
+                       setSelectedBannerArtistId(artist?.id ?? null);
+                       setSelectedArtists([artist?.name ?? "Judah Earl"]);
+                     }}
+                  >
+                    Explore music from {artist?.name ?? "Judah Earl"} <ArrowUpRightIcon size={24} strokeWidth={1.5} />
+                  </button>
+                  <span className="audioflume-music-home-hero-credit">
+                    {artist?.name ?? "Judah Earl"}
+                    {artist?.designation ? <> <span aria-hidden="true">•</span> {artist.designation}</> : null}
+                  </span>
+                </div>
+              </div>
+              </div>
+              <div className="audioflume-music-banner-square">
+                {artist && <img src={artist.profile_image_url || artist.hero_image_url} alt={artist.name} />}
+              </div>
+            </div>
+          ))}
+        </SlidingShelfShell>
+      </div>
+
       <div
         className={`audioflume-music-page-searchbar${filtersOpen ? " is-filters-open" : ""}`}
       >
@@ -1803,45 +1850,6 @@ export default function MusicPage() {
                         <s>REGULAR $299</s>&nbsp;&nbsp; LIMITED TIME ONLY $99
                       </span>
                     </div>
-                  </div>
-                ) : showMusicBanners && (showFeaturedSongShelf || selectedBannerArtist) ? (
-                  <div className="audioflume-music-home-hero" style={{ "--audioflume-music-hero-bottom-gap": activeFilterPills.length > 0 ? "10px" : "32px" } as CSSProperties}>
-                    <SlidingShelfShell label="featured artist banners" itemCount={selectedBannerArtist ? 1 : featuredBannerArtists.length || 1}>
-                      {(selectedBannerArtist ? [selectedBannerArtist] : featuredBannerArtists.length ? featuredBannerArtists : [null]).map((artist, index) => (
-                        <div
-                          key={artist?.id ?? "music-banner-fallback"}
-                          className="audioflume-music-home-hero-frame"
-                          style={artist ? {
-                            "--audioflume-music-featured-image": `url("${artist.hero_image_url.replaceAll('"', '\\"')}")`,
-                            "--audioflume-music-featured-position": `${artist.hero_image_position_x}% ${artist.hero_image_position_y}%`,
-                            "--audioflume-music-featured-overlay": artist.overlay_opacity / 100,
-                          } as CSSProperties : undefined}
-                        >
-                          <HomeHeroBanner backgroundOnly />
-                          <div className="audioflume-music-home-hero-content">
-                            {(artist?.name ?? "Judah Earl").trim().toLowerCase() === "judah earl" ? (
-                              <img className="audioflume-music-home-hero-founding-mark" src="/founding-artist-mark.svg" alt="Founding Artist" />
-                            ) : null}
-                            <div className="audioflume-music-home-hero-footer">
-                              <button
-                                type="button"
-                                className="audioflume-music-home-hero-link"
-                                onClick={() => {
-                                   setSelectedBannerArtistId(artist?.id ?? null);
-                                   setSelectedArtists([artist?.name ?? "Judah Earl"]);
-                                 }}
-                              >
-                                Explore music from {artist?.name ?? "Judah Earl"} <ArrowUpRightIcon size={24} strokeWidth={1.5} />
-                              </button>
-                              <span className="audioflume-music-home-hero-credit">
-                                {artist?.name ?? "Judah Earl"}
-                                {artist?.designation ? <> <span aria-hidden="true">•</span> {artist.designation}</> : null}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </SlidingShelfShell>
                   </div>
                 ) : null}
 
