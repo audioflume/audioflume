@@ -303,7 +303,6 @@ export default function PublicArtistCardShelf({
             );
           })}
         </div>
-      </div>
 
       <ShelfIndicatorNavigation
         label={title}
@@ -312,6 +311,7 @@ export default function PublicArtistCardShelf({
         onPrev={() => scroll("prev")}
         onNext={() => scroll("next")}
       />
+      </div>
 
       {collectionKind === "release" && drawerData && selectedIndex !== null ? (
         <div

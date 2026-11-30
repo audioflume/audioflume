@@ -4,8 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 
-import ChevronLeftIcon from "@/components/icons/ChevronLeftIcon";
-import ChevronRightIcon from "@/components/icons/ChevronRightIcon";
+import ShelfIndicatorNavigation from "@/components/ShelfIndicatorNavigation";
 import CuratedPlaylistBookmarkButton from "@/components/curated/CuratedPlaylistBookmarkButton";
 import CuratedPlaylistPlayButton from "@/components/curated/CuratedPlaylistPlayButton";
 import type { CuratedPlaylist } from "@/lib/curatedPlaylists";
@@ -174,15 +173,6 @@ export default function CuratedFeatureCarousel({
   return (
     <section className={styles.carousel} aria-label="Featured playlists">
       <div className={styles.viewport}>
-        <button
-          type="button"
-          onClick={() => scrollCarousel("prev")}
-          className={styles.arrow + " " + styles.arrowLeft}
-          aria-label="Previous featured playlist"
-        >
-          <ChevronLeftIcon size={18} />
-        </button>
-
         <div ref={scrollerRef} className={styles.scroller}>
           {loopedPlaylists.map((playlist, loopIndex) => {
             const copyIndex = Math.floor(loopIndex / visiblePlaylists.length);
@@ -235,14 +225,14 @@ export default function CuratedFeatureCarousel({
           })}
         </div>
 
-        <button
-          type="button"
-          onClick={() => scrollCarousel("next")}
-          className={styles.arrow + " " + styles.arrowRight}
-          aria-label="Next featured playlist"
-        >
-          <ChevronRightIcon size={18} />
-        </button>
+        <ShelfIndicatorNavigation
+          label="featured playlists"
+          scrollerRef={scrollerRef}
+          itemCount={visiblePlaylists.length}
+          loopItemCount={visiblePlaylists.length}
+          onPrev={() => scrollCarousel("prev")}
+          onNext={() => scrollCarousel("next")}
+        />
       </div>
     </section>
   );

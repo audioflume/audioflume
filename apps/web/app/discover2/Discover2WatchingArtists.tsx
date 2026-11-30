@@ -191,6 +191,7 @@ export default function Discover2WatchingArtists() {
           </span>
         </Link>
       </h2>
+      <div className="relative">
       <div
         className="discover2-watching-accordion"
         ref={accordionRef}
@@ -278,7 +279,6 @@ export default function Discover2WatchingArtists() {
         })}
       </div>
       {artists.length > 1 ? (
-        <div className="discover2-watching-navigation">
           <ShelfIndicatorNavigation
             label="artists we're watching"
             scrollerRef={accordionRef}
@@ -292,8 +292,8 @@ export default function Discover2WatchingArtists() {
             }}
             progressScrollbar
           />
-        </div>
       ) : null}
+      </div>
       <div className="discover2-watching-caption">
         <p>Discover the artists shaping the sound of modern storytelling.</p>
         <span>A HIGHLY CURATED SELECTION OF THE WORLD’S BEST COMPOSERS</span>

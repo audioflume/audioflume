@@ -138,8 +138,8 @@
     opacity: 0;
     pointer-events: none;
   }
-  section:hover > .sideNavigation button:not(:disabled),
-  section:focus-within > .sideNavigation button:not(:disabled) {
+  :is(section, div):hover > .sideNavigation button:not(:disabled),
+  :is(section, div):focus-within > .sideNavigation button:not(:disabled) {
     opacity: 1;
     pointer-events: auto;
   }

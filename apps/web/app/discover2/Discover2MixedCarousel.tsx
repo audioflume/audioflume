@@ -24,7 +24,7 @@ type Artist = {
 type Playlist = { id: number; name: string; song_count: number; songs: Song[] };
 type Item = { kind: "artist"; data: Artist } | { kind: "playlist"; data: Playlist } | { kind: "song"; data: Song };
 
-export default function Discover2MixedCarousel({ songs, variant = "discover2", sideArrows = false }: { songs: Song[]; variant?: "discover2" | "discover3"; sideArrows?: boolean }) {
+export default function Discover2MixedCarousel({ songs, variant = "discover2", sideArrows = true }: { songs: Song[]; variant?: "discover2" | "discover3"; sideArrows?: boolean }) {
   const carouselStyles = variant === "discover3" ? discover3Styles : styles;
   const [artists, setArtists] = useState<Artist[]>([]);
   const [playlists, setPlaylists] = useState<Playlist[]>([]);

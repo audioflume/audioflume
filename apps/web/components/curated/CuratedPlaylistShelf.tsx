@@ -241,7 +241,6 @@ export default function CuratedPlaylistShelf({
               </div>
             )}
           </div>
-        </div>
         <ShelfIndicatorNavigation
           label={title}
           scrollerRef={scrollerRef}
@@ -249,6 +248,7 @@ export default function CuratedPlaylistShelf({
           onPrev={() => scrollPlaylists("prev")}
           onNext={() => scrollPlaylists("next")}
         />
+        </div>
       </section>
     </div>
   );

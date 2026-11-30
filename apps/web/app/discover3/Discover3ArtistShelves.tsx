@@ -55,7 +55,7 @@ export function DiscoverArtistCardContents({ artist, index, featured, previewOpe
   );
 }
 
-export default function Discover3ArtistShelves({ featured = false, source, sideArrows = false }: { featured?: boolean; source?: { artists: Artist[]; loading: boolean }; sideArrows?: boolean }) {
+export default function Discover3ArtistShelves({ featured = false, source, sideArrows = true }: { featured?: boolean; source?: { artists: Artist[]; loading: boolean }; sideArrows?: boolean }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const cancelScrollRef = useRef<(() => void) | null>(null);
 

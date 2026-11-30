@@ -524,31 +524,14 @@ function ArtistShelf({
       </div>
 
       <div className="group/discover-shelf relative left-1/2 w-screen -translate-x-1/2 overflow-hidden">
-        {imageCenterY !== null && (
-          <>
-            <button
-              type="button"
-              onClick={() => scroll("prev")}
-              disabled={!canScrollPrev}
-              className="absolute left-8 z-20 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white text-black opacity-0 shadow-[0_12px_34px_rgba(0,0,0,0.25)] transition hover:scale-105 group-hover/discover-shelf:opacity-100 disabled:pointer-events-none disabled:opacity-0 sm:flex"
-              style={{ top: imageCenterY }}
-              aria-label={`Scroll ${title} left`}
-            >
-              <ChevronLeftIcon size={18} />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => scroll("next")}
-              disabled={!canScrollNext}
-              className="absolute right-8 z-20 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white text-black opacity-0 shadow-[0_12px_34px_rgba(0,0,0,0.25)] transition hover:scale-105 group-hover/discover-shelf:opacity-100 disabled:pointer-events-none disabled:opacity-0 sm:flex"
-              style={{ top: imageCenterY }}
-              aria-label={`Scroll ${title} right`}
-            >
-              <ChevronRightIcon size={18} />
-            </button>
-          </>
-        )}
+        <ShelfIndicatorNavigation
+          label={title}
+          scrollerRef={scrollerRef}
+          itemCount={items.length}
+          onPrev={() => scroll("prev")}
+          onNext={() => scroll("next")}
+          centerY={imageCenterY ?? undefined}
+        />
 
         <div ref={scrollerRef} className="discover-artist-shelf-scroller">
           {items.map((item, index) => compactArtistCards ? (

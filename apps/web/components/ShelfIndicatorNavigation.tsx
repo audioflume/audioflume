@@ -13,6 +13,7 @@ type Props = {
   className?: string;
   progressScrollbar?: boolean;
   sideArrows?: boolean;
+  centerY?: number;
   loopItemCount?: number;
   onProgressPointerDown?: () => void;
   onProgressPointerUp?: () => void;
@@ -27,7 +28,8 @@ export default function ShelfIndicatorNavigation({
   disabled = false,
   className = "",
   progressScrollbar = true,
-  sideArrows = false,
+  sideArrows = true,
+  centerY,
   loopItemCount,
   onProgressPointerDown,
   onProgressPointerUp,
@@ -131,7 +133,7 @@ export default function ShelfIndicatorNavigation({
 
   if (sideArrows) {
     return (
-      <div className={styles.sideNavigation} aria-label={`${label} navigation`}>
+      <div className={styles.sideNavigation} aria-label={`${label} navigation`} style={centerY === undefined ? undefined : { top: 0, bottom: "auto", height: centerY * 2 }}>
         <button type="button" onClick={onPrev} disabled={disabled || !position.canPrev} aria-label={`Previous ${label}`}>
           <svg width="8" height="12" viewBox="8 5 8 14" fill="none" aria-hidden="true">
             <path d="M15 18L9 12L15 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="butt" strokeLinejoin="miter" />

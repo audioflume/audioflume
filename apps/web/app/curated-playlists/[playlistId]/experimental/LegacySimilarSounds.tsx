@@ -140,7 +140,6 @@ export default function LegacySimilarSounds({ playlistId }: { playlistId: string
                 );
               })}
         </div>
-      </div>
       <ShelfIndicatorNavigation
         label="Similar Sounds"
         scrollerRef={scrollerRef}
@@ -148,6 +147,7 @@ export default function LegacySimilarSounds({ playlistId }: { playlistId: string
         onPrev={() => scrollShelf(-1)}
         onNext={() => scrollShelf(1)}
       />
+      </div>
     </section>
   );
 }

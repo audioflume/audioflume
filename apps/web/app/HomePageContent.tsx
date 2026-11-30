@@ -367,26 +367,6 @@ function Shelf({
         {children}
       </div>
 
-      {customScrollbar ? (
-        <div
-          ref={scrollbarTrackRef}
-          className="audioflume-home-reference-shelf-scrollbar"
-          aria-hidden="true"
-        >
-          <div
-            className="audioflume-home-reference-shelf-scrollbar-thumb"
-            style={{
-              width: `${scrollbarThumb.width}px`,
-              transform: `translateX(${scrollbarThumb.left}px)`,
-            }}
-            onPointerDown={handleScrollbarPointerDown}
-            onPointerMove={handleScrollbarPointerMove}
-            onPointerUp={handleScrollbarPointerUp}
-            onPointerCancel={handleScrollbarPointerUp}
-          />
-        </div>
-      ) : null}
-
       <ShelfIndicatorNavigation
         label={label}
         scrollerRef={scrollerRef}
