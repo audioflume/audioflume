@@ -52,6 +52,7 @@ const robotoMono = Roboto_Mono({
   variable: "--font-roboto-mono-filmwave",
 });
 
+const TYPEKIT_STYLESHEET = "https://use.typekit.net/tjk0kys.css";
 const R2_CDN_ORIGIN = "https://pub-56e6a9dcaf364dd4bcde4a5fe65a5b9a.r2.dev";
 export const metadata: Metadata = {
   title: "Audioflume",
@@ -197,6 +198,7 @@ export default async function RootLayout({
               `,
             }}
           />
+          <link rel="stylesheet" href={TYPEKIT_STYLESHEET} />
           <link rel="preconnect" href={R2_CDN_ORIGIN} />
           <link rel="dns-prefetch" href={R2_CDN_ORIGIN} />
         </head>
