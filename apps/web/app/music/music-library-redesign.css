@@ -582,6 +582,8 @@ main
   --audioflume-music-content-gap: 42px;
   --filmwave-filter-rail-chevron-opacity: 1;
   --filmwave-filter-rail-chevron-hover-opacity: 1;
+  --filmwave-filter-rail-chevron-color: color-mix(in srgb, var(--text-primary) 40%, var(--bg-primary));
+  --filmwave-filter-rail-chevron-hover-color: var(--filmwave-filter-rail-chevron-color);
 }
 
 .audioflume-music-page .filmwave-song-card > .filmwave-song-cover .filmwave-song-play-overlay {
@@ -1001,7 +1003,7 @@ main
   position: relative;
   width: 20px;
   height: 20px;
-  color: var(--text-muted) !important;
+  color: var(--filmwave-filter-rail-chevron-color) !important;
   transition: opacity 160ms ease, color 160ms ease, transform 160ms ease !important;
 }
 
@@ -1020,8 +1022,8 @@ main
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 8px;
-  height: 1.5px;
+  width: 9px;
+  height: 1.25px;
   background: currentColor;
   content: "";
   transform: translate(-50%, -50%);
