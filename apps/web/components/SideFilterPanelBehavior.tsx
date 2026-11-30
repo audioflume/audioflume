@@ -472,7 +472,7 @@ function syncDisplayClearAll(panel: HTMLElement) {
   if (!footer) return;
 
   const displayRailItem = getDisplayRailItem(panel);
-  const displayActive = Boolean(
+  const displayActive = !panel.closest(".audioflume-music-page") && Boolean(
     displayRailItem?.querySelector(".fw-filter-rail-count"),
   );
   const clearButtons = Array.from(
