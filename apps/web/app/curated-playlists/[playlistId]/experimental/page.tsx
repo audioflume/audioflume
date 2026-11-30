@@ -26,6 +26,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import artistDrawerStyles from "@/components/artists/PublicArtistCollectionDrawer.module.css";
 import "@/app/music/music-library-redesign.css";
 import "./experimental.css";
+import LegacySimilarSounds from "./LegacySimilarSounds";
 
 const QUICK_FILTERS = [
   { label: "Default", value: "default" },
@@ -540,6 +541,7 @@ export default function ExperimentalPlaylistPage() {
               </div>
             </div>
           )}
+          {!loading && !error && playlist && <LegacySimilarSounds playlistId={playlistId} />}
         </div>
 
         {!loading && (
