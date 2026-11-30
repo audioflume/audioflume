@@ -220,7 +220,7 @@ export default function SongCard({
           </button>
           <button type="button" className="playlist-track-name" onClick={() => togglePlayPause(song)}>{song.title}{isPremium ? <PremiumLabel /> : null}</button>
           <span className="playlist-track-artist">{song.artistSlug ? <Link href={`/artists/${song.artistSlug}`}>{song.artist}</Link> : song.artist}</span>
-          <button type="button" className="playlist-track-license" onClick={() => setLicenseOpen(true)}>License <DownloadIcon size={13} /></button>
+          <button type="button" className="playlist-track-license" onClick={() => setLicenseOpen(true)}>License <DownloadIcon size={13} strokeWidth={1.8} strokeColor="color-mix(in srgb, var(--text-primary) 48%, var(--bg-primary))" /></button>
           <div className="playlist-track-extras">
             <IconButton label={favorited ? "Remove song from favorites" : "Favorite song"} active={favorited} onClick={() => toggleFavorite(song)}><HeartIcon filled={favorited} /></IconButton>
             <SongCardStemsSlot stems={stems} open={stemsOpen} onOpenChange={setStemsOpen} />
@@ -302,10 +302,10 @@ export default function SongCard({
                 target="_blank"
                 rel="noreferrer"
                 aria-disabled={!song.audioUrl}
-                className={squareButtonClass.replace("font-medium", "font-normal")}
+                className={squareButtonClass.replace("font-medium", "font-normal").replace("text-xs", "text-[.6875rem]")}
                 onClick={event => { if (!song.audioUrl) event.preventDefault(); }}
               >
-                <DownloadIcon size={13} />
+                <DownloadIcon size={13} strokeWidth={1.8} strokeColor="color-mix(in srgb, var(--text-primary) 48%, var(--bg-primary))" />
                 <span>Download</span>
               </a>
             ) : <>
@@ -339,10 +339,10 @@ export default function SongCard({
               type="button"
               aria-label="License song"
               onClick={() => setLicenseOpen(true)}
-              className="ml-2 inline-flex h-7 cursor-pointer items-center justify-center gap-2 rounded-none bg-[var(--text-primary)] px-3 text-[11px] font-normal leading-none text-[var(--bg-primary)] transition hover:opacity-80"
+              className="ml-2 inline-flex h-7 cursor-pointer items-center justify-center gap-2 rounded-none bg-[var(--text-primary)] px-3 text-[.6875rem] font-normal leading-none text-[var(--bg-primary)] transition hover:opacity-80"
             >
               <span>License</span>
-              {!musicLayout && <DownloadIcon size={13} />}
+              {!musicLayout && <DownloadIcon size={13} strokeWidth={1.8} />}
             </button>
           </>
         }
