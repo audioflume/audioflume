@@ -96,3 +96,39 @@
 .scrollbarTrack:active .scrollbarThumb {
   cursor: grabbing;
 }
+
+.sideNavigation {
+  position: absolute;
+  inset: var(--discover-side-navigation-top, 0px) 0 var(--discover-side-navigation-bottom, 0px);
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 12px;
+  pointer-events: none;
+}
+.sideNavigation button {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 80px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .18);
+  color: #fff;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background-color 160ms ease;
+}
+.sideNavigation button:hover:not(:disabled),
+.sideNavigation button:focus-visible {
+  background: rgba(0, 0, 0, .32);
+}
+.sideNavigation button:disabled {
+  visibility: hidden;
+  pointer-events: none;
+}

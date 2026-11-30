@@ -36,7 +36,7 @@ export default function Discover3Page() {
           </div>
         </div>
       </header>
-      <Discover3ArtistShelves featured />
+      <Discover3ArtistShelves featured sideArrows />
       <h2 className={`${styles.sectionHeading} discover3-heading-scope`}>
         <Link className="discover2-watching-heading-link" href="/artist2" aria-label="Explore artists">
           <span className="discover2-watching-heading-default" aria-hidden="true">Artists we’re watching</span>
@@ -48,10 +48,10 @@ export default function Discover3Page() {
           </span>
         </Link>
       </h2>
-      <Discover3ArtistShelves />
+      <Discover3ArtistShelves sideArrows />
       <section className={styles.collection} aria-label="Discover music, artists and playlists">
         <h2>Discover a thoughtfully curated collection of human-made music, crafted to bring stories to life.</h2>
-        <Discover2MixedCarousel songs={songs} variant="discover3" />
+        <Discover2MixedCarousel songs={songs} variant="discover3" sideArrows />
       </section>
       <section className={`${styles.newMusic} audioflume-home-reference-new-songs`} aria-label="Newly added music">
         <h2 className={`${styles.sectionHeading} discover3-heading-scope`}>

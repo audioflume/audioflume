@@ -24,7 +24,7 @@ type Artist = {
 type Playlist = { id: number; name: string; song_count: number; songs: Song[] };
 type Item = { kind: "artist"; data: Artist } | { kind: "playlist"; data: Playlist } | { kind: "song"; data: Song };
 
-export default function Discover2MixedCarousel({ songs, variant = "discover2" }: { songs: Song[]; variant?: "discover2" | "discover3" }) {
+export default function Discover2MixedCarousel({ songs, variant = "discover2", sideArrows = false }: { songs: Song[]; variant?: "discover2" | "discover3"; sideArrows?: boolean }) {
   const carouselStyles = variant === "discover3" ? discover3Styles : styles;
   const [artists, setArtists] = useState<Artist[]>([]);
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
@@ -160,7 +160,7 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2" }:
 
   if (loading || !items.length) return null;
   return (
-    <section className={carouselStyles.shelf} aria-label="Discover artists, songs and playlists">
+    <section className={carouselStyles.shelf} aria-label="Discover artists, songs and playlists" style={sideArrows ? { "--discover-side-navigation-top": "var(--lift)", "--discover-side-navigation-bottom": "var(--caption-feather)" } as React.CSSProperties : undefined}>
       <div className={carouselStyles.scroller} ref={scroller} tabIndex={0} aria-label="Scroll to explore">
         {loopItems.map((item, index) => {
           const arrow = <span className={carouselStyles.arrow}><ArrowUpRightIcon size={30} strokeWidth={1.5} /></span>;
@@ -230,7 +230,15 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2" }:
           );
         })}
       </div>
-      {variant === "discover3" ? <div className={discover3Styles.shelfNavigation}>
+      {sideArrows ? <ShelfIndicatorNavigation
+        label="discover cards"
+        scrollerRef={scroller}
+        itemCount={items.length}
+        loopItemCount={loopEnabled ? items.length : undefined}
+        onPrev={() => moveCarousel("prev")}
+        onNext={() => moveCarousel("next")}
+        sideArrows
+      /> : variant === "discover3" ? <div className={discover3Styles.shelfNavigation}>
         <ShelfIndicatorNavigation
           label="discover cards"
           scrollerRef={scroller}

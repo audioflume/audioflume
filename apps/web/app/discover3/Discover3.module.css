@@ -75,13 +75,6 @@
 .page > :is(.featured, .watching) {
   container: discover-artist-shelf / inline-size;
 }
-.page > .featured:has(> .shelfNavigation) {
-  padding-bottom: 38px;
-}
-.page > .featured > .shelfNavigation {
-  top: auto;
-  bottom: 0;
-}
 .page > :is(.featured, .watching) .artistScroller {
   --discover3-shelf-snap-type: x mandatory;
   --discover3-card-snap-align: center;

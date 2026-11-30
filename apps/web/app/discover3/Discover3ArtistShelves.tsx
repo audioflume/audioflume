@@ -55,7 +55,7 @@ export function DiscoverArtistCardContents({ artist, index, featured, previewOpe
   );
 }
 
-export default function Discover3ArtistShelves({ featured = false, source }: { featured?: boolean; source?: { artists: Artist[]; loading: boolean } }) {
+export default function Discover3ArtistShelves({ featured = false, source, sideArrows = false }: { featured?: boolean; source?: { artists: Artist[]; loading: boolean }; sideArrows?: boolean }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const cancelScrollRef = useRef<(() => void) | null>(null);
 
@@ -170,7 +170,16 @@ export default function Discover3ArtistShelves({ featured = false, source }: { f
             );
           })}
       </div>
-      {!loading && artists.length > 1 ? (
+      {!loading && artists.length > 1 ? sideArrows ? (
+        <ShelfIndicatorNavigation
+          label={featured ? "founding artists" : "artists we're watching"}
+          scrollerRef={scrollerRef}
+          itemCount={artists.length}
+          onPrev={() => moveShelf(-1)}
+          onNext={() => moveShelf(1)}
+          sideArrows
+        />
+      ) : (
         <div className={styles.shelfNavigation}>
           <ShelfIndicatorNavigation
             label={featured ? "founding artists" : "artists we're watching"}
