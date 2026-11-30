@@ -1450,7 +1450,11 @@ main
 @media (width > 690px) {
   .audioflume-music-page .music-page-content-shell.is-filter-open .audioflume-music-home-hero {
     --audioflume-music-banner-left-extension: calc(var(--audioflume-music-content-gap) + 8px);
-    --audioflume-music-banner-right-extension: calc(var(--audioflume-music-content-gap) + 12px);
+    --sliding-shelf-gap: calc(var(--audioflume-music-content-gap) + 14px);
+  }
+
+  .audioflume-music-page .music-page-content-shell.is-filter-open .audioflume-music-home-hero [aria-label="featured artist banners"] {
+    mask-image: linear-gradient(to right, transparent, #000 min(32px, var(--audioflume-music-banner-left-extension)), #000);
   }
 }
 
