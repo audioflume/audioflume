@@ -576,12 +576,12 @@ main
 
 /* Web music page now uses the full-width search bar as the only search/filter chrome. */
 .audioflume-music-page {
-  --audioflume-music-filter-width: 248px;
+  --audioflume-music-filter-width: 225px;
   --audioflume-music-content-width: min(100vw, calc(1280px + 2 * var(--filmwave-page-gutter)));
   --audioflume-music-content-inset: max(0px, calc((100vw - var(--audioflume-music-content-width)) / 2));
   --filmwave-side-filter-outer-border: 0;
   --playlist-track-cover-size: 50px;
-  --audioflume-music-content-gap: 20px;
+  --audioflume-music-content-gap: 42px;
   --filmwave-filter-rail-chevron-opacity: 1;
   --filmwave-filter-rail-chevron-hover-opacity: 1;
 }
