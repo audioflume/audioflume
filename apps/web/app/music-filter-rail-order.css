@@ -153,7 +153,7 @@ main > section:has(.fw-music-content-column .fw-filter-panel-wrap)
   justify-content: space-between;
   border: 0;
   background: transparent;
-  padding: 0 20px;
+  padding: 0;
   color: var(--text-primary);
   font-family: inherit;
   font-size: 12.5px;
@@ -256,10 +256,10 @@ main > section:has(.fw-music-content-column .fw-filter-panel-wrap)
   > .fw-filter-advanced-panel-content
   > .fw-filter-control-stack {
   box-sizing: border-box;
-  width: calc(100% - 40px);
+  width: 100%;
   max-width: none;
-  margin-right: 20px;
-  margin-left: 20px;
+  margin-right: 0;
+  margin-left: 0;
 }
 
 main > section:has(.fw-music-content-column .fw-filter-panel-wrap)

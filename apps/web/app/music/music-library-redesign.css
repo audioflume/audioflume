@@ -41,7 +41,7 @@
 
 .audioflume-music-page-searchbar.is-filters-open {
   grid-template-columns:
-    var(--audioflume-music-filter-width, 248px)
+    calc(var(--audioflume-music-filter-width, 225px) + var(--audioflume-music-content-gap) + 8px)
     minmax(0, 1fr)
     230px;
 }
@@ -482,7 +482,7 @@ main
 
   .audioflume-music-page-searchbar.is-filters-open {
     grid-template-columns:
-      var(--audioflume-music-filter-width, 248px)
+      calc(var(--audioflume-music-filter-width, 225px) + var(--audioflume-music-content-gap) + 8px)
       minmax(0, 1fr)
       72px;
   }
@@ -734,8 +734,8 @@ main
   > .fw-music-content-column
   > .fw-filter-panel-wrap.is-open
   .fw-license-filter-option {
-  padding-right: 16px !important;
-  padding-left: 20px !important;
+  padding-right: 0 !important;
+  padding-left: 0 !important;
 }
 
 .audioflume-music-page
@@ -900,12 +900,12 @@ main
   min-height: 32px !important;
   border-radius: 0 !important;
   margin: 0 !important;
-  padding: 0 var(--audioflume-filter-option-right-padding, 16px) 0 20px !important;
+  padding: 0 var(--audioflume-filter-option-right-padding, 0px) 0 0 !important;
 }
 
 .audioflume-music-page .audioflume-filter-exclude-row {
   position: relative;
-  --audioflume-filter-option-right-padding: 38px;
+  --audioflume-filter-option-right-padding: 26px;
   break-inside: avoid;
 }
 
@@ -922,7 +922,7 @@ main
 .audioflume-music-page .audioflume-filter-exclude-action {
   position: absolute;
   top: 50%;
-  right: 12px;
+  right: 0;
   display: flex;
   width: 20px;
   height: 20px;
