@@ -1001,7 +1001,7 @@ main
   position: relative;
   width: 20px;
   height: 20px;
-  color: var(--text-primary) !important;
+  color: var(--text-muted) !important;
   transition: opacity 160ms ease, color 160ms ease, transform 160ms ease !important;
 }
 
@@ -1021,7 +1021,7 @@ main
   top: 50%;
   left: 50%;
   width: 10px;
-  height: 2px;
+  height: 1.5px;
   background: currentColor;
   content: "";
   transform: translate(-50%, -50%);
