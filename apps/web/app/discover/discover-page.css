@@ -2007,17 +2007,17 @@
 
 
 /* Discover2 mockup: playlists and compact track grid only. */
-:is(.discover-page-root.is-discover2, .audioflume-home-mockup.is-discover-page) .discover2-playlist-section,
+.discover-page-root.is-discover2 .discover2-playlist-section,
 .discover-page-root.is-discover2 .discover2-song-section {
   width: calc(100% - 2 * var(--filmwave-page-gutter));
   margin-inline: auto;
 }
 
-:is(.discover-page-root.is-discover2, .audioflume-home-mockup.is-discover-page) .discover2-playlist-section {
+.discover-page-root.is-discover2 .discover2-playlist-section {
   margin-top: 152px;
 }
 
-:is(.discover-page-root.is-discover2, .audioflume-home-mockup.is-discover-page) .discover2-playlist-section > h2,
+.discover-page-root.is-discover2 .discover2-playlist-section > h2,
 .discover-page-root.is-discover2 .discover2-new-music-section > h2 {
   margin: 0 0 170px;
   color: light-dark(#c5c5c5, #303030);
@@ -2091,7 +2091,7 @@
   line-height: 1.3;
 }
 
-:is(.discover-page-root.is-discover2, .audioflume-home-mockup.is-discover-page) .discover2-playlist-explore {
+.discover-page-root.is-discover2 .discover2-playlist-explore {
   display: flex;
   width: fit-content;
   height: 51px;
@@ -2108,16 +2108,16 @@
   transition: background-color 150ms ease, color 150ms ease;
 }
 
-:is(.discover-page-root.is-discover2, .audioflume-home-mockup.is-discover-page) .discover2-playlist-explore:hover {
+.discover-page-root.is-discover2 .discover2-playlist-explore:hover {
   background: var(--text-primary);
   color: var(--bg-primary);
 }
 
-:is(.discover-page-root.is-discover2, .audioflume-home-mockup.is-discover-page) .discover2-playlist-explore svg {
+.discover-page-root.is-discover2 .discover2-playlist-explore svg {
   flex: 0 0 16px;
 }
 
-:is(.discover-page-root.is-discover2, .audioflume-home-mockup.is-discover-page) .discover2-playlist-intro {
+.discover-page-root.is-discover2 .discover2-playlist-intro {
   max-width: 850px;
   margin: 160px auto 0;
   padding-bottom: 160px;
@@ -2129,7 +2129,7 @@
   text-align: center;
 }
 
-:is(.discover-page-root.is-discover2, .audioflume-home-mockup.is-discover-page) .discover2-playlist-section + .discover2-active-banner {
+.discover-page-root.is-discover2 .discover2-playlist-section + .discover2-active-banner {
   margin-top: 0;
 }
 
@@ -2290,7 +2290,7 @@
 }
 
 @media (max-width: 540px) {
-  :is(.discover-page-root.is-discover2, .audioflume-home-mockup.is-discover-page) .discover2-playlist-section {
+  .discover-page-root.is-discover2 .discover2-playlist-section {
     margin-top: 108px;
   }
   .discover-page-root.is-discover2 .discover2-song-grid {
@@ -2315,7 +2315,7 @@
   text-align: center;
 }
 
-:is(.discover-page-root.is-discover2, .discover3-heading-scope, .audioflume-home-mockup.is-discover-page .discover2-playlist-section) .discover2-watching-heading-link {
+:is(.discover-page-root.is-discover2, .discover3-heading-scope) .discover2-watching-heading-link {
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -2328,13 +2328,13 @@
   cursor: pointer;
 }
 
-:is(.discover-page-root.is-discover2, .discover3-heading-scope, .audioflume-home-mockup.is-discover-page .discover2-playlist-section) .discover2-watching-heading-default,
-:is(.discover-page-root.is-discover2, .discover3-heading-scope, .audioflume-home-mockup.is-discover-page .discover2-playlist-section) .discover2-watching-heading-hover {
+:is(.discover-page-root.is-discover2, .discover3-heading-scope) .discover2-watching-heading-default,
+:is(.discover-page-root.is-discover2, .discover3-heading-scope) .discover2-watching-heading-hover {
   grid-area: 1 / 1;
   transition: opacity 420ms ease-in-out, transform 420ms cubic-bezier(.76, 0, .24, 1);
 }
 
-:is(.discover-page-root.is-discover2, .discover3-heading-scope, .audioflume-home-mockup.is-discover-page .discover2-playlist-section) .discover2-watching-heading-hover {
+:is(.discover-page-root.is-discover2, .discover3-heading-scope) .discover2-watching-heading-hover {
   display: inline-flex;
   align-items: baseline;
   justify-content: center;
@@ -2343,7 +2343,7 @@
   transform: translateY(.75em);
 }
 
-:is(.discover-page-root.is-discover2, .discover3-heading-scope, .audioflume-home-mockup.is-discover-page .discover2-playlist-section) .discover2-watching-heading-arrow {
+:is(.discover-page-root.is-discover2, .discover3-heading-scope) .discover2-watching-heading-arrow {
   display: block;
   width: .7em;
   height: .7em;
@@ -2351,19 +2351,19 @@
   transform: translateY(.08em);
 }
 
-:is(.discover-page-root.is-discover2, .discover3-heading-scope, .audioflume-home-mockup.is-discover-page .discover2-playlist-section) .discover2-watching-heading-link:is(:hover, :focus-visible) .discover2-watching-heading-default {
+:is(.discover-page-root.is-discover2, .discover3-heading-scope) .discover2-watching-heading-link:is(:hover, :focus-visible) .discover2-watching-heading-default {
   opacity: 0;
   transform: translateY(-.75em);
 }
 
-:is(.discover-page-root.is-discover2, .discover3-heading-scope, .audioflume-home-mockup.is-discover-page .discover2-playlist-section) .discover2-watching-heading-link:is(:hover, :focus-visible) .discover2-watching-heading-hover {
+:is(.discover-page-root.is-discover2, .discover3-heading-scope) .discover2-watching-heading-link:is(:hover, :focus-visible) .discover2-watching-heading-hover {
   opacity: 1;
   transform: translateY(0);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :is(.discover-page-root.is-discover2, .discover3-heading-scope, .audioflume-home-mockup.is-discover-page .discover2-playlist-section) .discover2-watching-heading-default,
-  :is(.discover-page-root.is-discover2, .discover3-heading-scope, .audioflume-home-mockup.is-discover-page .discover2-playlist-section) .discover2-watching-heading-hover {
+  :is(.discover-page-root.is-discover2, .discover3-heading-scope) .discover2-watching-heading-default,
+  :is(.discover-page-root.is-discover2, .discover3-heading-scope) .discover2-watching-heading-hover {
     transition: none;
   }
 }

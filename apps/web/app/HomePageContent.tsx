@@ -30,7 +30,8 @@ import SongCard from "@/components/SongCard";
 import { CuratedPlaylistCard } from "@/components/curated/CuratedPlaylistShelf";
 import { DiscoverArchivedSections, ActiveDiscoverFeaturedHero } from "./discover/ShelvedDiscoverPage";
 import Discover3ArtistShelves from "./discover3/Discover3ArtistShelves";
-import Discover2Playlists from "./discover2/Discover2Playlists";
+import { Discover2PlaylistGrid } from "./discover2/Discover2Playlists";
+import SectionTitle from "@/components/SectionTitle";
 import discover3Styles from "./discover3/Discover3.module.css";
 import FeaturedArtistShelf, { type DiscoverFeatureCardArtist } from "@/components/discover/FeaturedArtistShelf";
 import PlaylistCardShell from "@/components/playlists/PlaylistCardShell";
@@ -1615,7 +1616,18 @@ export default function HomePageContent({
 
       {!showHero ? (
         <>
-          <Discover2Playlists />
+          <div className="discover-artist-content">
+            <div className={`${discover3Styles.activeDiscoverShelf} ${discover3Styles.activeDiscoverPlaylistShelf}`}>
+              <div className={`discover-artist-shelf-heading ${discover3Styles.activeDiscoverPlaylistHeading}`}>
+                <div className="min-w-0">
+                  <SectionTitle>Curated playlists</SectionTitle>
+                </div>
+              </div>
+              <div style={{ marginInline: "var(--discover3-gutter)" }}>
+                <Discover2PlaylistGrid />
+              </div>
+            </div>
+          </div>
           <div className="discover-artist-content">
             <DiscoverArchivedSections
               sections="watchingOnly"
