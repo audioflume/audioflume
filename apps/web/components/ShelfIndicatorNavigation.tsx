@@ -53,7 +53,7 @@ function positionOffset(value: string, freeSpace: number) {
   return freeSpace / 2;
 }
 
-function sampleBrightness(image: HTMLImageElement, pixels: ImageData, region: DOMRect) {
+function sampleColor(image: HTMLImageElement, pixels: ImageData, region: DOMRect) {
   const rect = image.getBoundingClientRect();
   const { objectFit, objectPosition } = getComputedStyle(image);
   const naturalWidth = image.naturalWidth;
@@ -75,15 +75,45 @@ function sampleBrightness(image: HTMLImageElement, pixels: ImageData, region: DO
   const y1 = Math.min(SAMPLE_SIZE, Math.ceil((Math.min(rect.bottom, region.bottom + 24) - top) / height * SAMPLE_SIZE));
   let total = 0;
   let count = 0;
+  // Group nearby chromatic pixels by hue so complementary colours do not
+  // average into grey. Prefer vivid pixels and keep their original hue.
+  const hues = Array.from({ length: 24 }, () => ({ weight: 0, x: 0, y: 0, saturation: 0 }));
   for (let y = y0; y < y1; y++) {
     for (let x = x0; x < x1; x++) {
       const index = (y * SAMPLE_SIZE + x) * 4;
       if (pixels.data[index + 3] < 128) continue;
-      total += .2126 * pixels.data[index] + .7152 * pixels.data[index + 1] + .0722 * pixels.data[index + 2];
+      const r = pixels.data[index] / 255;
+      const g = pixels.data[index + 1] / 255;
+      const b = pixels.data[index + 2] / 255;
+      total += 255 * (.2126 * r + .7152 * g + .0722 * b);
       count++;
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const chroma = max - min;
+      if (chroma < .035 || max < .06) continue;
+      const saturation = chroma / max;
+      const rawHue = max === r ? (g - b) / chroma
+        : max === g ? 2 + (b - r) / chroma
+        : 4 + (r - g) / chroma;
+      const hue = (rawHue * 60 + 360) % 360;
+      const weight = chroma * saturation;
+      const group = hues[Math.round(hue / 15) % 24];
+      const angle = hue * Math.PI / 180;
+      group.weight += weight;
+      group.x += Math.cos(angle) * weight;
+      group.y += Math.sin(angle) * weight;
+      group.saturation += saturation * weight;
     }
   }
-  return count ? total / count : null;
+  if (!count) return null;
+  const dominant = hues.reduce((best, group) => group.weight > best.weight ? group : best);
+  // A genuinely neutral image should stay neutral, not acquire a random hue.
+  if (dominant.weight / count < .006) return { brightness: total / count, hue: null, saturation: 0 };
+  return {
+    brightness: total / count,
+    hue: (Math.atan2(dominant.y, dominant.x) * 180 / Math.PI + 360) % 360,
+    saturation: dominant.saturation / dominant.weight,
+  };
 }
 
 function findArtwork(scroller: HTMLDivElement, region: DOMRect) {
@@ -200,21 +230,26 @@ export default function ShelfIndicatorNavigation({
     let timer: ReturnType<typeof setTimeout> | undefined;
     let revision = 0;
 
-    function applyTint(button: HTMLButtonElement, brightness: number | null) {
-      if (brightness === null) {
+    function applyTint(button: HTMLButtonElement, color: ReturnType<typeof sampleColor>) {
+      if (color === null) {
         button.style.removeProperty("--shelf-pill-tint");
         button.style.removeProperty("--shelf-pill-opacity");
         button.style.removeProperty("--shelf-pill-hover-opacity");
         return;
       }
-      // Dark artwork gets a lighter neutral tint; bright artwork gets a dark
-      // tint. Keep the white glyph and avoid abrupt changes between samples.
-      const blend = Math.max(0, Math.min(1, (brightness - 65) / 105));
-      const shade = Math.round(165 - 145 * blend);
-      const alpha = .52 + .12 * blend;
-      button.style.setProperty("--shelf-pill-tint", String(shade));
+      const blend = Math.max(0, Math.min(1, (color.brightness - 65) / 105));
+      if (color.hue === null) {
+        const shade = Math.round(165 - 145 * blend);
+        button.style.setProperty("--shelf-pill-tint", `rgb(${shade} ${shade} ${shade})`);
+      } else {
+        // Brighten dark colours without diluting their hue into a grey tint.
+        const saturation = Math.round(Math.min(.96, Math.max(.76, color.saturation * 1.3)) * 100);
+        const lightness = Math.round(53 - 18 * blend);
+        button.style.setProperty("--shelf-pill-tint", `hsl(${Math.round(color.hue)} ${saturation}% ${lightness}%)`);
+      }
+      const alpha = .60 + .10 * blend;
       button.style.setProperty("--shelf-pill-opacity", alpha.toFixed(3));
-      button.style.setProperty("--shelf-pill-hover-opacity", Math.min(.82, alpha + .12).toFixed(3));
+      button.style.setProperty("--shelf-pill-hover-opacity", Math.min(.86, alpha + .12).toFixed(3));
     }
 
     function sample() {
@@ -238,7 +273,7 @@ export default function ShelfIndicatorNavigation({
             schedule();
             return;
           }
-          applyTint(button, data ? sampleBrightness(image, data, currentRegion) : null);
+          applyTint(button, data ? sampleColor(image, data, currentRegion) : null);
         });
       }
     }
