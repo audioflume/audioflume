@@ -828,6 +828,8 @@ main
   .fw-filter-rail.is-accordion
   .fw-filter-rail-label {
   color: var(--text-primary);
+  font-size: .875rem;
+  font-weight: 500;
 }
 
 .audioflume-music-page
@@ -1018,8 +1020,8 @@ main
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 12px;
-  height: 1px;
+  width: 10px;
+  height: 2px;
   background: currentColor;
   content: "";
   transform: translate(-50%, -50%);
