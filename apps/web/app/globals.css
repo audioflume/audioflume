@@ -50,7 +50,7 @@ body:has(.filmwave-web-header.is-editorial-header) {
 
 @media (min-width: 1001px) {
   body:has(.filmwave-web-header.is-editorial-header) {
-    --filmwave-header-avatar-size: 44px;
+    --filmwave-header-avatar-size: 36px;
   }
 }
 
