@@ -27,7 +27,7 @@ function VinylPlayer({ songs }: { songs: CuratedPlaylistSong[] }) {
     togglePlayPause(item);
   }
   return <section className={styles.player} aria-label="Playlist player">
-    <div className={styles.now}><span>{active ? "Now playing" : "Ready to play"}</span><strong>{song?.title ?? "No playable tracks"}</strong></div>
+    <div className={styles.now}><span>{active ? "Now playing" : "Ready to play"}</span><strong>{song?.title ?? "No playable tracks"}</strong>{song && <span>{song.artist}</span>}</div>
     <div className={styles.timeline}>
       <span>{time(elapsed)}</span>
       <input type="range" min={0} max={100} step={.1} value={progress} disabled={!active || total <= 0}
@@ -82,7 +82,7 @@ export default function ExperimentalVinylPlaylistPage() {
         <section className={styles.album}>
           <div className={styles.details}>
             <h1>{playlist.name}</h1>
-            <p className={styles.subtitle}>{playlist.kicker || "Curated by Audioflume"}</p>
+            <p className={styles.subtitle}>{ordered.length} {ordered.length === 1 ? "song" : "songs"} · Curated selection</p>
             <ol className={styles.tracks}>
               {ordered.map((song,i) => {
                 const selected = song.id === currentSong?.id;
@@ -90,14 +90,13 @@ export default function ExperimentalVinylPlaylistPage() {
                   className={selected ? styles.selected : undefined} aria-current={selected ? "true" : undefined}
                   aria-label={(selected && isPlaying ? "Pause " : "Play ") + song.title + " by " + song.artist}
                   onClick={() => { setQueue(ordered.filter(item => Boolean(item.audioUrl))); togglePlayPause(song); }}>
-                  <span>{i+1}</span><span>{song.title}</span>
+                  <span className={styles.number}>{i+1}</span><span className={styles.trackTitle}>{song.title}</span><span className={styles.artist}>{song.artist}</span>
                 </button></li>;
               })}
             </ol>
             {!ordered.length && <p>No tracks in this playlist.</p>}
           </div>
           <div className={styles.artwork}>
-            <div className={styles.record} aria-hidden="true"><div className={styles.label}>{cover && <img src={cover} alt=""/>}</div></div>
             <div className={styles.cover}>{cover ? <img src={cover} alt={playlist.name}/> : <span>{playlist.name}</span>}</div>
           </div>
         </section>
