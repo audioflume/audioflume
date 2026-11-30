@@ -439,7 +439,7 @@ main > section:has(.fw-music-content-column .fw-filter-panel-wrap) .fw-filter-ra
   flex: 0 0 auto !important;
   align-items: center !important;
   justify-content: center !important;
-  color: var(--text-muted) !important;
+  color: var(--filmwave-filter-rail-chevron-color, var(--text-muted)) !important;
   opacity: var(--filmwave-filter-rail-chevron-opacity, 0) !important;
   transition: opacity 160ms ease, color 160ms ease !important;
 }
