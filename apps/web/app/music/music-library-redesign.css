@@ -1341,16 +1341,14 @@ main
   --audioflume-music-hero-padding: 39px;
   --audioflume-music-banner-left-extension: var(--filmwave-page-gutter);
   --audioflume-music-banner-right-extension: var(--filmwave-page-gutter);
-  --audioflume-music-banner-height: 360px;
   --sliding-shelf-width: 100%;
   --sliding-shelf-margin-left: 0px;
-  --sliding-shelf-padding-left: var(--audioflume-music-banner-left-extension);
-  --sliding-shelf-padding-right: var(--audioflume-music-banner-right-extension);
+  --sliding-shelf-padding-left: 0px;
+  --sliding-shelf-padding-right: 0px;
   --sliding-shelf-gap: calc(var(--audioflume-music-banner-right-extension) + 2px);
-  --audioflume-music-banner-slide-width: calc(var(--audioflume-music-content-width) - 2 * var(--filmwave-page-gutter));
+  --audioflume-music-banner-slide-width: 100%;
   width: 100%;
-  max-width: var(--audioflume-music-content-width);
-  margin: 24px auto;
+  margin: 8px 0 var(--audioflume-music-hero-bottom-gap, 32px);
 }
 
 .audioflume-music-page .audioflume-music-active-filter-pills,
@@ -1452,18 +1450,10 @@ main
   background: #353535;
 }
 
-@media (width > 690px) {
-  .audioflume-music-page .music-page-content-shell.is-filter-open .audioflume-music-home-hero {
-    --audioflume-music-banner-left-extension: calc(var(--audioflume-music-content-gap) + 8px);
-    --audioflume-music-banner-right-extension: calc(var(--audioflume-music-content-gap) + 12px);
-    --audioflume-music-banner-slide-width: calc(100vw - var(--audioflume-music-filter-width) - var(--audioflume-music-content-gap) * 2 - 20px);
-  }
-}
-
 .audioflume-music-page .audioflume-music-home-hero [aria-label="featured artist banners"] {
   scroll-snap-type: x mandatory;
-  scroll-padding-left: var(--audioflume-music-banner-left-extension);
-  scroll-padding-right: var(--audioflume-music-banner-right-extension);
+  scroll-padding-left: 0;
+  scroll-padding-right: 0;
 }
 
 .audioflume-music-page .audioflume-music-home-hero .audioflume-discover-artist-navigation {
@@ -1481,37 +1471,6 @@ main
   min-width: var(--audioflume-music-banner-slide-width);
   scroll-snap-align: start;
   scroll-snap-stop: always;
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
-  gap: 12px;
-}
-
-.audioflume-music-page .audioflume-music-banner-wide {
-  position: relative;
-  min-width: 0;
-}
-
-.audioflume-music-page .audioflume-music-banner-square {
-  position: relative;
-  min-width: 0;
-  height: var(--audioflume-music-banner-height);
-  background: var(--bg-secondary);
-  overflow: hidden;
-}
-
-.audioflume-music-page .audioflume-music-banner-square img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.audioflume-music-page .audioflume-music-banner-square::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  box-shadow: var(--audioflume-image-inset-border);
 }
 
 .audioflume-music-page .audioflume-music-home-hero-content {
@@ -1570,8 +1529,8 @@ main
 
 .audioflume-music-page .audioflume-music-home-hero-link {
   display: inline-flex;
-  align-items: center;
-  gap: 12px;
+  align-items: baseline;
+  gap: 8px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -1587,20 +1546,11 @@ main
   pointer-events: auto;
 }
 
-.audioflume-music-page .audioflume-music-home-hero-play-icon {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
-  border-radius: 50%;
-  background: #fff;
-  color: #111;
-}
-
-.audioflume-music-page .audioflume-music-home-hero-link:disabled {
-  opacity: .5;
-  cursor: default;
+.audioflume-music-page .audioflume-music-home-hero-link svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  transform: translateY(5px);
 }
 
 .audioflume-music-page .audioflume-music-home-hero-link:hover,
@@ -1612,14 +1562,16 @@ main
   box-sizing: border-box;
   padding: var(--audioflume-music-hero-padding);
   width: 100%;
-  height: var(--audioflume-music-banner-height);
+  height: 320px;
   min-height: 0;
   aspect-ratio: auto;
   border-radius: 0;
 }
 
 .audioflume-music-page .audioflume-music-home-hero .audioflume-experiment-hero-eyebrow {
-  display: none;
+  position: relative;
+  z-index: 4;
+  font-size: 18px;
 }
 
 .audioflume-music-page .audioflume-music-home-hero .audioflume-experiment-hero::before {
@@ -2361,14 +2313,6 @@ main
 body:has(.audioflume-music-page) .filmwave-web-header {
   --filmwave-header-padding-x: max(var(--filmwave-page-gutter), calc((100vw - 1280px) / 2));
   --audioflume-reference-header-logo-inset: var(--filmwave-header-padding-x);
-}
-
-@media (max-width: 690px) {
-  .audioflume-music-page .audioflume-music-home-hero {
-    --audioflume-music-banner-height: min(280px, calc(100vw - 2 * var(--filmwave-page-gutter)));
-  }
-  .audioflume-music-page .audioflume-music-home-hero-frame { grid-template-columns: minmax(0, 1fr); }
-  .audioflume-music-page .audioflume-music-banner-square { display: none; }
 }
 
 /* Music filter rows retain text feedback without a grey pointer-hover surface. */
