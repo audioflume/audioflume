@@ -129,7 +129,7 @@ export default function SongCard({
   ) : (
     <PlayIconSmall size={15} />
   );
-  const visibleGenres = song.genres.slice(0, 3);
+  const visibleGenres = song.genres.slice(0, 2);
   const showGenreSlot = cardWidth > 1080;
   const showKeyMeta = !musicLayout && cardWidth > 700;
   const showBpmMeta = !musicLayout && cardWidth > 820;
@@ -302,7 +302,7 @@ export default function SongCard({
                 target="_blank"
                 rel="noreferrer"
                 aria-disabled={!song.audioUrl}
-                className={squareButtonClass}
+                className={squareButtonClass.replace("font-medium", "font-normal")}
                 onClick={event => { if (!song.audioUrl) event.preventDefault(); }}
               >
                 <DownloadIcon size={13} />
@@ -339,7 +339,7 @@ export default function SongCard({
               type="button"
               aria-label="License song"
               onClick={() => setLicenseOpen(true)}
-              className="ml-2 inline-flex h-7 cursor-pointer items-center justify-center gap-2 rounded-none bg-[var(--text-primary)] px-3 text-[11px] font-medium leading-none text-[var(--bg-primary)] transition hover:opacity-80"
+              className="ml-2 inline-flex h-7 cursor-pointer items-center justify-center gap-2 rounded-none bg-[var(--text-primary)] px-3 text-[11px] font-normal leading-none text-[var(--bg-primary)] transition hover:opacity-80"
             >
               <span>License</span>
               {!musicLayout && <DownloadIcon size={13} />}
