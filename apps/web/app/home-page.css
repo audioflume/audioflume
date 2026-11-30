@@ -3243,7 +3243,7 @@ body:has(.audioflume-home-landing)
 
 .audioflume-home-mockup.is-discover-page > .is-embedded-featured-hero {
   min-height: 0;
-  padding-top: 0;
+  padding-top: 60px;
   background: var(--audioflume-home-canvas);
 }
 

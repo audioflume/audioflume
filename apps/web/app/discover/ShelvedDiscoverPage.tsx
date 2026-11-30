@@ -969,16 +969,6 @@ export function ActiveDiscoverFeaturedHero() {
   }, []);
   return (
     <div className="discover-page-root is-discover2 is-embedded-featured-hero">
-      <div className={artist2Styles.content} style={{ paddingBottom: 0 }}>
-          <header className={artist2Styles.artist2Intro} style={{ marginBottom: 22 }}>
-            <div className={artist2Styles.headingSlot}>
-              <h1>Human made music &amp; SFX for film.</h1>
-            </div>
-            <div className={artist2Styles.introMeta}>
-              <p>Discover a thoughtfully curated collection of human-made music, crafted to bring stories to life.</p>
-            </div>
-          </header>
-        </div>
       <div className={discover3Styles.activeDiscoverShelf}>
         <Discover3ArtistShelves featured source={{ artists: featuredArtists, loading: featuredArtistsLoading }} />
       </div>
