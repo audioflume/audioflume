@@ -116,7 +116,7 @@
   padding: 0;
   border: 0;
   border-radius: 999px;
-  background: rgba(115, 115, 115, .52);
+  background: rgba(45, 45, 45, .32);
   color: #fff;
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
@@ -126,7 +126,7 @@
 }
 .sideNavigation button:hover:not(:disabled),
 .sideNavigation button:focus-visible {
-  background: rgba(115, 115, 115, .72);
+  background: rgba(45, 45, 45, .48);
 }
 .sideNavigation button:disabled {
   visibility: hidden;
