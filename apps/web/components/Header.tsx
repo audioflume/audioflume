@@ -1163,6 +1163,14 @@ export default function Header() {
             margin-left: 6px;
           }
 
+          .filmwave-web-header .filmwave-header-right-actions:not(:has(.filmwave-header-account-wrap)) {
+            display: none !important;
+          }
+
+          .filmwave-web-header .filmwave-header-actions:not(:has(.filmwave-header-account-wrap)) > .filmwave-mobile-nav-toggle {
+            justify-content: flex-end;
+          }
+
           .filmwave-web-header
             .filmwave-header-right-actions
             > :not(.filmwave-header-account-wrap) {
