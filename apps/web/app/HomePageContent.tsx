@@ -1626,13 +1626,6 @@ export default function HomePageContent({
               <Discover3Playlists source={{ playlists: editorialPlaylists, loading: curatedPlaylistsLoading }} showHeading={false} circleArrows />
             </div>
           </div>
-          <section className="audioflume-home-mockup-artists is-discover-featured-artists is-discover-secondary-banner">
-            {artistsLoading ? (
-              <HomeArtistShelfSkeleton discoverLayout />
-            ) : artists.length > 0 ? (
-              <HomeArtistShelf artists={artists} homeFlashImages={homeFlashImages} discoverLayout discoverPlaybackIcon />
-            ) : null}
-          </section>
           <div className="discover-artist-content">
             <DiscoverArchivedSections
               sections="watchingOnly"
@@ -1672,8 +1665,18 @@ export default function HomePageContent({
 
       ) : null}
 
+      {!showHero ? (
+        <section className="audioflume-home-mockup-artists is-discover-featured-artists is-discover-secondary-banner">
+          {artistsLoading ? (
+            <HomeArtistShelfSkeleton discoverLayout />
+          ) : artists.length > 0 ? (
+            <HomeArtistShelf artists={artists} homeFlashImages={homeFlashImages} discoverLayout discoverPlaybackIcon />
+          ) : null}
+        </section>
+      ) : null}
+
       <section className="audioflume-home-reference-tools audioflume-home-mockup-originals-tools">
-        <DiscoverLifetimeAccess originalSongs={originalSongs} songsLoading={songsLoading} />
+        {showHero ? <DiscoverLifetimeAccess originalSongs={originalSongs} songsLoading={songsLoading} /> : null}
 
         <section className="audioflume-home-reference-playlists">
           <div className="audioflume-home-reference-width audioflume-home-reference-section-heading filmwave-section-heading-row audioflume-home-mockup-section-label">
