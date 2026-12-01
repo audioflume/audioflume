@@ -142,9 +142,11 @@
 
 /* Web-only presentation of the existing auth flow inside the site modal. */
 .modalPage {
-  width: 100%;
+  width: min(100%, 380px);
   min-width: 0;
+  flex: 0 0 auto;
   color: #111;
+  font-family: var(--font-aktiv-grotesk), sans-serif;
 }
 
 .modalPage .panel {
@@ -154,112 +156,192 @@
 }
 
 .modalPage .title {
-  margin-bottom: 10px;
-  font-family: var(--font-aktiv-grotesk), sans-serif;
-  font-size: clamp(36px, 3.8vw, 55px);
-  font-weight: 400;
-  letter-spacing: -.055em;
-  line-height: 1;
+  margin: 0 0 10px;
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -.04em;
+  line-height: 1.15;
+  text-align: center;
 }
 
 .modalIntro {
-  max-width: 300px;
-  margin: 0 0 clamp(30px, 5vh, 60px);
-  font-family: var(--font-aktiv-grotesk), sans-serif;
-  font-size: 17px;
-  font-weight: 300;
-  line-height: 1.35;
-}
-
-.modalPage .description {
-  margin-top: 8px;
-  color: #555;
-}
-
-.modalPage .form {
-  order: 1;
-  gap: 24px;
-}
-
-.modalPage .label {
-  gap: 5px;
+  margin: 0 0 32px;
+  color: #666;
   font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: center;
 }
 
-.modalPage .input {
-  height: 43px;
+.modalIntro button {
   border: 0;
-  border-bottom: 1px solid #222;
-  border-radius: 0;
   background: transparent;
   padding: 0;
   color: #111;
-  font-family: var(--font-aktiv-grotesk), sans-serif;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.modalPage .description {
+  margin: 8px 0 24px;
+  color: #555;
+  text-align: center;
+}
+
+.modalPage .form {
+  gap: 16px;
+}
+
+.modalPage .label {
+  position: relative;
+  display: block;
+}
+
+.modalPage .label > span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.modalPage .input {
+  box-sizing: border-box;
+  height: 48px;
+  border: 1px solid #dedede;
+  border-radius: 0;
+  background: #f3f3f3;
+  padding: 0 14px;
+  color: #111;
+  font-family: inherit;
   font-size: 14px;
-  font-weight: 500;
-  line-height: normal;
+  font-weight: 400;
+}
+
+.modalPage .input::placeholder {
+  color: #858585;
+  opacity: 1;
 }
 
 .modalPage .input:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 1000px #fff inset;
+  -webkit-box-shadow: 0 0 0 1000px #f3f3f3 inset;
   -webkit-text-fill-color: #111;
   caret-color: #111;
 }
 
 .modalPage .input:autofill {
-  box-shadow: 0 0 0 1000px #fff inset;
+  box-shadow: 0 0 0 1000px #f3f3f3 inset;
 }
 
 .modalPage .input:focus-visible {
-  outline: 0;
-  border-bottom-color: #111;
+  outline: 1px solid #777;
+  outline-offset: 0;
+}
+
+.passwordField {
+  position: relative;
+}
+
+.passwordField .input {
+  padding-right: 44px;
+}
+
+.passwordVisibility {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  width: 42px;
+  height: 48px;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #777;
+  cursor: pointer;
+}
+
+.passwordVisibility:hover {
+  color: #111;
 }
 
 .modalPage .primaryButton {
   min-height: 52px;
   border: 0;
   border-radius: 0;
-  margin-top: 18px;
+  margin-top: 8px;
   background: #111;
   color: #fff;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.modalPage .primaryButton:disabled {
+  background: #808080;
+  opacity: 1;
+  cursor: default;
 }
 
 .modalPage .divider {
-  order: 2;
-  margin: 24px 0;
-  color: #333;
+  margin: 32px 0 22px;
+  color: #999;
+  font-size: 13px;
+  gap: 16px;
 }
 
 .modalPage .divider::before,
 .modalPage .divider::after {
-  background: #ccc;
+  background: #dedede;
 }
 
 .modalPage .secondaryButton {
-  order: 3;
-  min-height: 48px;
-  border: 1px solid #d5d5d5;
-  border-radius: 4px;
+  min-height: 52px;
+  gap: 18px;
+  border: 1px solid #dedede;
+  border-radius: 0;
   background: #fff;
   color: #222;
+  font-size: 14px;
+  font-weight: 400;
 }
 
 .modalPage .secondaryButton:hover:not(:disabled) {
-  background: #f7f7f5;
+  background: #f0f0f0;
+}
+
+.modalPage .googleLogo {
+  position: static;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
 }
 
 .modalPage .links {
-  order: 4;
   justify-content: center;
-  margin-top: 22px;
+  margin-top: 26px;
+}
+
+.modalPage .links:empty {
+  display: none;
 }
 
 .modalPage .links button {
-  color: #555;
+  color: #111;
+  font-size: 13px;
 }
 
-.modalPage .success,
+.modalPage .success {
+  color: #111;
+}
+
 .modalPage .error {
-  order: 5;
+  color: #b42318;
+}
+
+.modalPage :is(.secondaryButton, .primaryButton, .passwordVisibility, .links button, .modalIntro button):focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 2px;
 }
