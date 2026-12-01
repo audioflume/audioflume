@@ -1560,16 +1560,17 @@ export default function MusicPage() {
           onChange={setSearch}
           onClear={clearReferenceSearch}
           inputRef={searchInputRef}
-          trailingContent={(
-            <MusicFindSimilarButton
-              open={searchBySongOpen}
-              onClick={() => {
-                setSearchBySongQuery("");
-                setSearchBySongOpen(true);
-              }}
-            />
-          )}
         />
+
+        <div className="audioflume-music-page-searchbar-sort">
+          <MusicFindSimilarButton
+            open={searchBySongOpen}
+            onClick={() => {
+              setSearchBySongQuery("");
+              setSearchBySongOpen(true);
+            }}
+          />
+        </div>
       </div>
 
       {activeFilterPills.length > 0 ? (
