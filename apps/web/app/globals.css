@@ -40,8 +40,8 @@ body:has(.filmwave-web-header.is-editorial-header) {
   --audioflume-reference-nav-gap: 18px;
   --audioflume-reference-nav-link-gap: 6px;
   --audioflume-reference-nav-link-padding: 7px;
-  --audioflume-reference-nav-font-size: 14px;
-  --audioflume-reference-nav-font-weight: 400;
+  --audioflume-reference-nav-font-size: .875rem;
+  --audioflume-reference-nav-font-weight: 500;
 }
 
 :where(html.light, html[data-theme="light"]) body:has(.filmwave-web-header.is-editorial-header) {
@@ -58,7 +58,7 @@ body:has(.filmwave-web-header.is-editorial-header) {
   body:has(.filmwave-web-header.is-editorial-header) {
     --audioflume-reference-header-logo-inset: 24px;
     --audioflume-reference-nav-compact-gap: 8px;
-    --audioflume-reference-nav-font-size: 13px;
+    --audioflume-reference-nav-font-size: .875rem;
     --audioflume-reference-nav-link-padding: 4px;
   }
 }
