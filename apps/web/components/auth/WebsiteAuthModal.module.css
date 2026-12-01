@@ -14,6 +14,15 @@
   to { opacity: 1; }
 }
 
+.backdrop.closing {
+  animation: authModalFadeOut 200ms ease-in both;
+}
+
+@keyframes authModalFadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
 .dialog {
   position: relative;
   display: grid;
@@ -161,6 +170,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .backdrop { animation: none; }
+  .backdrop, .backdrop.closing { animation: none; }
   .close { transition: none; }
 }
