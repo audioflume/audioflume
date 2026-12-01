@@ -6,6 +6,12 @@
   overflow: hidden;
   background: #f7f7f7;
   padding: 0;
+  animation: authModalFadeIn 200ms ease-out both;
+}
+
+@keyframes authModalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .dialog {
@@ -155,5 +161,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .backdrop { animation: none; }
   .close { transition: none; }
 }
