@@ -599,7 +599,7 @@ export default function Header() {
           padding-left: var(--audioflume-reference-nav-link-padding, 8px) !important;
           font-family: var(--font-aktiv-grotesk), sans-serif !important;
           font-size: var(--audioflume-reference-nav-font-size, .875rem) !important;
-          font-weight: var(--audioflume-reference-nav-font-weight, 500) !important;
+          font-weight: var(--audioflume-reference-nav-font-weight, 400) !important;
           text-transform: none !important;
           transition: opacity 150ms ease !important;
         }
@@ -649,7 +649,7 @@ export default function Header() {
           color: inherit;
           font-family: inherit;
           font-size: var(--audioflume-reference-nav-font-size, .875rem);
-          font-weight: var(--audioflume-reference-nav-font-weight, 500);
+          font-weight: var(--audioflume-reference-nav-font-weight, 400);
           line-height: 1;
           text-decoration: none;
           white-space: nowrap;
