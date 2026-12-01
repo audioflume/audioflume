@@ -13,7 +13,26 @@ type ModalState = { mode: AuthMode; next: string } | null;
 
 export default function WebsiteAuthModal({ provider }: { provider: "clerk" | "supabase" }) {
   const [modal, setModal] = useState<ModalState>(null);
+  const [closing, setClosing] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  function closeModal() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setModal(null);
+      setClosing(false);
+    } else {
+      setClosing(true);
+    }
+  }
+
+  useEffect(() => {
+    if (!closing) return;
+    const timeout = window.setTimeout(() => {
+      setModal(null);
+      setClosing(false);
+    }, 200);
+    return () => window.clearTimeout(timeout);
+  }, [closing]);
 
   useEffect(() => {
     function interceptAuthLinks(event: MouseEvent) {
@@ -31,6 +50,7 @@ export default function WebsiteAuthModal({ provider }: { provider: "clerk" | "su
       if (url.searchParams.has("mode") || url.searchParams.has("auth_status")) return;
 
       event.preventDefault();
+      setClosing(false);
       setModal({
         mode: url.pathname === "/sign-up" ? "sign-up" : "sign-in",
         next: safeAuthRedirect(url.searchParams.get("redirect_url") || url.searchParams.get("redirectUrl") || url.searchParams.get("redirect_url_complete")),
@@ -49,7 +69,7 @@ export default function WebsiteAuthModal({ provider }: { provider: "clerk" | "su
     closeButtonRef.current?.focus();
 
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setModal(null);
+      if (event.key === "Escape") closeModal();
       if (event.key !== "Tab") return;
       const panel = document.querySelector<HTMLElement>("[data-audioflume-auth-dialog]");
       if (!panel) return;
@@ -77,8 +97,8 @@ export default function WebsiteAuthModal({ provider }: { provider: "clerk" | "su
   if (!modal) return null;
 
   return (
-    <div className={styles.backdrop} onMouseDown={(event) => {
-      if (event.target === event.currentTarget) setModal(null);
+    <div className={`${styles.backdrop}${closing ? ` ${styles.closing}` : ""}`} onMouseDown={(event) => {
+      if (event.target === event.currentTarget) closeModal();
     }}>
       <section className={styles.dialog} role="dialog" aria-modal="true" aria-label="Audioflume account" data-audioflume-auth-dialog>
         <div className={styles.formPanel}>
@@ -96,7 +116,7 @@ export default function WebsiteAuthModal({ provider }: { provider: "clerk" | "su
           )}
         </div>
         <div className={styles.imagePanel} aria-hidden="true" />
-        <button ref={closeButtonRef} type="button" className={styles.close} aria-label="Close account modal" onClick={() => setModal(null)}>
+        <button ref={closeButtonRef} type="button" className={styles.close} aria-label="Close account modal" onClick={closeModal}>
           <XIcon size={24} strokeWidth={1.5} />
         </button>
       </section>
