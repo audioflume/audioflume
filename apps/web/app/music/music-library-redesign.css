@@ -2119,18 +2119,16 @@ main
     .audioflume-home-reference-searchbar-filters {
     box-sizing: border-box;
     gap: 0;
-    justify-content: flex-start;
-    padding-right: 0;
-    padding-left: var(--filmwave-page-gutter);
+    justify-content: center;
+    padding: 0;
     margin-left: calc(-1 * var(--filmwave-page-gutter));
+    margin-right: 12px;
   }
 
   .audioflume-music-page-searchbar
     .audioflume-home-reference-searchbar-filters
     > span:last-child {
-    opacity: 0;
-    transition-duration: 0s;
-    transition-delay: 0s;
+    display: none;
   }
 }
 
