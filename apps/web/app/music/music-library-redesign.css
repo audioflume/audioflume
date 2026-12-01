@@ -1022,8 +1022,8 @@ main
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 8px;
-  height: 1.25px;
+  width: 9px;
+  height: 1px;
   background: currentColor;
   content: "";
   transform: translate(-50%, -50%);
