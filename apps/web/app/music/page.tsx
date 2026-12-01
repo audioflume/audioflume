@@ -1468,8 +1468,7 @@ export default function MusicPage() {
     };
   }, [activeFilterPills.length]);
 
-  const showMusicBanners = false;
-  const showOriginalsBanner = showMusicBanners && selectedArtists.some(
+  const showOriginalsBanner = selectedArtists.some(
     (artist) => normalizeFilterValue(artist) === normalizeFilterValue("Audioflume"),
   );
   const showFeaturedSongShelf = true;
