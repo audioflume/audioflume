@@ -168,7 +168,7 @@
   top: 0;
   height: 100%;
   border-radius: 999px;
-  background: var(--text-primary);
+  background: color-mix(in srgb, var(--text-primary) 50%, var(--bg-tertiary));
 }
 
 .filmwave-filter-range-handle {
