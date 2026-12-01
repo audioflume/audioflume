@@ -2338,12 +2338,6 @@ main
   }
 }
 
-/* Music header content follows the same page gutter as the search row. */
-body:has(.audioflume-music-page) .filmwave-web-header {
-  --filmwave-header-padding-x: var(--filmwave-page-gutter);
-  --audioflume-reference-header-logo-inset: var(--filmwave-header-padding-x);
-}
-
 /* Music filter rows retain text feedback without a grey pointer-hover surface. */
 .audioflume-music-page .fw-filter-rail.is-accordion :is(.fw-filter-option, .fw-license-filter-option, .fw-filter-advanced-trigger):hover:not(:focus-visible) {
   background: transparent;
