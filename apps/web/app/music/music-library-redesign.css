@@ -4,11 +4,24 @@
 @import "../home-page.css";
 
 :where(html.light, html[data-theme="light"]) .audioflume-music-page {
-  --audioflume-music-hover-background: #f7f7f5;
+  --audioflume-music-hover-background: #efefed;
   --filmwave-filter-clear-all-background: #f3f3f2;
 }
 
 .audioflume-music-page {
+  --audioflume-music-panel-surface: light-dark(#f7f7f5, #191919);
+  --audioflume-music-row-surface: light-dark(#f9f9f8, #181818);
+  --audioflume-music-interactive-surface: light-dark(#efefed, #252525);
+  --audioflume-music-surface-border: light-dark(#e6e6e2, #2b2b2b);
+  --audioflume-music-hover-background: var(--audioflume-music-interactive-surface);
+  --filmwave-search-surface: #252525;
+  --filmwave-web-search-muted: #999999;
+  --filmwave-song-secondary: light-dark(#666666, #a0a0a0);
+  --filmwave-song-muted: light-dark(#666666, #929292);
+  --filmwave-filter-secondary: light-dark(#606060, #a0a0a0);
+  --filmwave-filter-muted: light-dark(#707070, #929292);
+  --waveform-color: light-dark(#a5a5a5, #606060);
+  --filmwave-song-card-state-surface: var(--audioflume-music-interactive-surface);
   --filmwave-filter-clear-all-color: var(--text-primary);
   --filmwave-filter-clear-all-font-size: 11px;
   --filmwave-filter-clear-all-font-weight: 300;
@@ -36,7 +49,7 @@
 }
 
 :where(html:not(.light):not([data-theme="light"])) .audioflume-music-page-searchbar {
-  background: var(--bg-primary);
+  background: #161616;
 }
 
 .audioflume-music-page-searchbar.is-filters-open {
@@ -116,6 +129,13 @@
 .audioflume-music-page-searchbar .audioflume-home-reference-searchbar-field {
   width: min(720px, calc(100% - 32px));
   margin: 12px 12px 12px 0;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--audioflume-music-surface-border);
+  transition: box-shadow 150ms ease;
+}
+
+.audioflume-music-page-searchbar .audioflume-home-reference-searchbar-field:focus-within {
+  box-shadow: inset 0 0 0 1px light-dark(#999, #717171);
 }
 
 .audioflume-music-page-searchbar .audioflume-music-page-searchbar-sort {
@@ -132,7 +152,7 @@
   width: 100%;
   min-height: 51px;
   border: 0;
-  border-radius: 0;
+  border-radius: 6px;
   background: #111;
   color: #fff;
   padding: 0;
@@ -315,7 +335,7 @@ main
 /* Show the hover highlight on only the hovered row, not a different active song. */
 .audioflume-music-page .fw-song-list:has(.filmwave-song-card:hover)
   .filmwave-song-card.is-current:not(:hover) {
-  background: transparent;
+  background: var(--audioflume-music-row-surface);
 }
 
 .audioflume-music-page .fw-song-list .filmwave-song-card,
@@ -327,8 +347,19 @@ main
   --filmwave-song-card-padding-left: 12px !important;
   --filmwave-song-card-padding-right: 12px !important;
   --filmwave-song-card-hover-bg: var(--filmwave-song-card-state-surface);
-  border-radius: 0 !important;
+  --text-secondary: var(--filmwave-song-secondary);
+  --border: var(--audioflume-music-surface-border);
+  border-radius: 6px !important;
+  box-shadow: inset 0 0 0 1px var(--audioflume-music-surface-border);
   padding: 12px !important;
+}
+
+.audioflume-music-page .fw-song-list .filmwave-song-card:not(:hover):not(.is-current):not(.is-playing) {
+  background: var(--audioflume-music-row-surface);
+}
+
+.audioflume-music-page .filmwave-song-card .filmwave-song-actions > :is(a, button) {
+  border-radius: 4px;
 }
 
 @media (max-width: 640px) {
@@ -400,8 +431,8 @@ main
   > section:has(.fw-music-content-column .fw-filter-panel-wrap)
   .fw-filter-rail
   .fw-filter-rail-item:hover {
-  background: transparent !important;
-  background-color: transparent !important;
+  background: var(--audioflume-music-hover-background, transparent) !important;
+  background-color: var(--audioflume-music-hover-background, transparent) !important;
   color: var(--text-primary) !important;
 }
 
@@ -409,8 +440,8 @@ main
   > section:has(.fw-music-content-column .fw-filter-panel-wrap)
   .fw-filter-rail.is-accordion
   .fw-filter-rail-item.is-active:not(:hover) {
-  background: transparent !important;
-  background-color: transparent !important;
+  background: var(--audioflume-music-panel-surface, transparent) !important;
+  background-color: var(--audioflume-music-panel-surface, transparent) !important;
 }
 
 main
@@ -498,7 +529,7 @@ main
     height: 51px;
     min-height: 51px;
     flex: 0 0 51px;
-    border-radius: 0;
+    border-radius: 6px;
   }
 
   .audioflume-music-page-searchbar
@@ -674,7 +705,11 @@ main
   max-width: var(--audioflume-music-filter-width, 248px) !important;
   height: var(--audioflume-music-filter-height) !important;
   margin: 24px 0 calc(0px - var(--audioflume-music-filter-height) - 24px) calc(0px - var(--audioflume-music-filter-width) - var(--audioflume-music-content-gap)) !important;
-  background: var(--bg-primary) !important;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--audioflume-music-surface-border);
+  background: var(--audioflume-music-panel-surface) !important;
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
@@ -706,7 +741,7 @@ main
     var(--filmwave-side-filter-rail-width) +
       var(--filmwave-side-filter-detail-width)
   ) !important;
-  background: var(--bg-primary) !important;
+  background: var(--audioflume-music-panel-surface) !important;
   max-width: calc(
     var(--filmwave-side-filter-rail-width) +
       var(--filmwave-side-filter-detail-width)
@@ -1044,7 +1079,7 @@ main
   width: 100%;
   min-height: 50px;
   flex: 0 0 auto;
-  border-bottom: 1.25px solid var(--border);
+  border-bottom: 1.25px solid var(--audioflume-music-surface-border);
 }
 
 .audioflume-music-page
@@ -2151,7 +2186,10 @@ main
     max-width: none !important;
     height: auto !important;
     margin: 0 !important;
-    background: var(--bg-primary) !important;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--audioflume-music-panel-surface) !important;
     transform: translateX(-100%) !important;
   }
 
@@ -2333,7 +2371,7 @@ main
   }
 }
 
-/* Music filter rows retain text feedback without a grey pointer-hover surface. */
+/* Music filter options use the same interactive surface as the song rows. */
 .audioflume-music-page .fw-filter-rail.is-accordion :is(.fw-filter-option, .fw-license-filter-option, .fw-filter-advanced-trigger):hover:not(:focus-visible) {
-  background: transparent;
+  background: var(--audioflume-music-hover-background);
 }
