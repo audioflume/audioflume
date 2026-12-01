@@ -11,6 +11,7 @@ export default function SupabaseAccountAuthForm({ initialMode, next, modal = fal
   const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [passwordVisible, setPasswordVisible] = useState(false);
   const [emailConfirmed, setEmailConfirmed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -35,6 +36,7 @@ export default function SupabaseAccountAuthForm({ initialMode, next, modal = fal
     setError("");
     setNotice("");
     setPassword("");
+    setPasswordVisible(false);
     setEmailConfirmed(false);
   }
 
@@ -128,7 +130,7 @@ export default function SupabaseAccountAuthForm({ initialMode, next, modal = fal
 
   const title = mode === "forgot" ? "Reset your password." :
     mode === "reset" ? "Choose a new password." :
-    modal ? (mode === "sign-up" ? "Join Audioflume." : "Welcome back.") : "Log in or sign up";
+    modal ? (mode === "sign-up" ? "Join Audioflume" : "Welcome back") : "Log in or sign up";
   const showPassword = mode === "reset" ||
     ((mode === "sign-in" || mode === "sign-up") && (emailConfirmed || modal));
 
@@ -138,7 +140,10 @@ export default function SupabaseAccountAuthForm({ initialMode, next, modal = fal
         <h1 className={styles.title}>{title}</h1>
         {modal && (mode === "sign-in" || mode === "sign-up") ? (
           <p className={styles.modalIntro}>
-            {mode === "sign-up" ? "Create your free account. No credit card required." : "Sign in to continue discovering music."}
+            {mode === "sign-up" ? "Already have an account? " : "Don't have an account? "}
+            <button type="button" onClick={() => changeMode(mode === "sign-up" ? "sign-in" : "sign-up")}>
+              {mode === "sign-up" ? "Log in" : "Sign up"}
+            </button>
           </p>
         ) : null}
         {mode === "forgot" || mode === "reset" ? (
@@ -164,8 +169,9 @@ export default function SupabaseAccountAuthForm({ initialMode, next, modal = fal
         ) : null}
         <form className={styles.form} onSubmit={(event) => void emailSubmit(event)}>
           {mode !== "reset" ? (
-            <label className={styles.label}>Email
+            <label className={styles.label}><span>Email</span>
               <input className={styles.input} type="email" autoComplete="email" value={email}
+                placeholder={modal ? "your@email.com" : undefined}
                 onChange={(event) => {
                   setEmail(event.target.value);
                   if (emailConfirmed) setEmailConfirmed(false);
@@ -173,27 +179,42 @@ export default function SupabaseAccountAuthForm({ initialMode, next, modal = fal
             </label>
           ) : null}
           {showPassword ? (
-            <label className={styles.label}>{mode === "reset" ? "New password" : "Password"}
-              <input className={styles.input} type="password"
-                autoComplete={mode === "sign-up" || mode === "reset" ? "new-password" : "current-password"}
-                value={password} onChange={(event) => setPassword(event.target.value)}
-                minLength={6} required autoFocus />
-            </label>
+            <div className={modal ? styles.passwordField : undefined}>
+              <label className={styles.label}><span>{mode === "reset" ? "New password" : "Password"}</span>
+                <input className={styles.input} type={modal && passwordVisible ? "text" : "password"}
+                  autoComplete={mode === "sign-up" || mode === "reset" ? "new-password" : "current-password"}
+                  placeholder={modal ? "Password" : undefined}
+                  value={password} onChange={(event) => setPassword(event.target.value)}
+                  minLength={6} required autoFocus={!modal} />
+              </label>
+              {modal ? (
+                <button type="button" className={styles.passwordVisibility}
+                  aria-label={passwordVisible ? "Hide password" : "Show password"}
+                  aria-pressed={passwordVisible}
+                  onClick={() => setPasswordVisible((visible) => !visible)}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                    <circle cx="12" cy="12" r="3" />
+                    {passwordVisible ? <path d="M3 3l18 18" /> : null}
+                  </svg>
+                </button>
+              ) : null}
+            </div>
           ) : null}
-          <button className={styles.primaryButton} type="submit" disabled={busy}>
+          <button className={styles.primaryButton} type="submit" disabled={busy || (modal && ((mode !== "reset" && !email.trim()) || (showPassword && password.length < 6)))}>
             {busy ? "Please wait…" : mode === "forgot" ? "Send reset email" :
               mode === "reset" ? "Save password" :
               !emailConfirmed && !modal ? "Continue" :
-              mode === "sign-up" ? "Create account" : "Sign in"}
+              mode === "sign-up" ? "Create account" : modal ? "Continue" : "Sign in"}
           </button>
         </form>
         <div className={styles.links}>
           {mode !== "sign-in" ? (
-            <button type="button" onClick={() => changeMode("sign-in")}>Sign in</button>
+            modal && mode === "sign-up" ? null : <button type="button" onClick={() => changeMode("sign-in")}>Sign in</button>
           ) : (
             <>
-              <button type="button" onClick={() => changeMode("sign-up")}>Create an account</button>
-              <button type="button" onClick={() => changeMode("forgot")}>Forgot password?</button>
+              {!modal ? <button type="button" onClick={() => changeMode("sign-up")}>Create an account</button> : null}
+              <button type="button" onClick={() => changeMode("forgot")}>{modal ? "Forgot your password?" : "Forgot password?"}</button>
             </>
           )}
         </div>
