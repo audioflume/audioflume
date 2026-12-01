@@ -4,6 +4,7 @@ import { SignIn, SignUp } from "@clerk/nextjs";
 import { useEffect, useRef, useState } from "react";
 import SupabaseAccountAuthForm from "./SupabaseAccountAuthForm";
 import XIcon from "@/components/icons/XIcon";
+import { AudioflumeMark } from "@/components/LifetimeAccessCard";
 import { safeAuthRedirect } from "@/lib/auth/safeAuthRedirect";
 import styles from "./WebsiteAuthModal.module.css";
 
@@ -81,7 +82,7 @@ export default function WebsiteAuthModal({ provider }: { provider: "clerk" | "su
     }}>
       <section className={styles.dialog} role="dialog" aria-modal="true" aria-label="Audioflume account" data-audioflume-auth-dialog>
         <div className={styles.formPanel}>
-          <div className={styles.brand}>audioflume</div>
+          <div className={styles.brand} aria-label="Audioflume"><AudioflumeMark /></div>
           {provider === "supabase" ? (
             <SupabaseAccountAuthForm key={modal.mode} initialMode={modal.mode} next={modal.next} modal />
           ) : (
@@ -101,7 +102,7 @@ export default function WebsiteAuthModal({ provider }: { provider: "clerk" | "su
           </div>
         </div>
         <button ref={closeButtonRef} type="button" className={styles.close} aria-label="Close account modal" onClick={() => setModal(null)}>
-          <XIcon size={12} />
+          <XIcon size={20} strokeWidth={1.5} />
         </button>
       </section>
     </div>
