@@ -97,7 +97,7 @@ export default function WebsiteAuthModal({ provider }: { provider: "clerk" | "su
         </div>
         <div className={styles.imagePanel} aria-hidden="true" />
         <button ref={closeButtonRef} type="button" className={styles.close} aria-label="Close account modal" onClick={() => setModal(null)}>
-          <XIcon size={20} strokeWidth={1.5} />
+          <XIcon size={24} strokeWidth={1.5} />
         </button>
       </section>
     </div>
