@@ -948,7 +948,7 @@ function MusicAdvancedSection({
               >
                 {showCountControls ? (
                   <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
-                    <path d="M2.9 4.25L5.5 6.85L8.1 4.25" stroke="currentColor" strokeWidth="1" strokeLinecap="butt" strokeLinejoin="miter" />
+                    <path d="M2.5 4L5.5 7L8.5 4" stroke="currentColor" strokeWidth="1" strokeLinecap="butt" strokeLinejoin="miter" />
                   </svg>
                 ) : <ChevronDownIcon />}
               </span>
