@@ -1342,6 +1342,8 @@ main
   --sliding-shelf-gap: 61px;
   --shelf-side-navigation-padding-left: calc(var(--audioflume-music-banner-left-extension) + 12px);
   --shelf-side-navigation-padding-right: calc(var(--audioflume-music-banner-right-extension) + 12px);
+  --shelf-side-navigation-background: transparent;
+  --shelf-side-navigation-backdrop: none;
   --audioflume-music-banner-slide-width: 100%;
   width: 100%;
   margin: 8px 0 var(--audioflume-music-hero-bottom-gap, 32px);
