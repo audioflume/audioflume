@@ -121,6 +121,7 @@
 .audioflume-music-page-searchbar .audioflume-music-page-searchbar-sort {
   justify-content: flex-end;
   gap: 0;
+  margin-right: calc(-1 * var(--filmwave-page-gutter));
   transform: none;
 }
 
@@ -129,12 +130,15 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
+  box-sizing: border-box;
   width: 100%;
-  min-height: 51px;
+  height: 100%;
+  min-height: 0;
   border: 0;
+  border-left: 1.25px solid var(--filmwave-border-color);
   border-radius: 0;
-  background: #111;
-  color: #fff;
+  background: #f9f9f9;
+  color: #111;
   padding: 0;
   font: inherit;
   font-size: 14px;
@@ -146,12 +150,11 @@
 
 :where(html.dark, html[data-theme="dark"])
   .audioflume-music-page-searchbar .audioflume-music-page-searchbar-song {
-  background: #e5e5df;
-  color: #111;
+  background: var(--filmwave-search-surface);
+  color: #fff;
 }
 
-:where(html.dark, html[data-theme="dark"])
-  .audioflume-music-page-searchbar .audioflume-music-page-searchbar-song:is(:hover, :focus-visible) {
+.audioflume-music-page-searchbar .audioflume-music-page-searchbar-song:is(:hover, :focus-visible):has(> span[aria-hidden="true"]) {
   color: #fff;
 }
 
@@ -494,10 +497,10 @@ main
 
   .audioflume-music-page-searchbar
     .audioflume-music-page-searchbar-song {
-    width: 51px;
-    height: 51px;
-    min-height: 51px;
-    flex: 0 0 51px;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    flex: 1 1 auto;
     border-radius: 0;
   }
 
