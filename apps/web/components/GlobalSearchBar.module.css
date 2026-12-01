@@ -333,14 +333,16 @@
 @media (max-width: 690px) {
   .bar,
   .withTrailing {
-    grid-template-columns: 82px minmax(0, 1fr) var(--audioflume-compact-similar-track);
+    grid-template-columns: var(--audioflume-compact-similar-track) minmax(0, 1fr) var(--audioflume-compact-similar-track);
   }
 
   .filters {
     box-sizing: border-box;
     gap: 0;
     padding-right: 0;
-    padding-left: 0;
+    padding-left: var(--filmwave-page-gutter);
+    margin-left: calc(-1 * var(--filmwave-page-gutter));
+    margin-right: 12px;
   }
 
   .filters > span {
