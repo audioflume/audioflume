@@ -339,15 +339,14 @@
   .filters {
     box-sizing: border-box;
     gap: 0;
-    padding-right: 0;
-    padding-left: var(--filmwave-page-gutter);
+    padding: 0;
     margin-left: calc(-1 * var(--filmwave-page-gutter));
+    margin-right: 12px;
+    justify-content: center;
   }
 
   .filters > span {
-    opacity: 0;
-    transition-duration: 0s;
-    transition-delay: 0s;
+    display: none;
   }
 
   .field {
