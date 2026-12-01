@@ -1531,7 +1531,7 @@ export default function MusicPage() {
   return (
     <main className="audioflume-music-page min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)]">
       <div
-        className={`audioflume-music-page-filter-toolbar${filtersOpen ? " is-filters-open" : ""}`}
+        className={`audioflume-music-page-searchbar${filtersOpen ? " is-filters-open" : ""}`}
       >
         <button
           type="button"
@@ -1554,7 +1554,23 @@ export default function MusicPage() {
           <span>Filters</span>
         </button>
 
+        <GlobalMusicSearchField
+          variant="standard"
+          value={search}
+          onChange={setSearch}
+          onClear={clearReferenceSearch}
+          inputRef={searchInputRef}
+        />
 
+        <div className="audioflume-music-page-searchbar-sort">
+          <MusicFindSimilarButton
+            open={searchBySongOpen}
+            onClick={() => {
+              setSearchBySongQuery("");
+              setSearchBySongOpen(true);
+            }}
+          />
+        </div>
       </div>
 
       {activeFilterPills.length > 0 ? (
@@ -1718,7 +1734,11 @@ export default function MusicPage() {
             title={selectedPlaylist ? selectedPlaylist.name : "All tracks"}
             meta={`${displayedSongs.length} of ${songs.length} tracks`}
           >
-            {!showResultsSkeleton && (referenceSearchState ? (
+            {showResultsSkeleton ? (
+              <MusicPageSkeleton />
+            ) : (
+              <>
+                {referenceSearchState ? (
                   <div
                     className="audioflume-music-reference-summary"
                     style={
@@ -1825,32 +1845,8 @@ export default function MusicPage() {
                       ))}
                     </SlidingShelfShell>
                   </div>
-                ) : null)}
+                ) : null}
 
-                <div className={`audioflume-music-page-searchbar${filtersOpen ? " is-filters-open" : ""}`}>
-                  <GlobalMusicSearchField
-                    variant="standard"
-                    value={search}
-                    onChange={setSearch}
-                    onClear={clearReferenceSearch}
-                    inputRef={searchInputRef}
-                  />
-          
-                  <div className="audioflume-music-page-searchbar-sort">
-                    <MusicFindSimilarButton
-                      open={searchBySongOpen}
-                      onClick={() => {
-                        setSearchBySongQuery("");
-                        setSearchBySongOpen(true);
-                      }}
-                    />
-                  </div>
-                </div>
-
-            {showResultsSkeleton ? (
-              <MusicPageSkeleton />
-            ) : (
-              <>
                 {activeFilterPills.length > 0 ? (
                   <div ref={originalFilterPillsRef} className="audioflume-music-active-filter-pills" aria-label="Active music filters">
                     {activeFilterPills.map((pill) => (
