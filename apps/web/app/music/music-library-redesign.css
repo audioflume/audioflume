@@ -2123,7 +2123,6 @@ main
     padding-right: 0;
     padding-left: var(--filmwave-page-gutter);
     margin-left: calc(-1 * var(--filmwave-page-gutter));
-    margin-right: 12px;
   }
 
   .audioflume-music-page-searchbar
