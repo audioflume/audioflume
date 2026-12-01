@@ -341,7 +341,6 @@
     gap: 0;
     padding: 0;
     margin-left: calc(-1 * var(--filmwave-page-gutter));
-    margin-right: 12px;
     justify-content: center;
   }
 
