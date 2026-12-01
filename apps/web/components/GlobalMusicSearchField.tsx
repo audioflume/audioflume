@@ -1,6 +1,6 @@
 "use client";
 
-import type { FormEventHandler, ReactNode, Ref } from "react";
+import type { FormEventHandler, Ref } from "react";
 import XIcon from "@/components/icons/XIcon";
 import ArrowUpRightIcon from "@/components/icons/ArrowUpRightIcon";
 
@@ -16,7 +16,6 @@ type GlobalMusicSearchFieldProps = {
   className?: string;
   clearButtonClassName?: string;
   showSubmitArrow?: boolean;
-  trailingContent?: ReactNode;
   placeholder?: string;
   ariaLabel?: string;
   clearLabel?: string;
@@ -32,7 +31,6 @@ export default function GlobalMusicSearchField({
   className = "audioflume-home-reference-searchbar-field",
   clearButtonClassName = "audioflume-home-reference-searchbar-clear",
   showSubmitArrow = false,
-  trailingContent,
   placeholder = GLOBAL_MUSIC_SEARCH_PLACEHOLDER,
   ariaLabel = placeholder,
   clearLabel = "Clear search",
@@ -84,7 +82,6 @@ export default function GlobalMusicSearchField({
           <ArrowUpRightIcon size={18} strokeWidth={1.5} />
         </button>
       ) : null}
-      {trailingContent}
     </>
   );
 
@@ -92,10 +89,6 @@ export default function GlobalMusicSearchField({
     <form className={fieldClassName} onSubmit={onSubmit}>
       {content}
     </form>
-  ) : trailingContent ? (
-    <div className={fieldClassName}>
-      {content}
-    </div>
   ) : (
     <label className={fieldClassName}>
       {content}
