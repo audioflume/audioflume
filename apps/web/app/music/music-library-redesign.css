@@ -139,7 +139,7 @@
   border-radius: 0;
   background: transparent;
   color: #111;
-  padding: 0 var(--filmwave-page-gutter);
+  padding: 0 var(--filmwave-page-gutter) 0 calc(var(--filmwave-page-gutter) - 4px);
   font: inherit;
   font-size: 14px;
   font-weight: 400;
