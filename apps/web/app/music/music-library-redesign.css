@@ -482,6 +482,7 @@ main
   .audioflume-music-page-searchbar {
     --audioflume-compact-similar-track: calc(var(--filmwave-searchbar-height, 75px) - 1.25px - var(--filmwave-page-gutter) + 12px);
     grid-template-columns: 154px minmax(0, 1fr) var(--audioflume-compact-similar-track);
+    transition: none;
   }
 
   .audioflume-music-page-searchbar.is-filters-open {
@@ -2112,7 +2113,7 @@ main
 @media (max-width: 690px) {
   .audioflume-music-page-searchbar,
   .audioflume-music-page-searchbar.is-filters-open {
-    grid-template-columns: var(--audioflume-compact-similar-track) minmax(0, 1fr) var(--audioflume-compact-similar-track);
+    grid-template-columns: calc(var(--audioflume-compact-similar-track) - 12px) minmax(0, 1fr) var(--audioflume-compact-similar-track);
   }
 
   .audioflume-music-page-searchbar
