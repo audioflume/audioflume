@@ -238,9 +238,9 @@ export default function SongCard({
         onCoverClick={() => togglePlayPause(song)}
         cover={
           coverArtUrl ? (
-            <Image src={coverArtUrl} alt={song.title} fill sizes="62px" className="object-cover" />
+            <Image src={coverArtUrl} alt={song.title} fill sizes={musicLayout ? "50px" : "62px"} className="object-cover" />
           ) : (
-            <div className="h-[62px] w-[62px] bg-[var(--bg-hover)]" />
+            <div className={`${musicLayout ? "h-[50px] w-[50px]" : "h-[62px] w-[62px]"} bg-[var(--bg-hover)]`} />
           )
         }
         coverBadge={
