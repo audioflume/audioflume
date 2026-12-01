@@ -225,6 +225,7 @@ main > section:has(.fw-music-content-column .fw-filter-panel-wrap)
   .fw-filter-advanced-trigger-chevron {
   display: inline-flex;
   flex: 0 0 auto;
+  margin-left: 9px;
   color: var(--text-secondary);
   transform: rotate(-90deg);
   transition: transform 180ms ease;
