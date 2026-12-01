@@ -946,7 +946,11 @@ function MusicAdvancedSection({
                 className="fw-filter-advanced-trigger-chevron"
                 aria-hidden="true"
               >
-                <ChevronDownIcon />
+                {showCountControls ? (
+                  <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
+                    <path d="M2 3.75L5.5 7.25L9 3.75" stroke="currentColor" strokeWidth="1" strokeLinecap="butt" strokeLinejoin="miter" />
+                  </svg>
+                ) : <ChevronDownIcon />}
               </span>
             </button>
 
