@@ -224,9 +224,12 @@ main > section:has(.fw-music-content-column .fw-filter-panel-wrap)
 main > section:has(.fw-music-content-column .fw-filter-panel-wrap)
   .fw-filter-advanced-trigger-chevron {
   display: inline-flex;
-  flex: 0 0 auto;
-  margin-left: 9px;
-  color: var(--text-secondary);
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  align-items: center;
+  justify-content: center;
+  color: var(--filmwave-filter-rail-chevron-color, var(--text-secondary));
   transform: rotate(-90deg);
   transition: transform 180ms ease;
 }
