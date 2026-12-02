@@ -64,7 +64,7 @@ main > section:has(.fw-music-content-column .fw-filter-panel-wrap) .fw-filter-se
 main > section:has(.fw-music-content-column .fw-filter-panel-wrap) .fw-license-filter-options {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--filmwave-license-filter-option-gap, 2px);
 }
 
 main > section:has(.fw-music-content-column .fw-filter-panel-wrap) .fw-license-filter-option {
@@ -72,7 +72,7 @@ main > section:has(.fw-music-content-column .fw-filter-panel-wrap) .fw-license-f
   box-sizing: border-box;
   display: flex;
   width: 100%;
-  height: 38px;
+  height: var(--filmwave-license-filter-option-height, 38px);
   flex-shrink: 0;
   align-items: center;
   justify-content: space-between;
