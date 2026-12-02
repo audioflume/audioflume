@@ -300,7 +300,7 @@ export default function SongCard({
           <>
             {musicLayout ? (
               <>
-              <SongActionButton label="Find similar" style={{ "--filmwave-song-card-action-size": "34px" } as React.CSSProperties} className="audioflume-music-song-similar" title="Find similar for Audioflume tracks is not yet available" aria-disabled="true">
+              <SongActionButton label="Find similar" className="audioflume-music-song-similar" title="Find similar for Audioflume tracks is not yet available" aria-disabled="true">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <circle cx="8" cy="12" r="6" stroke="currentColor" strokeWidth={1.46} style={{ strokeWidth: 1.46 }} />
                   <circle cx="16" cy="12" r="6" stroke="currentColor" strokeWidth={1.46} style={{ strokeWidth: 1.46 }} />
@@ -310,7 +310,6 @@ export default function SongCard({
                 label={favorited ? "Remove song from favorites" : "Favorite song"}
                 active={favorited}
                 activeMode="plain-icon"
-                style={{ "--filmwave-song-card-action-size": "34px" } as React.CSSProperties}
                 onClick={() => {
                   if (!accountLoaded) return;
                   if (!userId) {
@@ -326,7 +325,7 @@ export default function SongCard({
               >
                 <HeartIcon filled={favorited} strokeWidth={0.975} nonScalingStroke />
               </SongActionButton>
-              <SongActionButton label="Add to playlist" style={{ "--filmwave-song-card-action-size": "34px" } as React.CSSProperties} onClick={() => setPlaylistModalOpen(true)}>
+              <SongActionButton label="Add to playlist" onClick={() => setPlaylistModalOpen(true)}>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.46} style={{ strokeWidth: 1.46 }} strokeLinecap="round" />
                 </svg>
