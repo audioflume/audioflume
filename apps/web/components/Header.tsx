@@ -132,6 +132,7 @@ export default function Header() {
     pathname === "/" ||
     pathname === "/discover" ||
     pathname === "/sign-in" || pathname?.startsWith("/sign-in/") ||
+    pathname === "/sign-up" || pathname?.startsWith("/sign-up/") ||
     pathname === "/discover2" ||
     pathname === "/discover3" ||
     pathname === "/artist2" ||
