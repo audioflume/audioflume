@@ -409,8 +409,8 @@ export default function AddToProjectModal({
                 }}
                 className="mb-1 flex min-h-[58px] w-full items-center gap-3 rounded-none p-2.5"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-none bg-[var(--filmwave-search-surface)] text-[var(--text-primary)]">
-                  <PlusIcon size={18} />
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-none bg-[var(--filmwave-search-surface)] text-[light-dark(#4d4d4d,var(--text-primary))]">
+                  <PlusIcon size={20} variant="creation" />
                 </span>
 
                 <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -451,8 +451,8 @@ export default function AddToProjectModal({
                 onClick={() => setNewProjectOpen(true)}
                 className="group flex min-h-[58px] w-full cursor-pointer items-center gap-3 rounded-none p-2.5 text-left transition-colors hover:bg-[var(--bg-hover)]"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-none bg-[var(--filmwave-search-surface)] text-[var(--text-primary)] transition-[filter] group-hover:brightness-[0.90]">
-                  <PlusIcon size={18} />
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-none bg-[var(--filmwave-search-surface)] text-[light-dark(#4d4d4d,var(--text-primary))] transition-[filter] group-hover:brightness-[0.90]">
+                  <PlusIcon size={20} variant="creation" />
                 </span>
                 <span className="min-w-0 flex-1 truncate text-[14.5px] font-normal leading-[1.35] text-[var(--text-primary)]">
                   New Project...
