@@ -8,11 +8,13 @@ import {
   useHasCurrentSong,
 } from "@/context/PlayerContext";
 import { useFavorites } from "@/context/FavoritesContext";
+import { useAccountSession } from "@/context/AccountSessionContext";
 import { useUserPreferences } from "@/context/UserPreferencesContext";
 import { usePlaylists } from "@/hooks/usePlaylists";
 import {
   getSongStemsFromRecord,
   SongCardShell,
+  SongActionButton,
   SongCardStemsSlot,
 } from "@filmwave/shared";
 import Waveform from "./Waveform";
@@ -105,6 +107,7 @@ export default function SongCard({
   const { togglePlayPause } = usePlayer();
 
   const { isFavorite, toggleFavorite } = useFavorites();
+  const { userId, isLoaded: accountLoaded } = useAccountSession();
   const { showEditPointMarkers: userPreferenceShowEditPointMarkers } = useUserPreferences();
   const showEditPointMarkers = showEditPointMarkersProp ?? userPreferenceShowEditPointMarkers;
   const { playlists, setPlaylists } = usePlaylists();
@@ -297,24 +300,36 @@ export default function SongCard({
           <>
             {musicLayout ? (
               <>
-              <button type="button" className="filmwave-song-action-button audioflume-music-song-similar" aria-label="Find similar" title="Find similar for Audioflume tracks is not yet available" disabled>
+              <SongActionButton label="Find similar" className="audioflume-music-song-similar" title="Find similar for Audioflume tracks is not yet available" aria-disabled="true">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <circle cx="8" cy="12" r="6" stroke="currentColor" strokeWidth={1.67} style={{ strokeWidth: 1.67 }} />
                   <circle cx="16" cy="12" r="6" stroke="currentColor" strokeWidth={1.67} style={{ strokeWidth: 1.67 }} />
                 </svg>
-              </button>
-              <IconButton
+              </SongActionButton>
+              <SongActionButton
                 label={favorited ? "Remove song from favorites" : "Favorite song"}
                 active={favorited}
-                onClick={() => toggleFavorite(song)}
+                activeMode="plain-icon"
+                onClick={() => {
+                  if (!accountLoaded) return;
+                  if (!userId) {
+                    const link = document.createElement("a");
+                    link.href = "/sign-in?redirect_url=" + encodeURIComponent(window.location.pathname + window.location.search);
+                    document.body.appendChild(link);
+                    link.click();
+                    link.remove();
+                    return;
+                  }
+                  toggleFavorite(song);
+                }}
               >
                 <HeartIcon filled={favorited} strokeWidth={0.975} nonScalingStroke />
-              </IconButton>
-              <IconButton label="Add to playlist" onClick={() => setPlaylistModalOpen(true)}>
+              </SongActionButton>
+              <SongActionButton label="Add to playlist" onClick={() => setPlaylistModalOpen(true)}>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.67} style={{ strokeWidth: 1.67 }} strokeLinecap="round" />
                 </svg>
-              </IconButton>
+              </SongActionButton>
               <a
                 href={song.audioUrl || undefined}
                 download={song.title || "audioflume-song"}
