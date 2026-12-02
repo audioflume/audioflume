@@ -5,6 +5,7 @@ import { useState } from "react";
 import styles from "./UserMenu.module.css";
 import LightMode from "@/components/icons/LightMode";
 import DarkMode from "@/components/icons/DarkMode";
+import PlusIcon from "@/components/icons/PlusIcon";
 import { useAccountSession } from "@/context/AccountSessionContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useArtistInvites } from "@/context/ArtistInvitesContext";
@@ -86,9 +87,7 @@ export default function UserMenu({
           onClick={() => setCreateProjectOpen(true)}
         >
           <span className="filmwave-web-user-menu-new-project-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <path d="M12 6v12M6 12h12" />
-            </svg>
+            <PlusIcon size={20} variant="creation" />
           </span>
           <span className="filmwave-user-menu-action-label">New Project</span>
         </button>
