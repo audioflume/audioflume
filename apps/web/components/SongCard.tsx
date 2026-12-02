@@ -302,8 +302,8 @@ export default function SongCard({
               <>
               <SongActionButton label="Find similar" className="audioflume-music-song-similar" title="Find similar for Audioflume tracks is not yet available" aria-disabled="true">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <circle cx="8" cy="12" r="6" stroke="currentColor" strokeWidth={1.67} style={{ strokeWidth: 1.67 }} />
-                  <circle cx="16" cy="12" r="6" stroke="currentColor" strokeWidth={1.67} style={{ strokeWidth: 1.67 }} />
+                  <circle cx="8" cy="12" r="6" stroke="currentColor" strokeWidth={1.46} style={{ strokeWidth: 1.46 }} />
+                  <circle cx="16" cy="12" r="6" stroke="currentColor" strokeWidth={1.46} style={{ strokeWidth: 1.46 }} />
                 </svg>
               </SongActionButton>
               <SongActionButton
@@ -327,7 +327,7 @@ export default function SongCard({
               </SongActionButton>
               <SongActionButton label="Add to playlist" onClick={() => setPlaylistModalOpen(true)}>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.67} style={{ strokeWidth: 1.67 }} strokeLinecap="round" />
+                  <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.46} style={{ strokeWidth: 1.46 }} strokeLinecap="round" />
                 </svg>
               </SongActionButton>
               <a
