@@ -3,7 +3,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { supabaseAccountBrowser } from "@/lib/auth/supabaseAccountBrowser";
 import styles from "./SupabaseAccountAuthForm.module.css";
-import { AudioflumeMark } from "@/components/LifetimeAccessCard";
 
 type Mode = "sign-in" | "sign-up" | "forgot" | "reset";
 type Props = { initialMode: "sign-in" | "sign-up"; next: string; modal?: boolean; loginPage?: boolean };
@@ -139,7 +138,6 @@ export default function SupabaseAccountAuthForm({ initialMode, next, modal = fal
   return (
     <main className={modal ? styles.modalPage : loginPage ? styles.loginPage : styles.page}>
       <section className={styles.panel} aria-label="Audioflume account authentication">
-        {loginPage && <div className={styles.pageBrand} aria-label="Audioflume"><AudioflumeMark /></div>}
         <h1 className={styles.title}>{title}</h1>
         {fullForm && (mode === "sign-in" || mode === "sign-up") ? (
           <p className={styles.modalIntro}>
