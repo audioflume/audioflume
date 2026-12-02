@@ -115,12 +115,7 @@ export default function UserMenu({
           label="My Projects"
           onClose={onClose}
         />
-        <button
-          type="button"
-          className="filmwave-dropdown-item filmwave-user-menu-action"
-        >
-          <span className="filmwave-user-menu-action-label">My Licenses</span>
-        </button>
+        <MenuLink href="/licenses" label="My Licenses" onClose={onClose} />
       </UserMenuActions>
 
       <UserMenuActions className="filmwave-web-user-menu-account-section">
