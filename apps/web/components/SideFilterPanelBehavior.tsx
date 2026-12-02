@@ -173,7 +173,7 @@ function closeLicenseFilterBox(box: HTMLElement) {
   detail.setAttribute("aria-hidden", "true");
 }
 
-function createLicenseFilterBox() {
+function createLicenseFilterBox(accordion: boolean) {
   const box = document.createElement("div");
   box.className = `fw-filter-accordion-section ${LICENSE_FILTER_BOX_CLASS}`;
 
@@ -190,7 +190,11 @@ function createLicenseFilterBox() {
   const chevron = document.createElement("span");
   chevron.className = "fw-filter-rail-chevron";
   chevron.setAttribute("aria-hidden", "true");
-  chevron.innerHTML = `
+  chevron.innerHTML = accordion ? `
+    <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+      <path d="M5.5 10H14.5M10 5.5V14.5" stroke="currentColor" stroke-width="1" />
+    </svg>
+  ` : `
     <svg viewBox="0 0 24 24" width="12" height="12" fill="none">
       <path
         d="M9 6L15 12L9 18"
@@ -306,7 +310,7 @@ function syncLicenseFilterBoxes() {
     rail.querySelector(":scope > .fw-filter-ai-linkmatch")?.remove();
 
     let box = rail.querySelector<HTMLElement>(`:scope > .${LICENSE_FILTER_BOX_CLASS}`);
-    if (!box) box = createLicenseFilterBox();
+    if (!box) box = createLicenseFilterBox(rail.classList.contains("is-accordion"));
     if (rail.firstElementChild !== box) rail.prepend(box);
 
     let filtersHeading = rail.querySelector<HTMLElement>(`:scope > .${FILTERS_HEADING_CLASS}`);
