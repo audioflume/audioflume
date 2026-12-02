@@ -33,7 +33,7 @@
 .list { min-width: 0; }
 .columnHeadings, .license {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(max-content, 1.4fr) minmax(max-content, .5fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, .75fr) minmax(max-content, 1.4fr) minmax(max-content, .5fr) minmax(0, 1fr);
   align-items: center;
   gap: 24px;
 }
@@ -44,16 +44,12 @@
   font-size: .75rem;
   font-weight: 400;
 }
-.license { min-height: 90px; padding: 16px 0; border-bottom: 1px solid var(--filmwave-border-color); }
+.license { min-height: 64px; padding: 12px 0; border-bottom: 1px solid var(--filmwave-border-color); }
 .track { display: flex; align-items: center; gap: var(--filmwave-song-card-gap, 16px); min-width: 0; }
-.artwork { width: 50px; height: 50px; flex: 0 0 50px; object-fit: cover; background: var(--bg-secondary); }
+.artwork { width: 40px; height: 40px; flex: 0 0 40px; object-fit: cover; background: var(--bg-secondary); }
 .trackCopy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; overflow: hidden; --filmwave-song-artist-font-size: .8rem; --filmwave-song-artist-font-weight: 300; --filmwave-song-secondary: var(--text-secondary); }
-.license > div:not(.track) > p { margin: 0; overflow-wrap: anywhere; }
-.license > div:not(.track) > p { font-size: .875rem; font-weight: 400; }
-.license .secondary, .license .reference { margin-top: 5px; color: var(--text-secondary); font-size: .75rem; font-weight: 300; }
+.license > div:not(.track) > p { margin: 0; overflow-wrap: anywhere; color: var(--text-secondary); font-size: .75rem; font-weight: 300; }
 .coverage { white-space: nowrap; }
-.license .coverage .secondary, .license .reference { margin-top: 0; }
-.license > div > p.reference { font-size: .75rem; font-weight: 300; }
 .empty { display: flex; min-height: 280px; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
 .empty h2 { margin: 0; font-size: 22px; font-weight: 400; }
 .empty p { margin: 0 0 8px; color: var(--text-secondary); font-size: .875rem; font-weight: 300; }
