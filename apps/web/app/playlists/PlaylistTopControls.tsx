@@ -1082,7 +1082,7 @@ export default function PlaylistTopControls() {
               aria-label="New playlist"
             >
               <span className="playlists-new-button-icon" aria-hidden="true">
-                <PlusIcon size={16} />
+                <PlusIcon size={14} variant="creation" />
               </span>
               <span className="playlists-new-button-label">New Playlist</span>
             </button>
