@@ -322,9 +322,8 @@ main
 }
 
 .audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-actions .filmwave-song-action-button svg {
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
+  width: 16px;
+  height: 16px;
 }
 
 .audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-actions .filmwave-song-action-button[aria-label="Add to playlist"] {
@@ -663,6 +662,8 @@ main
   > section
   > .fw-music-content-column
   > .fw-song-list {
+  --playlist-track-list-gap: 0px;
+  --playlist-track-min-height: 90px;
   box-sizing: border-box !important;
   width: calc(100% - 20px) !important;
   margin-top: 0 !important;
