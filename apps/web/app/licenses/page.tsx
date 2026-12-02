@@ -59,7 +59,6 @@ export default function MyLicensesPage() {
         <header className={styles.heading}>
           <div>
             <h1>My Licenses</h1>
-            <p className={styles.description}>Your saved music licenses, all in one place.</p>
           </div>
           {current && !current.error && <span className={styles.count}>{cleanQuery ? `${displayedLicenses.length} of ${current.licenses.length}` : current.licenses.length} {current.licenses.length === 1 ? "license" : "licenses"}</span>}
         </header>
