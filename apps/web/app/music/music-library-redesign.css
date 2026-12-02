@@ -1039,7 +1039,7 @@ main
   .fw-filter-rail.is-accordion
   .fw-filter-rail-item[aria-expanded="true"]
   .fw-filter-rail-chevron {
-  transform: rotate(45deg) scale(1.3);
+  transform: rotate(45deg);
 }
 
 .audioflume-music-page
@@ -1048,7 +1048,7 @@ main
   .fw-filter-rail-chevron {
   display: inline-flex !important;
   opacity: 1 !important;
-  transform: rotate(45deg) scale(1.3);
+  transform: rotate(45deg);
 }
 
 .audioflume-music-page
@@ -1173,7 +1173,7 @@ main
 .audioflume-music-page
   .fw-license-filter-trigger[aria-expanded="true"]
   .fw-filter-rail-chevron {
-  transform: rotate(45deg) scale(1.3);
+  transform: rotate(45deg);
 }
 
 
