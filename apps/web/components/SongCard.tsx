@@ -253,7 +253,7 @@ export default function SongCard({
         playOverlay={displayIcon}
         vocalIndicator={
           showNoVocalsIcon ? (
-            <NoVocalsIcon className="filmwave-song-no-vocals-icon" />
+            <NoVocalsIcon className="filmwave-song-no-vocals-icon" strokeWidth={musicLayout ? 1.8 : undefined} />
           ) : null
         }
         title={
@@ -297,13 +297,10 @@ export default function SongCard({
           <>
             {musicLayout ? (
               <>
-              <span className="audioflume-music-song-vocal-indicator" role={showNoVocalsIcon ? "img" : undefined} aria-label={showNoVocalsIcon ? "No vocals" : undefined} title={showNoVocalsIcon ? "No vocals" : undefined}>
-                {showNoVocalsIcon && <NoVocalsIcon size={18} />}
-              </span>
               <button type="button" className="filmwave-song-action-button audioflume-music-song-similar" aria-label="Find similar" title="Find similar for Audioflume tracks is not yet available" disabled>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <circle cx="8" cy="12" r="6" stroke="currentColor" strokeWidth="1.5" />
-                  <circle cx="16" cy="12" r="6" stroke="currentColor" strokeWidth="1.5" />
+                  <circle cx="8" cy="12" r="6" stroke="currentColor" strokeWidth="1.8" />
+                  <circle cx="16" cy="12" r="6" stroke="currentColor" strokeWidth="1.8" />
                 </svg>
               </button>
               <IconButton
@@ -311,11 +308,11 @@ export default function SongCard({
                 active={favorited}
                 onClick={() => toggleFavorite(song)}
               >
-                <HeartIcon filled={favorited} />
+                <HeartIcon filled={favorited} strokeWidth={1.8} />
               </IconButton>
               <IconButton label="Add to playlist" onClick={() => setPlaylistModalOpen(true)}>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                  <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                 </svg>
               </IconButton>
               <a
