@@ -2,6 +2,7 @@
 
 import {
   DropdownShell,
+  SongActionButton,
   buildWaveformBars,
   createWaveformCanvasDrawCache,
   drawWaveformBarsToCanvas,
@@ -11,13 +12,13 @@ import {
 } from "@filmwave/shared";
 import AddToPlaylistModal from "@/components/AddToPlaylistModal";
 import AddToProjectModal from "@/components/AddToProjectModal";
-import CreatePlaylistModal from "@/components/CreatePlaylistModal";
-import IconButton from "@/components/IconButton";
+import { squareButtonClass } from "@/components/uiClasses";
+import { useAccountSession } from "@/context/AccountSessionContext";
 import PremiumLabel from "@/components/PremiumLabel";
 import DownloadIcon from "@/components/icons/DownloadIcon";
 import SongLicenseModal from "@/components/SongLicenseModal";
 import HeartIcon from "@/components/icons/HeartIcon";
-import MoreIcon from "@/components/icons/MoreIcon";
+import FolderIcon from "@/components/icons/FolderIcon";
 import VolumeIcon from "@/components/icons/VolumeIcon";
 import { useFavorites } from "@/context/FavoritesContext";
 import { usePlayer, usePlayerProgress } from "@/context/PlayerContext";
@@ -47,11 +48,11 @@ const BAR_WIDTH = 2;
 const BAR_GAP = 1;
 const BAR_TOTAL = BAR_WIDTH + BAR_GAP;
 
-const WAVEFORM_MIN_WIDTH = 780;
-const FULL_COMPACT_TIME_MIN_WIDTH = 620;
-const COMPACT_TIME_MIN_WIDTH = 500;
-const KEY_MIN_WIDTH = 560;
-const BPM_MIN_WIDTH = 700;
+const WAVEFORM_MIN_WIDTH = 1100;
+const FULL_COMPACT_TIME_MIN_WIDTH = 780;
+const COMPACT_TIME_MIN_WIDTH = 700;
+const KEY_MIN_WIDTH = 900;
+const BPM_MIN_WIDTH = 1000;
 const PREVIOUS_CUE_SKIP_BACK_SECONDS = 1.35;
 const NEXT_CUE_SKIP_AHEAD_SECONDS = 0.25;
 
@@ -206,6 +207,7 @@ export default function MusicPlayer() {
   const { currentTime, duration } = usePlayerProgress();
 
   const { isFavorite, toggleFavorite } = useFavorites();
+  const { userId, isLoaded: accountLoaded } = useAccountSession();
   const { showEditPointMarkers } = useUserPreferences();
 
   const playerRef = useRef<HTMLDivElement>(null);
@@ -222,16 +224,9 @@ export default function MusicPlayer() {
   const [waveformWidth, setWaveformWidth] = useState(0);
   const [peaks, setPeaks] = useState<number[]>([]);
   const [volumeOpen, setVolumeOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
   const [addToPlaylistOpen, setAddToPlaylistOpen] = useState(false);
   const [addToProjectOpen, setAddToProjectOpen] = useState(false);
   const [licenseSong, setLicenseSong] = useState<typeof currentSong>(null);
-  const [createPlaylistOpen, setCreatePlaylistOpen] = useState(false);
-  const [newPlaylistName, setNewPlaylistName] = useState("");
-  const [newPlaylistCoverPreview, setNewPlaylistCoverPreview] = useState<
-    string | null
-  >(null);
-  const [isCreatingPlaylist, setIsCreatingPlaylist] = useState(false);
   const [selectedCuePointTypes, setSelectedCuePointTypes] = useState<string[]>(
     () => getStoredCuePointFilterSelection(),
   );
@@ -359,7 +354,7 @@ export default function MusicPlayer() {
   }, [schedulePlayerCanvasDraw]);
 
   const gridTemplateColumns = [
-    `${songInfoWidth}px`,
+    playerWidth < 700 ? "minmax(0, 1fr)" : `${songInfoWidth}px`,
     "auto",
     showWaveform
       ? `minmax(192px, ${progressGroupMaxWidth}px)`
@@ -474,38 +469,11 @@ export default function MusicPlayer() {
     schedulePlayerCanvasDraw();
   };
 
-  async function handleCreatePlaylist() {
-    if (!newPlaylistName.trim() || isCreatingPlaylist) return;
-    setIsCreatingPlaylist(true);
-    try {
-      const res = await fetch("/api/playlists", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: newPlaylistName,
-          cover_image_url: newPlaylistCoverPreview,
-        }),
-      });
-      if (!res.ok) {
-        console.error("Failed to create playlist");
-        return;
-      }
-      setNewPlaylistName("");
-      setNewPlaylistCoverPreview(null);
-      setCreatePlaylistOpen(false);
-    } finally {
-      setIsCreatingPlaylist(false);
-    }
-  }
-
   const handleClosePlayer = () => {
     setVolumeOpen(false);
-    setMoreOpen(false);
     setAddToPlaylistOpen(false);
     setAddToProjectOpen(false);
-    setCreatePlaylistOpen(false);
-    setNewPlaylistName("");
-    setNewPlaylistCoverPreview(null);
+    setLicenseSong(null);
     closePlayer();
   };
 
@@ -513,8 +481,8 @@ export default function MusicPlayer() {
     <>
       <div
         ref={playerRef}
-        className="filmwave-music-player grid h-[72px] items-center justify-between px-4"
-        style={{ gridTemplateColumns, columnGap: `${mainGap}px` }}
+        className="filmwave-music-player filmwave-web-music-player grid h-[72px] items-center justify-between px-4"
+        style={{ gridTemplateColumns, columnGap: `${playerWidth < 700 ? 8 : mainGap}px` }}
       >
         <div className="filmwave-player-song">
           {currentSong.coverArt ? (
@@ -531,7 +499,7 @@ export default function MusicPlayer() {
             <div className="filmwave-player-cover" />
           )}
           <div className="filmwave-player-song-copy">
-            <div title={currentSong.title} className="filmwave-player-title">
+            <div title={currentSong.title} className="filmwave-song-title">
               <span className="flex min-w-0 items-center gap-1.5">
                 <span className="min-w-0 truncate">{currentSong.title}</span>
                 {currentSong.licenseType === "premium" ? <PremiumLabel /> : null}
@@ -543,7 +511,7 @@ export default function MusicPlayer() {
                   ? "Playing in another tab"
                   : currentSong.artist
               }
-              className="flex min-w-0 items-center gap-1.5 truncate text-xs text-[var(--text-subtle)]"
+              className="filmwave-song-artist flex min-w-0 items-center gap-1.5 truncate"
             >
               {remotePlayingInAnotherTab ? (
                 <>
@@ -608,7 +576,7 @@ export default function MusicPlayer() {
           >
             {showWaveform ? (
               <div className="flex w-full min-w-0 items-center gap-4 overflow-visible">
-                <span className="w-10 flex-shrink-0 text-right text-xs text-[var(--icon-color)]">
+                <span className="filmwave-web-player-duration w-10 flex-shrink-0 text-right">
                   {formatTime(currentTime)}
                 </span>
 
@@ -665,7 +633,7 @@ export default function MusicPlayer() {
                   />
                 </div>
 
-                <span className="w-10 flex-shrink-0 text-xs text-[var(--icon-color)]">
+                <span className="filmwave-web-player-duration w-10 flex-shrink-0">
                   {formatTime(duration)}
                 </span>
 
@@ -703,7 +671,7 @@ export default function MusicPlayer() {
                 )}
               </div>
             ) : (
-              <div className="whitespace-nowrap text-xs text-[var(--icon-color)]">
+              <div className="filmwave-web-player-duration whitespace-nowrap">
                 {showFullCompactTime
                   ? `${formatTime(currentTime)} / ${formatTime(duration)}`
                   : formatTime(currentTime)}
@@ -729,7 +697,7 @@ export default function MusicPlayer() {
 
         <div
           className="filmwave-player-actions"
-          style={{ marginLeft: `${metaToActionsGap - mainGap}px` }}
+          style={{ marginLeft: `${playerWidth < 700 ? 0 : metaToActionsGap - mainGap}px` }}
         >
           <DropdownShell
             open={volumeOpen}
@@ -777,102 +745,69 @@ export default function MusicPlayer() {
             />
           </DropdownShell>
 
-          <IconButton
+          <SongActionButton label="Find similar" className="filmwave-web-player-similar" title="Find similar for Audioflume tracks is not yet available" aria-disabled="true">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="8" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46} style={{ strokeWidth: 1.46 }} />
+              <circle cx="16" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46} style={{ strokeWidth: 1.46 }} />
+            </svg>
+          </SongActionButton>
+          <SongActionButton
             label={favorited ? "Remove song from favorites" : "Favorite song"}
+            title={favorited ? "Remove from favorites" : "Add to favorites"}
             active={favorited}
-            onClick={() => toggleFavorite(currentSong)}
-          >
-            <HeartIcon filled={favorited} />
-          </IconButton>
-
-          <DropdownShell
-            open={moreOpen}
-            onOpenChange={setMoreOpen}
-            placement="top-end"
-            offsetAmount={8}
-            collisionPadding={{
-              top: 72,
-              right: 16,
-              bottom: 58,
-              left: 16,
+            activeMode="plain-icon"
+            onClick={() => {
+              if (!accountLoaded) return;
+              if (!userId) {
+                const link = document.createElement("a");
+                link.href = "/sign-in?redirect_url=" + encodeURIComponent(window.location.pathname + window.location.search);
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                return;
+              }
+              toggleFavorite(currentSong);
             }}
-            trigger={({ open }) => (
-              <button
-                type="button"
-                aria-label="Song options"
-                aria-expanded={open}
-                className={`relative inline-flex h-7 w-7 min-w-7 flex-shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 transition-colors ${
-                  open
-                    ? "text-[var(--text-primary)]"
-                    : "text-[var(--icon-color)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                <MoreIcon />
-              </button>
-            )}
           >
-            <button
-              type="button"
-              onClick={() => {
-                setMoreOpen(false);
-                setAddToPlaylistOpen(true);
-              }}
-            >
-              <span>Add to Playlist</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMoreOpen(false);
-                setAddToProjectOpen(true);
-              }}
-            >
-              <span>Add to Project</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMoreOpen(false);
-                setCreatePlaylistOpen(true);
-              }}
-            >
-              <span>Create New Playlist</span>
-            </button>
-            {currentSong.audioUrl ? (
-              <a
-                href={currentSong.audioUrl}
-                download
-                onClick={() => setMoreOpen(false)}
-              >
-                <span>Download Song</span>
-              </a>
-            ) : (
-              <button type="button" disabled>
-                <span>Download Song</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={handleClosePlayer}
-              className="danger-hover"
-            >
-              <span>Close Player</span>
-              <CloseIcon />
-            </button>
-          </DropdownShell>
-
-          {currentSong.audioUrl && (
-            <button
-              type="button"
-              onClick={() => setLicenseSong(currentSong)}
-              aria-label="License song"
-              className="ml-2 inline-flex h-7 cursor-pointer items-center justify-center gap-2 rounded-none bg-[var(--text-primary)] px-3 text-[11px] font-medium leading-none text-[var(--bg-primary)] transition hover:opacity-80"
-            >
-              <span>License</span>
-              <DownloadIcon size={13} />
-            </button>
-          )}
+            <HeartIcon filled={favorited} strokeWidth={0.975} nonScalingStroke />
+          </SongActionButton>
+          <div className={`audioflume-music-add-actions${addToPlaylistOpen || addToProjectOpen ? " is-modal-open" : ""}`}>
+            <SongActionButton label="Add to playlist" title="Add to playlist" onClick={(event) => { if (event.detail > 0) event.currentTarget.blur(); setAddToPlaylistOpen(true); }}>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.46} style={{ strokeWidth: 1.46 }} strokeLinecap="round" />
+              </svg>
+            </SongActionButton>
+            <div className="audioflume-music-project-reveal">
+              <SongActionButton label="Add to project" title="Add to project" onClick={(event) => { if (event.detail > 0) event.currentTarget.blur(); setAddToProjectOpen(true); }}>
+                <FolderIcon size={16} strokeWidth={1.46} />
+              </SongActionButton>
+            </div>
+          </div>
+          <a
+            href={currentSong.audioUrl || undefined}
+            download={currentSong.title || "audioflume-song"}
+            target="_blank"
+            rel="noreferrer"
+            aria-disabled={!currentSong.audioUrl}
+            aria-label="Download song"
+            title="Download song"
+            className={`filmwave-web-player-download ${squareButtonClass.replace("font-medium", "font-normal").replace("text-xs", "text-[.6875rem]")}`}
+            onClick={event => { if (!currentSong.audioUrl) event.preventDefault(); }}
+          >
+            <DownloadIcon size={13} strokeWidth={1.8} strokeColor="color-mix(in srgb, var(--text-primary) 48%, var(--bg-primary))" />
+            <span>Download</span>
+          </a>
+          <button
+            type="button"
+            aria-label="License song"
+            title="License song"
+            onClick={() => setLicenseSong(currentSong)}
+            className="filmwave-web-player-license ml-2 inline-flex h-7 cursor-pointer items-center justify-center gap-2 rounded-none bg-[var(--text-primary)] px-3 text-[.6875rem] font-normal leading-none text-[var(--bg-primary)] transition hover:opacity-80"
+          >
+            <span>License</span>
+          </button>
         </div>
+        <button type="button" className="filmwave-web-player-close" onClick={handleClosePlayer} aria-label="Close player" title="Close player"><CloseIcon /></button>
       </div>
 
       {licenseSong && <SongLicenseModal song={licenseSong} onClose={() => setLicenseSong(null)} />}
@@ -886,21 +821,6 @@ export default function MusicPlayer() {
         isOpen={addToProjectOpen}
         song={currentSong}
         onClose={() => setAddToProjectOpen(false)}
-      />
-      <CreatePlaylistModal
-        isOpen={createPlaylistOpen}
-        name={newPlaylistName}
-        coverPreview={newPlaylistCoverPreview}
-        isCreating={isCreatingPlaylist}
-        onNameChange={setNewPlaylistName}
-        onCoverPreviewChange={setNewPlaylistCoverPreview}
-        onCreate={handleCreatePlaylist}
-        onClose={() => {
-          if (isCreatingPlaylist) return;
-          setNewPlaylistName("");
-          setNewPlaylistCoverPreview(null);
-          setCreatePlaylistOpen(false);
-        }}
       />
     </>
   );
