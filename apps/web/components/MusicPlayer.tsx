@@ -179,13 +179,13 @@ function CloseIcon() {
       <path
         d="M6 6L18 18"
         stroke="currentColor"
-        strokeWidth="2.4"
+        strokeWidth="1.8"
         strokeLinecap="round"
       />
       <path
         d="M18 6L6 18"
         stroke="currentColor"
-        strokeWidth="2.4"
+        strokeWidth="1.8"
         strokeLinecap="round"
       />
     </svg>
