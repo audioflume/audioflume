@@ -13,9 +13,13 @@ const USAGES = [
   { value: "custom", title: "Extended or custom use", description: "Broadcast, cinema, larger campaigns or other specialized needs." },
 ] as const;
 
+const EXTENDED_USES = ["Television", "Cinema", "Broadcast advertising", "Large commercial campaign", "Custom"] as const;
+
 export default function SongLicenseModal({ song, onClose }: { song: Song; onClose: () => void }) {
   const [usage, setUsage] = useState<string>("");
   const [review, setReview] = useState(false);
+  const [extendedUse, setExtendedUse] = useState("");
+  const [customUse, setCustomUse] = useState("");
   const premium = song.licenseType === "premium";
   const custom = premium || usage === "custom";
   const selectedUsage = USAGES.find((option) => option.value === usage);
@@ -27,6 +31,7 @@ export default function SongLicenseModal({ song, onClose }: { song: Song; onClos
     "Artist: " + song.artist,
     "Track ID: " + song.id,
     "Intended use: " + (selectedUsage?.title ?? ""),
+    ...(usage === "custom" && extendedUse ? ["Use case: " + (extendedUse === "Custom" ? customUse.trim() : extendedUse)] : []),
     "",
     "Project details:",
   ].join("\n"));
@@ -62,17 +67,25 @@ export default function SongLicenseModal({ song, onClose }: { song: Song; onClos
           </>
         ) : (
           <>
-            <button type="button" className={styles.back} onClick={() => setReview(false)}>Back to project details</button>
+            <button type="button" className={styles.backButton} onClick={() => setReview(false)}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M8 2.5 4.5 6 8 9.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>Back</button>
             <div>
               <h2 className={styles.heading}>{custom ? "Request a license." : "Find your membership."}</h2>
-              <p className={styles.intro}>{custom ? "We'll help establish the right commercial terms for this track and project." : "Explore Audioflume's membership options for subscription catalogue music."}</p>
+              {!custom && <p className={styles.intro}>Explore Audioflume's membership options for subscription catalogue music.</p>}
             </div>
-            <div className={styles.summary}>
-              <p><strong>Intended use:</strong> {selectedUsage?.title}</p>
-              <p><strong>Track:</strong> {premium ? "Artist premium" : "Subscription catalogue"}</p>
-            </div>
+            {usage === "custom" && (
+              <div className={styles.group}>
+                <label htmlFor="license-use-case">Use case</label>
+                <select id="license-use-case" className={styles.field} value={extendedUse} onChange={(event) => setExtendedUse(event.target.value)}>
+                  <option value="">Select a use case</option>
+                  {EXTENDED_USES.map((useCase) => <option key={useCase} value={useCase}>{useCase}</option>)}
+                </select>
+                {extendedUse === "Custom" && (
+                  <textarea className={styles.field} aria-label="Describe your intended use" placeholder="Describe your intended use" value={customUse} onChange={(event) => setCustomUse(event.target.value)} maxLength={2000} rows={3} />
+                )}
+              </div>
+            )}
             {custom ? (
-              <a className={styles.primary} href={`mailto:hello@filmwave.io?subject=${subject}&body=${body}`}>Contact licensing <ArrowUpRightIcon size={16} /></a>
+              <a className={styles.primary} aria-disabled={usage === "custom" && (!extendedUse || (extendedUse === "Custom" && !customUse.trim()))} href={usage === "custom" && (!extendedUse || (extendedUse === "Custom" && !customUse.trim())) ? undefined : `mailto:hello@filmwave.io?subject=${subject}&body=${body}`}>Contact licensing <ArrowUpRightIcon size={16} /></a>
             ) : (
               <>
                 <Link className={styles.primary} href="/pricing" onClick={onClose}>Explore memberships <ArrowUpRightIcon size={16} /></Link>
