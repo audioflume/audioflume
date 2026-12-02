@@ -45,13 +45,12 @@
   font-weight: 400;
 }
 .license { min-height: 90px; padding: 16px 0; border-bottom: 1px solid var(--filmwave-border-color); }
-.track { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.track { display: flex; align-items: center; gap: var(--filmwave-song-card-gap, 16px); min-width: 0; }
 .artwork { width: 50px; height: 50px; flex: 0 0 50px; object-fit: cover; background: var(--bg-secondary); }
-.trackCopy { min-width: 0; --filmwave-song-artist-font-size: .8rem; --filmwave-song-artist-font-weight: 300; }
-.license h2, .license p { margin: 0; overflow-wrap: anywhere; }
+.trackCopy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; overflow: hidden; --filmwave-song-artist-font-size: .8rem; --filmwave-song-artist-font-weight: 300; --filmwave-song-secondary: var(--text-secondary); }
+.license > div:not(.track) > p { margin: 0; overflow-wrap: anywhere; }
 .license > div:not(.track) > p { font-size: .875rem; font-weight: 400; }
-.license .track p, .license .secondary, .license .reference { margin-top: 5px; color: var(--text-secondary); font-size: .75rem; font-weight: 300; }
-.license .track p { font-size: .8rem; }
+.license .secondary, .license .reference { margin-top: 5px; color: var(--text-secondary); font-size: .75rem; font-weight: 300; }
 .coverage { white-space: nowrap; }
 .license .coverage .secondary, .license .reference { margin-top: 0; }
 .license > div > p.reference { font-size: .75rem; font-weight: 300; }
