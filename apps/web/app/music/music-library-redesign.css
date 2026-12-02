@@ -318,15 +318,23 @@ main
 
 .audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-actions .filmwave-song-action-button {
   color: color-mix(in srgb, var(--text-primary) 48%, var(--bg-primary));
+  background: transparent;
 }
 
-.audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-actions .filmwave-song-action-button:is(:hover, :focus-visible):not(:disabled) {
+.audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-actions .filmwave-song-action-button:is(:hover, :focus-visible) {
   color: var(--text-primary);
+  background: color-mix(in srgb, var(--text-primary) 12%, var(--filmwave-song-card-state-surface));
 }
 
-.audioflume-music-page .filmwave-song-card.is-music-layout .audioflume-music-song-similar:disabled {
+.audioflume-music-page .filmwave-song-card.is-music-layout .audioflume-music-song-similar[aria-disabled="true"] {
   cursor: default;
-  opacity: 1;
+}
+
+@media (hover: hover) {
+  .audioflume-music-page .filmwave-song-card.is-music-layout:not(:hover):not(:focus-within) .filmwave-song-actions .filmwave-song-action-button {
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 
 /* Show the hover highlight on only the hovered row, not a different active song. */
