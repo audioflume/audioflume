@@ -648,21 +648,31 @@
 }
 .filmwave-web-music-player .filmwave-web-player-close {
   position: absolute;
-  top: -21px;
-  right: 8px;
+  top: 2px;
+  right: 2px;
   display: grid;
-  width: 24px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   place-items: center;
-  border: 1px solid var(--filmwave-border-color);
-  border-bottom: 0;
-  border-radius: 4px 4px 0 0;
-  background: var(--bg-primary);
-  color: var(--text-secondary);
+  border: 0;
+  background: transparent;
+  color: var(--filmwave-player-action-icon-color);
   padding: 0;
   cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
 }
-.filmwave-web-music-player .filmwave-web-player-close:hover { color: var(--text-primary); }
+.filmwave-web-music-player:hover .filmwave-web-player-close,
+.filmwave-web-music-player .filmwave-web-player-close:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+@media (hover: none) {
+  .filmwave-web-music-player .filmwave-web-player-close {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
 @media (max-width: 699px) {
   .filmwave-web-music-player .filmwave-player-controls { gap: 8px; }
   .filmwave-web-music-player .audioflume-music-add-actions { margin-right: 0; }
