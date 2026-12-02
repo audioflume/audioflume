@@ -253,7 +253,7 @@ export default function SongCard({
         playOverlay={displayIcon}
         vocalIndicator={
           showNoVocalsIcon ? (
-            <NoVocalsIcon className="filmwave-song-no-vocals-icon" strokeWidth={musicLayout ? 1.8 : undefined} />
+            <NoVocalsIcon className="filmwave-song-no-vocals-icon" strokeWidth={musicLayout ? 0.975 : undefined} nonScalingStroke={musicLayout} />
           ) : null
         }
         title={
@@ -299,8 +299,8 @@ export default function SongCard({
               <>
               <button type="button" className="filmwave-song-action-button audioflume-music-song-similar" aria-label="Find similar" title="Find similar for Audioflume tracks is not yet available" disabled>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <circle cx="8" cy="12" r="6" stroke="currentColor" strokeWidth="1.8" />
-                  <circle cx="16" cy="12" r="6" stroke="currentColor" strokeWidth="1.8" />
+                  <circle cx="8" cy="12" r="6" stroke="currentColor" strokeWidth="0.975" vectorEffect="non-scaling-stroke" />
+                  <circle cx="16" cy="12" r="6" stroke="currentColor" strokeWidth="0.975" vectorEffect="non-scaling-stroke" />
                 </svg>
               </button>
               <IconButton
@@ -308,11 +308,11 @@ export default function SongCard({
                 active={favorited}
                 onClick={() => toggleFavorite(song)}
               >
-                <HeartIcon filled={favorited} strokeWidth={1.8} />
+                <HeartIcon filled={favorited} strokeWidth={0.975} nonScalingStroke />
               </IconButton>
               <IconButton label="Add to playlist" onClick={() => setPlaylistModalOpen(true)}>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                  <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth="0.975" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
                 </svg>
               </IconButton>
               <a
