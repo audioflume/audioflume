@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { resolveAccountOwner } from "@/lib/auth/resolveAccountOwner";
 import { supabaseServer } from "@/lib/supabaseServer";
+import { createLicensePdf } from "@/lib/licenses/createLicensePdf";
+import { currentUser } from "@clerk/nextjs/server";
+
+export const runtime = "nodejs";
 
 const fields = "id,song_id,song_title,artist_name,cover_url,scope,plan_key,license_label,issued_at";
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -8,9 +12,34 @@ function reply(data: object, status = 200) {
   return NextResponse.json(data, { status, headers: { "Cache-Control": "private, no-store" } });
 }
 
-export async function GET() {
+export async function GET(request: Request) {
   const owner = await resolveAccountOwner();
   if (owner.status !== 200) return reply({ error: owner.error }, owner.status);
+  const downloadId = new URL(request.url).searchParams.get("download");
+  if (downloadId !== null) {
+    if (!uuid.test(downloadId)) return reply({ error: "Invalid license reference." }, 400);
+    const { data: license, error } = await supabaseServer.from("account_song_licenses")
+      .select(fields).eq("clerk_user_id", owner.userId).eq("id", downloadId).maybeSingle();
+    if (error) return reply({ error: "Unable to retrieve license." }, 500);
+    if (!license) return reply({ error: "License not found." }, 404);
+    try {
+      let holder = owner.profileIdentity?.primaryEmailAddress.emailAddress;
+      if (!owner.supabaseUserId) {
+        const user = await currentUser();
+        if (user?.id === owner.userId) holder = user.primaryEmailAddress?.emailAddress;
+      }
+      const pdf = await createLicensePdf(license, holder || "Account " + owner.userId);
+      return new Response(new Uint8Array(pdf), { headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `attachment; filename="audioflume-license-${license.id}.pdf"`,
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+      } });
+    } catch (error) {
+      console.error("License PDF generation failed", error);
+      return reply({ error: "Unable to generate PDF." }, 500);
+    }
+  }
   const { data, error } = await supabaseServer.from("account_song_licenses")
     .select(fields).eq("clerk_user_id", owner.userId).order("issued_at", { ascending: false });
   if (error) return reply({ error: "Unable to load licenses." }, 500);
