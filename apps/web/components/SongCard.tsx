@@ -327,14 +327,14 @@ export default function SongCard({
               >
                 <HeartIcon filled={favorited} strokeWidth={0.975} nonScalingStroke />
               </SongActionButton>
-              <div className="audioflume-music-add-actions">
-              <SongActionButton label="Add to playlist" title="Add to playlist" onClick={() => setPlaylistModalOpen(true)}>
+              <div className={`audioflume-music-add-actions${playlistModalOpen || projectModalOpen ? " is-modal-open" : ""}`}>
+              <SongActionButton label="Add to playlist" title="Add to playlist" onClick={(event) => { if (event.detail > 0) event.currentTarget.blur(); setPlaylistModalOpen(true); }}>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.46} style={{ strokeWidth: 1.46 }} strokeLinecap="round" />
                 </svg>
               </SongActionButton>
                 <div className="audioflume-music-project-reveal">
-                  <SongActionButton label="Add to project" title="Add to project" onClick={() => setProjectModalOpen(true)}>
+                  <SongActionButton label="Add to project" title="Add to project" onClick={(event) => { if (event.detail > 0) event.currentTarget.blur(); setProjectModalOpen(true); }}>
                     <FolderIcon size={16} strokeWidth={1.46} />
                   </SongActionButton>
                 </div>
