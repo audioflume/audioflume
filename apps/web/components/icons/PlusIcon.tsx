@@ -1,9 +1,10 @@
 type PlusIconProps = {
   size?: number;
+  strokeWidth?: number;
   variant?: "default" | "creation";
 };
 
-export default function PlusIcon({ size = 13, variant = "default" }: PlusIconProps) {
+export default function PlusIcon({ size = 13, variant = "default", strokeWidth = 2.2 }: PlusIconProps) {
   return (
     <svg
       width={size}
@@ -18,13 +19,13 @@ export default function PlusIcon({ size = 13, variant = "default" }: PlusIconPro
       <path
         d="M12 5V19"
         stroke="currentColor"
-        strokeWidth="2.2"
+        strokeWidth={strokeWidth}
         strokeLinecap="round"
       />
       <path
         d="M5 12H19"
         stroke="currentColor"
-        strokeWidth="2.2"
+        strokeWidth={strokeWidth}
         strokeLinecap="round"
       />
       </>}
