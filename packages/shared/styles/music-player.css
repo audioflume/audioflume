@@ -622,6 +622,23 @@
 .filmwave-web-music-player .audioflume-music-project-reveal .filmwave-song-action-button {
   background: var(--filmwave-song-card-action-hover-bg, var(--bg-hover-strong));
 }
+.filmwave-web-player-volume-popover[data-animation-state="open"] {
+  animation: filmwave-volume-enter 220ms cubic-bezier(.2,.75,.25,1) both;
+}
+.filmwave-web-player-volume-popover[data-animation-state="closed"] {
+  animation: filmwave-volume-exit 180ms ease-in both;
+}
+@keyframes filmwave-volume-enter {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes filmwave-volume-exit {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 0 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .filmwave-web-player-volume-popover[data-animation-state] { animation-duration: 1ms; }
+}
 .filmwave-web-player-volume-popover {
   --filmwave-player-volume-popover-width: 200px;
   --filmwave-player-volume-fill: light-dark(
