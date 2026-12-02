@@ -302,8 +302,8 @@ export default function SongCard({
               <>
               <SongActionButton label="Find similar" className="audioflume-music-song-similar" title="Find similar for Audioflume tracks is not yet available" aria-disabled="true">
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <circle cx="8" cy="12" r="6" stroke="currentColor" strokeWidth={1.46} style={{ strokeWidth: 1.46 }} />
-                  <circle cx="16" cy="12" r="6" stroke="currentColor" strokeWidth={1.46} style={{ strokeWidth: 1.46 }} />
+                  <circle cx="8" cy="12" r="7.25" stroke="currentColor" strokeWidth={1.46} style={{ strokeWidth: 1.46 }} />
+                  <circle cx="16" cy="12" r="7.25" stroke="currentColor" strokeWidth={1.46} style={{ strokeWidth: 1.46 }} />
                 </svg>
               </SongActionButton>
               <SongActionButton
