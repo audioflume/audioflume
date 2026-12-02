@@ -261,7 +261,7 @@ html[data-theme="light"] {
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  background: color-mix(in srgb, var(--text-primary) 10%, var(--filmwave-web-user-menu-bg));
   color: var(--text-primary);
   transition: background-color 100ms ease;
 }
