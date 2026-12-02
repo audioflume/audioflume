@@ -78,7 +78,7 @@ export function SongCardShell({
     flex: "0 0 20px",
     alignItems: "center",
     justifyContent: "center",
-    color: "#9a9a9a",
+    color: "var(--filmwave-song-vocal-indicator-color, #9a9a9a)",
     lineHeight: 0,
     marginLeft: -6,
     marginRight: -8,
