@@ -364,8 +364,12 @@ main
 }
 
 .audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-actions .audioflume-music-project-reveal .filmwave-song-action-button {
-  color: var(--text-primary);
+  color: var(--audioflume-music-song-action-color, color-mix(in srgb, var(--text-primary) 48%, var(--bg-primary)));
   background: color-mix(in srgb, var(--text-primary) 4%, var(--filmwave-song-card-state-surface));
+}
+
+.audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-actions .audioflume-music-project-reveal .filmwave-song-action-button:is(:hover, :focus-visible) {
+  color: var(--text-primary);
 }
 
 @media (hover: none) {
