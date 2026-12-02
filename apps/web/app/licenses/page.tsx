@@ -128,7 +128,7 @@ export default function MyLicensesPage() {
               <div className={styles.coverage}><p>{license.scope} ({license.license_label})</p></div>
               <div><p>{new Intl.DateTimeFormat("en-CA", { dateStyle: "medium" }).format(new Date(license.issued_at))}</p></div>
               <div><p className={styles.reference}>{license.id}</p></div>
-              <button type="button" className={styles.download} onClick={() => void downloadLicense(license.id)} disabled={downloading !== null} aria-label={`Download license for ${license.song_title}`} title="Download license PDF"><DownloadIcon size={18} strokeWidth={1.6} /></button>
+              <button type="button" className={styles.download} onClick={() => void downloadLicense(license.id)} disabled={downloading !== null} aria-label={`Download license for ${license.song_title}`} title="Download license PDF"><DownloadIcon size={15} strokeWidth={1.6} /></button>
             </article>
             );
           })}
