@@ -66,8 +66,8 @@
   padding: 0 10px !important;
   color: var(--text-secondary) !important;
   font-family: inherit !important;
-  font-size: 11px !important;
-  font-weight: 400 !important;
+  font-size: var(--filmwave-filter-option-font-size, 11px) !important;
+  font-weight: var(--filmwave-filter-option-font-weight, 400) !important;
   line-height: 1.2 !important;
   text-align: center !important;
   white-space: nowrap !important;
@@ -93,7 +93,7 @@ html body .fw-music-content-column .fw-filter-detail .fw-filter-option:not(.is-s
   border-radius: 999px !important;
   background: var(--text-primary) !important;
   color: var(--bg-primary) !important;
-  font-weight: 400 !important;
+  font-weight: var(--filmwave-filter-option-font-weight, 400) !important;
 }
 
 .fw-music-content-column .fw-filter-detail .fw-filter-option:focus-visible {
