@@ -334,7 +334,7 @@ export default function SongCard({
               </SongActionButton>
                 <div className="audioflume-music-project-reveal">
                   <SongActionButton label="Add to project" onClick={() => setProjectModalOpen(true)}>
-                    <FolderIcon size={16} />
+                    <FolderIcon size={16} strokeWidth={1.46} />
                   </SongActionButton>
                 </div>
               </div>
