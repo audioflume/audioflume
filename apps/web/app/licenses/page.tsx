@@ -5,6 +5,7 @@ import Link from "next/link";
 import GlobalMusicSearchField from "@/components/GlobalMusicSearchField";
 import { primaryPillButtonClass } from "@/components/uiClasses";
 import Footer from "@/components/Footer";
+import DownloadIcon from "@/components/icons/DownloadIcon";
 import { useAccountSession } from "@/context/AccountSessionContext";
 import styles from "./licenses.module.css";
 
@@ -23,6 +24,29 @@ export default function MyLicensesPage() {
   const [result, setResult] = useState<{ owner: string; licenses: License[]; error?: string } | null>(null);
   const [retry, setRetry] = useState(0);
   const [query, setQuery] = useState("");
+  const [downloading, setDownloading] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState("");
+  async function downloadLicense(id: string) {
+    if (downloading) return;
+    setDownloading(id);
+    setDownloadError("");
+    try {
+      const response = await fetch(`/api/account/licenses?download=${encodeURIComponent(id)}`, { cache: "no-store" });
+      if (!response.ok || !response.headers.get("content-type")?.includes("application/pdf")) throw new Error("Unable to download license.");
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `audioflume-license-${id}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch {
+      setDownloadError("Unable to download the license. Please try again.");
+    } finally {
+      setDownloading(null);
+    }
+  }
 
   useEffect(() => {
     if (!isLoaded || !userId) return;
@@ -72,7 +96,8 @@ export default function MyLicensesPage() {
         <div className={styles.empty}><h2>No licenses found</h2><p>Try searching for a different song, artist or license reference.</p><button type="button" className={primaryPillButtonClass} onClick={() => setQuery("")}>Clear search</button></div>
       ) : (
         <section aria-label="Saved licenses" className={styles.list}>
-          <div className={styles.columnHeadings} aria-hidden="true"><span>Track</span><span>Artist</span><span>License</span><span>Issued</span><span>Reference</span></div>
+          <div className={styles.columnHeadings} aria-hidden="true"><span>Track</span><span>Artist</span><span>License</span><span>Issued</span><span>Reference</span><span /></div>
+          {downloadError && <p role="alert" className={styles.downloadError}>{downloadError}</p>}
           {displayedLicenses.map((license) => (
             <article key={license.id} className={styles.license}>
               <div className={styles.track}>
@@ -83,6 +108,7 @@ export default function MyLicensesPage() {
               <div className={styles.coverage}><p>{license.scope} ({license.license_label})</p></div>
               <div><p>{new Intl.DateTimeFormat("en-CA", { dateStyle: "medium" }).format(new Date(license.issued_at))}</p></div>
               <div><p className={styles.reference}>{license.id}</p></div>
+              <button type="button" className={styles.download} onClick={() => void downloadLicense(license.id)} disabled={downloading !== null} aria-label={`Download license for ${license.song_title}`} title="Download license PDF"><DownloadIcon size={18} strokeWidth={1.6} /></button>
             </article>
           ))}
         </section>
