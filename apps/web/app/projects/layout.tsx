@@ -197,7 +197,7 @@ export default function ProjectsLayout({ children }: { children: ReactNode }) {
             flex: 0 0 40px !important;
             padding: 0 !important;
             border: 1.25px solid var(--border) !important;
-            border-radius: 3px !important;
+            border-radius: 4px !important;
             background: transparent !important;
           }
 
