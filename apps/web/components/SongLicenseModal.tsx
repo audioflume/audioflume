@@ -68,22 +68,24 @@ export default function SongLicenseModal({ song, onClose }: { song: Song; onClos
         ) : (
           <>
             <button type="button" className={styles.backButton} onClick={() => setReview(false)}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M8 2.5 4.5 6 8 9.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>Back</button>
-            <div>
-              <h2 className={styles.heading}>{custom ? "Request a license." : "Find your membership."}</h2>
-              {!custom && <p className={styles.intro}>Explore Audioflume's membership options for subscription catalogue music.</p>}
+            <div className={styles.reviewDetails}>
+              <h2 className={styles.heading}>{custom ? "Request a license." : "Select a membership to continue."}</h2>
+              {usage === "custom" && (
+                <div className={styles.group}>
+                  <h3 id="license-use-case-label">Use case</h3>
+                  <div className={styles.selectWrap}>
+                    <select id="license-use-case" aria-labelledby="license-use-case-label" className={`${styles.field} ${styles.select}`} value={extendedUse} onChange={(event) => setExtendedUse(event.target.value)}>
+                      <option value="">Select a use case</option>
+                      {EXTENDED_USES.map((useCase) => <option key={useCase} value={useCase}>{useCase}</option>)}
+                    </select>
+                    <svg className={styles.selectChevron} width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  </div>
+                  {extendedUse === "Custom" && (
+                    <textarea className={styles.field} aria-label="Describe your intended use" placeholder="Describe your intended use" value={customUse} onChange={(event) => setCustomUse(event.target.value)} maxLength={2000} rows={3} />
+                  )}
+                </div>
+              )}
             </div>
-            {usage === "custom" && (
-              <div className={styles.group}>
-                <label htmlFor="license-use-case">Use case</label>
-                <select id="license-use-case" className={styles.field} value={extendedUse} onChange={(event) => setExtendedUse(event.target.value)}>
-                  <option value="">Select a use case</option>
-                  {EXTENDED_USES.map((useCase) => <option key={useCase} value={useCase}>{useCase}</option>)}
-                </select>
-                {extendedUse === "Custom" && (
-                  <textarea className={styles.field} aria-label="Describe your intended use" placeholder="Describe your intended use" value={customUse} onChange={(event) => setCustomUse(event.target.value)} maxLength={2000} rows={3} />
-                )}
-              </div>
-            )}
             {custom ? (
               <a className={styles.primary} aria-disabled={usage === "custom" && (!extendedUse || (extendedUse === "Custom" && !customUse.trim()))} href={usage === "custom" && (!extendedUse || (extendedUse === "Custom" && !customUse.trim())) ? undefined : `mailto:hello@filmwave.io?subject=${subject}&body=${body}`}>Contact licensing <ArrowUpRightIcon size={16} /></a>
             ) : (
