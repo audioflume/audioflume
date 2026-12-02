@@ -331,8 +331,54 @@ main
   height: 16px;
 }
 
-.audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-actions .filmwave-song-action-button[aria-label="Add to playlist"] {
+.audioflume-music-add-actions {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
   margin-right: 12px;
+}
+
+.audioflume-music-project-reveal {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  display: flex;
+  padding-bottom: 4px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 180ms ease, transform 220ms cubic-bezier(.2,.75,.25,1), visibility 220ms;
+}
+
+.audioflume-music-add-actions:is(:hover, :focus-within) .audioflume-music-project-reveal {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.audioflume-music-page .filmwave-song-card.is-music-layout:has(.audioflume-music-add-actions:is(:hover, :focus-within)) {
+  position: relative;
+  z-index: 2;
+}
+
+.audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-actions .audioflume-music-project-reveal .filmwave-song-action-button {
+  background: var(--bg-primary);
+  border: 1px solid var(--filmwave-border-color);
+}
+
+@media (hover: none) {
+  .audioflume-music-project-reveal {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .audioflume-music-project-reveal { transition: none; }
 }
 
 .audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-actions .filmwave-song-action-button:is(:hover, :focus-visible) {
