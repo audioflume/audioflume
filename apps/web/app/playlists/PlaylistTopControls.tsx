@@ -640,7 +640,7 @@ export default function PlaylistTopControls() {
           height: 40px !important;
           min-height: 40px !important;
           border: 1.25px solid var(--border) !important;
-          border-radius: 3px !important;
+          border-radius: 4px !important;
           background: transparent !important;
           transition:
             border-color 150ms ease,
@@ -851,7 +851,7 @@ export default function PlaylistTopControls() {
             flex: 0 0 40px !important;
             padding: 0 !important;
             border: 1.25px solid var(--border) !important;
-            border-radius: 3px !important;
+            border-radius: 4px !important;
             background: transparent !important;
           }
 
