@@ -144,6 +144,7 @@ export default function Header() {
     pathname === "/community-playlists" ||
     pathname === "/pricing" ||
     pathname === "/sound-fx" ||
+    pathname === "/licenses" ||
     pathname === "/playlists" ||
     pathname?.startsWith("/playlists/")
   );
