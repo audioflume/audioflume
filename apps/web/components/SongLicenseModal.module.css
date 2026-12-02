@@ -94,6 +94,11 @@
 .backButton { display: inline-flex; align-items: center; gap: 6px; justify-self: start; border: 0; background: transparent; padding: 0; color: var(--text-secondary); font: inherit; font-size: 13px; cursor: pointer; }
 .backButton:hover { color: var(--text-primary); }
 .field { width: 100%; min-height: 44px; border: 1px solid var(--border); border-radius: 0; padding: 12px; background: var(--filmwave-menu-bg); color: var(--text-primary); font: inherit; font-size: 14px; }
+.reviewDetails { display: grid; gap: 8px; }
+.selectWrap { position: relative; }
+.select { appearance: none; padding-right: 36px; }
+.select:focus { border-color: var(--text-secondary); outline: 1px solid var(--text-secondary); outline-offset: -1px; }
+.selectChevron { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--text-secondary); }
 @media (max-width: 520px) {
   .content { gap: 20px; }
   .options { grid-template-columns: 1fr; }
