@@ -1,7 +1,7 @@
 .page {
   position: relative;
-  margin-top: 56px;
-  min-height: calc(100vh - 56px);
+  margin-top: var(--filmwave-header-height, 56px);
+  min-height: calc(100vh - var(--filmwave-header-height, 56px));
   display: flex;
   flex-direction: column;
   background: var(--bg-primary);
