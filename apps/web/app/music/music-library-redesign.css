@@ -615,6 +615,8 @@ main
 /* Web music page now uses the full-width search bar as the only search/filter chrome. */
 .audioflume-music-page {
   --audioflume-music-filter-width: 225px;
+  --filmwave-filter-option-font-size: .8rem;
+  --filmwave-filter-option-font-weight: 300;
   --filmwave-side-filter-outer-border: 0;
   --playlist-track-cover-size: 50px;
   --audioflume-music-content-gap: 42px;
