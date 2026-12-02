@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAccountSession } from "@/context/AccountSessionContext";
 import Link from "next/link";
 import ModalShell from "@/components/ModalShell";
@@ -21,6 +21,29 @@ export default function SongLicenseModal({ song, onClose }: { song: Song; onClos
   const [review, setReview] = useState(false);
   const [extendedUse, setExtendedUse] = useState("");
   const [customUse, setCustomUse] = useState("");
+  const [useCaseOpen, setUseCaseOpen] = useState(false);
+  const useCaseRef = useRef<HTMLDivElement>(null);
+  const useCaseButtonRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!useCaseOpen) return;
+    function handlePointerDown(event: PointerEvent) {
+      if (event.target instanceof Node && !useCaseRef.current?.contains(event.target)) setUseCaseOpen(false);
+    }
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      event.stopPropagation();
+      setUseCaseOpen(false);
+      useCaseButtonRef.current?.focus();
+    }
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleEscape, true);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleEscape, true);
+    };
+  }, [useCaseOpen]);
   const premium = song.licenseType === "premium";
   const custom = premium || usage === "custom";
   const { isLoaded, userId } = useAccountSession();
@@ -96,18 +119,46 @@ export default function SongLicenseModal({ song, onClose }: { song: Song; onClos
           </>
         ) : (
           <>
-            <button type="button" className={styles.backButton} onClick={() => setReview(false)}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M8 2.5 4.5 6 8 9.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>Back</button>
+            <button type="button" className={styles.backButton} onClick={() => { setUseCaseOpen(false); setReview(false); }}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M8 2.5 4.5 6 8 9.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>Back</button>
             <div className={styles.reviewDetails}>
               <h2 className={styles.heading}>{custom ? "Request a license." : hasActiveMembership ? "Manage your membership." : "Select a membership to continue."}</h2>
               {usage === "custom" && (
                 <div className={styles.group}>
                   <h3 id="license-use-case-label">Use case</h3>
-                  <div className={styles.selectWrap}>
-                    <select id="license-use-case" aria-labelledby="license-use-case-label" className={`${styles.field} ${styles.select}`} value={extendedUse} onChange={(event) => setExtendedUse(event.target.value)}>
-                      <option value="">Select a use case</option>
-                      {EXTENDED_USES.map((useCase) => <option key={useCase} value={useCase}>{useCase}</option>)}
-                    </select>
-                    <svg className={styles.selectChevron} width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  <div className={styles.selectWrap} ref={useCaseRef} onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setUseCaseOpen(false); }}>
+                    <button ref={useCaseButtonRef} id="license-use-case" type="button" aria-labelledby="license-use-case-label license-use-case-value" aria-expanded={useCaseOpen} aria-controls="license-use-case-options" className={`${styles.field} ${styles.select}`} onClick={() => setUseCaseOpen((open) => !open)} onKeyDown={(event) => {
+                      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                        event.preventDefault();
+                        setUseCaseOpen(true);
+                        requestAnimationFrame(() => {
+                          const options = useCaseRef.current?.querySelectorAll<HTMLButtonElement>("[data-use-case]");
+                          if (!options?.length) return;
+                          options[event.key === "ArrowDown" ? 0 : options.length - 1]?.focus();
+                        });
+                      }
+                    }}>
+                      <span id="license-use-case-value">{extendedUse || "Select a use case"}</span>
+                      <svg className={styles.selectChevron} width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                    </button>
+                    {useCaseOpen && (
+                      <div id="license-use-case-options" role="group" aria-labelledby="license-use-case-label" className={styles.selectOptions} onKeyDown={(event) => {
+                        const options = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("[data-use-case]"));
+                        const index = options.indexOf(document.activeElement as HTMLButtonElement);
+                        if (event.key === "ArrowDown" || event.key === "ArrowUp" || event.key === "Home" || event.key === "End") {
+                          event.preventDefault();
+                          const next = event.key === "Home" ? 0 : event.key === "End" ? options.length - 1 : (index + (event.key === "ArrowDown" ? 1 : -1) + options.length) % options.length;
+                          options[next]?.focus();
+                        }
+                      }}>
+                        {EXTENDED_USES.map((useCase) => (
+                          <button key={useCase} type="button" data-use-case aria-pressed={extendedUse === useCase} className={styles.selectOption} onClick={() => {
+                            setExtendedUse(useCase);
+                            setUseCaseOpen(false);
+                            useCaseButtonRef.current?.focus();
+                          }}>{useCase}</button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                   {extendedUse === "Custom" && (
                     <textarea className={styles.field} aria-label="Describe your intended use" placeholder="Describe your intended use" value={customUse} onChange={(event) => setCustomUse(event.target.value)} maxLength={2000} rows={3} />
