@@ -3,11 +3,13 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { supabaseAccountBrowser } from "@/lib/auth/supabaseAccountBrowser";
 import styles from "./SupabaseAccountAuthForm.module.css";
+import { AudioflumeMark } from "@/components/LifetimeAccessCard";
 
 type Mode = "sign-in" | "sign-up" | "forgot" | "reset";
-type Props = { initialMode: "sign-in" | "sign-up"; next: string; modal?: boolean };
+type Props = { initialMode: "sign-in" | "sign-up"; next: string; modal?: boolean; loginPage?: boolean };
 
-export default function SupabaseAccountAuthForm({ initialMode, next, modal = false }: Props) {
+export default function SupabaseAccountAuthForm({ initialMode, next, modal = false, loginPage = false }: Props) {
+  const fullForm = modal || loginPage;
   const [mode, setMode] = useState<Mode>(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -76,7 +78,7 @@ export default function SupabaseAccountAuthForm({ initialMode, next, modal = fal
     setBusy(true);
     setError("");
     setNotice("");
-    if (!modal && (mode === "sign-in" || mode === "sign-up") && !emailConfirmed) {
+    if (!fullForm && (mode === "sign-in" || mode === "sign-up") && !emailConfirmed) {
       setEmailConfirmed(true);
       setBusy(false);
       return;
@@ -130,15 +132,16 @@ export default function SupabaseAccountAuthForm({ initialMode, next, modal = fal
 
   const title = mode === "forgot" ? "Reset your password." :
     mode === "reset" ? "Choose a new password." :
-    modal ? (mode === "sign-up" ? "Join Audioflume" : "Welcome back") : "Log in or sign up";
+    fullForm ? (mode === "sign-up" ? "Join Audioflume" : "Welcome back") : "Log in or sign up";
   const showPassword = mode === "reset" ||
-    ((mode === "sign-in" || mode === "sign-up") && (emailConfirmed || modal));
+    ((mode === "sign-in" || mode === "sign-up") && (emailConfirmed || fullForm));
 
   return (
-    <main className={modal ? styles.modalPage : styles.page}>
+    <main className={modal ? styles.modalPage : loginPage ? styles.loginPage : styles.page}>
       <section className={styles.panel} aria-label="Audioflume account authentication">
+        {loginPage && <div className={styles.pageBrand} aria-label="Audioflume"><AudioflumeMark /></div>}
         <h1 className={styles.title}>{title}</h1>
-        {modal && (mode === "sign-in" || mode === "sign-up") ? (
+        {fullForm && (mode === "sign-in" || mode === "sign-up") ? (
           <p className={styles.modalIntro}>
             {mode === "sign-up" ? "Already have an account? " : "Don't have an account? "}
             <button type="button" onClick={() => changeMode(mode === "sign-up" ? "sign-in" : "sign-up")}>
@@ -152,7 +155,7 @@ export default function SupabaseAccountAuthForm({ initialMode, next, modal = fal
               : "Enter a new password for your account."}
           </p>
         ) : null}
-        {(mode === "sign-in" || mode === "sign-up") && (!emailConfirmed || modal) ? (
+        {(mode === "sign-in" || mode === "sign-up") && (!emailConfirmed || fullForm) ? (
           <>
             <button className={styles.secondaryButton} type="button" disabled={busy}
               onClick={() => void googleSignIn()}>
@@ -171,7 +174,7 @@ export default function SupabaseAccountAuthForm({ initialMode, next, modal = fal
           {mode !== "reset" ? (
             <label className={styles.label}><span>Email</span>
               <input className={styles.input} type="email" autoComplete="email" value={email}
-                placeholder={modal ? "your@email.com" : undefined}
+                placeholder={fullForm ? "your@email.com" : undefined}
                 onChange={(event) => {
                   setEmail(event.target.value);
                   if (emailConfirmed) setEmailConfirmed(false);
@@ -179,15 +182,15 @@ export default function SupabaseAccountAuthForm({ initialMode, next, modal = fal
             </label>
           ) : null}
           {showPassword ? (
-            <div className={modal ? styles.passwordField : undefined}>
+            <div className={fullForm ? styles.passwordField : undefined}>
               <label className={styles.label}><span>{mode === "reset" ? "New password" : "Password"}</span>
-                <input className={styles.input} type={modal && passwordVisible ? "text" : "password"}
+                <input className={styles.input} type={fullForm && passwordVisible ? "text" : "password"}
                   autoComplete={mode === "sign-up" || mode === "reset" ? "new-password" : "current-password"}
-                  placeholder={modal ? "Password" : undefined}
+                  placeholder={fullForm ? "Password" : undefined}
                   value={password} onChange={(event) => setPassword(event.target.value)}
-                  minLength={6} required autoFocus={!modal} />
+                  minLength={6} required autoFocus={!fullForm} />
               </label>
-              {modal ? (
+              {fullForm ? (
                 <button type="button" className={styles.passwordVisibility}
                   aria-label={passwordVisible ? "Hide password" : "Show password"}
                   aria-pressed={passwordVisible}
@@ -201,20 +204,20 @@ export default function SupabaseAccountAuthForm({ initialMode, next, modal = fal
               ) : null}
             </div>
           ) : null}
-          <button className={styles.primaryButton} type="submit" disabled={busy || (modal && ((mode !== "reset" && !email.trim()) || (showPassword && password.length < 6)))}>
+          <button className={styles.primaryButton} type="submit" disabled={busy || (fullForm && ((mode !== "reset" && !email.trim()) || (showPassword && password.length < 6)))}>
             {busy ? "Please wait…" : mode === "forgot" ? "Send reset email" :
               mode === "reset" ? "Save password" :
-              !emailConfirmed && !modal ? "Continue" :
-              mode === "sign-up" ? "Create account" : modal ? "Continue" : "Sign in"}
+              !emailConfirmed && !fullForm ? "Continue" :
+              mode === "sign-up" ? "Create account" : fullForm ? "Continue" : "Sign in"}
           </button>
         </form>
         <div className={styles.links}>
           {mode !== "sign-in" ? (
-            modal && mode === "sign-up" ? null : <button type="button" onClick={() => changeMode("sign-in")}>Sign in</button>
+            fullForm && mode === "sign-up" ? null : <button type="button" onClick={() => changeMode("sign-in")}>Sign in</button>
           ) : (
             <>
-              {!modal ? <button type="button" onClick={() => changeMode("sign-up")}>Create an account</button> : null}
-              <button type="button" onClick={() => changeMode("forgot")}>{modal ? "Forgot your password?" : "Forgot password?"}</button>
+              {!fullForm ? <button type="button" onClick={() => changeMode("sign-up")}>Create an account</button> : null}
+              <button type="button" onClick={() => changeMode("forgot")}>{fullForm ? "Forgot your password?" : "Forgot password?"}</button>
             </>
           )}
         </div>
