@@ -72,15 +72,16 @@ export default function MyLicensesPage() {
         <div className={styles.empty}><h2>No licenses found</h2><p>Try searching for a different song, artist or license reference.</p><button type="button" className={primaryPillButtonClass} onClick={() => setQuery("")}>Clear search</button></div>
       ) : (
         <section aria-label="Saved licenses" className={styles.list}>
-          <div className={styles.columnHeadings} aria-hidden="true"><span>Track</span><span>License</span><span>Issued</span></div>
+          <div className={styles.columnHeadings} aria-hidden="true"><span>Track</span><span>License</span><span>Issued</span><span>Reference</span></div>
           {displayedLicenses.map((license) => (
             <article key={license.id} className={styles.license}>
               <div className={styles.track}>
                 {license.cover_url ? <img src={license.cover_url} alt="" className={styles.artwork} /> : <div className={styles.artwork} aria-hidden="true" />}
                 <div className={styles.trackCopy}><h2 className="filmwave-song-title">{license.song_title}</h2><p className="filmwave-song-artist">{license.artist_name}</p></div>
               </div>
-              <div><p>{license.scope}</p><p className={styles.secondary}>{license.license_label}</p></div>
-              <div><p>{new Intl.DateTimeFormat("en-CA", { dateStyle: "medium" }).format(new Date(license.issued_at))}</p><p className={styles.reference}>Reference: {license.id}</p></div>
+              <div className={styles.coverage}><p>{license.scope} <span className={styles.secondary}>· {license.license_label}</span></p></div>
+              <div><p>{new Intl.DateTimeFormat("en-CA", { dateStyle: "medium" }).format(new Date(license.issued_at))}</p></div>
+              <div><p className={styles.reference}>{license.id}</p></div>
             </article>
           ))}
         </section>
