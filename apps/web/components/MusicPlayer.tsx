@@ -711,7 +711,7 @@ export default function MusicPlayer() {
               bottom: 58,
               left: 16,
             }}
-            className="filmwave-player-volume-popover"
+            className="filmwave-player-volume-popover filmwave-web-player-volume-popover"
             trigger={({ open }) => (
               <button
                 type="button"
@@ -725,6 +725,7 @@ export default function MusicPlayer() {
               >
                 <VolumeIcon
                   muted={volume === 0}
+                  strokeWidth={0.975}
                   className="[--filmwave-player-action-icon-color:currentColor]"
                 />
               </button>
