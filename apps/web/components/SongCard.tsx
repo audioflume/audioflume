@@ -291,7 +291,7 @@ export default function SongCard({
           />
         }
         duration={showDuration ? durationLabel : null}
-        genre={showGenreSlot ? (visibleGenres.length > 0 ? visibleGenres.join(musicLayout ? " · " : ", ") : "") : null}
+        genre={showGenreSlot ? (visibleGenres.length > 0 ? visibleGenres.join(", ") : "") : null}
         keyMeta={showKeyMeta ? song.key || "—" : null}
         bpmMeta={showBpmMeta ? (song.bpm ? `${song.bpm} BPM` : "—") : null}
         showDivider={showDivider}
