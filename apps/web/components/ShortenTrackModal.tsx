@@ -1,5 +1,8 @@
 "use client";
 
+import { useAccountSession } from "@/context/AccountSessionContext";
+import { requireSongActionAccount } from "@/lib/auth/requireSongActionAccount";
+
 import { useEffect, useState } from "react";
 import type { Song } from "@/lib/types";
 import ModalShell from "@/components/ModalShell";
@@ -735,6 +738,7 @@ export default function ShortenTrackModal({
   song,
   onClose,
 }: ShortenTrackModalProps) {
+  const { isLoaded: accountLoaded, userId } = useAccountSession();
   const { currentSong, isPlaying, togglePlayPause } = usePlayer();
   const { currentTime, duration } = usePlayerProgress();
   const [generatedTracks, setGeneratedTracks] = useState<ShortenedTrack[]>([]);
@@ -1047,11 +1051,17 @@ export default function ShortenTrackModal({
                       </span>
 
                       <a
-                        href={track.url}
+                        href={accountLoaded && userId ? track.url : undefined}
                         download={downloadName}
                         aria-label={`Download ${track.label} version`}
                         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[var(--text-primary)] transition hover:bg-[var(--bg-hover)]"
-                        onClick={(event) => event.stopPropagation()}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          if (!requireSongActionAccount(accountLoaded, userId)) {
+                            event.preventDefault();
+                            if (accountLoaded && !userId) onClose();
+                          }
+                        }}
                       >
                         <DownloadIcon size={17} />
                       </a>
