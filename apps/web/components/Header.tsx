@@ -1667,7 +1667,6 @@ export default function Header() {
                     aria-current={isActive ? "page" : undefined}
                   >
                     {link.label}
-                    {useCombinedHeaderHeight && link.href === "/sound-fx" ? <span className="filmwave-header-new-badge">New</span> : null}
                   </Link>
                 );
               })}
