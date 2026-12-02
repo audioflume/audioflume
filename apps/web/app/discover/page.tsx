@@ -19,7 +19,7 @@ export default function Discover3Page() {
   const recentSongs = useMemo(() => songs.filter((song) => Boolean(song.audioUrl)).slice(0, 10), [songs]);
 
   return (
-    <main className={styles.page}>
+    <main className={styles.page} style={{ "--shelf-side-navigation-background": "transparent", "--shelf-side-navigation-backdrop": "none" } as React.CSSProperties}>
       <GlobalSearchBar position="flow" musicFieldStyle darkSimilarButton />
       <header className={styles.intro}>
         <h1>Human made music &amp; SFX for film.</h1>
