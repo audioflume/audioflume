@@ -5,7 +5,7 @@ import { selectAccountAuthProvider } from "@/lib/auth/selectAccountAuthProvider"
 
 export default function SignUpPage() {
   if (selectAccountAuthProvider(process.env.AUDIOFLUME_ACCOUNT_AUTH_PROVIDER) === "supabase") {
-    return <SupabaseAccountAuthForm initialMode="sign-up" next="/discover" />;
+    return <SupabaseAccountAuthForm initialMode="sign-up" next="/discover" loginPage />;
   }
 
   return (
