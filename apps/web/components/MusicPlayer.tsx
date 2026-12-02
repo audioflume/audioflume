@@ -702,6 +702,7 @@ export default function MusicPlayer() {
           <DropdownShell
             open={volumeOpen}
             onOpenChange={setVolumeOpen}
+            exitDuration={180}
             placement="top"
             offsetAmount={8}
             flippedOffsetAmount={8}
