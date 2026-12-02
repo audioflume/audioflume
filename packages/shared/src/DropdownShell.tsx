@@ -5,6 +5,7 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
+  useState,
 } from "react";
 import { createPortal } from "react-dom";
 
@@ -42,6 +43,7 @@ type DropdownShellProps = {
   usePortal?: boolean;
   anchorPoint?: { x: number; y: number } | null;
   elevateTrigger?: boolean;
+  exitDuration?: number;
 };
 
 type FrozenSide = "top" | "bottom";
@@ -104,7 +106,19 @@ export default function DropdownShell({
   usePortal = true,
   anchorPoint = null,
   elevateTrigger = true,
+  exitDuration = 0,
 }: DropdownShellProps) {
+  const [retained, setRetained] = useState(false);
+  useLayoutEffect(() => {
+    if (!exitDuration) return;
+    if (open) {
+      setRetained(true);
+      return;
+    }
+    if (!retained) return;
+    const timeout = window.setTimeout(() => setRetained(false), exitDuration);
+    return () => window.clearTimeout(timeout);
+  }, [open, retained, exitDuration]);
   const referenceRef = useRef<HTMLDivElement>(null);
   const floatingRef = useRef<HTMLDivElement>(null);
   const anchorRef = useRef<Anchor | null>(null);
@@ -289,7 +303,7 @@ export default function DropdownShell({
     if (!open) {
       anchorRef.current = null;
 
-      if (floatingRef.current) {
+      if (floatingRef.current && !exitDuration) {
         floatingRef.current.style.visibility = "hidden";
       }
 
@@ -318,7 +332,7 @@ export default function DropdownShell({
         window.cancelAnimationFrame(frameRef.current);
       }
     };
-  }, [open, updateFloatingPosition]);
+  }, [open, updateFloatingPosition, exitDuration]);
 
   useEffect(() => {
     if (!open) return;
@@ -409,10 +423,12 @@ export default function DropdownShell({
         zIndex: 9999,
         transform: "translate3d(0px, 0px, 0)",
         visibility: "hidden",
-        pointerEvents: "auto",
+        pointerEvents: open ? "auto" : "none",
       }}
       className={`filmwave-dropdown-shell ${className}`}
       data-placement={frozenSideRef.current}
+      data-animation-state={exitDuration ? (open ? "open" : "closed") : undefined}
+      inert={exitDuration && !open ? true : undefined}
       onClick={stopDropdownEvent}
       onPointerDown={stopDropdownEvent}
       onMouseDown={stopDropdownEvent}
@@ -444,7 +460,7 @@ export default function DropdownShell({
         {trigger({ open })}
       </div>
 
-      {open &&
+      {(open || (exitDuration > 0 && retained)) &&
         (usePortal ? createPortal(dropdown, document.body) : dropdown)}
     </>
   );
