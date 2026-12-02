@@ -1318,7 +1318,11 @@ export function MusicFilterPanel({
                           </span>
                         ))}
                       <span className="fw-filter-rail-chevron" aria-hidden="true">
-                        <ChevronRightIcon />
+                        {accordion ? (
+                          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M5.5 10H14.5M10 5.5V14.5" stroke="currentColor" strokeWidth={1} />
+                          </svg>
+                        ) : <ChevronRightIcon />}
                       </span>
                     </button>
 
