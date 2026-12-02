@@ -39,9 +39,9 @@ export default function SongLicenseModal({ song, onClose }: { song: Song; onClos
         <div className={styles.track}>
           {song.coverArt ? <img className={styles.cover} src={song.coverArt} alt="" /> : <span className={styles.cover} aria-hidden="true" />}
           <div className={styles.trackCopy}>
-            <h3 title={song.title}>{song.title}</h3>
-            <p>{song.artist}</p>
-            {premium ? <div className={styles.premiumBadge}><PremiumLabel /></div> : <span className={styles.tag}>Subscription catalogue</span>}
+            <h3 className="filmwave-song-title" title={song.title}>{song.title}</h3>
+            <p className="filmwave-song-artist">{song.artist}</p>
+            {premium ? <div className={styles.premiumBadge}><PremiumLabel /></div> : null}
           </div>
         </div>
         {!review ? (
