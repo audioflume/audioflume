@@ -16,7 +16,7 @@ export async function createLicensePdf(license: LicenseRecord, holder: string) {
     ["Artist", license.artist_name],
     ["License scope", license.scope],
     ["Coverage", license.license_label],
-    ["Membership at issuance", license.plan_key],
+    ["Membership at issuance", license.plan_key.charAt(0).toUpperCase() + license.plan_key.slice(1)],
     ["Issued (UTC)", new Intl.DateTimeFormat("en-CA", { dateStyle: "long", timeZone: "UTC" }).format(new Date(license.issued_at))],
     ["License reference", license.id],
     ["Track ID", license.song_id],
@@ -30,7 +30,7 @@ export async function createLicensePdf(license: LicenseRecord, holder: string) {
       return acc;
     }, []);
     const block = `<text x="52" y="${y}" font-size="10" fill="#707070">${label}</text>` +
-      lines.map((line, index) => `<text x="220" y="${y + index * 15}" font-size="11">${escapeXml(line)}</text>`).join("") +
+      lines.map((line, index) => `<text x="220" y="${y + index * 15}" font-size="10">${escapeXml(line)}</text>`).join("") +
       `<path d="M52 ${y+14+(lines.length-1)*15}H560" stroke="#e5e5e5" stroke-width=".6"/>`;
     y += 36 + (lines.length - 1) * 15;
     return block;
