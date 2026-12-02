@@ -406,7 +406,7 @@
 
 .filmwave-dropdown-shell.filmwave-player-volume-popover {
   display: flex;
-  width: 132px;
+  width: var(--filmwave-player-volume-popover-width, 132px);
   align-items: center;
   overflow: visible;
   border: 1.25px solid var(--border);
@@ -431,8 +431,8 @@
   border-radius: 999px;
   background: linear-gradient(
     to right,
-    var(--text-primary) 0,
-    var(--text-primary) var(--filmwave-player-volume-progress, 0%),
+    var(--filmwave-player-volume-fill, var(--text-primary)) 0,
+    var(--filmwave-player-volume-fill, var(--text-primary)) var(--filmwave-player-volume-progress, 0%),
     var(--border-strong) var(--filmwave-player-volume-progress, 0%),
     var(--border-strong) 100%
   );
@@ -460,7 +460,7 @@
 .filmwave-player-volume-slider::-moz-range-progress {
   height: 3px;
   border-radius: 999px;
-  background: var(--text-primary);
+  background: var(--filmwave-player-volume-fill, var(--text-primary));
 }
 
 .filmwave-player-volume-slider::-moz-range-thumb {
@@ -620,7 +620,14 @@
 }
 .filmwave-web-music-player .filmwave-web-player-similar { cursor: default; }
 .filmwave-web-music-player .audioflume-music-project-reveal .filmwave-song-action-button {
-  background: var(--bg-primary);
+  background: var(--filmwave-song-card-action-hover-bg, var(--bg-hover-strong));
+}
+.filmwave-web-player-volume-popover {
+  --filmwave-player-volume-popover-width: 200px;
+  --filmwave-player-volume-fill: light-dark(
+    color-mix(in srgb, var(--text-primary) 25%, var(--bg-control-hover)),
+    color-mix(in srgb, var(--text-primary) 30%, var(--bg-control-hover))
+  );
 }
 .filmwave-web-music-player .filmwave-web-player-close {
   position: absolute;
