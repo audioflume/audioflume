@@ -11,41 +11,42 @@ const escapeXml = (value: string) => value.replace(/[\u0000-\u001f\u007f]/g, " "
 
 export async function createLicensePdf(license: LicenseRecord, holder: string) {
   const rows = [
-    ["LICENSE HOLDER", holder],
-    ["TRACK", license.song_title],
-    ["ARTIST", license.artist_name],
-    ["LICENSE SCOPE", license.scope],
-    ["COVERAGE", license.license_label],
-    ["MEMBERSHIP AT ISSUANCE", license.plan_key],
-    ["ISSUED (UTC)", new Intl.DateTimeFormat("en-CA", { dateStyle: "long", timeZone: "UTC" }).format(new Date(license.issued_at))],
-    ["LICENSE REFERENCE", license.id],
-    ["TRACK ID", license.song_id],
+    ["License holder", holder],
+    ["Track", license.song_title],
+    ["Artist", license.artist_name],
+    ["License scope", license.scope],
+    ["Coverage", license.license_label],
+    ["Membership at issuance", license.plan_key],
+    ["Issued (UTC)", new Intl.DateTimeFormat("en-CA", { dateStyle: "long", timeZone: "UTC" }).format(new Date(license.issued_at))],
+    ["License reference", license.id],
+    ["Track ID", license.song_id],
   ];
-  let y = 230;
+  let y = 200;
   const details = rows.map(([label, value]) => {
     // Conservative line lengths keep long names and references inside the page.
     const lines = Array.from(value || "Not recorded").reduce<string[]>((acc, char) => {
-      if (!acc.length || acc[acc.length - 1].length >= 44) acc.push("");
+      if (!acc.length || acc[acc.length - 1].length >= 51) acc.push("");
       acc[acc.length - 1] += char;
       return acc;
     }, []);
-    const block = `<text x="52" y="${y}" font-size="10" fill="#707070" letter-spacing="1">${label}</text>` +
-      lines.map((line, index) => `<text x="52" y="${y + 23 + index * 19}" font-size="15">${escapeXml(line)}</text>`).join("");
-    y += 54 + (lines.length - 1) * 19;
+    const block = `<text x="52" y="${y}" font-size="10" fill="#707070">${label}</text>` +
+      lines.map((line, index) => `<text x="220" y="${y + index * 15}" font-size="11">${escapeXml(line)}</text>`).join("") +
+      `<path d="M52 ${y+14+(lines.length-1)*15}H560" stroke="#e5e5e5" stroke-width=".6"/>`;
+    y += 36 + (lines.length - 1) * 15;
     return block;
   }).join("");
   const height = Math.max(792, y + 112);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="612" height="${height}" viewBox="0 0 612 ${height}">
     <rect width="612" height="${height}" fill="white"/>
     <g fill="#111111" font-family="sans-serif">
-      <g transform="translate(52 45) scale(.78)">${logo}</g>
-      <path d="M52 96H560" stroke="#dedede"/>
-      <text x="52" y="146" font-size="30">Music license</text>
-      <text x="52" y="176" font-size="12" fill="#666666">Record of license issuance</text>
+      <g transform="translate(52 45) scale(.48)">${logo}</g>
+      <path d="M52 83H560" stroke="#dedede"/>
+      <text x="52" y="126" font-size="23">Music license</text>
+      <text x="52" y="147" font-size="10" fill="#666666">Record of license issuance</text>
       ${details}
       <path d="M52 ${y}H560" stroke="#dedede"/>
-      <text x="52" y="${y+24}" font-size="10" fill="#666666">This record is subject to the applicable Audioflume license terms.</text>
-      <text x="52" y="${y+41}" font-size="10" fill="#666666">Keep this reference for your records and licensing enquiries.</text>
+      <text x="52" y="${y+24}" font-size="9" fill="#666666">This record is subject to the applicable Audioflume license terms.</text>
+      <text x="52" y="${y+41}" font-size="9" fill="#666666">Keep this reference for your records and licensing enquiries.</text>
       <text x="52" y="${height-25}" font-size="10" fill="#666666">Audioflume  |  Licensing records</text>
     </g></svg>`;
   const { data, info } = await sharp(Buffer.from(svg), { density: 216 }).flatten({ background: "#ffffff" }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
