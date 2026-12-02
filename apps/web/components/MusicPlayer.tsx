@@ -1,5 +1,7 @@
 "use client";
 
+import { requireSongActionAccount } from "@/lib/auth/requireSongActionAccount";
+
 import {
   DropdownShell,
   SongActionButton,
@@ -786,7 +788,7 @@ export default function MusicPlayer() {
             </div>
           </div>
           <a
-            href={currentSong.audioUrl || undefined}
+            href={accountLoaded && userId ? currentSong.audioUrl || undefined : undefined}
             download={currentSong.title || "audioflume-song"}
             target="_blank"
             rel="noreferrer"
@@ -794,7 +796,7 @@ export default function MusicPlayer() {
             aria-label="Download song"
             title="Download song"
             className={`filmwave-web-player-download ${squareButtonClass.replace("font-medium", "font-normal").replace("text-xs", "text-[.6875rem]")}`}
-            onClick={event => { if (!currentSong.audioUrl) event.preventDefault(); }}
+            onClick={event => { if (!requireSongActionAccount(accountLoaded, userId) || !currentSong.audioUrl) event.preventDefault(); }}
           >
             <DownloadIcon size={13} strokeWidth={1.8} strokeColor="color-mix(in srgb, var(--text-primary) 48%, var(--bg-primary))" />
             <span>Download</span>
@@ -803,7 +805,7 @@ export default function MusicPlayer() {
             type="button"
             aria-label="License song"
             title="License song"
-            onClick={() => setLicenseSong(currentSong)}
+            onClick={() => { if (requireSongActionAccount(accountLoaded, userId)) setLicenseSong(currentSong); }}
             className="filmwave-web-player-license ml-2 inline-flex h-7 cursor-pointer items-center justify-center gap-2 rounded-none bg-[var(--text-primary)] px-3 text-[.6875rem] font-normal leading-none text-[var(--bg-primary)] transition hover:opacity-80"
           >
             <span>License</span>
