@@ -316,6 +316,20 @@ main
   display: none !important;
 }
 
+.audioflume-music-page .filmwave-song-card.is-music-layout .audioflume-music-song-vocal-indicator {
+  display: inline-flex;
+  width: 20px;
+  flex: 0 0 20px;
+  align-items: center;
+  justify-content: center;
+  color: var(--icon-color);
+}
+
+.audioflume-music-page .filmwave-song-card.is-music-layout .audioflume-music-song-similar:disabled {
+  cursor: default;
+  opacity: .5;
+}
+
 /* Show the hover highlight on only the hovered row, not a different active song. */
 .audioflume-music-page .fw-song-list:has(.filmwave-song-card:hover)
   .filmwave-song-card.is-current:not(:hover) {
