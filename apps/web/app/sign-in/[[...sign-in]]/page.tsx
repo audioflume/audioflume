@@ -17,7 +17,7 @@ export default async function SignInPage({ searchParams }: SignInPageProps) {
     params.redirect_url || params.redirectUrl || params.redirect_url_complete;
 
   if (selectAccountAuthProvider(process.env.AUDIOFLUME_ACCOUNT_AUTH_PROVIDER) === "supabase") {
-    return <SupabaseAccountAuthForm initialMode="sign-in" next={safeAuthRedirect(redirectUrl)} />;
+    return <SupabaseAccountAuthForm initialMode="sign-in" next={safeAuthRedirect(redirectUrl)} loginPage />;
   }
 
   return (
