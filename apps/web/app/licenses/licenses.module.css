@@ -54,7 +54,7 @@
 .trackCopy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; overflow: hidden; --filmwave-song-artist-font-size: .8rem; --filmwave-song-artist-font-weight: 300; --filmwave-song-secondary: var(--text-secondary); }
 .license > div:not(.track) > p { margin: 0; overflow-wrap: anywhere; color: var(--text-secondary); font-size: .75rem; font-weight: 300; }
 .coverage { white-space: nowrap; }
-.download { display: grid; width: 32px; height: 32px; place-items: center; justify-self: end; border: 1px solid var(--filmwave-border-color); border-radius: 4px; padding: 0; background: transparent; color: var(--text-secondary); cursor: pointer; }
+.download { display: grid; width: 32px; height: 32px; place-items: center; justify-self: end; border: 1px solid var(--filmwave-border-color); border-radius: 4px; padding: 0; background: transparent; color: var(--text-primary); cursor: pointer; }
 .download:hover:not(:disabled) { color: var(--text-primary); background: var(--bg-hover); }
 .download:disabled { opacity: .5; cursor: wait; }
 .downloadError { color: var(--status-error); font-size: .75rem; }
