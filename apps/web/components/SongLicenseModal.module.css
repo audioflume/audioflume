@@ -96,6 +96,7 @@
 .backButton:hover { color: var(--text-primary); }
 .field { width: 100%; min-height: 44px; border: 1px solid var(--border); border-radius: 0; padding: 12px; background: var(--filmwave-menu-bg); color: var(--text-primary); font: inherit; font-size: 14px; }
 .reviewDetails { display: grid; gap: 8px; }
+.reviewDetails:has(> .primary) { gap: 20px; }
 .selectWrap { position: relative; }
 .select { display: flex; align-items: center; position: relative; padding-right: 36px; background: var(--bg-primary); font-weight: 300; text-align: left; cursor: pointer; }
 .select:focus-visible { border-color: var(--text-secondary); outline: 1px solid var(--text-secondary); outline-offset: -1px; }
