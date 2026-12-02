@@ -1,5 +1,8 @@
 "use client";
 
+import { useAccountSession } from "@/context/AccountSessionContext";
+import { requireSongActionAccount } from "@/lib/auth/requireSongActionAccount";
+
 import { useState } from "react";
 import XIcon from "@/components/icons/XIcon";
 import PlayIconSmall from "@/components/icons/PlayIconSmall";
@@ -45,6 +48,7 @@ export default function CardMiniPlayer({
 }) {
   const { currentTime, duration } = usePlayerProgress();
   const { isFavorite, toggleFavorite } = useFavorites();
+  const { isLoaded: accountLoaded, userId } = useAccountSession();
   const [previewIndex, setPreviewIndex] = useState(0);
   const [licenseSong, setLicenseSong] = useState<Song | null>(null);
   const previews = songs;
@@ -191,7 +195,7 @@ export default function CardMiniPlayer({
             disabled={!listSong}
             onClick={(event) => {
               event.stopPropagation();
-              if (listSong) setLicenseSong(listSong);
+              if (listSong && requireSongActionAccount(accountLoaded, userId)) setLicenseSong(listSong);
             }}
           >
             <DownloadIcon size={14.5} />
