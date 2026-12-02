@@ -4,6 +4,8 @@
 @import "../home-page.css";
 
 :where(html.light, html[data-theme="light"]) .audioflume-music-page {
+  --filmwave-web-search-field-light-surface: #f7f7f7;
+  --filmwave-song-card-state-surface: #f7f7f7;
   --audioflume-music-hover-background: #f7f7f5;
   --filmwave-filter-clear-all-background: #f3f3f2;
 }
@@ -1436,12 +1438,12 @@ main
 
 :where(html.light, html[data-theme="light"])
   .audioflume-music-page .audioflume-music-active-filter-pill {
-  background: #f3f3f2;
+  background: #f3f3f3;
 }
 
 :where(html.light, html[data-theme="light"])
   .audioflume-music-page .audioflume-music-active-filter-pill:hover {
-  background: #e5e5df;
+  background: #e5e5e5;
 }
 
 :where(html:not(.light):not([data-theme="light"]), html[data-theme="dark"])
