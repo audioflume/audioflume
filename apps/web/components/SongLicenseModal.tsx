@@ -49,6 +49,10 @@ export default function SongLicenseModal({ song, onClose }: { song: Song; onClos
   const { isLoaded, userId } = useAccountSession();
   const [membershipCheck, setMembershipCheck] = useState<{ userId: string; status: "active" | "inactive" | "error" } | null>(null);
   const [membershipRetry, setMembershipRetry] = useState(0);
+  const [licenseResult, setLicenseResult] = useState<{ userId: string; id: string } | null>(null);
+  const [licenseError, setLicenseError] = useState("");
+  const [issuing, setIssuing] = useState(false);
+  const issued = licenseResult?.userId === userId && Boolean(licenseResult?.id);
   const membershipStatus = !isLoaded ? "loading" : !userId ? "inactive" : membershipCheck?.userId === userId ? membershipCheck.status : "loading";
   const hasActiveMembership = membershipStatus === "active";
 
@@ -73,6 +77,29 @@ export default function SongLicenseModal({ song, onClose }: { song: Song; onClos
     })();
     return () => { active = false; controller.abort(); };
   }, [review, custom, isLoaded, userId, membershipRetry]);
+
+  useEffect(() => {
+    if (!review || custom || !hasActiveMembership || !userId || issued) return;
+    let active = true;
+    setIssuing(true);
+    setLicenseError("");
+    void (async () => {
+      try {
+        const response = await fetch("/api/account/licenses", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ songId: song.id }),
+        });
+        const payload = await response.json();
+        if (!response.ok || !payload.license?.id) throw new Error(payload.error || "Unable to generate license.");
+        if (active) setLicenseResult({ userId, id: payload.license.id });
+      } catch (error) {
+        if (active) setLicenseError(error instanceof Error ? error.message : "Unable to generate license.");
+      } finally {
+        if (active) setIssuing(false);
+      }
+    })();
+    return () => { active = false; };
+  }, [review, custom, hasActiveMembership, userId, song.id, issued, membershipRetry]);
 
   const selectedUsage = USAGES.find((option) => option.value === usage);
   const subject = encodeURIComponent("Audioflume licensing enquiry");
@@ -101,7 +128,14 @@ export default function SongLicenseModal({ song, onClose }: { song: Song; onClos
             {premium ? <div className={styles.premiumBadge}><PremiumLabel /></div> : null}
           </div>
         </div>
-        {!review ? (
+        {issued && review && !custom ? (
+          <div className={styles.reviewDetails}>
+            <h2 className={styles.heading}>License generated.</h2>
+            <p className={styles.intro}>Your license for online &amp; client projects has been saved to My Licenses.</p>
+            <p className={styles.note}>License reference: {licenseResult?.id}</p>
+            <Link className={styles.primary} href="/licenses" onClick={onClose}>View My Licenses <ArrowUpRightIcon size={16} /></Link>
+          </div>
+        ) : !review ? (
           <>
             <div className={styles.group} role="group" aria-label="Intended use">
               <h3>Intended use</h3>
@@ -119,9 +153,9 @@ export default function SongLicenseModal({ song, onClose }: { song: Song; onClos
           </>
         ) : (
           <>
-            <button type="button" className={styles.backButton} onClick={() => { setUseCaseOpen(false); setReview(false); }}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M8 2.5 4.5 6 8 9.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>Back</button>
+            <button type="button" className={styles.backButton} disabled={issuing} onClick={() => { setUseCaseOpen(false); setReview(false); }}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M8 2.5 4.5 6 8 9.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>Back</button>
             <div className={styles.reviewDetails}>
-              <h2 className={styles.heading}>{custom ? "Request a license." : hasActiveMembership ? "Manage your membership." : "Select a membership to continue."}</h2>
+              <h2 className={styles.heading}>{custom ? "Request a license." : hasActiveMembership ? "Generate your license." : "Select a membership to continue."}</h2>
               {usage === "custom" && (
                 <div className={styles.group}>
                   <h3 id="license-use-case-label">Use case</h3>
@@ -166,7 +200,9 @@ export default function SongLicenseModal({ song, onClose }: { song: Song; onClos
                 </div>
               )}
               {!custom && (
-                membershipStatus === "loading" ? (
+                hasActiveMembership ? (
+                  licenseError ? <><p role="alert" className={styles.note}>{licenseError}</p><button className={styles.primary} type="button" onClick={() => setMembershipRetry((value) => value + 1)}>Retry license generation</button></> : <button className={styles.primary} type="button" disabled>{issuing ? "Generating license…" : "Preparing license…"}</button>
+                ) : membershipStatus === "loading" ? (
                   <button className={styles.primary} type="button" disabled>Checking membership…</button>
                 ) : membershipStatus === "error" ? (
                   <button className={styles.primary} type="button" onClick={() => setMembershipRetry((value) => value + 1)}>Retry membership check</button>
