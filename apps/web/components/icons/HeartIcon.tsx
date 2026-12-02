@@ -3,6 +3,7 @@ type HeartIconProps = {
   size?: number;
   filled?: boolean;
   strokeWidth?: number;
+  nonScalingStroke?: boolean;
 };
 
 export default function HeartIcon({
@@ -10,6 +11,7 @@ export default function HeartIcon({
   size = 14,
   filled = false,
   strokeWidth = 1.9,
+  nonScalingStroke = false,
 }: HeartIconProps) {
   return (
     <svg
@@ -25,6 +27,7 @@ export default function HeartIcon({
         fill={filled ? "var(--favorite-icon-color, currentColor)" : "none"}
         stroke="var(--favorite-icon-color, currentColor)"
         strokeWidth={strokeWidth}
+        vectorEffect={nonScalingStroke ? "non-scaling-stroke" : undefined}
         strokeLinejoin="round"
         style={{ strokeWidth }}
       />
