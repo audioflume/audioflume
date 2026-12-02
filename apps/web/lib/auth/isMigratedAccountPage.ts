@@ -20,5 +20,5 @@ export function isMigratedAccountPage(pathname: string): boolean {
   return pathname === "/favorites" ||
     pathname === "/projects" ||
     /^\/projects\/[^/]+$/.test(pathname) ||
-    pathname === "/playlists";
+    pathname === "/playlists" || pathname === "/licenses";
 }
