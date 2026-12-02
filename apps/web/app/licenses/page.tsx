@@ -6,11 +6,16 @@ import GlobalMusicSearchField from "@/components/GlobalMusicSearchField";
 import { primaryPillButtonClass } from "@/components/uiClasses";
 import Footer from "@/components/Footer";
 import DownloadIcon from "@/components/icons/DownloadIcon";
+import PlayIconSmall from "@/components/icons/PlayIconSmall";
+import PauseIcon from "@/components/icons/PauseIcon";
+import { useSongs } from "@/hooks/useSongs";
+import { usePlayer } from "@/context/PlayerContext";
 import { useAccountSession } from "@/context/AccountSessionContext";
 import styles from "./licenses.module.css";
 
 type License = {
   id: string;
+  song_id: string;
   song_title: string;
   artist_name: string;
   cover_url: string | null;
@@ -21,6 +26,8 @@ type License = {
 
 export default function MyLicensesPage() {
   const { isLoaded, userId } = useAccountSession();
+  const { songs, loading: songsLoading } = useSongs();
+  const { currentSong, isPlaying, togglePlayPause, setQueue } = usePlayer();
   const [result, setResult] = useState<{ owner: string; licenses: License[]; error?: string } | null>(null);
   const [retry, setRetry] = useState(0);
   const [query, setQuery] = useState("");
@@ -98,10 +105,24 @@ export default function MyLicensesPage() {
         <section aria-label="Saved licenses" className={styles.list}>
           <div className={styles.columnHeadings} aria-hidden="true"><span>Track</span><span>Artist</span><span>License</span><span>Issued</span><span>Reference</span><span /></div>
           {downloadError && <p role="alert" className={styles.downloadError}>{downloadError}</p>}
-          {displayedLicenses.map((license) => (
+          {displayedLicenses.map((license) => {
+            const song = songs.find((item) => item.id === license.song_id);
+            const playable = Boolean(song && (song.audioUrl || song.playbackUrl || song.hlsUrl));
+            const playing = currentSong?.id === license.song_id && isPlaying;
+            return (
             <article key={license.id} className={styles.license}>
               <div className={styles.track}>
-                {license.cover_url ? <img src={license.cover_url} alt="" className={styles.artwork} /> : <div className={styles.artwork} aria-hidden="true" />}
+                <button type="button" className={`filmwave-song-cover ${styles.playCover}`} disabled={!playable} aria-label={`${playing ? "Pause" : "Play"} ${license.song_title}`} title={!playable ? (songsLoading ? "Loading song" : "Song unavailable") : undefined} onClick={() => {
+                  if (!song || !playable) return;
+                  setQueue(displayedLicenses.flatMap((item) => {
+                    const track = songs.find((candidate) => candidate.id === item.song_id);
+                    return track && (track.audioUrl || track.playbackUrl || track.hlsUrl) ? [track] : [];
+                  }));
+                  togglePlayPause(song);
+                }}>
+                  {license.cover_url ? <img src={license.cover_url} alt="" className={styles.artwork} /> : <span className={styles.artwork} aria-hidden="true" />}
+                  <span className={`filmwave-song-play-overlay ${styles.playOverlay}${playing ? ` ${styles.playing}` : ""}`} aria-hidden="true"><span className="filmwave-song-play-button">{playing ? <PauseIcon size={15} /> : <PlayIconSmall size={15} />}</span></span>
+                </button>
                 <div className={styles.trackCopy}><h2 className="filmwave-song-title">{license.song_title}</h2></div>
               </div>
               <div><p>{license.artist_name}</p></div>
@@ -110,7 +131,8 @@ export default function MyLicensesPage() {
               <div><p className={styles.reference}>{license.id}</p></div>
               <button type="button" className={styles.download} onClick={() => void downloadLicense(license.id)} disabled={downloading !== null} aria-label={`Download license for ${license.song_title}`} title="Download license PDF"><DownloadIcon size={18} strokeWidth={1.6} /></button>
             </article>
-          ))}
+            );
+          })}
         </section>
       )}
       </div>
