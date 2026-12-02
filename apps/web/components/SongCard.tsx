@@ -296,6 +296,28 @@ export default function SongCard({
         actions={
           <>
             {musicLayout ? (
+              <>
+              <span className="audioflume-music-song-vocal-indicator" role={showNoVocalsIcon ? "img" : undefined} aria-label={showNoVocalsIcon ? "No vocals" : undefined} title={showNoVocalsIcon ? "No vocals" : undefined}>
+                {showNoVocalsIcon && <NoVocalsIcon size={18} />}
+              </span>
+              <button type="button" className="filmwave-song-action-button audioflume-music-song-similar" aria-label="Find similar" title="Find similar for Audioflume tracks is not yet available" disabled>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="8" cy="12" r="6" stroke="currentColor" strokeWidth="1.5" />
+                  <circle cx="16" cy="12" r="6" stroke="currentColor" strokeWidth="1.5" />
+                </svg>
+              </button>
+              <IconButton
+                label={favorited ? "Remove song from favorites" : "Favorite song"}
+                active={favorited}
+                onClick={() => toggleFavorite(song)}
+              >
+                <HeartIcon filled={favorited} />
+              </IconButton>
+              <IconButton label="Add to playlist" onClick={() => setPlaylistModalOpen(true)}>
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                </svg>
+              </IconButton>
               <a
                 href={song.audioUrl || undefined}
                 download={song.title || "audioflume-song"}
@@ -308,6 +330,7 @@ export default function SongCard({
                 <DownloadIcon size={13} strokeWidth={1.8} strokeColor="color-mix(in srgb, var(--text-primary) 48%, var(--bg-primary))" />
                 <span>Download</span>
               </a>
+              </>
             ) : <>
             <IconButton
               label={favorited ? "Remove song from favorites" : "Favorite song"}
