@@ -118,9 +118,9 @@ export function SongCardShell({
         </span>
       </button>
 
-      {!musicLayout && <span className="filmwave-song-vocal-indicator-slot" style={vocalIndicatorSlotStyle}>
+      <span className="filmwave-song-vocal-indicator-slot" style={vocalIndicatorSlotStyle}>
         {vocalIndicator}
-      </span>}
+      </span>
 
       {artistLink ? (
         <div className="filmwave-song-info" style={{ cursor: "default" }}>
