@@ -1062,34 +1062,6 @@ main
 }
 
 .audioflume-music-page
-  .fw-filter-rail.is-accordion
-  .fw-filter-rail-chevron > svg {
-  display: none;
-}
-
-.audioflume-music-page
-  .fw-filter-rail.is-accordion
-  .fw-filter-rail-chevron::before,
-.audioflume-music-page
-  .fw-filter-rail.is-accordion
-  .fw-filter-rail-chevron::after {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 9px;
-  height: 1px;
-  background: currentColor;
-  content: "";
-  transform: translate(-50%, -50%);
-}
-
-.audioflume-music-page
-  .fw-filter-rail.is-accordion
-  .fw-filter-rail-chevron::after {
-  transform: translate(-50%, -50%) rotate(90deg);
-}
-
-.audioflume-music-page
   > section
   > .fw-music-content-column
   > .fw-filter-panel-wrap.is-open.has-selected-filter-section {
