@@ -8,17 +8,19 @@ type VolumeIconProps = {
   className?: string;
   size?: number;
   muted?: boolean;
+  strokeWidth?: number;
 };
 
 export default function VolumeIcon({
   className,
   size = 17,
   muted = false,
+  strokeWidth = VOLUME_ICON_STROKE_WIDTH,
 }: VolumeIconProps) {
   const { volume } = usePlayer();
   const strokeColor = "var(--filmwave-player-action-icon-color, currentColor)";
   const strokeStyle = {
-    strokeWidth: VOLUME_ICON_STROKE_WIDTH,
+    strokeWidth,
     fill: "none",
   };
   const isMuted = muted || volume === 0;
@@ -39,7 +41,7 @@ export default function VolumeIcon({
         d="M4 9H7.25L12.5 5V19L7.25 15H4V9Z"
         fill="none"
         stroke={strokeColor}
-        strokeWidth={VOLUME_ICON_STROKE_WIDTH}
+        strokeWidth={strokeWidth}
         strokeLinecap="round"
         strokeLinejoin="round"
         vectorEffect="non-scaling-stroke"
@@ -52,7 +54,7 @@ export default function VolumeIcon({
             d="M16 9L21 15"
             fill="none"
             stroke={strokeColor}
-            strokeWidth={VOLUME_ICON_STROKE_WIDTH}
+            strokeWidth={strokeWidth}
             strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
             style={strokeStyle}
@@ -61,7 +63,7 @@ export default function VolumeIcon({
             d="M21 9L16 15"
             fill="none"
             stroke={strokeColor}
-            strokeWidth={VOLUME_ICON_STROKE_WIDTH}
+            strokeWidth={strokeWidth}
             strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
             style={strokeStyle}
@@ -73,7 +75,7 @@ export default function VolumeIcon({
             d="M15.75 9C17.4 10.65 17.4 13.35 15.75 15"
             fill="none"
             stroke={strokeColor}
-            strokeWidth={VOLUME_ICON_STROKE_WIDTH}
+            strokeWidth={strokeWidth}
             strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
             style={strokeStyle}
@@ -83,7 +85,7 @@ export default function VolumeIcon({
               d="M18.5 6.5C21.5 9.5 21.5 14.5 18.5 17.5"
               fill="none"
               stroke={strokeColor}
-              strokeWidth={VOLUME_ICON_STROKE_WIDTH}
+              strokeWidth={strokeWidth}
               strokeLinecap="round"
               vectorEffect="non-scaling-stroke"
               style={strokeStyle}
