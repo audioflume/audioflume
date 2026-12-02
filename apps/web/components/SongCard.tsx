@@ -29,6 +29,7 @@ import ShortenTrackModal from "@/components/ShortenTrackModal";
 import PremiumLabel from "@/components/PremiumLabel";
 import HeartIcon from "@/components/icons/HeartIcon";
 import DownloadIcon from "@/components/icons/DownloadIcon";
+import FolderIcon from "@/components/icons/FolderIcon";
 import SongLicenseModal from "@/components/SongLicenseModal";
 import NoVocalsIcon from "@/components/icons/NoVocalsIcon";
 import PauseIcon from "@/components/icons/PauseIcon";
@@ -325,11 +326,18 @@ export default function SongCard({
               >
                 <HeartIcon filled={favorited} strokeWidth={0.975} nonScalingStroke />
               </SongActionButton>
+              <div className="audioflume-music-add-actions">
               <SongActionButton label="Add to playlist" onClick={() => setPlaylistModalOpen(true)}>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.46} style={{ strokeWidth: 1.46 }} strokeLinecap="round" />
                 </svg>
               </SongActionButton>
+                <div className="audioflume-music-project-reveal">
+                  <SongActionButton label="Add to project" onClick={() => setProjectModalOpen(true)}>
+                    <FolderIcon size={16} />
+                  </SongActionButton>
+                </div>
+              </div>
               <a
                 href={song.audioUrl || undefined}
                 download={song.title || "audioflume-song"}
