@@ -1,7 +1,7 @@
 .content {
   display: grid;
   gap: 26px;
-  padding: 0 clamp(4px, 2vw, 20px) 24px;
+  padding: 0 clamp(4px, 2vw, 20px) calc(1.5rem + clamp(4px, 2vw, 20px));
   color: var(--text-primary);
   font-family: var(--font-aktiv-grotesk), sans-serif;
 }
@@ -9,8 +9,6 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--border);
 }
 .cover {
   width: 72px;
@@ -19,39 +17,21 @@
   background: var(--bg-secondary);
   object-fit: cover;
 }
-.trackCopy { min-width: 0; }
-.trackCopy h3 {
-  margin: 0 0 1px;
-  font-size: 15px;
-  font-weight: 400;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.trackCopy {
+  min-width: 0;
+  --filmwave-song-artist-font-size: .8rem;
+  --filmwave-song-artist-font-weight: 300;
 }
-.trackCopy p, .intro, .note {
+.intro, .note {
   margin: 0;
   color: var(--text-secondary);
   font-size: 13px;
   font-weight: 300;
   line-height: 1.5;
 }
-.trackCopy h3, .trackCopy p {
-  line-height: 1.25;
-}
-.trackCopy p {
-  font-weight: 400;
-}
 .premiumBadge {
   display: flex;
   margin-top: 6px;
-}
-.tag {
-  display: block;
-  margin-top: 6px;
-  font-size: 10px;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: var(--text-muted);
 }
 .heading {
   margin: 0 0 8px;
