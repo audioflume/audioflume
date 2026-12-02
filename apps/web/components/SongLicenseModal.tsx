@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useAccountSession } from "@/context/AccountSessionContext";
 import Link from "next/link";
 import ModalShell from "@/components/ModalShell";
 import PremiumLabel from "@/components/PremiumLabel";
@@ -22,6 +23,34 @@ export default function SongLicenseModal({ song, onClose }: { song: Song; onClos
   const [customUse, setCustomUse] = useState("");
   const premium = song.licenseType === "premium";
   const custom = premium || usage === "custom";
+  const { isLoaded, userId } = useAccountSession();
+  const [membershipCheck, setMembershipCheck] = useState<{ userId: string; status: "active" | "inactive" | "error" } | null>(null);
+  const [membershipRetry, setMembershipRetry] = useState(0);
+  const membershipStatus = !isLoaded ? "loading" : !userId ? "inactive" : membershipCheck?.userId === userId ? membershipCheck.status : "loading";
+  const hasActiveMembership = membershipStatus === "active";
+
+  useEffect(() => {
+    if (!review || custom || !isLoaded || !userId) return;
+    const controller = new AbortController();
+    let active = true;
+    setMembershipCheck(null);
+    void (async () => {
+      try {
+        const response = await fetch("/api/account/membership?existing=1", { cache: "no-store", signal: controller.signal });
+        if (!response.ok) throw new Error("Membership lookup failed");
+        const { membership } = await response.json();
+        const isActive = membership?.plan_key !== "free" && (
+          membership?.status === "lifetime" ||
+          (membership?.status === "active" && (!membership.current_period_end || Date.parse(membership.current_period_end) > Date.now()))
+        );
+        if (active) setMembershipCheck({ userId, status: isActive ? "active" : "inactive" });
+      } catch {
+        if (active) setMembershipCheck({ userId, status: "error" });
+      }
+    })();
+    return () => { active = false; controller.abort(); };
+  }, [review, custom, isLoaded, userId, membershipRetry]);
+
   const selectedUsage = USAGES.find((option) => option.value === usage);
   const subject = encodeURIComponent("Audioflume licensing enquiry");
   const body = encodeURIComponent([
@@ -69,7 +98,7 @@ export default function SongLicenseModal({ song, onClose }: { song: Song; onClos
           <>
             <button type="button" className={styles.backButton} onClick={() => setReview(false)}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M8 2.5 4.5 6 8 9.5" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" /></svg>Back</button>
             <div className={styles.reviewDetails}>
-              <h2 className={styles.heading}>{custom ? "Request a license." : "Select a membership to continue."}</h2>
+              <h2 className={styles.heading}>{custom ? "Request a license." : hasActiveMembership ? "Manage your membership." : "Select a membership to continue."}</h2>
               {usage === "custom" && (
                 <div className={styles.group}>
                   <h3 id="license-use-case-label">Use case</h3>
@@ -85,14 +114,18 @@ export default function SongLicenseModal({ song, onClose }: { song: Song; onClos
                   )}
                 </div>
               )}
+              {!custom && (
+                membershipStatus === "loading" ? (
+                  <button className={styles.primary} type="button" disabled>Checking membership…</button>
+                ) : membershipStatus === "error" ? (
+                  <button className={styles.primary} type="button" onClick={() => setMembershipRetry((value) => value + 1)}>Retry membership check</button>
+                ) : (
+                  <Link className={styles.primary} href={hasActiveMembership ? "/account/membership" : "/pricing"} onClick={onClose}>{hasActiveMembership ? "Manage existing membership" : "Explore memberships"} <ArrowUpRightIcon size={16} /></Link>
+                )
+              )}
             </div>
-            {custom ? (
+            {custom && (
               <a className={styles.primary} aria-disabled={usage === "custom" && (!extendedUse || (extendedUse === "Custom" && !customUse.trim()))} href={usage === "custom" && (!extendedUse || (extendedUse === "Custom" && !customUse.trim())) ? undefined : `mailto:hello@filmwave.io?subject=${subject}&body=${body}`}>Contact licensing <ArrowUpRightIcon size={16} /></a>
-            ) : (
-              <>
-                <Link className={styles.primary} href="/pricing" onClick={onClose}>Explore memberships <ArrowUpRightIcon size={16} /></Link>
-                <Link className={styles.back} href="/account/membership" onClick={onClose}>Manage existing membership</Link>
-              </>
             )}
             <p className={styles.note}>Coverage and eligibility must be confirmed under the applicable license terms. This selection does not issue a license or authorize a download.</p>
           </>
