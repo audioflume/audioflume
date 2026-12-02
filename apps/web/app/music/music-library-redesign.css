@@ -317,8 +317,13 @@ main
 }
 
 .audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-actions .filmwave-song-action-button {
-  color: color-mix(in srgb, var(--text-primary) 48%, var(--bg-primary));
+  color: var(--audioflume-music-song-action-color, color-mix(in srgb, var(--text-primary) 48%, var(--bg-primary)));
   background: transparent;
+}
+
+:where(html.dark, html[data-theme="dark"]) .audioflume-music-page .filmwave-song-card.is-music-layout {
+  --audioflume-music-song-action-color: var(--filmwave-song-secondary, var(--text-secondary));
+  --filmwave-song-vocal-indicator-color: var(--filmwave-song-secondary, var(--text-secondary));
 }
 
 .audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-actions .filmwave-song-action-button svg {
