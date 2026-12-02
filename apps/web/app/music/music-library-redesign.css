@@ -351,14 +351,14 @@ main
   transition: opacity 180ms ease, transform 220ms cubic-bezier(.2,.75,.25,1), visibility 220ms;
 }
 
-.audioflume-music-add-actions:is(:hover, :focus-within) .audioflume-music-project-reveal {
+.audioflume-music-add-actions:not(.is-modal-open):is(:hover, :has(:focus-visible)) .audioflume-music-project-reveal {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
   transform: translateY(0);
 }
 
-.audioflume-music-page .filmwave-song-card.is-music-layout:has(.audioflume-music-add-actions:is(:hover, :focus-within)) {
+.audioflume-music-page .filmwave-song-card.is-music-layout:has(.audioflume-music-add-actions:not(.is-modal-open):is(:hover, :has(:focus-visible))) {
   position: relative;
   z-index: 2;
 }
@@ -373,7 +373,7 @@ main
 }
 
 @media (hover: none) {
-  .audioflume-music-project-reveal {
+  .audioflume-music-add-actions:not(.is-modal-open) .audioflume-music-project-reveal {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
