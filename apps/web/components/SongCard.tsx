@@ -299,8 +299,8 @@ export default function SongCard({
               <>
               <button type="button" className="filmwave-song-action-button audioflume-music-song-similar" aria-label="Find similar" title="Find similar for Audioflume tracks is not yet available" disabled>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <circle cx="8" cy="12" r="6" stroke="currentColor" strokeWidth="0.975" vectorEffect="non-scaling-stroke" />
-                  <circle cx="16" cy="12" r="6" stroke="currentColor" strokeWidth="0.975" vectorEffect="non-scaling-stroke" />
+                  <circle cx="8" cy="12" r="6" stroke="currentColor" strokeWidth={1.67} style={{ strokeWidth: 1.67 }} />
+                  <circle cx="16" cy="12" r="6" stroke="currentColor" strokeWidth={1.67} style={{ strokeWidth: 1.67 }} />
                 </svg>
               </button>
               <IconButton
@@ -312,7 +312,7 @@ export default function SongCard({
               </IconButton>
               <IconButton label="Add to playlist" onClick={() => setPlaylistModalOpen(true)}>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth="0.975" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+                  <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.67} style={{ strokeWidth: 1.67 }} strokeLinecap="round" />
                 </svg>
               </IconButton>
               <a
