@@ -1068,7 +1068,7 @@ export default function ProjectsPage() {
                 onClick={() => setCreateProjectOpen(true)}
               >
                 <span className="projects-new-button-icon" aria-hidden="true">
-                  <PlusIcon size={16} />
+                  <PlusIcon size={14} variant="creation" />
                 </span>
                 <span className="projects-new-button-label">New Project</span>
               </button>
