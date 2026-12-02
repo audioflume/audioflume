@@ -131,6 +131,7 @@ export default function Header() {
   const useCombinedHeaderHeight = isBackendPage || (
     pathname === "/" ||
     pathname === "/discover" ||
+    pathname === "/sign-in" || pathname?.startsWith("/sign-in/") ||
     pathname === "/discover2" ||
     pathname === "/discover3" ||
     pathname === "/artist2" ||
