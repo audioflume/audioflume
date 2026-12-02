@@ -322,8 +322,13 @@ main
 }
 
 .audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-actions .filmwave-song-action-button svg {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+}
+
+.audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-actions .filmwave-song-action-button[aria-label="Add to playlist"] {
+  margin-right: 12px;
 }
 
 .audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-actions .filmwave-song-action-button:is(:hover, :focus-visible) {
