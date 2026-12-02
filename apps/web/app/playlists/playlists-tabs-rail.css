@@ -37,7 +37,7 @@ body .playlists-tabs-row {
   justify-content: flex-start !important;
   gap: 6px !important;
   border: 0 !important;
-  border-radius: 3px !important;
+  border-radius: 4px !important;
   background: transparent !important;
   padding: 0 !important;
   color: var(--text-primary) !important;
@@ -80,7 +80,7 @@ body .playlists-tabs-row {
   align-items: center !important;
   justify-content: center !important;
   border: 0 !important;
-  border-radius: 3px !important;
+  border-radius: 4px !important;
   color: var(--text-primary) !important;
   cursor: pointer !important;
   font-family: var(--font-aktiv-grotesk) !important;
