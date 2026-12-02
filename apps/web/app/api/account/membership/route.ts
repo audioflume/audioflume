@@ -2,12 +2,23 @@ import { resolveAccountIdentity } from "@/lib/auth/resolveAccountIdentity";
 import { NextResponse } from "next/server";
 import { ensureMembership, formatMembershipStatus, formatPlanLabel } from "@/lib/account";
 
-export async function GET() {
+import { supabaseServer } from "@/lib/supabaseServer";
+
+export async function GET(request: Request) {
   const identity = await resolveAccountIdentity();
   const { userId, user } = identity;
   if (!userId) return NextResponse.json({ error: identity.error }, { status: identity.status });
 
   try {
+    if (new URL(request.url).searchParams.get("existing") === "1") {
+      const { data, error } = await supabaseServer
+        .from("user_memberships")
+        .select("plan_key, status, current_period_end")
+        .eq("clerk_user_id", userId)
+        .maybeSingle();
+      if (error) throw error;
+      return NextResponse.json({ membership: data }, { headers: { "Cache-Control": "private, no-store" } });
+    }
     const membership = await ensureMembership(userId, user);
     return NextResponse.json({
       membership,
