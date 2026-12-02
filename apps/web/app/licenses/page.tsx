@@ -6,8 +6,7 @@ import GlobalMusicSearchField from "@/components/GlobalMusicSearchField";
 import { primaryPillButtonClass } from "@/components/uiClasses";
 import Footer from "@/components/Footer";
 import DownloadIcon from "@/components/icons/DownloadIcon";
-import PlayIconSmall from "@/components/icons/PlayIconSmall";
-import PauseIcon from "@/components/icons/PauseIcon";
+import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
 import { useSongs } from "@/hooks/useSongs";
 import { usePlayer } from "@/context/PlayerContext";
 import { useAccountSession } from "@/context/AccountSessionContext";
@@ -121,7 +120,7 @@ export default function MyLicensesPage() {
                   togglePlayPause(song);
                 }}>
                   {license.cover_url ? <img src={license.cover_url} alt="" className={styles.artwork} /> : <span className={styles.artwork} aria-hidden="true" />}
-                  <span className={`filmwave-song-play-overlay ${styles.playOverlay}${playing ? ` ${styles.playing}` : ""}`} aria-hidden="true"><span className="filmwave-song-play-button">{playing ? <PauseIcon size={15} /> : <PlayIconSmall size={15} />}</span></span>
+                  <span className={`filmwave-song-play-overlay ${styles.playOverlay}${playing ? ` ${styles.playing}` : ""}`} aria-hidden="true"><span className="filmwave-song-play-button"><PlaybackStateIcon playing={playing} size={15} /></span></span>
                 </button>
                 <div className={styles.trackCopy}><h2 className="filmwave-song-title">{license.song_title}</h2></div>
               </div>
