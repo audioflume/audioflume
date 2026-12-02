@@ -141,7 +141,7 @@
 .success { color: var(--text-primary); }
 
 /* Web-only presentation of the existing auth flow inside the site modal. */
-.modalPage {
+:is(.modalPage, .loginPage) {
   width: min(100%, 380px);
   min-width: 0;
   flex: 0 0 auto;
@@ -149,13 +149,13 @@
   font-family: var(--font-aktiv-grotesk), sans-serif;
 }
 
-.modalPage .panel {
+:is(.modalPage, .loginPage) .panel {
   display: flex;
   width: 100%;
   flex-direction: column;
 }
 
-.modalPage .title {
+:is(.modalPage, .loginPage) .title {
   margin: 0 0 10px;
   font-size: 30px;
   font-weight: 500;
@@ -183,22 +183,22 @@
   cursor: pointer;
 }
 
-.modalPage .description {
+:is(.modalPage, .loginPage) .description {
   margin: 8px 0 24px;
   color: #555;
   text-align: center;
 }
 
-.modalPage .form {
+:is(.modalPage, .loginPage) .form {
   gap: 16px;
 }
 
-.modalPage .label {
+:is(.modalPage, .loginPage) .label {
   position: relative;
   display: block;
 }
 
-.modalPage .label > span {
+:is(.modalPage, .loginPage) .label > span {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -208,7 +208,7 @@
   white-space: nowrap;
 }
 
-.modalPage .input {
+:is(.modalPage, .loginPage) .input {
   box-sizing: border-box;
   height: 48px;
   border: 1px solid #dedede;
@@ -221,22 +221,22 @@
   font-weight: 400;
 }
 
-.modalPage .input::placeholder {
+:is(.modalPage, .loginPage) .input::placeholder {
   color: #858585;
   opacity: 1;
 }
 
-.modalPage .input:-webkit-autofill {
+:is(.modalPage, .loginPage) .input:-webkit-autofill {
   -webkit-box-shadow: 0 0 0 1000px #f3f3f3 inset;
   -webkit-text-fill-color: #111;
   caret-color: #111;
 }
 
-.modalPage .input:autofill {
+:is(.modalPage, .loginPage) .input:autofill {
   box-shadow: 0 0 0 1000px #f3f3f3 inset;
 }
 
-.modalPage .input:focus-visible {
+:is(.modalPage, .loginPage) .input:focus-visible {
   outline: 1px solid #777;
   outline-offset: 0;
 }
@@ -268,7 +268,7 @@
   color: #111;
 }
 
-.modalPage .primaryButton {
+:is(.modalPage, .loginPage) .primaryButton {
   min-height: 52px;
   border: 0;
   border-radius: 0;
@@ -279,25 +279,25 @@
   font-weight: 400;
 }
 
-.modalPage .primaryButton:disabled {
+:is(.modalPage, .loginPage) .primaryButton:disabled {
   background: #808080;
   opacity: 1;
   cursor: default;
 }
 
-.modalPage .divider {
+:is(.modalPage, .loginPage) .divider {
   margin: 32px 0 22px;
   color: #999;
   font-size: 13px;
   gap: 16px;
 }
 
-.modalPage .divider::before,
-.modalPage .divider::after {
+:is(.modalPage, .loginPage) .divider::before,
+:is(.modalPage, .loginPage) .divider::after {
   background: #dedede;
 }
 
-.modalPage .secondaryButton {
+:is(.modalPage, .loginPage) .secondaryButton {
   min-height: 52px;
   gap: 18px;
   border: 1px solid #dedede;
@@ -308,40 +308,55 @@
   font-weight: 400;
 }
 
-.modalPage .secondaryButton:hover:not(:disabled) {
+:is(.modalPage, .loginPage) .secondaryButton:hover:not(:disabled) {
   background: #f0f0f0;
 }
 
-.modalPage .googleLogo {
+:is(.modalPage, .loginPage) .googleLogo {
   position: static;
   flex: 0 0 18px;
   width: 18px;
   height: 18px;
 }
 
-.modalPage .links {
+:is(.modalPage, .loginPage) .links {
   justify-content: center;
   margin-top: 26px;
 }
 
-.modalPage .links:empty {
+:is(.modalPage, .loginPage) .links:empty {
   display: none;
 }
 
-.modalPage .links button {
+:is(.modalPage, .loginPage) .links button {
   color: #111;
   font-size: 13px;
 }
 
-.modalPage .success {
+:is(.modalPage, .loginPage) .success {
   color: #111;
 }
 
-.modalPage .error {
+:is(.modalPage, .loginPage) .error {
   color: #b42318;
 }
 
-.modalPage :is(.secondaryButton, .primaryButton, .passwordVisibility, .links button, .modalIntro button):focus-visible {
+:is(.modalPage, .loginPage) :is(.secondaryButton, .primaryButton, .passwordVisibility, .links button, .modalIntro button):focus-visible {
   outline: 2px solid #111;
   outline-offset: 2px;
 }
+
+/* Standalone login page uses the same form presentation as the auth modal. */
+.loginPage {
+  display: grid;
+  min-height: calc(100dvh - var(--filmwave-header-height, 60px));
+  place-items: center;
+  padding: 64px 24px;
+  background: #f7f7f7;
+  color: #111;
+  color-scheme: light;
+  font-family: var(--font-aktiv-grotesk), sans-serif;
+}
+.loginPage .panel { width: min(100%, 380px); }
+.pageBrand { display: grid; width: 48px; height: 48px; place-items: center; align-self: center; margin-bottom: 34px; }
+.pageBrand svg { display: block; width: 100%; height: 100%; }
