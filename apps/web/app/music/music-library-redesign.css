@@ -364,8 +364,8 @@ main
 }
 
 .audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-actions .audioflume-music-project-reveal .filmwave-song-action-button {
-  background: var(--bg-primary);
-  border: 1px solid var(--filmwave-border-color);
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--text-primary) 4%, var(--filmwave-song-card-state-surface));
 }
 
 @media (hover: none) {
