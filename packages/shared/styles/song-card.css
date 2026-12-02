@@ -157,8 +157,8 @@ html[data-theme="light"]
   overflow: hidden;
   margin: 2px 0 0;
   color: var(--filmwave-song-secondary, var(--text-subtle));
-  font-size: .75rem;
-  font-weight: 400;
+  font-size: var(--filmwave-song-artist-font-size, .75rem);
+  font-weight: var(--filmwave-song-artist-font-weight, 400);
   line-height: 1.35;
   text-overflow: ellipsis;
   white-space: nowrap;
