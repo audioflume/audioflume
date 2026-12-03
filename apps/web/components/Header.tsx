@@ -1292,7 +1292,7 @@ export default function Header() {
 
           .filmwave-mobile-nav-content > section:first-child .filmwave-mobile-nav-link {
             min-height: 47px;
-            font-size: clamp(30px, 8vw, 42px);
+            font-size: 42px;
             font-weight: 400;
             letter-spacing: -.045em;
             line-height: 1.1;
@@ -1312,7 +1312,7 @@ export default function Header() {
             flex: 0 0 .7em;
             transform: translateY(.08em);
             opacity: 0;
-            transition: opacity 180ms ease;
+            transition: opacity 180ms ease, color 180ms ease;
           }
 
           .filmwave-mobile-nav-link:is(:hover, :focus-visible) .filmwave-mobile-nav-heading-arrow {
