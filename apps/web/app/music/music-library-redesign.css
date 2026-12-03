@@ -158,10 +158,6 @@
   color: #fff;
 }
 
-.audioflume-music-page-searchbar .audioflume-music-page-searchbar-song:is(:hover, :focus-visible):has(> span[aria-hidden="true"]) {
-  color: #fff;
-}
-
 .audioflume-music-page-searchbar .audioflume-music-page-searchbar-song svg {
   width: 16px;
   height: 16px;
