@@ -1,50 +1,13 @@
 "use client";
-import { Children, cloneElement, isValidElement, useEffect, useRef, type ReactNode } from "react";
+import { Children, cloneElement, isValidElement, useRef, type ReactNode } from "react";
 import ShelfIndicatorNavigation from "@/components/ShelfIndicatorNavigation";
 import styles from "./SlidingShelfShell.module.css";
 import navigationStyles from "./ShelfIndicatorNavigation.module.css";
 
-type Props = { children: ReactNode; label: string; itemCount: number; disabled?: boolean; perCardArrows?: boolean; fadePreviousOnSettle?: boolean };
+type Props = { children: ReactNode; label: string; itemCount: number; disabled?: boolean; perCardArrows?: boolean };
 
-export default function SlidingShelfShell({ children, label, itemCount, disabled = false, perCardArrows = false, fadePreviousOnSettle = false }: Props) {
+export default function SlidingShelfShell({ children, label, itemCount, disabled = false, perCardArrows = false }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!fadePreviousOnSettle) return;
-    const el = scroller.current;
-    if (!el) return;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-
-    const settle = () => {
-      clearTimeout(timer);
-      const alignedLeft = el.getBoundingClientRect().left + (parseFloat(getComputedStyle(el).paddingLeft) || 0);
-      const cards = Array.from(el.children);
-      const alignedIndex = cards.findIndex((card) => Math.abs(card.getBoundingClientRect().left - alignedLeft) <= 4);
-      cards.forEach((card, index) => card.classList.toggle("is-shelf-previous", alignedIndex >= 0 && index < alignedIndex));
-      el.classList.remove("is-scrolling");
-    };
-
-    const handleScroll = () => {
-      el.classList.add("is-scrolling");
-      clearTimeout(timer);
-      timer = setTimeout(settle, 180);
-    };
-
-    settle();
-    el.addEventListener("scroll", handleScroll, { passive: true });
-    el.addEventListener("scrollend", settle);
-    const observer = new ResizeObserver(handleScroll);
-    observer.observe(el);
-
-    return () => {
-      clearTimeout(timer);
-      observer.disconnect();
-      el.removeEventListener("scroll", handleScroll);
-      el.removeEventListener("scrollend", settle);
-      el.classList.remove("is-scrolling");
-      Array.from(el.children).forEach((card) => card.classList.remove("is-shelf-previous"));
-    };
-  }, [fadePreviousOnSettle, itemCount]);
-
   const slide = (direction: number, cardIndex?: number) => {
     const el = scroller.current;
     if (!el) return;
