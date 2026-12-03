@@ -11,7 +11,7 @@
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 0;
+  border-radius: 999px;
   font: inherit;
   cursor: pointer;
   transition: background-color 160ms ease, color 160ms ease;
