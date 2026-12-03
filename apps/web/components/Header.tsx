@@ -1305,7 +1305,7 @@ export default function Header() {
           }
 
           .filmwave-mobile-nav-content > section + section {
-            padding-top: 24px;
+            padding-top: 16px;
           }
 
           .filmwave-mobile-nav-content > section:first-child .filmwave-mobile-nav-link {
