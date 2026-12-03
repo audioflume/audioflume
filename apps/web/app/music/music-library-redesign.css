@@ -21,6 +21,7 @@
   --filmwave-filter-clear-all-color: var(--text-secondary);
   --filmwave-filter-clear-all-font-size: 11px;
   --filmwave-filter-clear-all-font-weight: 300;
+  --filmwave-filter-clear-all-padding-x: 0px;
   padding-top: var(--filmwave-header-height, 75px);
 }
 
