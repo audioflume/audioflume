@@ -671,6 +671,9 @@
 .filmwave-web-music-player .audioflume-music-add-actions:has(.audioflume-music-project-reveal:hover) > .filmwave-song-action-button {
   background: var(--filmwave-song-card-action-hover-bg, var(--bg-hover-strong));
 }
+.filmwave-web-music-player .filmwave-web-player-download {
+  margin-left: calc(16px - var(--filmwave-player-action-gap));
+}
 .filmwave-web-music-player .filmwave-player-volume-button {
   border-radius: 999px;
   transition: background 150ms ease, color 150ms ease;
