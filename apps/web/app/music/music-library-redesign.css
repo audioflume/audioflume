@@ -65,7 +65,7 @@
   color: var(--text-primary);
   font: inherit;
   font-size: 13px;
-  font-weight: 400;
+  font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -144,7 +144,7 @@
   padding: 0 var(--filmwave-page-gutter) 0 calc(var(--filmwave-page-gutter) - 4px);
   font: inherit;
   font-size: 14px;
-  font-weight: 400;
+  font-weight: 500;
   line-height: 1;
   white-space: nowrap;
   cursor: pointer;
@@ -631,7 +631,7 @@ main
 .audioflume-music-page {
   --audioflume-music-filter-width: 225px;
   --filmwave-filter-option-font-size: .8rem;
-  --filmwave-filter-option-font-weight: 300;
+  --filmwave-filter-option-font-weight: 400;
   --filmwave-side-filter-outer-border: 0;
   --playlist-track-cover-size: 50px;
   --audioflume-music-content-gap: 42px;
@@ -682,7 +682,9 @@ main
   --playlist-track-list-gap: 0px;
   --playlist-track-min-height: 90px;
   --filmwave-song-artist-font-size: .8rem;
-  --filmwave-song-artist-font-weight: 300;
+  --filmwave-song-artist-font-weight: 400;
+  --filmwave-song-title-font-weight: 500;
+  --filmwave-song-genre-font-weight: 400;
   box-sizing: border-box !important;
   width: calc(100% - 20px) !important;
   margin-top: 0 !important;
@@ -885,7 +887,7 @@ main
   .fw-filter-rail-label {
   color: var(--text-primary);
   font-size: .875rem;
-  font-weight: 400;
+  font-weight: 500;
 }
 
 .audioflume-music-page
@@ -1474,7 +1476,7 @@ main
   color: var(--text-primary);
   font: inherit;
   font-size: 11px;
-  font-weight: 300;
+  font-weight: 400;
   line-height: 1;
   cursor: pointer;
   transition: background-color 150ms ease;
