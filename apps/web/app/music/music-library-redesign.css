@@ -399,6 +399,13 @@ main
   }
 }
 
+@container (max-width: 500px) {
+  .audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-compact-duration,
+  .audioflume-music-page .filmwave-song-card.is-music-layout .audioflume-music-song-similar {
+    display: none;
+  }
+}
+
 /* Show the hover highlight on only the hovered row, not a different active song. */
 .audioflume-music-page .fw-song-list:has(.filmwave-song-card:hover)
   .filmwave-song-card.is-current:not(:hover) {
