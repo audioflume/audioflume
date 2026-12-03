@@ -357,7 +357,8 @@ export default function MusicPlayer() {
     };
   }, [schedulePlayerCanvasDraw]);
 
-  const gridTemplateColumns = [
+  const compactPlayerLayout = !showWaveform && !showCompactTime && !showRightMeta;
+  const gridTemplateColumns = compactPlayerLayout ? "minmax(0, max-content) minmax(max-content, 1fr) max-content" : [
     playerWidth < 700 ? "minmax(0, 1fr)" : `${songInfoWidth}px`,
     "auto",
     showWaveform
@@ -486,7 +487,7 @@ export default function MusicPlayer() {
     <>
       <div
         ref={playerRef}
-        className="filmwave-music-player filmwave-web-music-player grid h-[72px] items-center justify-between px-4"
+        className={`filmwave-music-player filmwave-web-music-player grid h-[72px] items-center justify-between px-4${compactPlayerLayout ? " is-compact-player" : ""}`}
         style={{ gridTemplateColumns, columnGap: `${playerWidth < 700 ? 8 : mainGap}px` }}
       >
         <div className="filmwave-player-song">
