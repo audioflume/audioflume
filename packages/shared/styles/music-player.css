@@ -612,6 +612,7 @@
 }
 
 .filmwave-web-music-player {
+  --filmwave-player-action-gap: 4px;
   --filmwave-song-title-font-weight: 500;
   --filmwave-song-artist-font-size: .8rem;
   --filmwave-song-artist-font-weight: 400;
