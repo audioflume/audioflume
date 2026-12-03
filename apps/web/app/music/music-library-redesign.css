@@ -5,8 +5,6 @@
 
 :where(html:not(.light):not([data-theme="light"])) .audioflume-music-page {
   --filmwave-song-card-interaction-bg: color-mix(in srgb, var(--filmwave-song-card-state-surface) 40%, var(--bg-primary));
-  --filmwave-filter-clear-all-background: var(--filmwave-song-card-interaction-bg);
-  --audioflume-music-active-filter-pill-background: var(--filmwave-song-card-interaction-bg);
 }
 
 :where(html.light, html[data-theme="light"]) .audioflume-music-page {
@@ -48,7 +46,6 @@
 }
 
 :where(html:not(.light):not([data-theme="light"])) .audioflume-music-page-searchbar {
-  --filmwave-search-surface: var(--filmwave-song-card-interaction-bg);
   background: var(--bg-primary);
 }
 
@@ -1477,7 +1474,7 @@ main
   gap: 8px;
   border: 0;
   border-radius: 999px;
-  background: var(--audioflume-music-active-filter-pill-background, var(--bg-hover));
+  background: var(--bg-hover);
   padding: 0 14px;
   color: var(--audioflume-music-active-filter-pill-color, var(--text-primary));
   font: inherit;
@@ -1509,14 +1506,14 @@ main
 
 :where(html:not(.light):not([data-theme="light"]), html[data-theme="dark"])
   .audioflume-music-page {
-  --filmwave-filter-clear-all-hover-background: var(--filmwave-search-surface);
+  --filmwave-filter-clear-all-hover-background: #353535;
   --filmwave-filter-clear-all-color: var(--filmwave-song-secondary, var(--text-secondary));
   --audioflume-music-active-filter-pill-color: var(--filmwave-song-secondary, var(--text-secondary));
 }
 
 :where(html:not(.light):not([data-theme="light"]), html[data-theme="dark"])
   .audioflume-music-page .audioflume-music-active-filter-pill:hover {
-  background: var(--filmwave-search-surface);
+  background: #353535;
   color: #fff;
 }
 
