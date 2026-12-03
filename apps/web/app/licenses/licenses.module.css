@@ -54,9 +54,11 @@
 .trackCopy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; overflow: hidden; --filmwave-song-artist-font-size: .8rem; --filmwave-song-artist-font-weight: 300; --filmwave-song-secondary: var(--text-secondary); }
 .license > div:not(.track) > p { margin: 0; overflow-wrap: anywhere; color: var(--text-secondary); font-size: .75rem; font-weight: 300; }
 .coverage { white-space: nowrap; }
+.detailLabel { display: none; }
 .download { display: grid; width: 32px; height: 32px; place-items: center; justify-self: end; border: 1px solid var(--filmwave-border-color); border-radius: 4px; padding: 0; background: transparent; color: light-dark(color-mix(in srgb, var(--text-primary) 48%, var(--bg-primary)), var(--filmwave-song-secondary, var(--text-secondary))); cursor: pointer; }
 .download:hover:not(:disabled) { color: var(--text-primary); background: var(--bg-hover); }
 .download:disabled { opacity: .5; cursor: wait; }
+.expand { display: none; }
 .downloadError { color: var(--status-error); font-size: .75rem; }
 .empty { display: flex; min-height: 280px; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
 .empty h2 { margin: 0; font-size: 22px; font-weight: 400; }
@@ -65,6 +67,17 @@
   .heading { margin-bottom: 32px; }
   .columnHeadings { display: none; }
   .list { border-top: 1px solid var(--filmwave-border-color); }
-  .license { grid-template-columns: 1fr; gap: 12px; }
-  .coverage { white-space: normal; }
+  .license { grid-template-columns: minmax(0, 1fr) minmax(0, .65fr) 32px 32px; gap: 12px; }
+  .track { grid-column: 1; grid-row: 1; }
+  .artist { grid-column: 2; grid-row: 1; min-width: 0; }
+  .artist p { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .download { grid-column: 3; grid-row: 1; }
+  .expand { display: grid; grid-column: 4; grid-row: 1; }
+  .expand[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .licenseDetail { display: none; grid-column: 1 / -1; min-width: 0; }
+  .license[data-expanded="true"] .licenseDetail { display: flex; flex-direction: column; gap: 4px; }
+  .coverage { grid-row: 2; white-space: normal; }
+  .issued { grid-row: 3; }
+  .referenceCell { grid-row: 4; }
+  .detailLabel { display: block; color: var(--text-secondary); font-size: .6875rem; font-weight: 400; }
 }
