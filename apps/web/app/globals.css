@@ -25,6 +25,10 @@
   --audioflume-cta-bar-height: 0px;
 }
 
+body:has(.audioflume-artist-cta-bar) {
+  --audioflume-cta-bar-height: 37px;
+}
+
 body:has(.filmwave-web-header.is-editorial-header) {
   --filmwave-header-height: 62px;
   --filmwave-header-padding-x: var(--filmwave-page-gutter);
