@@ -22,7 +22,7 @@ export default function Discover3Page() {
     <main className={styles.page} style={{ "--shelf-side-navigation-background": "transparent", "--shelf-side-navigation-backdrop": "none" } as React.CSSProperties}>
       <GlobalSearchBar position="flow" musicFieldStyle darkSimilarButton />
       <header className={styles.intro}>
-        <h1>Human made music &amp; SFX for film.</h1>
+        <h1>Human Made</h1>
         <div className={styles.introRating}>
           <div className="audioflume-home-intro-rating">
             <span aria-hidden="true" className="audioflume-home-intro-stars">
