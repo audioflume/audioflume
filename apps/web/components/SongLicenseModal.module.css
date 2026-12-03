@@ -67,8 +67,10 @@
 .option strong { display: block; font-size: 16px; font-weight: 400; margin-bottom: 7px; }
 .option small { display: block; font-size: 12px; font-weight: 300; color: var(--text-secondary); line-height: 1.4; }
 .radio { width: 16px; height: 16px; flex: 0 0 16px; border: 1px solid var(--text-muted); border-radius: 50%; display: grid; place-items: center; }
-.option[aria-pressed="true"] .radio { border-color: var(--text-primary); }
-.option[aria-pressed="true"] .radio::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--text-primary); }
+.option[aria-pressed="true"] .radio,
+.radio:global(.is-selected) { border-color: var(--text-primary); }
+.option[aria-pressed="true"] .radio::after,
+.radio:global(.is-selected)::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--text-primary); }
 .primary {
   display: flex;
   width: 100%;
