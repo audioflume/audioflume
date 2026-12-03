@@ -1449,6 +1449,17 @@ main
     visibility 0s linear 180ms;
 }
 
+.audioflume-music-page .audioflume-music-active-filter-dock::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  height: 20px;
+  background: linear-gradient(to bottom, var(--bg-primary), transparent);
+  pointer-events: none;
+}
+
 .audioflume-music-page .audioflume-music-active-filter-dock.is-visible {
   visibility: visible;
   pointer-events: auto;
