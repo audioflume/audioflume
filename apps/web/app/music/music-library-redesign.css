@@ -8,7 +8,6 @@
 }
 
 :where(html.light, html[data-theme="light"]) .audioflume-music-page {
-  --filmwave-web-search-field-light-surface: #f7f7f7;
   --filmwave-song-card-state-surface: #f7f7f7;
   --audioflume-music-hover-background: #f7f7f5;
   --filmwave-filter-clear-all-background: #f3f3f2;
