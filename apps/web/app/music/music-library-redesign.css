@@ -1515,6 +1515,7 @@ main
 :where(html:not(.light):not([data-theme="light"]), html[data-theme="dark"])
   .audioflume-music-page .audioflume-music-active-filter-pill:hover {
   background: #353535;
+  color: #fff;
 }
 
 @media (width > 690px) {
