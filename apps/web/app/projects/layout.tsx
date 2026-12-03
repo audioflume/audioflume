@@ -71,8 +71,8 @@ export default function ProjectsLayout({ children }: { children: ReactNode }) {
         .projects-page .projects-title {
           color: var(--text-primary) !important;
           font-family: var(--filmwave-section-title-font-family) !important;
-          font-size: var(--filmwave-section-title-font-size) !important;
-          font-weight: var(--filmwave-section-title-font-weight) !important;
+          font-size: 24px !important;
+          font-weight: 400 !important;
           letter-spacing: var(--filmwave-section-title-letter-spacing) !important;
           line-height: var(--filmwave-section-title-line-height) !important;
           text-transform: none !important;
