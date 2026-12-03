@@ -103,7 +103,7 @@
 }
 .artistScroller {
   display: flex;
-  gap: 40px;
+  gap: min(40px, var(--discover3-gutter));
   overflow-x: auto;
   overflow-y: hidden;
   padding-inline: var(--discover3-gutter);
@@ -117,7 +117,7 @@
   --filmwave-curated-shelf-card-width: 100%;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: min(var(--filmwave-page-gutter), 48px) 40px;
+  gap: min(var(--filmwave-page-gutter), 48px) min(40px, var(--discover3-gutter));
   margin-inline: var(--discover3-gutter);
 }
 .playlistGrid :global([data-curated-playlist-image]) {
