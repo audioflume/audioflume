@@ -17,7 +17,7 @@ export default function MusicFindSimilarButton({
       aria-expanded={open}
       onClick={onClick}
     >
-      <WaveformIcon size={16} animateOnHover />
+      <WaveformIcon size={16} />
       <span>Find Similar</span>
     </button>
   );
