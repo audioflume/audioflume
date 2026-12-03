@@ -605,8 +605,9 @@
 
 /* Web player uses the Music card typography and compact collection actions. */
 .filmwave-web-music-player {
+  --filmwave-song-title-font-weight: 500;
   --filmwave-song-artist-font-size: .8rem;
-  --filmwave-song-artist-font-weight: 300;
+  --filmwave-song-artist-font-weight: 400;
 }
 .filmwave-web-music-player .filmwave-web-player-duration,
 .filmwave-web-music-player .filmwave-player-meta span {
