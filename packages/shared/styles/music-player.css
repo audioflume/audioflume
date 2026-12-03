@@ -671,6 +671,14 @@
 .filmwave-web-music-player .audioflume-music-add-actions:has(.audioflume-music-project-reveal:hover) > .filmwave-song-action-button {
   background: var(--filmwave-song-card-action-hover-bg, var(--bg-hover-strong));
 }
+.filmwave-web-music-player .filmwave-player-volume-button {
+  border-radius: 999px;
+  transition: background 150ms ease, color 150ms ease;
+}
+.filmwave-web-music-player .filmwave-player-volume-button:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  background: var(--filmwave-song-card-action-hover-bg, var(--bg-hover-strong));
+  color: var(--filmwave-song-card-action-active-color, var(--text-primary));
+}
 .filmwave-web-player-volume-popover[data-animation-state="open"] {
   animation: filmwave-volume-enter 220ms cubic-bezier(.2,.75,.25,1) both;
 }
