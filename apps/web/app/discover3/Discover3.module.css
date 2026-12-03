@@ -96,14 +96,14 @@
     --discover3-watching-card-width: calc(100cqw - 28px - var(--discover3-gutter));
   }
 }
-@container discover-artist-shelf (min-width: 1168px) {
+@container discover-artist-shelf (min-width: 1198px) {
   .page > .watching .artistScroller:has(> .artistCard:nth-child(2)) {
-    --discover3-card-snap-margin-end: 589px;
+    --discover3-card-snap-margin-end: 619px;
   }
 }
 .artistScroller {
   display: flex;
-  gap: 10px;
+  gap: 40px;
   overflow-x: auto;
   overflow-y: hidden;
   padding-inline: var(--discover3-gutter);
