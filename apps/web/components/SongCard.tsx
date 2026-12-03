@@ -85,6 +85,7 @@ export default function SongCard({
   showPlaybackStateIcon = true,
   playlistCompact = false,
   musicLayout = false,
+  showWideMusicMeta = false,
   onRemoveFromPlaylist,
   onRemoveFromProject,
 }: {
@@ -101,6 +102,7 @@ export default function SongCard({
   showPlaybackStateIcon?: boolean;
   playlistCompact?: boolean;
   musicLayout?: boolean;
+  showWideMusicMeta?: boolean;
   onRemoveFromPlaylist?: (songId: string) => void;
   onRemoveFromProject?: (songId: string) => void;
 }) {
@@ -137,8 +139,8 @@ export default function SongCard({
   );
   const visibleGenres = song.genres.slice(0, 2);
   const showGenreSlot = cardWidth > 1080;
-  const showKeyMeta = !musicLayout && cardWidth > 700;
-  const showBpmMeta = !musicLayout && cardWidth > 820;
+  const showKeyMeta = musicLayout ? showWideMusicMeta && cardWidth >= 1300 : cardWidth > 700;
+  const showBpmMeta = musicLayout ? showWideMusicMeta && cardWidth >= 1300 : cardWidth > 820;
   const stems = getSongStemsFromRecord(song);
   const favorited = isFavorite(song.id);
   const durationLabel = formatDuration(song.duration);
