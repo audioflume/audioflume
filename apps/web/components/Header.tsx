@@ -1423,12 +1423,16 @@ export default function Header() {
           }
 
           .filmwave-mobile-account-menu {
+            display: flex;
             flex: 1 0 auto;
+            flex-direction: column;
           }
 
           .filmwave-mobile-account-menu
             .filmwave-dropdown-shell.filmwave-user-menu.filmwave-web-user-menu {
-            display: grid;
+            display: flex;
+            flex: 1 0 auto;
+            flex-direction: column;
             --filmwave-mobile-account-group-gap: 24px;
             --filmwave-menu-profile-hover: transparent;
             gap: var(--filmwave-mobile-account-group-gap);
@@ -1532,6 +1536,12 @@ export default function Header() {
             border-top: 0;
             border-bottom: 0;
             padding-top: 20px;
+          }
+
+          .filmwave-mobile-account-menu
+            .filmwave-web-user-menu
+            .filmwave-user-menu-signout {
+            margin-top: auto;
           }
 
           .filmwave-mobile-account-menu
