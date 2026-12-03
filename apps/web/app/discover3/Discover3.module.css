@@ -230,6 +230,7 @@
   pointer-events: none;
 }
 .identity span { font-weight: 300; }
+.page > .featured .identity { font-size: 18px; }
 .artistPlay {
   position: absolute;
   bottom: 29px;
