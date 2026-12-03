@@ -380,12 +380,12 @@ main
 .audioflume-music-page
   .fw-song-list
   .scroll-mt-48.scroll-mb-40.cursor-pointer.items-center {
-  --filmwave-song-card-padding-y: 12px !important;
-  --filmwave-song-card-padding-left: 12px !important;
-  --filmwave-song-card-padding-right: 12px !important;
+  --filmwave-song-card-padding-y: 15.375px !important;
+  --filmwave-song-card-padding-left: 15.375px !important;
+  --filmwave-song-card-padding-right: 15.375px !important;
   --filmwave-song-card-hover-bg: var(--filmwave-song-card-state-surface);
   border-radius: 0 !important;
-  padding: 12px !important;
+  padding: 15.375px !important;
 }
 
 @media (max-width: 640px) {
@@ -688,7 +688,7 @@ main
   > .fw-music-content-column
   > .fw-song-list {
   --playlist-track-list-gap: 0px;
-  --playlist-track-min-height: 75.25px;
+  --playlist-track-min-height: 82px;
   --filmwave-song-artist-font-size: .8rem;
   --filmwave-song-artist-font-weight: 400;
   --filmwave-song-title-font-weight: 500;
