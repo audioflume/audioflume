@@ -1568,6 +1568,16 @@ export default function Header() {
         }
       `}</style>
 
+      {!isBackendPage && <div className={`audioflume-artist-cta-bar${transparentAtTop && !headerIsSolid ? " is-home-transparent" : ""}`}>
+        <div className="audioflume-artist-cta-copy">
+          <span>Join Audioflume as a founding artist — Apply today</span>
+        </div>
+        <Link href="/founding-artists" className="audioflume-artist-cta-link">
+          <span>ARTIST APPLICATIONS</span>
+          <span className="audioflume-artist-cta-arrow" aria-hidden="true">↗</span>
+        </Link>
+      </div>}
+
       <HeaderShell
         className={headerClassName}
         logo={
