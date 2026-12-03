@@ -11,6 +11,7 @@ import { useSongs } from "@/hooks/useSongs";
 import Discover2MixedCarousel from "../discover2/Discover2MixedCarousel";
 import Discover3ArtistShelves from "../discover3/Discover3ArtistShelves";
 import Discover3Playlists from "../discover3/Discover3Playlists";
+import HumanMadeFlashHeading from "./HumanMadeFlashHeading";
 import styles from "../discover3/Discover3.module.css";
 import "../home-page.css";
 
@@ -22,7 +23,7 @@ export default function Discover3Page() {
     <main className={styles.page} style={{ "--shelf-side-navigation-background": "transparent", "--shelf-side-navigation-backdrop": "none" } as React.CSSProperties}>
       <GlobalSearchBar position="flow" musicFieldStyle darkSimilarButton />
       <header className={styles.intro}>
-        <h1>Human Made</h1>
+        <HumanMadeFlashHeading />
       </header>
       <Discover3ArtistShelves featured sideArrows />
       <h2 className={`${styles.sectionHeading} discover3-heading-scope`}>
