@@ -20,6 +20,7 @@ type Artist = {
   profile_image_url: string | null;
   hero_image_position_x: number;
   hero_image_position_y: number;
+  track_count: number;
 };
 type Playlist = { id: number; name: string; song_count: number; songs: Song[] };
 type Item = { kind: "artist"; data: Artist } | { kind: "playlist"; data: Playlist } | { kind: "song"; data: Song };
@@ -172,7 +173,14 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
                   <img className={carouselStyles.artistImage} src={artist.hero_image_url || artist.profile_image_url || ""} alt="" style={{ objectPosition: artist.hero_image_position_x + "% " + artist.hero_image_position_y + "%" }} />
                   <span className={carouselStyles.artistShade} />
                   {(artist.name.trim().toLowerCase() === "judah earl" || /founding/i.test(artist.designation || "")) ? <img className={carouselStyles.mark} src="/founding-artist-mark.svg" alt="Founding Artist" /> : null}
-                  <span className={carouselStyles.artistName}><span className={carouselStyles.pill}>{artist.name}</span></span>
+                  {variant === "discover3" ? (
+                    <div className={carouselStyles.playlistBottom}>
+                      <div className={carouselStyles.playlistTitle}>{artist.name}</div>
+                      <span className={carouselStyles.pill}>{artist.track_count} {artist.track_count === 1 ? "song" : "songs"}</span>
+                    </div>
+                  ) : (
+                    <span className={carouselStyles.artistName}><span className={carouselStyles.pill}>{artist.name}</span></span>
+                  )}
                   {arrow}
                 </Link>
                 <div className={carouselStyles.caption}><span>Explore</span><span>View Artist Page</span></div>
