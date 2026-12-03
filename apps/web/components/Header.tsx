@@ -1288,8 +1288,8 @@ export default function Header() {
 
           @media (prefers-reduced-motion: no-preference) {
             .filmwave-mobile-nav-panel.is-open .filmwave-mobile-nav-content [data-mobile-nav-animation] {
-              animation: filmwave-mobile-nav-item-enter 240ms cubic-bezier(.22, 1, .36, 1) both;
-              animation-delay: calc(35ms + var(--filmwave-mobile-nav-item-index, 0) * 30ms);
+              animation: filmwave-mobile-nav-item-enter 180ms cubic-bezier(.22, 1, .36, 1) both;
+              animation-delay: calc(15ms + var(--filmwave-mobile-nav-item-index, 0) * 18ms);
             }
 
             @keyframes filmwave-mobile-nav-item-enter {
@@ -1920,32 +1920,32 @@ export default function Header() {
                       </Link>
                     );
                   })}
+                  {group.label === "Membership" && isLoaded && !user ? (
+                    <>
+                      <Link
+                        href="/sign-in"
+                        className="filmwave-mobile-nav-link"
+                        data-mobile-nav-animation
+                        style={{ "--filmwave-mobile-nav-item-index": MOBILE_NAV_GROUPS.reduce((count, group) => count + group.links.length + 1, 0) } as CSSProperties}
+                        onClick={() => setMobileNavOpen(false)}
+                      >
+                        Login
+                      </Link>
+                      <Link
+                        href="/sign-up"
+                        className="filmwave-mobile-nav-create"
+                        data-mobile-nav-animation
+                        style={{ "--filmwave-mobile-nav-item-index": MOBILE_NAV_GROUPS.reduce((count, group) => count + group.links.length + 1, 0) + 1 } as CSSProperties}
+                        onClick={() => setMobileNavOpen(false)}
+                      >
+                        Create Free Account
+                      </Link>
+                    </>
+                  ) : null}
                 </section>
               ))}
 
-              {isLoaded && !user ? (
-                <div>
-                  <h2 className="filmwave-mobile-nav-label" data-mobile-nav-animation style={{ "--filmwave-mobile-nav-item-index": MOBILE_NAV_GROUPS.reduce((count, group) => count + group.links.length + 1, 0) } as CSSProperties}>Account</h2>
-                  <Link
-                    href="/sign-in"
-                    className="filmwave-mobile-nav-link"
-                    data-mobile-nav-animation
-                    style={{ "--filmwave-mobile-nav-item-index": MOBILE_NAV_GROUPS.reduce((count, group) => count + group.links.length + 1, 0) + 1 } as CSSProperties}
-                    onClick={() => setMobileNavOpen(false)}
-                  >
-                    Login
-                  </Link>
-                  <Link
-                    href="/sign-up"
-                    className="filmwave-mobile-nav-create"
-                    data-mobile-nav-animation
-                    style={{ "--filmwave-mobile-nav-item-index": MOBILE_NAV_GROUPS.reduce((count, group) => count + group.links.length + 1, 0) + 2 } as CSSProperties}
-                    onClick={() => setMobileNavOpen(false)}
-                  >
-                    Create Free Account
-                  </Link>
-                </div>
-              ) : null}
+
             </div>
           )}
           </div>
