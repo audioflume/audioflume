@@ -308,13 +308,9 @@
     color: var(--text-primary);
   }
 
-  :global(html.light) .song:not(.darkSimilarSong):hover,
   :global(html.light) .song:not(.darkSimilarSong):focus-visible,
-  :global(html[data-theme="light"]) .song:not(.darkSimilarSong):hover,
   :global(html[data-theme="light"]) .song:not(.darkSimilarSong):focus-visible,
-  :global(html.dark) .song:not(.darkSimilarSong):hover,
   :global(html.dark) .song:not(.darkSimilarSong):focus-visible,
-  :global(html[data-theme="dark"]) .song:not(.darkSimilarSong):hover,
   :global(html[data-theme="dark"]) .song:not(.darkSimilarSong):focus-visible {
     border-color: var(--text-muted);
     background: transparent;
