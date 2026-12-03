@@ -26,17 +26,6 @@
   line-height: 1.12;
   letter-spacing: -.058em;
 }
-@supports ((background-clip: text) or (-webkit-background-clip: text)) {
-  .intro h1.flashHeading {
-    background-repeat: no-repeat;
-    background-size: cover;
-    background-position: center;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    -webkit-text-fill-color: transparent;
-  }
-}
 .intro p {
   margin: 118px 0 32px;
   font-size: 14px;
