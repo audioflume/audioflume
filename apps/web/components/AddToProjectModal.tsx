@@ -454,7 +454,7 @@ export default function AddToProjectModal({
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-none bg-[var(--filmwave-search-surface)] text-[light-dark(#4d4d4d,var(--text-primary))] transition-[filter] group-hover:brightness-[0.90]">
                   <PlusIcon size={20} variant="creation" />
                 </span>
-                <span className="min-w-0 flex-1 truncate text-[14.5px] font-normal leading-[1.35] text-[var(--text-primary)]">
+                <span className="min-w-0 flex-1 truncate text-[14.5px] font-medium leading-[1.35] text-[var(--text-primary)]">
                   New Project...
                 </span>
               </button>
@@ -530,7 +530,7 @@ export default function AddToProjectModal({
                     <ProjectThumbnail />
 
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[14.5px] font-normal leading-[1.35] text-[var(--text-primary)]">
+                      <span className="block truncate text-[14.5px] font-medium leading-[1.35] text-[var(--text-primary)]">
                         {project.name}
                       </span>
                       <span className="mt-[2px] block truncate text-[11.5px] leading-[1.35] text-[var(--text-subtle)]">
