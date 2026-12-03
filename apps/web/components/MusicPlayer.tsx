@@ -4,6 +4,7 @@ import { requireSongActionAccount } from "@/lib/auth/requireSongActionAccount";
 
 import {
   DropdownShell,
+  SongActionButton,
   buildWaveformBars,
   createWaveformCanvasDrawCache,
   drawWaveformBarsToCanvas,
@@ -718,22 +719,17 @@ export default function MusicPlayer() {
             }}
             className="filmwave-player-volume-popover filmwave-web-player-volume-popover"
             trigger={({ open }) => (
-              <button
-                type="button"
-                aria-label="Volume"
+              <SongActionButton
+                label="Volume"
                 aria-expanded={open}
-                className={`filmwave-player-volume-button inline-flex h-7 w-7 min-w-7 flex-shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 transition-colors ${
-                  open
-                    ? "text-[var(--text-primary)]"
-                    : "text-[var(--icon-color)] hover:text-[var(--text-primary)]"
-                }`}
+                className="filmwave-player-volume-button"
               >
                 <VolumeIcon
                   muted={volume === 0}
                   strokeWidth={0.975}
                   className="[--filmwave-player-action-icon-color:currentColor]"
                 />
-              </button>
+              </SongActionButton>
             )}
           >
             <input
@@ -761,14 +757,13 @@ export default function MusicPlayer() {
             collisionPadding={{ top: 72, right: 16, bottom: 58, left: 16 }}
             className="filmwave-web-player-actions-popover"
             trigger={({ open }) => (
-              <button
-                type="button"
-                aria-label="Song options"
+              <SongActionButton
+                label="Song options"
                 aria-expanded={open}
-                className="filmwave-player-volume-button inline-flex h-7 w-7 min-w-7 flex-shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-[var(--icon-color)]"
+                className="filmwave-player-volume-button"
               >
                 <MoreIcon />
-              </button>
+              </SongActionButton>
             )}
           >
             <button type="button" disabled title="Find similar for Audioflume tracks is not yet available">
