@@ -13,7 +13,7 @@
 .audioflume-music-page {
   --filmwave-filter-clear-all-color: var(--text-primary);
   --filmwave-filter-clear-all-font-size: 11px;
-  --filmwave-filter-clear-all-font-weight: 300;
+  --filmwave-filter-clear-all-font-weight: 400;
   padding-top: var(--filmwave-header-height, 75px);
 }
 
@@ -1477,7 +1477,7 @@ main
   border-radius: 999px;
   background: var(--bg-hover);
   padding: 0 14px;
-  color: var(--text-primary);
+  color: var(--audioflume-music-active-filter-pill-color, var(--text-primary));
   font: inherit;
   font-size: 11px;
   font-weight: 400;
@@ -1508,6 +1508,8 @@ main
 :where(html:not(.light):not([data-theme="light"]), html[data-theme="dark"])
   .audioflume-music-page {
   --filmwave-filter-clear-all-hover-background: #353535;
+  --filmwave-filter-clear-all-color: var(--filmwave-song-secondary, var(--text-secondary));
+  --audioflume-music-active-filter-pill-color: var(--filmwave-song-secondary, var(--text-secondary));
 }
 
 :where(html:not(.light):not([data-theme="light"]), html[data-theme="dark"])
