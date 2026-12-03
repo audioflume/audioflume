@@ -182,6 +182,8 @@ body .playlists-tabs-row {
 }
 
 .playlists-page .playlists-title {
+  --filmwave-small-section-title-font-size: 24px;
+  --filmwave-small-section-title-font-weight: 400;
   position: relative !important;
   display: block !important;
   margin: 0 !important;
