@@ -612,10 +612,14 @@
 }
 
 .filmwave-web-music-player {
+  --filmwave-player-control-gap: 24px;
   --filmwave-player-action-gap: 4px;
   --filmwave-song-title-font-weight: 500;
   --filmwave-song-artist-font-size: .8rem;
   --filmwave-song-artist-font-weight: 400;
+}
+.filmwave-web-music-player.is-compact-player .filmwave-player-song {
+  max-width: 240px;
 }
 .filmwave-web-music-player .filmwave-web-player-duration,
 .filmwave-web-music-player .filmwave-player-meta span {
@@ -747,14 +751,11 @@
   }
 }
 @media (max-width: 699px) {
-  .filmwave-web-music-player .filmwave-player-controls { gap: 8px; }
   .filmwave-web-music-player .audioflume-music-add-actions { margin-right: 0; }
   .filmwave-web-music-player .filmwave-web-player-download { padding-inline: 7px; }
   .filmwave-web-music-player .filmwave-web-player-download span { display: none; }
-  .filmwave-web-music-player .filmwave-web-player-license { margin-left: 0; padding-inline: 7px; }
 }
 @media (max-width: 480px) {
   .filmwave-web-music-player .filmwave-player-cover { display: none; }
-  .filmwave-web-music-player .filmwave-player-controls { gap: 5px; }
   .filmwave-web-music-player .filmwave-web-player-similar { display: none; }
 }
