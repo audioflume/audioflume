@@ -17,7 +17,7 @@
 }
 .scroller {
   display: flex;
-  gap: 40px;
+  gap: min(40px, var(--discover3-gutter));
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-x: contain;
