@@ -1885,6 +1885,7 @@ export default function MusicPage() {
                       key={getMusicSongStableId(song, index)}
                       song={song}
                       musicLayout
+                      showWideMusicMeta={!filtersOpen}
                       highlightedEditPointTypes={highlightedEditPointTypes}
                       showEditPointMarkers={effectiveShowEditPointMarkers}
                     />
