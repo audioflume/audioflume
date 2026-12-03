@@ -1,10 +1,14 @@
+import styles from "../playlists/CardPlayingWaveform.module.css";
+
 type WaveformIconProps = {
   size?: number;
+  animateOnHover?: boolean;
 };
 
-export default function WaveformIcon({ size = 14 }: WaveformIconProps) {
+export default function WaveformIcon({ size = 14, animateOnHover = false }: WaveformIconProps) {
   return (
     <svg
+      className={animateOnHover ? styles.hoverWaveform : undefined}
       width={size}
       height={size}
       viewBox="0 0 24 24"
