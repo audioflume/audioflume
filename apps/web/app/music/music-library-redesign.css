@@ -1524,7 +1524,7 @@ main
 
 @media (width > 690px) {
   .audioflume-music-page .music-page-content-shell.is-filter-open .audioflume-music-home-hero {
-    --audioflume-music-banner-left-extension: calc(var(--audioflume-music-content-gap) + 8px);
+    --audioflume-music-banner-left-extension: calc((var(--audioflume-music-content-gap) + 8px) / 2);
   }
 }
 
