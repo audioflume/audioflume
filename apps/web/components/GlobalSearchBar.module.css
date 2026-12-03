@@ -426,10 +426,6 @@
   color: #fff;
 }
 
-.darkSimilarSong:is(:hover, :focus-visible):has(> span[aria-hidden="true"]) {
-  color: #fff;
-}
-
 @media (max-width: 1000px) {
   .actions:has(.darkSimilarSong) {
     padding: 0;
