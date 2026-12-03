@@ -1462,9 +1462,9 @@ export default function Header() {
           .filmwave-mobile-account-menu
             .filmwave-web-user-menu
             .filmwave-user-menu-avatar {
-            width: 60px;
-            height: 60px;
-            flex-basis: 60px;
+            width: 50px;
+            height: 50px;
+            flex-basis: 50px;
           }
 
           .filmwave-mobile-account-menu
@@ -1472,13 +1472,14 @@ export default function Header() {
             .filmwave-user-menu-name {
             font-size: 24px;
             letter-spacing: -.035em;
-            font-weight: 400;
+            font-weight: 500;
           }
 
           .filmwave-mobile-account-menu
             .filmwave-web-user-menu
             .filmwave-user-menu-email {
             font-size: 13px;
+            font-weight: 300;
             color: var(--filmwave-mobile-menu-link-color);
           }
 
@@ -1505,16 +1506,16 @@ export default function Header() {
           .filmwave-mobile-account-menu
             .filmwave-web-user-menu
             .filmwave-dropdown-item.filmwave-web-user-menu-new-project-button {
-            height: 44px;
-            min-height: 44px;
+            height: 50px;
+            min-height: 50px;
           }
 
           .filmwave-mobile-account-menu
             .filmwave-web-user-menu
             .filmwave-web-user-menu-new-project-icon {
-            width: 44px;
-            height: 44px;
-            flex-basis: 44px;
+            width: 50px;
+            height: 50px;
+            flex-basis: 50px;
           }
 
           .filmwave-mobile-account-menu
