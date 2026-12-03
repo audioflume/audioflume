@@ -101,7 +101,7 @@ function HeaderCircleMark() {
 }
 
 export default function Header() {
-  const { user, isLoaded, provider } = useAccountSession();
+  const { user, isLoaded, provider, signOut } = useAccountSession();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -1364,6 +1364,14 @@ export default function Header() {
             transition: none;
           }
 
+          .filmwave-mobile-nav-signout {
+            border: 0;
+            background: transparent;
+            padding: 0;
+            font-family: inherit;
+            cursor: pointer;
+          }
+
           .filmwave-mobile-nav-content > section:first-child .filmwave-mobile-nav-link:is(:hover, :focus-visible, [aria-current]),
           .filmwave-mobile-nav-link:is(:hover, :focus-visible, [aria-current]) {
             color: var(--text-secondary);
@@ -1941,6 +1949,20 @@ export default function Header() {
                         Login
                       </Link>
                     </>
+                  ) : null}
+                  {group.label === "Membership" && isLoaded && user ? (
+                    <button
+                      type="button"
+                      className="filmwave-mobile-nav-link filmwave-mobile-nav-signout"
+                      data-mobile-nav-animation
+                      style={{ "--filmwave-mobile-nav-item-index": MOBILE_NAV_GROUPS.reduce((count, group) => count + group.links.length + 1, 0) } as CSSProperties}
+                      onClick={async () => {
+                        await signOut();
+                        window.location.assign("/sign-in");
+                      }}
+                    >
+                      Sign Out
+                    </button>
                   ) : null}
                 </section>
               ))}
