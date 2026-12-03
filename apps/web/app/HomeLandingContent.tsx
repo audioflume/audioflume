@@ -148,12 +148,12 @@ function HomeIntroSection({ homeFlashImages }: { homeFlashImages: string[] }) {
             <Link
               href="/music"
               className={`audioflume-home-intro-primary ${flashStyles.flashButton}${showFlash ? ` ${flashStyles.isFlashing}` : ""}`}
-              onMouseEnter={() => setHovered(true)}
-              onMouseLeave={() => { setHovered(false); setFlashIndex(0); }}
-              onFocus={() => setHovered(true)}
-              onBlur={() => { setHovered(false); setFlashIndex(0); }}
+              onMouseEnter={() => { if (!hovered) setFlashIndex(0); setHovered(true); }}
+              onMouseLeave={() => setHovered(false)}
+              onFocus={() => { if (!hovered) setFlashIndex(0); setHovered(true); }}
+              onBlur={() => setHovered(false)}
             >
-              {showFlash ? (
+              {flashImages.length > 0 ? (
                 <span className={flashStyles.flashMedia} aria-hidden="true">
                   <img src={flashImages[flashIndex % flashImages.length]} alt="" />
                 </span>
