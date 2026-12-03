@@ -1275,7 +1275,7 @@ export default function Header() {
             position: absolute;
             z-index: 2;
             top: calc((var(--filmwave-header-height, 75px) + env(safe-area-inset-top, 0px) - 44px) / 2);
-            right: var(--filmwave-header-padding-x);
+            right: calc(var(--filmwave-header-padding-x) - 10px);
             margin-left: 0;
           }
 
