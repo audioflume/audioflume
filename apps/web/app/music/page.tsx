@@ -1807,7 +1807,7 @@ export default function MusicPage() {
                     </div>
                   </div>
                 ) : showFeaturedSongShelf || selectedBannerArtist ? (
-                  <div className="audioflume-music-home-hero" style={{ "--audioflume-music-hero-bottom-gap": activeFilterPills.length > 0 ? "10px" : "32px" } as CSSProperties}>
+                  <div className="audioflume-music-home-hero" style={{ "--audioflume-music-hero-bottom-gap": activeFilterPills.length > 0 ? "16px" : "32px" } as CSSProperties}>
                     <SlidingShelfShell label="featured artist banners" itemCount={selectedBannerArtist ? 1 : featuredBannerArtists.length || 1} perCardArrows>
                       {(selectedBannerArtist ? [selectedBannerArtist] : featuredBannerArtists.length ? featuredBannerArtists : [null]).map((artist, index) => (
                         <div
