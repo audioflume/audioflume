@@ -194,13 +194,6 @@
   flex: 0 0 auto;
 }
 
-.song {
-  transition:
-    border-color 150ms ease,
-    background-color 150ms ease,
-    color 150ms ease;
-}
-
 .trailing {
   display: inline-flex;
   align-items: center;
