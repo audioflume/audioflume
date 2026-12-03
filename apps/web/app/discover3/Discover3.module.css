@@ -16,13 +16,12 @@
 .intro {
   text-align: center;
   margin: 0 var(--discover3-gutter);
-  padding: 115px 0 32px;
-  min-height: var(--audioflume-catalogue-intro-height);
+  padding: 50px 0;
   box-sizing: border-box;
 }
 .intro h1 {
   margin: 0;
-  font-size: 55px;
+  font-size: 16vw;
   font-weight: 400;
   line-height: 1.12;
   letter-spacing: -.058em;
@@ -37,7 +36,7 @@
 .introRating {
   display: flex;
   justify-content: center;
-  margin: 118px 0 0;
+  margin: 0;
 }
 .introRating :global(.audioflume-home-intro-rating) {
   justify-content: center;
