@@ -355,6 +355,12 @@ main
   cursor: default;
 }
 
+.audioflume-music-page .music-page-content-shell.is-filter-closed .filmwave-song-card.is-music-layout > .filmwave-song-key-bpm {
+  font-size: .75rem;
+  font-weight: 400;
+  color: var(--filmwave-song-secondary, var(--text-secondary));
+}
+
 @media (hover: hover) {
   @container (width > 720px) {
     .audioflume-music-page .filmwave-song-card.is-music-layout:not(:hover):not(:focus-within) .filmwave-song-actions .filmwave-song-action-button {
