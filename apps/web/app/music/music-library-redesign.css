@@ -1449,31 +1449,6 @@ main
     visibility 0s linear 180ms;
 }
 
-.audioflume-music-page .audioflume-music-active-filter-dock::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  right: 0;
-  left: 0;
-  height: 20px;
-  background: var(--bg-primary);
-  mask-image: linear-gradient(
-    to bottom,
-    #000 0%,
-    rgb(0 0 0 / .972) 10%,
-    rgb(0 0 0 / .896) 20%,
-    rgb(0 0 0 / .784) 30%,
-    rgb(0 0 0 / .648) 40%,
-    rgb(0 0 0 / .5) 50%,
-    rgb(0 0 0 / .352) 60%,
-    rgb(0 0 0 / .216) 70%,
-    rgb(0 0 0 / .104) 80%,
-    rgb(0 0 0 / .028) 90%,
-    transparent 100%
-  );
-  pointer-events: none;
-}
-
 .audioflume-music-page .audioflume-music-active-filter-dock.is-visible {
   visibility: visible;
   pointer-events: auto;
@@ -1550,25 +1525,6 @@ main
 @media (width > 690px) {
   .audioflume-music-page .music-page-content-shell.is-filter-open .audioflume-music-home-hero {
     --audioflume-music-banner-left-extension: calc(var(--audioflume-music-content-gap) + 8px);
-  }
-
-  .audioflume-music-page .music-page-content-shell.is-filter-open .audioflume-music-home-hero [aria-label="featured artist banners"] {
-    --audioflume-music-banner-fade-width: min(50px, var(--audioflume-music-banner-left-extension));
-    mask-image: linear-gradient(
-      to right,
-      transparent 0,
-      rgb(0 0 0 / .028) calc(var(--audioflume-music-banner-fade-width) * .1),
-      rgb(0 0 0 / .104) calc(var(--audioflume-music-banner-fade-width) * .2),
-      rgb(0 0 0 / .216) calc(var(--audioflume-music-banner-fade-width) * .3),
-      rgb(0 0 0 / .352) calc(var(--audioflume-music-banner-fade-width) * .4),
-      rgb(0 0 0 / .5) calc(var(--audioflume-music-banner-fade-width) * .5),
-      rgb(0 0 0 / .648) calc(var(--audioflume-music-banner-fade-width) * .6),
-      rgb(0 0 0 / .784) calc(var(--audioflume-music-banner-fade-width) * .7),
-      rgb(0 0 0 / .896) calc(var(--audioflume-music-banner-fade-width) * .8),
-      rgb(0 0 0 / .972) calc(var(--audioflume-music-banner-fade-width) * .9),
-      #000 var(--audioflume-music-banner-fade-width),
-      #000
-    );
   }
 }
 
