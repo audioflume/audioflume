@@ -3,7 +3,7 @@
 import { HeaderShell } from "@filmwave/shared";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useAccountSession } from "@/context/AccountSessionContext";
 import CuratedPlaylistPlayButton from "@/components/curated/CuratedPlaylistPlayButton";
 import CuratedPlaylistBookmarkButton from "@/components/curated/CuratedPlaylistBookmarkButton";
@@ -1286,6 +1286,24 @@ export default function Header() {
             padding: 32px 28px max(32px, env(safe-area-inset-bottom));
           }
 
+          @media (prefers-reduced-motion: no-preference) {
+            .filmwave-mobile-nav-panel.is-open .filmwave-mobile-nav-content [data-mobile-nav-animation] {
+              animation: filmwave-mobile-nav-item-enter 240ms cubic-bezier(.22, 1, .36, 1) both;
+              animation-delay: calc(35ms + var(--filmwave-mobile-nav-item-index, 0) * 30ms);
+            }
+
+            @keyframes filmwave-mobile-nav-item-enter {
+              from {
+                opacity: 0;
+                transform: translateY(-10px);
+              }
+              to {
+                opacity: 1;
+                transform: translateY(0);
+              }
+            }
+          }
+
           .filmwave-mobile-nav-content > section + section {
             padding-top: 24px;
           }
@@ -1856,16 +1874,19 @@ export default function Header() {
             </>
           ) : (
             <div className="filmwave-mobile-nav-content">
-              {MOBILE_NAV_GROUPS.map((group) => (
+              {MOBILE_NAV_GROUPS.map((group, groupIndex) => (
                 <section key={group.label} aria-label={group.label}>
-                  <h2 className="filmwave-mobile-nav-label">{group.label}</h2>
-                  {group.links.map((link) => {
+                  <h2 className="filmwave-mobile-nav-label" data-mobile-nav-animation style={{ "--filmwave-mobile-nav-item-index": MOBILE_NAV_GROUPS.slice(0, groupIndex).reduce((count, previous) => count + previous.links.length + 1, 0) } as CSSProperties}>{group.label}</h2>
+                  {group.links.map((link, linkIndex) => {
+                    const animationStyle = { "--filmwave-mobile-nav-item-index": MOBILE_NAV_GROUPS.slice(0, groupIndex).reduce((count, previous) => count + previous.links.length + 1, 0) + linkIndex + 1 } as CSSProperties;
                     if (link.href.startsWith("mailto:")) {
                       return (
                         <a
                           key={link.href}
                           href={link.href}
                           className="filmwave-mobile-nav-link"
+                          data-mobile-nav-animation
+                          style={animationStyle}
                           onClick={() => setMobileNavOpen(false)}
                         >
                           {link.label}
@@ -1883,6 +1904,8 @@ export default function Header() {
                         key={link.href}
                         href={link.href}
                         className="filmwave-mobile-nav-link"
+                        data-mobile-nav-animation
+                        style={animationStyle}
                         aria-current={isActive ? "page" : undefined}
                         onClick={() => setMobileNavOpen(false)}
                       >
@@ -1902,10 +1925,12 @@ export default function Header() {
 
               {isLoaded && !user ? (
                 <div>
-                  <h2 className="filmwave-mobile-nav-label">Account</h2>
+                  <h2 className="filmwave-mobile-nav-label" data-mobile-nav-animation style={{ "--filmwave-mobile-nav-item-index": MOBILE_NAV_GROUPS.reduce((count, group) => count + group.links.length + 1, 0) } as CSSProperties}>Account</h2>
                   <Link
                     href="/sign-in"
                     className="filmwave-mobile-nav-link"
+                    data-mobile-nav-animation
+                    style={{ "--filmwave-mobile-nav-item-index": MOBILE_NAV_GROUPS.reduce((count, group) => count + group.links.length + 1, 0) + 1 } as CSSProperties}
                     onClick={() => setMobileNavOpen(false)}
                   >
                     Login
@@ -1913,6 +1938,8 @@ export default function Header() {
                   <Link
                     href="/sign-up"
                     className="filmwave-mobile-nav-create"
+                    data-mobile-nav-animation
+                    style={{ "--filmwave-mobile-nav-item-index": MOBILE_NAV_GROUPS.reduce((count, group) => count + group.links.length + 1, 0) + 2 } as CSSProperties}
                     onClick={() => setMobileNavOpen(false)}
                   >
                     Create Free Account
