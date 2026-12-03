@@ -22,16 +22,21 @@
   opacity: 0;
 }
 
-.cardPlayingWaveform svg path {
+.cardPlayingWaveform svg path,
+:global(button:is(:hover, :focus-visible)) .hoverWaveform path {
   transform-box: fill-box;
   transform-origin: center;
   animation: artistPlayingWaveform 540ms ease-in-out infinite alternate;
 }
 
-.cardPlayingWaveform svg path:nth-child(2) { animation-delay: -310ms; }
-.cardPlayingWaveform svg path:nth-child(3) { animation-name: artistPlayingWaveformMiddle; animation-delay: -570ms; }
-.cardPlayingWaveform svg path:nth-child(4) { animation-delay: -180ms; }
-.cardPlayingWaveform svg path:nth-child(5) { animation-delay: -440ms; }
+.cardPlayingWaveform svg path:nth-child(2),
+:global(button:is(:hover, :focus-visible)) .hoverWaveform path:nth-child(2) { animation-delay: -310ms; }
+.cardPlayingWaveform svg path:nth-child(3),
+:global(button:is(:hover, :focus-visible)) .hoverWaveform path:nth-child(3) { animation-name: artistPlayingWaveformMiddle; animation-delay: -570ms; }
+.cardPlayingWaveform svg path:nth-child(4),
+:global(button:is(:hover, :focus-visible)) .hoverWaveform path:nth-child(4) { animation-delay: -180ms; }
+.cardPlayingWaveform svg path:nth-child(5),
+:global(button:is(:hover, :focus-visible)) .hoverWaveform path:nth-child(5) { animation-delay: -440ms; }
 
 @keyframes artistPlayingWaveform {
   from { transform: scaleY(.75); }
@@ -45,7 +50,8 @@
 
 
 @media (prefers-reduced-motion: reduce) {
-  .cardPlayingWaveform svg path { animation: none; }
+  .cardPlayingWaveform svg path,
+  :global(button:is(:hover, :focus-visible)) .hoverWaveform path { animation: none; }
 }
 
 .cardPlayButton {
