@@ -4,7 +4,6 @@ import { requireSongActionAccount } from "@/lib/auth/requireSongActionAccount";
 
 import {
   DropdownShell,
-  SongActionButton,
   buildWaveformBars,
   createWaveformCanvasDrawCache,
   drawWaveformBarsToCanvas,
@@ -22,6 +21,7 @@ import SongLicenseModal from "@/components/SongLicenseModal";
 import HeartIcon from "@/components/icons/HeartIcon";
 import FolderIcon from "@/components/icons/FolderIcon";
 import VolumeIcon from "@/components/icons/VolumeIcon";
+import MoreIcon from "@/components/icons/MoreIcon";
 import { useFavorites } from "@/context/FavoritesContext";
 import { usePlayer, usePlayerProgress } from "@/context/PlayerContext";
 import { useUserPreferences } from "@/context/UserPreferencesContext";
@@ -226,6 +226,7 @@ export default function MusicPlayer() {
   const [waveformWidth, setWaveformWidth] = useState(0);
   const [peaks, setPeaks] = useState<number[]>([]);
   const [volumeOpen, setVolumeOpen] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
   const [addToPlaylistOpen, setAddToPlaylistOpen] = useState(false);
   const [addToProjectOpen, setAddToProjectOpen] = useState(false);
   const [licenseSong, setLicenseSong] = useState<typeof currentSong>(null);
@@ -473,6 +474,7 @@ export default function MusicPlayer() {
 
   const handleClosePlayer = () => {
     setVolumeOpen(false);
+    setActionsOpen(false);
     setAddToPlaylistOpen(false);
     setAddToProjectOpen(false);
     setLicenseSong(null);
@@ -749,44 +751,63 @@ export default function MusicPlayer() {
             />
           </DropdownShell>
 
-          <SongActionButton label="Find similar" className="filmwave-web-player-similar" title="Find similar for Audioflume tracks is not yet available" aria-disabled="true">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <circle cx="8" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46} style={{ strokeWidth: 1.46 }} />
-              <circle cx="16" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46} style={{ strokeWidth: 1.46 }} />
-            </svg>
-          </SongActionButton>
-          <SongActionButton
-            label={favorited ? "Remove song from favorites" : "Favorite song"}
-            title={favorited ? "Remove from favorites" : "Add to favorites"}
-            active={favorited}
-            activeMode="plain-icon"
-            onClick={() => {
-              if (!accountLoaded) return;
-              if (!userId) {
-                const link = document.createElement("a");
-                link.href = "/sign-in?redirect_url=" + encodeURIComponent(window.location.pathname + window.location.search);
-                document.body.appendChild(link);
-                link.click();
-                link.remove();
-                return;
-              }
-              toggleFavorite(currentSong);
-            }}
+          <DropdownShell
+            open={actionsOpen}
+            onOpenChange={setActionsOpen}
+            exitDuration={180}
+            placement="top"
+            offsetAmount={8}
+            flippedOffsetAmount={8}
+            collisionPadding={{ top: 72, right: 16, bottom: 58, left: 16 }}
+            className="filmwave-web-player-actions-popover"
+            trigger={({ open }) => (
+              <button
+                type="button"
+                aria-label="Song options"
+                aria-expanded={open}
+                className="filmwave-player-volume-button inline-flex h-7 w-7 min-w-7 flex-shrink-0 cursor-pointer items-center justify-center border-0 bg-transparent p-0 text-[var(--icon-color)]"
+              >
+                <MoreIcon />
+              </button>
+            )}
           >
-            <HeartIcon filled={favorited} strokeWidth={0.975} nonScalingStroke />
-          </SongActionButton>
-          <div className={`audioflume-music-add-actions${addToPlaylistOpen || addToProjectOpen ? " is-modal-open" : ""}`}>
-            <SongActionButton label="Add to playlist" title="Add to playlist" onClick={(event) => { if (event.detail > 0) event.currentTarget.blur(); setAddToPlaylistOpen(true); }}>
+            <button type="button" disabled title="Find similar for Audioflume tracks is not yet available">
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.46} style={{ strokeWidth: 1.46 }} strokeLinecap="round" />
+                <circle cx="8" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46} />
+                <circle cx="16" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46} />
               </svg>
-            </SongActionButton>
-            <div className="audioflume-music-project-reveal">
-              <SongActionButton label="Add to project" title="Add to project" onClick={(event) => { if (event.detail > 0) event.currentTarget.blur(); setAddToProjectOpen(true); }}>
-                <FolderIcon size={16} strokeWidth={1.46} />
-              </SongActionButton>
-            </div>
-          </div>
+              <span>Find Similar</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setActionsOpen(false);
+                if (!accountLoaded) return;
+                if (!userId) {
+                  const link = document.createElement("a");
+                  link.href = "/sign-in?redirect_url=" + encodeURIComponent(window.location.pathname + window.location.search);
+                  document.body.appendChild(link);
+                  link.click();
+                  link.remove();
+                  return;
+                }
+                toggleFavorite(currentSong);
+              }}
+            >
+              <HeartIcon filled={favorited} strokeWidth={0.975} nonScalingStroke />
+              <span>{favorited ? "Remove from Favorites" : "Favorite Song"}</span>
+            </button>
+            <button type="button" onClick={() => { setActionsOpen(false); setAddToPlaylistOpen(true); }}>
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.46} strokeLinecap="round" />
+              </svg>
+              <span>Add to Playlist</span>
+            </button>
+            <button type="button" onClick={() => { setActionsOpen(false); setAddToProjectOpen(true); }}>
+              <FolderIcon size={16} strokeWidth={1.46} />
+              <span>Add to Project</span>
+            </button>
+          </DropdownShell>
           <a
             href={accountLoaded && userId ? currentSong.audioUrl || undefined : undefined}
             download={currentSong.title || "audioflume-song"}
