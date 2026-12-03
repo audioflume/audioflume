@@ -1,10 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import WaveformIcon from "@/components/icons/WaveformIcon";
-import styles from "./GlobalReferenceSearch.module.css";
 import ReferenceSearchModal, {
   type ReferenceCatalogResult,
 } from "@/components/ReferenceSearchModal";
@@ -12,37 +11,6 @@ import {
   getReferenceSearchMatchSongIds,
   writeReferenceSearchHandoff,
 } from "@/lib/referenceSearchHandoff";
-
-const FLASH_INTERVAL_MS = 140;
-let flashImagesPromise: Promise<string[]> | null = null;
-
-function loadFlashImages(): Promise<string[]> {
-  if (!flashImagesPromise) {
-    flashImagesPromise = fetch("/api/home-flash-images")
-      .then((response) => {
-        if (!response.ok) throw new Error("Unable to load flash images");
-        return response.json() as Promise<{ images?: unknown }>;
-      })
-      .then(async (data) => {
-        if (!Array.isArray(data.images)) return [];
-        const urls = data.images.filter((url): url is string => typeof url === "string");
-        const usable = await Promise.all(urls.map((url) =>
-          new Promise<string | null>((resolve) => {
-            const image = new window.Image();
-            image.onload = () => resolve(url);
-            image.onerror = () => resolve(null);
-            image.src = url;
-          }),
-        ));
-        return usable.filter((url): url is string => url !== null);
-      })
-      .catch(() => {
-        flashImagesPromise = null;
-        return [];
-      });
-  }
-  return flashImagesPromise;
-}
 
 type GlobalReferenceSearchProps = {
   className?: string;
@@ -56,30 +24,6 @@ export default function GlobalReferenceSearch({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [hovered, setHovered] = useState(false);
-  const [flashImages, setFlashImages] = useState<string[]>([]);
-  const [flashIndex, setFlashIndex] = useState(0);
-
-  useEffect(() => {
-    if (flashImages.length > 0) return;
-    let active = true;
-    loadFlashImages().then((images) => {
-      if (active) setFlashImages(images);
-    });
-    return () => { active = false; };
-  }, [flashImages.length]);
-
-  useEffect(() => {
-    if (!hovered || flashImages.length <= 1 ||
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const interval = window.setInterval(() => {
-      setFlashIndex((index) => (index + 1) % flashImages.length);
-    }, FLASH_INTERVAL_MS);
-    return () => window.clearInterval(interval);
-  }, [hovered, flashImages]);
-
-  const showFlash = hovered && flashImages.length > 0;
-
   async function handleSubmit(
     value: string,
     result?: ReferenceCatalogResult,
@@ -147,11 +91,7 @@ export default function GlobalReferenceSearch({
     <>
       <button
         type="button"
-        className={`${className} ${styles.flashButton}${showFlash ? ` ${styles.isFlashing}` : ""}`}
-        onMouseEnter={() => { if (!hovered) setFlashIndex(0); setHovered(true); }}
-        onMouseLeave={() => setHovered(false)}
-        onFocus={() => { if (!hovered) setFlashIndex(0); setHovered(true); }}
-        onBlur={() => setHovered(false)}
+        className={className}
         aria-label="Find Similar"
         aria-expanded={open}
         onClick={() => {
@@ -159,12 +99,7 @@ export default function GlobalReferenceSearch({
           setOpen(true);
         }}
       >
-        {flashImages.length > 0 ? (
-          <span className={styles.flashMedia} aria-hidden="true">
-            <img src={flashImages[flashIndex % flashImages.length]} alt="" />
-          </span>
-        ) : null}
-        <WaveformIcon size={16} />
+        <WaveformIcon size={16} animateOnHover />
         <span>Find Similar</span>
       </button>
 
