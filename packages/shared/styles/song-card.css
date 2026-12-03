@@ -571,11 +571,11 @@ html[data-theme="light"]
 .filmwave-song-card.is-music-layout > .filmwave-song-genre-slot {
   margin-left: 16px;
   margin-right: 16px;
-  justify-content: center;
+  justify-content: var(--filmwave-song-genre-justify, center);
 }
 
 .filmwave-song-card.is-music-layout > .filmwave-song-genre-slot > .filmwave-song-genre {
-  text-align: center;
+  text-align: var(--filmwave-song-genre-align, center);
 }
 
 .filmwave-song-card.is-music-layout > .filmwave-song-wave-wrap {
