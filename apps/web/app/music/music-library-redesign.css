@@ -743,7 +743,9 @@ main
   max-width: var(--audioflume-music-filter-width, 248px) !important;
   height: var(--audioflume-music-filter-height) !important;
   margin: 24px 0 calc(0px - var(--audioflume-music-filter-height) - 24px) calc(0px - var(--audioflume-music-filter-width) - var(--audioflume-music-content-gap)) !important;
-  background: var(--bg-primary) !important;
+  background: var(--audioflume-music-filter-surface, var(--bg-primary)) !important;
+  backdrop-filter: var(--audioflume-music-filter-backdrop, none);
+  -webkit-backdrop-filter: var(--audioflume-music-filter-backdrop, none);
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
@@ -775,7 +777,7 @@ main
     var(--filmwave-side-filter-rail-width) +
       var(--filmwave-side-filter-detail-width)
   ) !important;
-  background: var(--bg-primary) !important;
+  background: var(--audioflume-music-filter-surface, var(--bg-primary)) !important;
   max-width: calc(
     var(--filmwave-side-filter-rail-width) +
       var(--filmwave-side-filter-detail-width)
@@ -1548,8 +1550,28 @@ main
 }
 
 @media (width > 690px) {
+  .audioflume-music-page .music-page-content-shell.is-filter-open {
+    --audioflume-music-filter-surface: color-mix(in srgb, var(--bg-primary) 75%, transparent);
+    --audioflume-music-filter-backdrop: blur(16px);
+  }
+
   .audioflume-music-page .music-page-content-shell.is-filter-open .audioflume-music-home-hero {
-    --audioflume-music-banner-left-extension: calc((var(--audioflume-music-content-gap) + 8px) / 2);
+    --audioflume-music-banner-left-extension: calc(var(--audioflume-music-filter-width) + var(--audioflume-music-content-gap) + 8px);
+  }
+
+  .audioflume-music-page .music-page-content-shell.is-filter-open .audioflume-music-home-hero-frame {
+    transition: opacity 180ms ease;
+  }
+
+  .audioflume-music-page .music-page-content-shell.is-filter-open [aria-label="featured artist banners"]:not(.is-scrolling) > .audioflume-music-home-hero-frame.is-shelf-previous {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .audioflume-music-page .music-page-content-shell.is-filter-open .audioflume-music-home-hero-frame {
+      transition: none;
+    }
   }
 }
 
