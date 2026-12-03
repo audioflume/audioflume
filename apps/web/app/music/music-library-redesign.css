@@ -1456,7 +1456,21 @@ main
   right: 0;
   left: 0;
   height: 20px;
-  background: linear-gradient(to bottom, var(--bg-primary), transparent);
+  background: var(--bg-primary);
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    rgb(0 0 0 / .972) 10%,
+    rgb(0 0 0 / .896) 20%,
+    rgb(0 0 0 / .784) 30%,
+    rgb(0 0 0 / .648) 40%,
+    rgb(0 0 0 / .5) 50%,
+    rgb(0 0 0 / .352) 60%,
+    rgb(0 0 0 / .216) 70%,
+    rgb(0 0 0 / .104) 80%,
+    rgb(0 0 0 / .028) 90%,
+    transparent 100%
+  );
   pointer-events: none;
 }
 
