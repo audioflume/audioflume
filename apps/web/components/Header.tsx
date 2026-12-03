@@ -1330,7 +1330,7 @@ export default function Header() {
             flex: 0 0 .7em;
             transform: translateY(.08em);
             opacity: 0;
-            transition: opacity 180ms ease, color 180ms ease;
+            transition: none;
           }
 
           .filmwave-mobile-nav-link:is(:hover, :focus-visible) .filmwave-mobile-nav-heading-arrow {
@@ -1361,7 +1361,7 @@ export default function Header() {
             font-size: 20px;
             font-weight: 300;
             text-decoration: none;
-            transition: color 180ms ease;
+            transition: none;
           }
 
           .filmwave-mobile-nav-content > section:first-child .filmwave-mobile-nav-link:is(:hover, :focus-visible, [aria-current]),
@@ -1487,7 +1487,7 @@ export default function Header() {
             font-size: 20px;
             font-weight: 300;
             line-height: normal;
-            transition: color 180ms ease;
+            transition: none;
           }
 
           .filmwave-mobile-account-menu
