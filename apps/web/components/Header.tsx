@@ -1923,22 +1923,22 @@ export default function Header() {
                   {group.label === "Membership" && isLoaded && !user ? (
                     <>
                       <Link
-                        href="/sign-in"
+                        href="/sign-up"
                         className="filmwave-mobile-nav-link"
                         data-mobile-nav-animation
                         style={{ "--filmwave-mobile-nav-item-index": MOBILE_NAV_GROUPS.reduce((count, group) => count + group.links.length + 1, 0) } as CSSProperties}
                         onClick={() => setMobileNavOpen(false)}
                       >
-                        Login
+                        Create Free Account
                       </Link>
                       <Link
-                        href="/sign-up"
-                        className="filmwave-mobile-nav-create"
+                        href="/sign-in"
+                        className="filmwave-mobile-nav-link"
                         data-mobile-nav-animation
                         style={{ "--filmwave-mobile-nav-item-index": MOBILE_NAV_GROUPS.reduce((count, group) => count + group.links.length + 1, 0) + 1 } as CSSProperties}
                         onClick={() => setMobileNavOpen(false)}
                       >
-                        Create Free Account
+                        Login
                       </Link>
                     </>
                   ) : null}
