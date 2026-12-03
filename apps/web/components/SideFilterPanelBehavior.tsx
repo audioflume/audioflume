@@ -4,6 +4,7 @@ import { useLayoutEffect } from "react";
 import { SideFilterPanelBehavior as SharedSideFilterPanelBehavior } from "@filmwave/shared";
 
 import { usePlaylists } from "@/hooks/usePlaylists";
+import licenseStyles from "./SongLicenseModal.module.css";
 
 const LICENSE_FILTER_BOX_CLASS = "fw-license-filter-box";
 const FILTERS_HEADING_CLASS = "fw-filter-section-heading";
@@ -105,20 +106,6 @@ function setStoredLicenseFilters(values: LicenseFilterValue[]) {
   window.dispatchEvent(new Event(LICENSE_FILTER_CHANGE_EVENT));
 }
 
-function createLicenseFilterCheckIcon() {
-  return `
-    <svg viewBox="0 0 24 24" width="10" height="10" fill="none" aria-hidden="true">
-      <path
-        d="M5 12.5L9.5 17L19 7"
-        stroke="currentColor"
-        stroke-width="2.6"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      />
-    </svg>
-  `;
-}
-
 function createLicenseRailClearIcon() {
   return `
     <span class="fw-filter-rail-count-clear" aria-hidden="true">
@@ -146,12 +133,6 @@ function syncLicenseFilterBoxState(box: HTMLElement) {
     input.checked = isSelected;
     option?.classList.toggle("is-selected", isSelected);
     check?.classList.toggle("is-selected", isSelected);
-
-    if (check && isSelected && !check.firstElementChild) {
-      check.innerHTML = createLicenseFilterCheckIcon();
-    } else if (check && !isSelected && check.firstElementChild) {
-      check.innerHTML = "";
-    }
   });
 
   const count = box.querySelector<HTMLElement>(".fw-license-filter-count");
@@ -258,7 +239,7 @@ function createLicenseFilterBox() {
     });
 
     const check = document.createElement("span");
-    check.className = "fw-license-filter-check";
+    check.className = `fw-license-filter-check ${licenseStyles.radio}`;
     check.setAttribute("aria-hidden", "true");
 
     label.appendChild(labelText);
