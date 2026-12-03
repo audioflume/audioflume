@@ -743,9 +743,7 @@ main
   max-width: var(--audioflume-music-filter-width, 248px) !important;
   height: var(--audioflume-music-filter-height) !important;
   margin: 24px 0 calc(0px - var(--audioflume-music-filter-height) - 24px) calc(0px - var(--audioflume-music-filter-width) - var(--audioflume-music-content-gap)) !important;
-  background: var(--audioflume-music-filter-surface, var(--bg-primary)) !important;
-  backdrop-filter: var(--audioflume-music-filter-backdrop, none);
-  -webkit-backdrop-filter: var(--audioflume-music-filter-backdrop, none);
+  background: var(--bg-primary) !important;
   opacity: 0 !important;
   visibility: hidden !important;
   pointer-events: none !important;
@@ -777,7 +775,7 @@ main
     var(--filmwave-side-filter-rail-width) +
       var(--filmwave-side-filter-detail-width)
   ) !important;
-  background: var(--audioflume-music-filter-surface, var(--bg-primary)) !important;
+  background: var(--bg-primary) !important;
   max-width: calc(
     var(--filmwave-side-filter-rail-width) +
       var(--filmwave-side-filter-detail-width)
@@ -1451,31 +1449,6 @@ main
     visibility 0s linear 180ms;
 }
 
-.audioflume-music-page .audioflume-music-active-filter-dock::after {
-  content: "";
-  position: absolute;
-  top: 100%;
-  right: 0;
-  left: 0;
-  height: 60px;
-  background: var(--bg-primary);
-  mask-image: linear-gradient(
-    to bottom,
-    #000 0%,
-    rgb(0 0 0 / .972) 10%,
-    rgb(0 0 0 / .896) 20%,
-    rgb(0 0 0 / .784) 30%,
-    rgb(0 0 0 / .648) 40%,
-    rgb(0 0 0 / .5) 50%,
-    rgb(0 0 0 / .352) 60%,
-    rgb(0 0 0 / .216) 70%,
-    rgb(0 0 0 / .104) 80%,
-    rgb(0 0 0 / .028) 90%,
-    transparent 100%
-  );
-  pointer-events: none;
-}
-
 .audioflume-music-page .audioflume-music-active-filter-dock.is-visible {
   visibility: visible;
   pointer-events: auto;
@@ -1550,28 +1523,8 @@ main
 }
 
 @media (width > 690px) {
-  .audioflume-music-page .music-page-content-shell.is-filter-open {
-    --audioflume-music-filter-surface: color-mix(in srgb, var(--bg-primary) 75%, transparent);
-    --audioflume-music-filter-backdrop: blur(16px);
-  }
-
   .audioflume-music-page .music-page-content-shell.is-filter-open .audioflume-music-home-hero {
-    --audioflume-music-banner-left-extension: calc(var(--audioflume-music-filter-width) + var(--audioflume-music-content-gap) + 8px);
-  }
-
-  .audioflume-music-page .music-page-content-shell.is-filter-open .audioflume-music-home-hero-frame {
-    transition: opacity 180ms ease;
-  }
-
-  .audioflume-music-page .music-page-content-shell.is-filter-open [aria-label="featured artist banners"]:not(.is-scrolling) > .audioflume-music-home-hero-frame.is-shelf-previous {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .audioflume-music-page .music-page-content-shell.is-filter-open .audioflume-music-home-hero-frame {
-      transition: none;
-    }
+    --audioflume-music-banner-left-extension: calc((var(--audioflume-music-content-gap) + 8px) / 2);
   }
 }
 
