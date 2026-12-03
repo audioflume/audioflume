@@ -171,7 +171,8 @@
 .audioflume-music-page-searchbar .audioflume-music-page-searchbar-song {
   transition:
     border-color 150ms ease,
-    background-color 150ms ease;
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
 .audioflume-music-page-searchbar
