@@ -350,6 +350,10 @@ main
   background: color-mix(in srgb, var(--text-primary) 4%, var(--filmwave-song-card-state-surface));
 }
 
+.audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-actions .audioflume-music-add-actions:has(.audioflume-music-project-reveal:hover) > .filmwave-song-action-button {
+  background: color-mix(in srgb, var(--text-primary) 4%, var(--filmwave-song-card-state-surface));
+}
+
 .audioflume-music-page .filmwave-song-card.is-music-layout .audioflume-music-song-similar[aria-disabled="true"] {
   cursor: default;
 }
