@@ -356,9 +356,46 @@ main
 }
 
 @media (hover: hover) {
-  .audioflume-music-page .filmwave-song-card.is-music-layout:not(:hover):not(:focus-within) .filmwave-song-actions .filmwave-song-action-button {
-    opacity: 0;
-    pointer-events: none;
+  @container (width > 720px) {
+    .audioflume-music-page .filmwave-song-card.is-music-layout:not(:hover):not(:focus-within) .filmwave-song-actions .filmwave-song-action-button {
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+}
+
+@container (max-width: 720px) {
+  .audioflume-music-page .filmwave-song-card.is-music-layout > .filmwave-song-wave-wrap {
+    display: none;
+  }
+
+  .audioflume-music-page .filmwave-song-card.is-music-layout > .filmwave-song-info {
+    flex: 1 1 auto;
+    max-width: none;
+  }
+
+  .audioflume-music-page .filmwave-song-card.is-music-layout > .filmwave-song-compact-tail {
+    display: flex;
+    min-width: 0;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-left: auto;
+  }
+
+  .audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-compact-duration {
+    display: inline-flex;
+  }
+
+  .audioflume-music-page .filmwave-song-card.is-music-layout .audioflume-music-song-download {
+    width: 28px;
+    flex: 0 0 28px;
+    padding-inline: 0;
+  }
+
+  .audioflume-music-page .filmwave-song-card.is-music-layout .audioflume-music-song-download > span {
+    display: none;
   }
 }
 
