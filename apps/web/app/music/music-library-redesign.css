@@ -693,6 +693,8 @@ main
   --filmwave-song-artist-font-weight: 400;
   --filmwave-song-title-font-weight: 500;
   --filmwave-song-genre-font-weight: 400;
+  --filmwave-song-genre-justify: flex-start;
+  --filmwave-song-genre-align: left;
   box-sizing: border-box !important;
   width: calc(100% - 20px) !important;
   margin-top: 0 !important;
