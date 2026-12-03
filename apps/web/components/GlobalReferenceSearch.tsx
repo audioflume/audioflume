@@ -148,10 +148,10 @@ export default function GlobalReferenceSearch({
       <button
         type="button"
         className={`${className} ${styles.flashButton}${showFlash ? ` ${styles.isFlashing}` : ""}`}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => { setHovered(false); setFlashIndex(0); }}
-        onFocus={() => setHovered(true)}
-        onBlur={() => { setHovered(false); setFlashIndex(0); }}
+        onMouseEnter={() => { if (!hovered) setFlashIndex(0); setHovered(true); }}
+        onMouseLeave={() => setHovered(false)}
+        onFocus={() => { if (!hovered) setFlashIndex(0); setHovered(true); }}
+        onBlur={() => setHovered(false)}
         aria-label="Find Similar"
         aria-expanded={open}
         onClick={() => {
@@ -159,7 +159,7 @@ export default function GlobalReferenceSearch({
           setOpen(true);
         }}
       >
-        {showFlash ? (
+        {flashImages.length > 0 ? (
           <span className={styles.flashMedia} aria-hidden="true">
             <img src={flashImages[flashIndex % flashImages.length]} alt="" />
           </span>
