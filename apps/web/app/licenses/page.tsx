@@ -137,7 +137,7 @@ export default function MyLicensesPage() {
                 if (next.has(license.id)) next.delete(license.id);
                 else next.add(license.id);
                 return next;
-              })}><ChevronDownIcon size={15} /></button>
+              })}><ChevronDownIcon size={13} strokeWidth={1.85} /></button>
             </article>
             );
           })}
