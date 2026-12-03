@@ -23,8 +23,8 @@
   margin: 0 0 12px;
   color: var(--text-primary);
   font-family: var(--filmwave-section-title-font-family);
-  font-size: var(--filmwave-section-title-font-size);
-  font-weight: var(--filmwave-section-title-font-weight);
+  font-size: 24px;
+  font-weight: 400;
   letter-spacing: var(--filmwave-section-title-letter-spacing);
   line-height: var(--filmwave-section-title-line-height);
 }
