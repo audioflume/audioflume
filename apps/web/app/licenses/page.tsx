@@ -6,6 +6,7 @@ import GlobalMusicSearchField from "@/components/GlobalMusicSearchField";
 import { primaryPillButtonClass } from "@/components/uiClasses";
 import Footer from "@/components/Footer";
 import DownloadIcon from "@/components/icons/DownloadIcon";
+import ChevronDownIcon from "@/components/icons/ChevronDownIcon";
 import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
 import { useSongs } from "@/hooks/useSongs";
 import { usePlayer } from "@/context/PlayerContext";
@@ -32,6 +33,7 @@ export default function MyLicensesPage() {
   const [query, setQuery] = useState("");
   const [downloading, setDownloading] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState("");
+  const [expandedLicenses, setExpandedLicenses] = useState<Set<string>>(() => new Set());
   async function downloadLicense(id: string) {
     if (downloading) return;
     setDownloading(id);
@@ -108,8 +110,9 @@ export default function MyLicensesPage() {
             const song = songs.find((item) => item.id === license.song_id);
             const playable = Boolean(song && (song.audioUrl || song.playbackUrl || song.hlsUrl));
             const playing = currentSong?.id === license.song_id && isPlaying;
+            const expanded = expandedLicenses.has(license.id);
             return (
-            <article key={license.id} className={styles.license}>
+            <article key={license.id} className={styles.license} data-expanded={expanded}>
               <div className={styles.track}>
                 <button type="button" className={`filmwave-song-cover ${styles.playCover}`} disabled={!playable} aria-label={`${playing ? "Pause" : "Play"} ${license.song_title}`} title={!playable ? (songsLoading ? "Loading song" : "Song unavailable") : undefined} onClick={() => {
                   if (!song || !playable) return;
@@ -124,11 +127,17 @@ export default function MyLicensesPage() {
                 </button>
                 <div className={styles.trackCopy}><h2 className="filmwave-song-title">{license.song_title}</h2></div>
               </div>
-              <div><p>{license.artist_name}</p></div>
-              <div className={styles.coverage}><p>{license.scope} ({license.license_label})</p></div>
-              <div><p>{new Intl.DateTimeFormat("en-CA", { dateStyle: "medium" }).format(new Date(license.issued_at))}</p></div>
-              <div><p className={styles.reference}>{license.id}</p></div>
+              <div className={styles.artist}><p>{license.artist_name}</p></div>
+              <div className={`${styles.coverage} ${styles.licenseDetail}`}><span className={styles.detailLabel}>License</span><p>{license.scope} ({license.license_label})</p></div>
+              <div className={`${styles.issued} ${styles.licenseDetail}`}><span className={styles.detailLabel}>Issued</span><p>{new Intl.DateTimeFormat("en-CA", { dateStyle: "medium" }).format(new Date(license.issued_at))}</p></div>
+              <div className={`${styles.referenceCell} ${styles.licenseDetail}`}><span className={styles.detailLabel}>Reference</span><p className={styles.reference}>{license.id}</p></div>
               <button type="button" className={styles.download} onClick={() => void downloadLicense(license.id)} disabled={downloading !== null} aria-label={`Download license for ${license.song_title}`} title="Download license PDF"><DownloadIcon size={15} strokeWidth={1.6} /></button>
+              <button type="button" className={`${styles.download} ${styles.expand}`} aria-expanded={expanded} aria-label={`${expanded ? "Collapse" : "Expand"} license details for ${license.song_title}`} onClick={() => setExpandedLicenses((previous) => {
+                const next = new Set(previous);
+                if (next.has(license.id)) next.delete(license.id);
+                else next.add(license.id);
+                return next;
+              })}><ChevronDownIcon size={15} /></button>
             </article>
             );
           })}
