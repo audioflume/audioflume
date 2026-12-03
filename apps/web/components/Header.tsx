@@ -1284,9 +1284,24 @@ export default function Header() {
           .filmwave-mobile-nav-content > section:first-child .filmwave-mobile-nav-link {
             min-height: 47px;
             font-size: clamp(30px, 8vw, 42px);
+            font-weight: 400;
             letter-spacing: -.045em;
             line-height: 1.1;
             color: var(--text-primary);
+          }
+
+          .filmwave-mobile-nav-heading-content {
+            display: inline-flex;
+            align-items: baseline;
+            gap: .12em;
+          }
+
+          .filmwave-mobile-nav-heading-arrow {
+            display: block;
+            width: .7em;
+            height: .7em;
+            flex: 0 0 .7em;
+            transform: translateY(.08em);
           }
 
           @media (prefers-reduced-motion: reduce) {
@@ -1307,11 +1322,11 @@ export default function Header() {
 
           .filmwave-mobile-nav-link {
             display: flex;
-            min-height: 42px;
+            min-height: 38px;
             align-items: center;
             color: var(--filmwave-mobile-menu-link-color);
             font-size: 20px;
-            font-weight: 400;
+            font-weight: 300;
             text-decoration: none;
             transition: color 180ms ease;
           }
@@ -1431,13 +1446,13 @@ export default function Header() {
           .filmwave-mobile-account-menu
             .filmwave-web-user-menu
             .filmwave-dropdown-item {
-            height: 42px;
-            min-height: 42px;
+            height: 38px;
+            min-height: 38px;
             border-bottom: 0;
             padding: 0;
             color: var(--filmwave-mobile-menu-link-color);
             font-size: 20px;
-            font-weight: 400;
+            font-weight: 300;
             line-height: normal;
             transition: color 180ms ease;
           }
@@ -1854,7 +1869,14 @@ export default function Header() {
                         aria-current={isActive ? "page" : undefined}
                         onClick={() => setMobileNavOpen(false)}
                       >
-                        {link.label}
+                        {group.label === "Explore" ? (
+                          <span className="filmwave-mobile-nav-heading-content">
+                            {link.label}
+                            <svg className="filmwave-mobile-nav-heading-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.7" strokeLinecap="butt" strokeLinejoin="miter" aria-hidden="true">
+                              <path d="M4 21 19 5M4 5h15v15" />
+                            </svg>
+                          </span>
+                        ) : link.label}
                       </Link>
                     );
                   })}
