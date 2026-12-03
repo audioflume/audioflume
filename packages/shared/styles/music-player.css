@@ -621,6 +621,9 @@
 .filmwave-web-music-player.is-compact-player .filmwave-player-song {
   max-width: 240px;
 }
+.filmwave-web-music-player.is-compact-player .filmwave-player-controls {
+  padding-inline-start: 8px;
+}
 .filmwave-web-music-player .filmwave-web-player-duration,
 .filmwave-web-music-player .filmwave-player-meta span {
   color: var(--filmwave-song-secondary, var(--text-secondary));
