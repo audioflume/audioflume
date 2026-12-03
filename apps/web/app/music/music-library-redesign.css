@@ -8,6 +8,10 @@
   --filmwave-song-card-state-surface: #f7f7f7;
   --audioflume-music-hover-background: #f7f7f5;
   --filmwave-filter-clear-all-background: #f3f3f2;
+  --audioflume-download-color: var(--text-primary);
+  --audioflume-download-icon-color: var(--text-primary);
+  --audioflume-download-hover-background: transparent;
+  --audioflume-download-hover-border: color-mix(in srgb, var(--border) 75%, var(--text-primary));
 }
 
 .audioflume-music-page {
