@@ -604,6 +604,13 @@
 }
 
 /* Web player uses the Music card typography and compact collection actions. */
+:where(html.light, html[data-theme="light"]) .filmwave-web-music-player {
+  --audioflume-download-color: var(--text-primary);
+  --audioflume-download-icon-color: var(--text-primary);
+  --audioflume-download-hover-background: transparent;
+  --audioflume-download-hover-border: color-mix(in srgb, var(--border) 88%, var(--text-primary));
+}
+
 .filmwave-web-music-player {
   --filmwave-song-title-font-weight: 500;
   --filmwave-song-artist-font-size: .8rem;
