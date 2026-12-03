@@ -6564,7 +6564,6 @@ body:has(.audioflume-home-experiment) .filmwave-web-header.is-home-scrolled {
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
-  transition: background-color 150ms ease, color 150ms ease;
 }
 
 .audioflume-home-intro-primary:hover {
