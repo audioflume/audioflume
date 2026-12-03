@@ -660,7 +660,8 @@
   .audioflume-music-project-reveal { transition: none; }
 }
 
-.filmwave-web-music-player .audioflume-music-project-reveal .filmwave-song-action-button {
+.filmwave-web-music-player .audioflume-music-project-reveal .filmwave-song-action-button,
+.filmwave-web-music-player .audioflume-music-add-actions:has(.audioflume-music-project-reveal:hover) > .filmwave-song-action-button {
   background: var(--filmwave-song-card-action-hover-bg, var(--bg-hover-strong));
 }
 .filmwave-web-player-volume-popover[data-animation-state="open"] {
