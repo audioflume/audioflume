@@ -3,9 +3,14 @@
 @import "./fw-hero.css";
 @import "../home-page.css";
 
+:where(html:not(.light):not([data-theme="light"])) .audioflume-music-page {
+  --filmwave-song-card-interaction-bg: color-mix(in srgb, var(--filmwave-song-card-state-surface) 40%, var(--bg-primary));
+}
+
 :where(html.light, html[data-theme="light"]) .audioflume-music-page {
   --filmwave-web-search-field-light-surface: #f7f7f7;
   --filmwave-song-card-state-surface: #f7f7f7;
+  --filmwave-song-card-interaction-bg: color-mix(in srgb, var(--filmwave-song-card-state-surface) 75%, var(--bg-primary));
   --audioflume-music-hover-background: #f7f7f5;
   --filmwave-filter-clear-all-background: #f3f3f2;
   --audioflume-download-color: var(--text-primary);
