@@ -688,7 +688,7 @@ main
   > .fw-music-content-column
   > .fw-song-list {
   --playlist-track-list-gap: 0px;
-  --playlist-track-min-height: 90px;
+  --playlist-track-min-height: 75.25px;
   --filmwave-song-artist-font-size: .8rem;
   --filmwave-song-artist-font-weight: 400;
   --filmwave-song-title-font-weight: 500;
