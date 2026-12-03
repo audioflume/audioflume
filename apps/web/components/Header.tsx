@@ -1302,6 +1302,12 @@ export default function Header() {
             height: .7em;
             flex: 0 0 .7em;
             transform: translateY(.08em);
+            opacity: 0;
+            transition: opacity 180ms ease;
+          }
+
+          .filmwave-mobile-nav-link:is(:hover, :focus-visible) .filmwave-mobile-nav-heading-arrow {
+            opacity: 1;
           }
 
           @media (prefers-reduced-motion: reduce) {
@@ -1315,7 +1321,7 @@ export default function Header() {
             margin: 0 0 12px;
             color: var(--text-secondary);
             font-size: 11px;
-            font-weight: 400;
+            font-weight: 300;
             letter-spacing: 0.06em;
             text-transform: uppercase;
           }
@@ -1842,6 +1848,7 @@ export default function Header() {
             <div className="filmwave-mobile-nav-content">
               {MOBILE_NAV_GROUPS.map((group) => (
                 <section key={group.label} aria-label={group.label}>
+                  <h2 className="filmwave-mobile-nav-label">{group.label}</h2>
                   {group.links.map((link) => {
                     if (link.href.startsWith("mailto:")) {
                       return (
@@ -1885,6 +1892,7 @@ export default function Header() {
 
               {isLoaded && !user ? (
                 <div>
+                  <h2 className="filmwave-mobile-nav-label">Account</h2>
                   <Link
                     href="/sign-in"
                     className="filmwave-mobile-nav-link"
