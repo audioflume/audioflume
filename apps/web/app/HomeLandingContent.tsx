@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import flashStyles from "@/components/GlobalReferenceSearch.module.css";
 
 import Footer from "@/components/Footer";
 import { AudioflumeMark } from "@/components/LifetimeAccessCard";
@@ -107,7 +109,35 @@ export function HomeLandingPromoBlocks({ artistsImage = ARTISTS_IMAGE, showCurat
   );
 }
 
-function HomeIntroSection() {
+function HomeIntroSection({ homeFlashImages }: { homeFlashImages: string[] }) {
+  const [hovered, setHovered] = useState(false);
+  const [flashImages, setFlashImages] = useState<string[]>([]);
+  const [flashIndex, setFlashIndex] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all(homeFlashImages.map((url) => new Promise<string | null>((resolve) => {
+      const image = new window.Image();
+      image.onload = () => resolve(url);
+      image.onerror = () => resolve(null);
+      image.src = url;
+    }))).then((images) => {
+      if (active) setFlashImages(images.filter((url): url is string => url !== null));
+    });
+    return () => { active = false; };
+  }, [homeFlashImages]);
+
+  useEffect(() => {
+    if (!hovered || flashImages.length <= 1 ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const interval = window.setInterval(() => {
+      setFlashIndex((index) => (index + 1) % flashImages.length);
+    }, 140);
+    return () => window.clearInterval(interval);
+  }, [hovered, flashImages]);
+
+  const showFlash = hovered && flashImages.length > 0;
+
   return (
     <section className="audioflume-home-intro" aria-label="Explore human-made music">
       <div className="audioflume-home-intro-main">
@@ -115,7 +145,22 @@ function HomeIntroSection() {
           <h1>Music for the stories you tell.</h1>
           <p>Human-made music and sound effects for filmmakers, editors, and storytellers. Find the sound that makes your next project feel something.</p>
           <div className="audioflume-home-intro-actions">
-            <Link href="/music" className="audioflume-home-intro-primary">Explore music library <ArrowUpRightIcon size={20} strokeWidth={1.5} /></Link>
+            <Link
+              href="/music"
+              className={`audioflume-home-intro-primary ${flashStyles.flashButton}${showFlash ? ` ${flashStyles.isFlashing}` : ""}`}
+              onMouseEnter={() => setHovered(true)}
+              onMouseLeave={() => { setHovered(false); setFlashIndex(0); }}
+              onFocus={() => setHovered(true)}
+              onBlur={() => { setHovered(false); setFlashIndex(0); }}
+            >
+              {showFlash ? (
+                <span className={flashStyles.flashMedia} aria-hidden="true">
+                  <img src={flashImages[flashIndex % flashImages.length]} alt="" />
+                </span>
+              ) : null}
+              <span>Explore music library</span>
+              <ArrowUpRightIcon size={20} strokeWidth={1.8} />
+            </Link>
           </div>
           <div className="audioflume-home-intro-rating">
             <span aria-hidden="true" className="audioflume-home-intro-stars">
@@ -150,13 +195,13 @@ function HomeIntroSection() {
   );
 }
 
-export default function HomeLandingContent({ homeFlashImages: _homeFlashImages }: { homeFlashImages: string[] }) {
+export default function HomeLandingContent({ homeFlashImages }: { homeFlashImages: string[] }) {
   const playerVisible = useHasCurrentSong();
 
   return (
     <main className={`audioflume-home-reference audioflume-home-experiment${playerVisible ? " has-player" : ""}`}>
       <div className="audioflume-experiment-main">
-        <HomeIntroSection />
+        <HomeIntroSection homeFlashImages={homeFlashImages} />
       </div>
       <Footer showTopBorder={false} />
     </main>
