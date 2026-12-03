@@ -111,6 +111,15 @@ export function HomeLandingPromoBlocks({ artistsImage = ARTISTS_IMAGE, showCurat
 
 function HomeIntroSection({ homeFlashImages }: { homeFlashImages: string[] }) {
   const [hovered, setHovered] = useState(false);
+  const [desktopLayout, setDesktopLayout] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia("(width > 690px)");
+    const update = () => setDesktopLayout(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
   const [flashImages, setFlashImages] = useState<string[]>([]);
   const [flashIndex, setFlashIndex] = useState(0);
 
@@ -128,15 +137,15 @@ function HomeIntroSection({ homeFlashImages }: { homeFlashImages: string[] }) {
   }, [homeFlashImages]);
 
   useEffect(() => {
-    if (!hovered || flashImages.length <= 1 ||
+    if (!desktopLayout || !hovered || flashImages.length <= 1 ||
         window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const interval = window.setInterval(() => {
       setFlashIndex((index) => (index + 1) % flashImages.length);
     }, 140);
     return () => window.clearInterval(interval);
-  }, [hovered, flashImages]);
+  }, [desktopLayout, hovered, flashImages]);
 
-  const showFlash = hovered && flashImages.length > 0;
+  const showFlash = desktopLayout && hovered && flashImages.length > 0;
 
   return (
     <section className="audioflume-home-intro" aria-label="Explore human-made music">
@@ -153,7 +162,7 @@ function HomeIntroSection({ homeFlashImages }: { homeFlashImages: string[] }) {
               onFocus={() => { if (!hovered) setFlashIndex(0); setHovered(true); }}
               onBlur={() => setHovered(false)}
             >
-              {flashImages.length > 0 ? (
+              {desktopLayout && flashImages.length > 0 ? (
                 <span className={flashStyles.flashMedia} aria-hidden="true">
                   <img src={flashImages[flashIndex % flashImages.length]} alt="" />
                 </span>
