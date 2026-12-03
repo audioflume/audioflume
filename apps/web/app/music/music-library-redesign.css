@@ -1439,7 +1439,7 @@ main
   left: 0;
   z-index: calc(var(--filmwave-z-search-filter, 60) + 1);
   box-sizing: border-box;
-  background: var(--bg-primary);
+  background: transparent;
   padding: 10px calc(var(--filmwave-page-gutter) - 20px) 10px var(--filmwave-page-gutter);
   visibility: hidden;
   pointer-events: none;
@@ -1452,10 +1452,11 @@ main
 .audioflume-music-page .audioflume-music-active-filter-dock::after {
   content: "";
   position: absolute;
-  top: 100%;
+  top: 0;
   right: 0;
   left: 0;
-  height: 60px;
+  bottom: 0;
+  z-index: -1;
   background: var(--bg-primary);
   mask-image: linear-gradient(
     to bottom,
