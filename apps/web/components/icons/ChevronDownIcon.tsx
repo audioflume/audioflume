@@ -1,10 +1,12 @@
 type ChevronDownIconProps = {
   size?: number;
+  strokeWidth?: number;
   className?: string;
 };
 
 export default function ChevronDownIcon({
   size = 15,
+  strokeWidth = 2,
   className,
 }: ChevronDownIconProps) {
   return (
@@ -19,7 +21,7 @@ export default function ChevronDownIcon({
       <path
         d="M6 9L12 15L18 9"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth={strokeWidth}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
