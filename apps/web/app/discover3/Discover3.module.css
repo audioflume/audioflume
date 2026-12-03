@@ -16,7 +16,7 @@
 .intro {
   text-align: center;
   margin: 0 var(--discover3-gutter);
-  padding: 50px 0;
+  padding: 50px 0 20px;
   box-sizing: border-box;
 }
 .intro h1 {
