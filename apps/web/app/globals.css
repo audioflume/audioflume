@@ -42,7 +42,7 @@ body:has(.filmwave-web-header.is-editorial-header) {
   --audioflume-reference-nav-link-gap: 6px;
   --audioflume-reference-nav-link-padding: 7px;
   --audioflume-reference-nav-font-size: .875rem;
-  --audioflume-reference-nav-font-weight: 400;
+  --audioflume-reference-nav-font-weight: 500;
 }
 
 :where(html.light, html[data-theme="light"]) body:has(.filmwave-web-header.is-editorial-header) {
