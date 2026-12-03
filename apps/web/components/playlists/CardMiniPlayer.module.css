@@ -596,7 +596,7 @@
     justify-content: center;
     gap: 5px;
     margin-top: 14px;
-    font-size: 18px;
+    font-size: 20px;
     text-align: center;
   }
 
@@ -611,7 +611,7 @@
 
   .miniPlayerWideHero .miniPlayerSongDuration {
     display: block;
-    font-size: 18px;
+    font-size: 20px;
   }
 
   .miniPlayerWideHero .miniPlayerCompactSongs {
@@ -665,7 +665,7 @@
   }
 
   .miniPlayerWideHero .miniPlayerCompactTitle {
-    font-size: 18px;
+    font-size: 20px;
   }
 
   .miniPlayerWideHero .miniPlayerCompactArtist {
@@ -677,7 +677,7 @@
   }
 
   .miniPlayerWideHero .miniPlayerCompactDuration {
-    font-size: 18px;
+    font-size: 20px;
   }
 
   .miniPlayerWideHero .miniPlayerCompactPlayTarget > :is(svg, span:last-child) svg,
