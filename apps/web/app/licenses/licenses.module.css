@@ -52,7 +52,8 @@
 .playCover:not(:disabled):is(:hover, :focus-visible) .playOverlay, .playCover:not(:disabled) .playing { opacity: 1; }
 @media (hover: none) { .playCover:not(:disabled) .playOverlay { opacity: 1; } }
 .trackCopy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; overflow: hidden; --filmwave-song-artist-font-size: .8rem; --filmwave-song-artist-font-weight: 300; --filmwave-song-secondary: var(--text-secondary); }
-.license > div:not(.track) > p { margin: 0; overflow-wrap: anywhere; color: var(--text-secondary); font-size: .75rem; font-weight: 400; }
+.license > div:not(.track) > p { margin: 0; overflow-wrap: anywhere; color: var(--text-secondary); font-size: .75rem; font-weight: 300; }
+.license > div.artist > p { font-weight: 400; }
 .coverage { white-space: nowrap; }
 .detailLabel { display: none; }
 .download { display: grid; width: 32px; height: 32px; place-items: center; justify-self: end; border: 1px solid var(--filmwave-border-color); border-radius: 4px; padding: 0; background: transparent; color: light-dark(color-mix(in srgb, var(--text-primary) 48%, var(--bg-primary)), var(--filmwave-song-secondary, var(--text-secondary))); cursor: pointer; }
