@@ -99,7 +99,7 @@ export default function GlobalReferenceSearch({
           setOpen(true);
         }}
       >
-        <WaveformIcon size={16} animateOnHover />
+        <WaveformIcon size={16} />
         <span>Find Similar</span>
       </button>
 
