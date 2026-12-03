@@ -347,10 +347,10 @@ export default function SongCard({
                 target="_blank"
                 rel="noreferrer"
                 aria-disabled={!song.audioUrl}
-                className={squareButtonClass.replace("font-medium", "font-normal").replace("text-xs", "text-[.6875rem]")}
+                className={squareButtonClass.replace("font-medium", "font-normal").replace("text-xs", "text-[.6875rem]").replace("text-[var(--text-secondary)]", "text-[var(--audioflume-download-color,var(--text-secondary))]").replace("hover:bg-[var(--bg-hover)]", "hover:bg-[var(--audioflume-download-hover-background,var(--bg-hover))]").replace("hover:text-[var(--text-primary)]", "hover:text-[var(--text-primary)] hover:border-[var(--audioflume-download-hover-border,var(--border))]")}
                 onClick={event => { if (!requireSongActionAccount(accountLoaded, userId) || !song.audioUrl) event.preventDefault(); }}
               >
-                <DownloadIcon size={13} strokeWidth={1.8} strokeColor="color-mix(in srgb, var(--text-primary) 48%, var(--bg-primary))" />
+                <DownloadIcon size={13} strokeWidth={1.8} strokeColor="var(--audioflume-download-icon-color, color-mix(in srgb, var(--text-primary) 48%, var(--bg-primary)))" />
                 <span>Download</span>
               </a>
               </>
