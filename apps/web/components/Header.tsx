@@ -1217,8 +1217,7 @@ export default function Header() {
             z-index: var(--filmwave-z-menu, 140);
             display: flex;
             flex-direction: column;
-            overflow-y: auto;
-            overscroll-behavior: contain;
+            overflow: hidden;
             background: var(--filmwave-mobile-panel-background);
             color: var(--text-primary);
             opacity: 0;
@@ -1253,10 +1252,16 @@ export default function Header() {
               visibility 0s linear 0s;
           }
 
+          .filmwave-mobile-panel-scroll {
+            display: flex;
+            flex: 1 1 auto;
+            min-height: 0;
+            flex-direction: column;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+          }
+
           .filmwave-mobile-panel-toolbar {
-            position: sticky;
-            top: 0;
-            z-index: 2;
             display: flex;
             flex: 0 0 auto;
             align-items: center;
@@ -1266,8 +1271,12 @@ export default function Header() {
             background: var(--filmwave-mobile-panel-background);
           }
 
-          .filmwave-mobile-panel-toolbar .filmwave-mobile-nav-toggle {
-            margin-left: auto;
+          .filmwave-mobile-panel-close {
+            position: absolute;
+            z-index: 2;
+            top: calc((var(--filmwave-header-height, 75px) + env(safe-area-inset-top, 0px) - 44px) / 2);
+            right: var(--filmwave-header-padding-x);
+            margin-left: 0;
           }
 
           .filmwave-mobile-nav-content {
@@ -1817,21 +1826,22 @@ export default function Header() {
         aria-hidden={!mobileNavOpen}
         inert={!mobileNavOpen}
       >
+          <button
+            ref={mobilePanelCloseRef}
+            type="button"
+            className="filmwave-mobile-nav-toggle filmwave-mobile-panel-close"
+            aria-label={mobileAccountOpen ? "Close user menu" : "Close navigation"}
+            onClick={() => setMobileNavOpen(false)}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 4L20 20M20 4L4 20" />
+            </svg>
+          </button>
+          <div className="filmwave-mobile-panel-scroll">
           <div className="filmwave-mobile-panel-toolbar">
             <Link href="/" aria-label="audioflume Home" onClick={() => setMobileNavOpen(false)}>
               <HeaderCircleMark />
             </Link>
-            <button
-              ref={mobilePanelCloseRef}
-              type="button"
-              className="filmwave-mobile-nav-toggle"
-              aria-label={mobileAccountOpen ? "Close user menu" : "Close navigation"}
-              onClick={() => setMobileNavOpen(false)}
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 4L20 20M20 4L4 20" />
-              </svg>
-            </button>
           </div>
           {mobileAccountOpen && user ? (
             <>
@@ -1911,6 +1921,7 @@ export default function Header() {
               ) : null}
             </div>
           )}
+          </div>
         </nav>
     </>
   );
