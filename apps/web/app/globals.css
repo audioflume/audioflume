@@ -25,12 +25,22 @@
   --audioflume-cta-bar-height: 0px;
 }
 
-body:has(.audioflume-artist-cta-bar) {
+:root:has(.audioflume-artist-cta-bar) {
   --audioflume-cta-bar-height: 37px;
+  --audioflume-web-header-row-height: 62px;
+  --audioflume-web-header-stack-height: calc(var(--audioflume-web-header-row-height) + var(--audioflume-cta-bar-height));
+  --audioflume-web-header-total-height: var(--audioflume-web-header-stack-height);
+  --filmwave-header-height: var(--audioflume-web-header-total-height);
+}
+
+:root.filmwave-artist-invite-banner-active:has(.audioflume-artist-cta-bar) {
+  --audioflume-cta-top: var(--filmwave-artist-invite-banner-height, 38px);
+  --filmwave-web-header-base-height: var(--audioflume-web-header-row-height);
+  --audioflume-web-header-total-height: calc(var(--audioflume-web-header-stack-height) + var(--audioflume-cta-top));
 }
 
 body:has(.filmwave-web-header.is-editorial-header) {
-  --filmwave-header-height: 62px;
+  --filmwave-header-height: var(--audioflume-web-header-total-height, 62px);
   --filmwave-header-padding-x: var(--filmwave-page-gutter);
   --audioflume-reference-header-logo-inset: var(--filmwave-header-padding-x);
   --audioflume-reference-wordmark-size: 20.5px;
