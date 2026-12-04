@@ -462,7 +462,8 @@ export default function Header() {
     <>
       <style>{`
         .audioflume-artist-cta-bar {
-          position: relative;
+          position: sticky;
+          top: var(--audioflume-cta-top, 0px);
           z-index: var(--filmwave-z-header);
           display: flex;
           box-sizing: border-box;
@@ -1266,7 +1267,7 @@ export default function Header() {
             flex: 0 0 auto;
             align-items: center;
             justify-content: space-between;
-            min-height: var(--filmwave-header-height, 75px);
+            min-height: var(--audioflume-web-header-row-height, var(--filmwave-header-height, 75px));
             padding: env(safe-area-inset-top, 0px) var(--filmwave-header-padding-x) 0;
             background: var(--filmwave-mobile-panel-background);
           }
