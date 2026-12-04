@@ -6482,7 +6482,7 @@ body:has(.audioflume-home-experiment) .filmwave-web-header.is-home-scrolled {
 .audioflume-home-intro {
   display: flex;
   width: calc(100% + var(--audioflume-home-page-gutter) + var(--audioflume-home-page-gutter));
-  height: calc(100dvh - var(--filmwave-header-height, 75px) - var(--audioflume-cta-bar-height, 37px));
+  height: calc(100dvh - var(--filmwave-header-height, 75px));
   min-height: 610px;
   box-sizing: border-box;
   flex-direction: column;
@@ -6796,7 +6796,7 @@ body:has(.audioflume-home-experiment) .filmwave-web-header.is-home-scrolled {
     position: relative;
     isolation: isolate;
     height: auto;
-    min-height: calc(100svh - var(--audioflume-cta-bar-height, 37px));
+    min-height: 100svh;
     justify-content: flex-end;
     padding: calc(var(--filmwave-header-height, 75px) + clamp(70px, 22svh, 190px)) clamp(24px, 6.7vw, 46px) 30px;
     background: #111;
@@ -6804,7 +6804,7 @@ body:has(.audioflume-home-experiment) .filmwave-web-header.is-home-scrolled {
   }
 
   .audioflume-home-experiment.has-player .audioflume-home-intro {
-    min-height: calc(100svh - var(--filmwave-player-height, 72px) - var(--audioflume-cta-bar-height, 37px));
+    min-height: calc(100svh - var(--filmwave-player-height, 72px));
   }
 
   .audioflume-home-intro-main {
