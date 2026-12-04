@@ -53,8 +53,8 @@ export default function FoundingArtistsPage() {
           
           <h1 id="af-founding-title" className="af-founding-hero-title"><span>JOIN THE FOUNDING</span><span>ARTISTS PROGRAM</span></h1>
           <div className="af-founding-hero-bottom">
+            <img className="af-founding-hero-mark" src="/founding-artist-mark.svg" alt="Founding Artist" />
             <p>The first 100 artists.<br />Founding members for life.</p>
-            <ApplyLink light />
           </div>
         </div>
       </FoundingHeroPlayerHeight>
