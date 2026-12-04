@@ -79,7 +79,7 @@ export default function FoundingArtistsPage() {
       </section>
 
       <section className="af-founding-statement af-reveal">
-        <div className="af-founding-width"><span>WHY WE'RE DOING THIS</span><p>Human-made music deserves a platform that values the people behind it.</p></div>
+        <div className="af-founding-width"><p>Human-made music deserves a platform that values the people behind it.</p></div>
       </section>
 
       <section className="af-founding-process af-founding-width af-reveal">
