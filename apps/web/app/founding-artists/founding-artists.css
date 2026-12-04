@@ -69,7 +69,7 @@
 .af-founding-faq-answer{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows 350ms cubic-bezier(.22,1,.36,1),opacity 250ms ease}
 .af-founding-faq-item.is-open .af-founding-faq-answer{grid-template-rows:1fr;opacity:1}
 .af-founding-faq-answer-inner{min-height:0;overflow:hidden}
-.af-founding-faq-answer p{margin:0;padding:0 45px 25px 0;font-weight:300;line-height:1.5}
+.af-founding-faq-answer p{margin:0 0 40px;padding:20px;background:var(--bg-primary);border-radius:15px;font-weight:300;line-height:1.5}
 @media(prefers-reduced-motion:reduce){.af-founding-faq-icon,.af-founding-faq-answer{transition:none}}
 .af-founding-final{background:#111;color:#e5e5dd;padding-block:clamp(95px,10vw,175px)}
 .af-founding-final h2{font-size:clamp(42px,7vw,118px);line-height:1.02;letter-spacing:-.055em;font-weight:300;margin:40px 0}
