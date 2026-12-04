@@ -51,7 +51,7 @@ export default function FoundingArtistsPage() {
         <div className="af-founding-hero-shade" aria-hidden="true" />
         <div className="af-founding-hero-inner">
           
-          <h1 id="af-founding-title" className="af-founding-hero-title"><span>JOIN THE FOUNDING</span><span>ARTISTS PROGRAM</span></h1>
+          <h1 id="af-founding-title" className="af-founding-hero-title"><span><span>JOIN</span>{" "}<span>THE</span>{" "}<span>FOUNDING</span></span>{" "}<span><span>ARTISTS</span>{" "}<span>PROGRAM</span></span></h1>
           <div className="af-founding-hero-bottom">
             <img className="af-founding-hero-mark" src="/founding-artist-mark.svg" alt="Founding Artist" />
             <p>The first 100 artists.<br />Founding members for life.</p>
