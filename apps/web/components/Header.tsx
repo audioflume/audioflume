@@ -128,26 +128,6 @@ export default function Header() {
         new URLSearchParams(window.location.search).get("tab") === "community-playlists"));
 
   const isBackendPage = pathname === "/admin" || pathname?.startsWith("/admin/") || pathname === "/artists/dashboard" || pathname?.startsWith("/artists/dashboard/") || pathname === "/account" || pathname?.startsWith("/account/");
-  const useCombinedHeaderHeight = isBackendPage || (
-    pathname === "/" ||
-    pathname === "/discover" ||
-    pathname === "/sign-in" || pathname?.startsWith("/sign-in/") ||
-    pathname === "/sign-up" || pathname?.startsWith("/sign-up/") ||
-    pathname === "/discover2" ||
-    pathname === "/discover3" ||
-    pathname === "/artist2" ||
-    pathname === "/music" ||
-    pathname === "/artists" ||
-    pathname?.startsWith("/artists/") ||
-    pathname === "/curated-playlists" ||
-    pathname?.startsWith("/curated-playlists/") ||
-    pathname === "/community-playlists" ||
-    pathname === "/pricing" ||
-    pathname === "/sound-fx" ||
-    pathname === "/licenses" ||
-    pathname === "/playlists" ||
-    pathname?.startsWith("/playlists/")
-  );
   const homeChromeRoute = pathname === "/" || pathname === "/discover3" || pathname === "/curated-playlists" || pathname === "/community-playlists" || pathname === "/artists" || pathname === "/pricing";
   const transparentAtTop = pathname === "/founding-artists";
   const hideBorderOnScroll = !isBackendPage && pathname !== "/music" && pathname !== "/sound-fx";
@@ -156,7 +136,6 @@ export default function Header() {
     !transparentAtTop || scrolledPastThreshold || playlistsMenuOpen;
   const headerClassName = [
     "filmwave-web-header",
-    useCombinedHeaderHeight ? "is-editorial-header" : "",
     pathname === "/founding-artists" ? "is-founding-route" : "",
     transparentAtTop ? "supports-transparent-header" : "",
     headerIsSolid ? "is-solid" : "is-transparent",
@@ -1780,7 +1759,7 @@ export default function Header() {
                     href="mailto:hello@filmwave.io"
                     className="filmwave-header-utility-link"
                   >
-                    {useCombinedHeaderHeight ? "Enterprise" : "Need Enterprise?"}
+                    Enterprise
                   </a>
                 </>
 
@@ -1817,9 +1796,7 @@ export default function Header() {
                             backgroundColor:
                               avatarImage && !avatarImageFailed
                                 ? "transparent"
-                                : useCombinedHeaderHeight
-                                  ? "var(--audioflume-reference-avatar-background, #808080)"
-                                  : "#808080",
+                                : "var(--audioflume-reference-avatar-background, #808080)",
                           }}
                         >
                           {avatarImage && !avatarImageFailed ? (
