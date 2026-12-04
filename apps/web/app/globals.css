@@ -40,8 +40,7 @@
   --audioflume-web-header-total-height: calc(var(--audioflume-web-header-stack-height) + var(--audioflume-cta-top));
 }
 
-body:has(.filmwave-web-header.is-editorial-header) {
-  --filmwave-header-height: var(--audioflume-web-header-total-height, 62px);
+:root {
   --audioflume-reference-wordmark-size: 20.5px;
   --audioflume-reference-nav-position: absolute;
   --audioflume-reference-nav-left: 0;
@@ -58,18 +57,18 @@ body:has(.filmwave-web-header.is-editorial-header) {
   --audioflume-reference-nav-font-weight: 500;
 }
 
-:where(html.light, html[data-theme="light"]) body:has(.filmwave-web-header.is-editorial-header) {
+:root:where(.light, [data-theme="light"]) {
   --audioflume-reference-avatar-background: #e5e5e5;
 }
 
 @media (min-width: 1001px) {
-  body:has(.filmwave-web-header.is-editorial-header) {
+  :root {
     --filmwave-header-avatar-size: 36px;
   }
 }
 
 @media (max-width: 1000px) {
-  body:has(.filmwave-web-header.is-editorial-header) {
+  :root {
     --audioflume-reference-nav-compact-gap: 8px;
     --audioflume-reference-nav-font-size: .875rem;
     --audioflume-reference-nav-link-padding: 4px;
@@ -77,7 +76,7 @@ body:has(.filmwave-web-header.is-editorial-header) {
 }
 
 @media (max-width: 690px) {
-  body:has(.filmwave-web-header.is-editorial-header) {
+  :root {
     --audioflume-reference-nav-position: static;
     --audioflume-reference-nav-left: auto;
     --audioflume-reference-nav-right: auto;
