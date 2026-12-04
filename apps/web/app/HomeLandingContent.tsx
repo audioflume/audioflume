@@ -151,7 +151,7 @@ function HomeIntroSection({ homeFlashImages }: { homeFlashImages: string[] }) {
     <section className="audioflume-home-intro" aria-label="Explore human-made music">
       <div className="audioflume-home-intro-main">
         <div className="audioflume-home-intro-copy">
-          <h1>Music for the stories you tell.</h1>
+          <h1>Human made music &amp; SFX.</h1>
           <p>Human-made music and sound effects for filmmakers, editors, and storytellers. Find the sound that makes your next project feel something.</p>
           <div className="audioflume-home-intro-actions">
             <Link
