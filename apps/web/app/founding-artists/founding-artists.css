@@ -5,7 +5,7 @@
 .af-founding-hero-image,.af-founding-hero-shade{position:absolute;inset:0;z-index:-1}
 .af-founding-hero-image{background:url("https://images.filmwave.io/images/founding-artists/lucas-clarysse-rGdvyrAeOHE-unsplash-web.jpg") center / cover no-repeat;animation:af-founding-photo 3400ms ease-out both,af-founding-photo-fade 1000ms ease-out both}
 .af-founding-hero-shade{bottom:-16px;background:linear-gradient(180deg,rgba(0,0,0,.36),rgba(0,0,0,.28) 35%,rgba(0,0,0,.7) 100%),linear-gradient(90deg,rgba(0,0,0,.2),transparent 70%)}
-.af-founding-hero-inner{box-sizing:border-box;width:calc(100% - 2 * var(--af-gutter));margin-inline:auto;display:flex;flex-direction:column;justify-content:center;padding-block:40px}
+.af-founding-hero-inner{box-sizing:border-box;width:calc(100% - 2 * var(--af-gutter));max-width:875px;margin-inline:auto;display:flex;flex-direction:column;justify-content:center;padding-block:40px}
 .af-founding-hero-eyebrow{display:flex;justify-content:space-between;gap:24px;font:200 10px/1.3 var(--font-roboto-mono-filmwave),monospace;letter-spacing:.02em}
 .af-founding-hero-title{width:100%;margin:0;font-size:72px;font-weight:300;letter-spacing:-.025em;line-height:1.2;text-align:justify;text-align-last:justify}
 .af-founding-hero-title>span{display:flex;justify-content:space-between;gap:12px}
