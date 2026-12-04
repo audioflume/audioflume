@@ -64,16 +64,6 @@
   transform: scale(1.01);
 }
 
-.overlay {
-  background:
-    linear-gradient(
-      180deg,
-      rgba(17, 17, 17, 0.24) 0%,
-      rgba(17, 17, 17, 0.58) 44%,
-      rgba(17, 17, 17, 0.96) 100%
-    );
-}
-
 .close {
   position: absolute;
   top: 20px;
