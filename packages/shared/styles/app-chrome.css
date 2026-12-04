@@ -624,9 +624,10 @@ body > header > div {
 /* Web header stays pinned during normal scrolling but participates in browser elastic overscroll. */
 .filmwave-header.filmwave-web-header {
   position: sticky;
-  top: 0;
+  top: var(--audioflume-cta-bar-height, 0px);
   right: auto;
   left: auto;
   width: 100%;
-  margin-bottom: calc(-1 * var(--filmwave-header-height));
+  height: var(--audioflume-web-header-row-height, var(--filmwave-header-height));
+  margin-bottom: calc(-1 * var(--audioflume-web-header-stack-height, var(--filmwave-header-height)));
 }
