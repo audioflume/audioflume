@@ -1,6 +1,6 @@
 "use client";
 
-import { HeaderSearchBar } from "@filmwave/shared";
+import GlobalMusicSearchField from "@/components/GlobalMusicSearchField";
 import { useProjectsContext } from "@/context/ProjectsContext";
 import type { ProjectSyncState } from "@/lib/project-detail/projectDetailUtils";
 import type { Project } from "@/lib/types";
@@ -253,19 +253,15 @@ export default function ProjectDetailHeader({
       </div>
 
       <div className="project-detail-controls">
-        <HeaderSearchBar
-          variant="control"
-          renderForm={false}
-          searchValue={searchQuery}
-          searchPlaceholder="Search project files"
-          searchAriaLabel="Search project files"
-          clearAriaLabel="Clear project search"
-          onSearchChange={setSearchQuery}
-          rowStyle={{
-            width: "min(640px, 100%)",
-            minWidth: 0,
-            flex: "1 1 420px",
-          }}
+        <GlobalMusicSearchField
+          variant="utility"
+          className="project-detail-search"
+          clearButtonClassName=""
+          value={searchQuery}
+          onChange={setSearchQuery}
+          onClear={() => setSearchQuery("")}
+          placeholder="Search project files"
+          clearLabel="Clear project search"
         />
 
         <div
