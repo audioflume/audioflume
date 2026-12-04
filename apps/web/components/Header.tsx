@@ -566,7 +566,6 @@ export default function Header() {
 
         .filmwave-web-header .filmwave-header-inner {
           justify-content: flex-start !important;
-          padding-left: var(--audioflume-reference-header-logo-inset, var(--filmwave-header-padding-x));
         }
 
         .filmwave-web-header .filmwave-header-drag-surface {
@@ -1151,10 +1150,6 @@ export default function Header() {
           .filmwave-web-header.has-open-mobile-nav {
             --audioflume-mobile-menu-header-border: transparent;
             z-index: calc(var(--filmwave-z-header) + 3) !important;
-          }
-
-          .filmwave-web-header .filmwave-header-inner {
-            padding-right: var(--filmwave-header-padding-x) !important;
           }
 
           .filmwave-web-header .filmwave-header-nav {
