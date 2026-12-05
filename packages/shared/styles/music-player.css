@@ -412,7 +412,7 @@
   border: 1.25px solid var(--border);
   border-radius: 999px;
   background: var(--bg-primary);
-  padding: 10px 14px;
+  padding: var(--filmwave-player-volume-popover-padding, 10px 14px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
@@ -717,6 +717,7 @@
 }
 .filmwave-web-player-volume-popover {
   --filmwave-player-volume-popover-width: 42px;
+  --filmwave-player-volume-popover-padding: 14px 14px;
   --filmwave-player-volume-fill: light-dark(
     color-mix(in srgb, var(--text-primary) 25%, var(--bg-control-hover)),
     color-mix(in srgb, var(--text-primary) 30%, var(--bg-control-hover))
