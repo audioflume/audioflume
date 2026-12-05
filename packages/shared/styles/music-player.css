@@ -716,11 +716,41 @@
   flex: 0 0 16px;
 }
 .filmwave-web-player-volume-popover {
-  --filmwave-player-volume-popover-width: 200px;
+  --filmwave-player-volume-popover-width: 42px;
   --filmwave-player-volume-fill: light-dark(
     color-mix(in srgb, var(--text-primary) 25%, var(--bg-control-hover)),
     color-mix(in srgb, var(--text-primary) 30%, var(--bg-control-hover))
   );
+}
+
+.filmwave-web-player-volume-popover .filmwave-player-volume-slider {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 14px;
+  height: 172px;
+}
+
+.filmwave-web-player-volume-popover .filmwave-player-volume-slider::-webkit-slider-runnable-track {
+  width: 3px;
+  height: 100%;
+  background: linear-gradient(
+    to top,
+    var(--filmwave-player-volume-fill, var(--text-primary)) 0,
+    var(--filmwave-player-volume-fill, var(--text-primary)) var(--filmwave-player-volume-progress, 0%),
+    var(--border-strong) var(--filmwave-player-volume-progress, 0%),
+    var(--border-strong) 100%
+  );
+}
+
+.filmwave-web-player-volume-popover .filmwave-player-volume-slider::-webkit-slider-thumb {
+  margin-top: 0;
+  margin-left: -4.5px;
+}
+
+.filmwave-web-player-volume-popover .filmwave-player-volume-slider::-moz-range-track,
+.filmwave-web-player-volume-popover .filmwave-player-volume-slider::-moz-range-progress {
+  width: 3px;
+  height: auto;
 }
 .filmwave-web-music-player .filmwave-web-player-close {
   position: absolute;
