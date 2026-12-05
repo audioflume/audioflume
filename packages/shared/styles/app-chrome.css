@@ -587,6 +587,12 @@ body > header > div {
   width: min(280px, calc(100vw - 24px));
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .filmwave-header-menu-wrap {
+    animation: filmwave-dropdown-enter 220ms cubic-bezier(.2,.75,.25,1);
+  }
+}
+
 .filmwave-web-header .filmwave-header-menu-wrap {
   right: 2px;
   width: min(300px, calc(100vw - 24px));
