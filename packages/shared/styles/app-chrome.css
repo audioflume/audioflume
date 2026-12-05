@@ -587,9 +587,23 @@ body > header > div {
   width: min(280px, calc(100vw - 24px));
 }
 
+.filmwave-header-menu-wrap[data-animation-state="closed"] {
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .filmwave-header-menu-wrap {
-    animation: filmwave-dropdown-enter 220ms cubic-bezier(.2,.75,.25,1);
+    animation: filmwave-dropdown-enter 220ms cubic-bezier(.2,.75,.25,1) both;
+  }
+
+  .filmwave-header-menu-wrap[data-animation-state="closed"] {
+    animation: filmwave-dropdown-exit 180ms ease-in both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filmwave-header-menu-wrap[data-animation-state="closed"] {
+    visibility: hidden;
   }
 }
 
