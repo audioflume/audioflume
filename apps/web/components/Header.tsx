@@ -104,16 +104,6 @@ export default function Header() {
   const { user, isLoaded, provider, signOut } = useAccountSession();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [menuRetained, setMenuRetained] = useState(false);
-  useLayoutEffect(() => {
-    if (menuOpen) {
-      setMenuRetained(true);
-      return;
-    }
-    if (!menuRetained) return;
-    const timeout = window.setTimeout(() => setMenuRetained(false), 180);
-    return () => window.clearTimeout(timeout);
-  }, [menuOpen, menuRetained]);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [mobileAccountOpen, setMobileAccountOpen] = useState(false);
   const [playlistsMenuOpen, setPlaylistsMenuOpen] = useState(false);
@@ -1827,8 +1817,8 @@ export default function Header() {
                         </span>
                       </button>
 
-                      {(menuOpen || menuRetained) && (
-                        <div className="filmwave-header-menu-wrap" data-animation-state={menuOpen ? "open" : "closed"} inert={!menuOpen}>
+                      {menuOpen && (
+                        <div className="filmwave-header-menu-wrap">
                           <UserMenu onClose={() => setMenuOpen(false)} />
                         </div>
                       )}
