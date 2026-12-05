@@ -20,7 +20,14 @@
 /* Animate independently of the transform used for collision positioning. */
 .filmwave-dropdown-shell[data-dropdown-enter="true"] {
   --filmwave-dropdown-enter-offset: -8px;
-  animation: filmwave-dropdown-enter 220ms cubic-bezier(.2,.75,.25,1);
+}
+
+.filmwave-dropdown-shell[data-dropdown-enter="true"][data-animation-state="open"] {
+  animation: filmwave-dropdown-enter 220ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+.filmwave-dropdown-shell[data-dropdown-enter="true"][data-animation-state="closed"] {
+  animation: filmwave-dropdown-exit 180ms ease-in both;
 }
 
 .filmwave-dropdown-shell[data-dropdown-enter="true"][data-placement="top"] {
@@ -32,9 +39,14 @@
   to { opacity: 1; translate: 0 0; }
 }
 
+@keyframes filmwave-dropdown-exit {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 0 var(--filmwave-dropdown-enter-offset, -8px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .filmwave-dropdown-shell[data-dropdown-enter="true"] {
-    animation: none;
+  .filmwave-dropdown-shell[data-dropdown-enter="true"][data-animation-state] {
+    animation-duration: 1ms;
   }
 }
 
