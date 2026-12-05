@@ -269,7 +269,9 @@ export default function DropdownShell({
 
       floating.style.transform = `translate3d(${x}px, ${y}px, 0)`;
       floating.style.maxHeight = `${maxHeight}px`;
+      floating.dataset.placement = side;
       floating.style.visibility = "visible";
+      if (!exitDuration) floating.dataset.dropdownEnter = "true";
     },
     [
       measureAnchor,
@@ -282,6 +284,7 @@ export default function DropdownShell({
       offsetAmount,
       flippedOffsetAmount,
       crossAxisOffset,
+      exitDuration,
     ],
   );
 
