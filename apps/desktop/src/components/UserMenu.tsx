@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { DesktopAccount } from "../lib/mockFilmwaveApi";
 import {
@@ -44,16 +44,6 @@ export default function UserMenu({
   onThemeChange,
 }: UserMenuProps) {
   const [open, setOpen] = useState(false);
-  const [retained, setRetained] = useState(false);
-  useLayoutEffect(() => {
-    if (open) {
-      setRetained(true);
-      return;
-    }
-    if (!retained) return;
-    const timeout = window.setTimeout(() => setRetained(false), 180);
-    return () => window.clearTimeout(timeout);
-  }, [open, retained]);
   const [menuPosition, setMenuPosition] = useState<MenuPosition | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -105,13 +95,11 @@ export default function UserMenu({
   }, [open]);
 
   const menuPanel =
-    (open || retained) && menuPosition && typeof document !== "undefined"
+    open && menuPosition && typeof document !== "undefined"
       ? createPortal(
           <div
             ref={panelRef}
             className="filmwave-header-menu-wrap desktop-user-menu-portal"
-            data-animation-state={open ? "open" : "closed"}
-            inert={!open}
             style={{
               top: `${menuPosition.top}px`,
               right: `${menuPosition.right}px`,
