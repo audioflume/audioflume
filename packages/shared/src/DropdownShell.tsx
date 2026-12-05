@@ -106,8 +106,10 @@ export default function DropdownShell({
   usePortal = true,
   anchorPoint = null,
   elevateTrigger = true,
-  exitDuration = 0,
+  exitDuration: customExitDuration,
+
 }: DropdownShellProps) {
+  const exitDuration = customExitDuration ?? 180;
   const [retained, setRetained] = useState(false);
   useLayoutEffect(() => {
     if (!exitDuration) return;
@@ -271,7 +273,7 @@ export default function DropdownShell({
       floating.style.maxHeight = `${maxHeight}px`;
       floating.dataset.placement = side;
       floating.style.visibility = "visible";
-      if (!exitDuration) floating.dataset.dropdownEnter = "true";
+      if (customExitDuration === undefined) floating.dataset.dropdownEnter = "true";
     },
     [
       measureAnchor,
@@ -284,7 +286,7 @@ export default function DropdownShell({
       offsetAmount,
       flippedOffsetAmount,
       crossAxisOffset,
-      exitDuration,
+      customExitDuration,
     ],
   );
 
@@ -315,6 +317,7 @@ export default function DropdownShell({
 
     if (floatingRef.current) {
       floatingRef.current.style.visibility = "hidden";
+      delete floatingRef.current.dataset.dropdownEnter;
       floatingRef.current.style.transform = "translate3d(0px, 0px, 0)";
     }
 
