@@ -7,6 +7,7 @@ import CardMiniPlayer from "@/components/playlists/CardMiniPlayer";
 import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
 import { usePlayer } from "@/context/PlayerContext";
 import type { Song } from "@/lib/types";
+import skeletonStyles from "@/components/FrontendSkeleton.module.css";
 import styles from "./Discover3.module.css";
 
 type Artist = {
@@ -159,7 +160,7 @@ export default function Discover3ArtistShelves({ featured = false, source, sideA
   return (
     <section className={featured ? styles.featured : styles.watching} aria-label={featured ? "Founding artists" : "Artists we're watching"}>
       <div className={styles.artistScroller} ref={scrollerRef} tabIndex={0} aria-label="Scroll through artists">
-        {loading ? Array.from({ length: featured ? 2 : 3 }, (_, index) => <article className={styles.artistCard} key={index} aria-hidden="true" />) :
+        {loading ? Array.from({ length: featured ? 2 : 3 }, (_, index) => <article className={styles.artistCard} key={index} aria-hidden="true" style={{ background: "var(--bg-secondary)" }}><span className={`${skeletonStyles.block} ${skeletonStyles.cover}`} /></article>) :
           artists.map((artist, index) => {
             return (
               <article className={styles.artistCard} key={artist.id}>
