@@ -22,7 +22,7 @@
 :root {
   --filmwave-header-height: 62px;
   --filmwave-header-padding-x: var(--filmwave-page-gutter);
-  --audioflume-image-inset-border: inset 0 0 0 1px light-dark(transparent, rgba(255, 255, 255, .04));
+  --audioflume-image-inset-border: none;
   --audioflume-cta-bar-height: 0px;
 }
 
