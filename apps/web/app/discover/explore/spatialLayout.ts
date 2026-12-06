@@ -98,149 +98,18 @@ function nearestRegion(point: Point) {
   return best;
 }
 
-// Pack small, irregular constellations instead of placing one card in each
-// cell. The blocks are only spatial lookup boundaries, not visible grid rows.
-const CLUSTER_CELLS = 3;
-const CLUSTER_SPAN = CELL * CLUSTER_CELLS;
-const clusterCache = new Map<string, SpatialTile[]>();
-function clusterOffset(row: number) {
-  return (hash(row, 73) / 4294967295 - .5) * CLUSTER_SPAN * .9;
-}
-function clusterTiles(col: number, row: number): SpatialTile[] {
-  const key = `${col}:${row}`;
-  const cached = clusterCache.get(key);
-  if (cached) return cached;
-  const originX = col * CLUSTER_SPAN + clusterOffset(row);
-  const originY = row * CLUSTER_SPAN;
-  const inset = GAP / 2;
-  let best: SpatialTile[] = [];
-  // Try several stable seed arrangements so a poor early placement does not
-  // leave a large empty patch. Aim for the previous nine cards per block.
-  for (let attempt = 0; attempt < 4; attempt++) {
-    let state = hash(col * 17 + attempt + 719, row - 381);
-    const random = () => {
-      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-      return state / 4294967296;
-    };
-    const placed: SpatialTile[] = [];
-    const sizes = Array.from({ length: 9 }, () => Math.min(125 + Math.floor(random() * 74), CELL - GAP)).sort((a, b) => b - a);
-    const centerX = CLUSTER_SPAN * (.39 + random() * .22);
-    const centerY = CLUSTER_SPAN * (.39 + random() * .22);
-    for (let slot = 0; slot < sizes.length; slot++) {
-      const size = sizes[slot];
-      let chosen: SpatialTile | undefined;
-      let score = Infinity;
-      function consider(x: number, y: number) {
-        if (x < inset || y < inset || x + size > CLUSTER_SPAN - inset || y + size > CLUSTER_SPAN - inset) return;
-        const tile: SpatialTile = { key: `base:cluster:${col}:${row}:${slot}`, song: null, x, y, size };
-        if (placed.some(other => overlaps(tile, other))) return;
-        const cx = x + size / 2, cy = y + size / 2;
-        const nearest = placed.length ? Math.min(...placed.map(other => {
-          const dx = Math.max(other.x - x - size, x - other.x - other.size, 0);
-          const dy = Math.max(other.y - y - size, y - other.y - other.size, 0);
-          return Math.hypot(dx, dy);
-        })) : 0;
-        // Prefer loose contact with nearby artwork, with enough variation
-        // that the result does not resemble identical circular rosettes.
-        const value = Math.abs(nearest - 24) + Math.hypot(cx - centerX, cy - centerY) * .13 + random() * 34;
-        if (value < score) { chosen = tile; score = value; }
-      }
-      if (!slot) consider(centerX - size / 2, centerY - size / 2);
-      for (let i = 0; i < 120; i++) {
-        consider(inset + random() * (CLUSTER_SPAN - size - 2 * inset), inset + random() * (CLUSTER_SPAN - size - 2 * inset));
-      }
-      for (const other of placed) {
-        // Sample around the edges and corners of existing squares.
-        for (let i = 0; i < 12; i++) {
-          const side = i % 4;
-          const gap = GAP + random() * 25;
-          const along = -size * .65 + random() * (other.size + size * .3);
-          if (side === 0) consider(other.x - size - gap, other.y + along);
-          if (side === 1) consider(other.x + other.size + gap, other.y + along);
-          if (side === 2) consider(other.x + along, other.y - size - gap);
-          if (side === 3) consider(other.x + along, other.y + other.size + gap);
-        }
-      }
-      if (chosen) placed.push(chosen);
-    }
-    if (placed.length > best.length) best = placed;
-    if (best.length === sizes.length) break;
-  }
-  const result = best.map(tile => ({ ...tile, x: tile.x + originX, y: tile.y + originY }));
-  if (clusterCache.size >= 2048) clusterCache.delete(clusterCache.keys().next().value!);
-  clusterCache.set(key, result);
-  return result;
-}
-
-// Bridge cluster boundaries with a second, sparse packing pass. Candidates
-// may cross block boundaries, but are checked against every nearby cluster
-// and higher-priority bridge candidate. This breaks up continuous empty lanes.
-const bridgeCache = new Map<string, SpatialTile[]>();
-function bridgeCandidates(col: number, row: number): SpatialTile[] {
-  const key = `${col}:${row}`;
-  const cached = bridgeCache.get(key);
-  if (cached) return cached;
-  const nearby: SpatialTile[] = [];
-  const left = col * CELL, top = row * CELL;
-  for (let r = Math.floor((top - CELL) / CLUSTER_SPAN); r <= Math.floor((top + CELL * 2) / CLUSTER_SPAN); r++) {
-    const offset = clusterOffset(r);
-    for (let x = Math.floor((left - CELL - offset) / CLUSTER_SPAN); x <= Math.floor((left + CELL * 2 - offset) / CLUSTER_SPAN); x++) {
-      nearby.push(...clusterTiles(x, r));
-    }
-  }
-  const result: SpatialTile[] = [];
-  for (let slot = 0; slot < 12; slot++) {
-    const seed = hash(col * 13 + slot + 1951, row - 817);
-    const size = 125 + seed % 26;
-    const x = left + hash(col * 13 + slot + 317, row + 113) / 4294967296 * CELL;
-    const y = top + hash(col * 13 + slot - 127, row - 371) / 4294967296 * CELL;
-    const tile = { key: `base:bridge:${col}:${row}:${slot}`, song: null, x, y, size };
-    if (!nearby.some(other => overlaps(tile, other))) result.push(tile);
-  }
-  if (bridgeCache.size >= 8192) bridgeCache.delete(bridgeCache.keys().next().value!);
-  bridgeCache.set(key, result);
-  return result;
-}
-function bridgeTiles(col: number, row: number) {
-  const priority = (tile: SpatialTile) => {
-    const [, , x, y, slot] = tile.key.split(":").map((v, i) => i < 2 ? v : Number(v));
-    return hash(Number(x) * 13 + Number(slot) + 691, Number(y) + 157);
-  };
-  const nearby: SpatialTile[] = [];
-  for (let x = col - 1; x <= col + 1; x++) {
-    for (let y = row - 1; y <= row + 1; y++) nearby.push(...bridgeCandidates(x, y));
-  }
-  return bridgeCandidates(col, row).filter(tile => {
-    const p = priority(tile);
-    return !nearby.some(other => other.key !== tile.key && (priority(other) < p || (priority(other) === p && other.key < tile.key)) && overlaps(tile, other));
-  });
-}
-
+// One tile per staggered cell keeps the original dense layout while
+// preserving deterministic variation in artwork size and placement.
 export function baseTile(col: number, row: number, groups: Neighbourhood[]): SpatialTile[] {
-  const left = col * CELL, top = row * CELL;
-  const clusterRow = Math.floor(row / CLUSTER_CELLS);
-  const offset = clusterOffset(clusterRow);
-  const first = Math.floor((left - offset) / CLUSTER_SPAN);
-  const last = Math.floor((left + CELL - offset) / CLUSTER_SPAN);
-  const result: SpatialTile[] = [];
-  for (let clusterCol = first; clusterCol <= last; clusterCol++) {
-    for (const tile of clusterTiles(clusterCol, clusterRow)) {
-      // Index each card by its actual top-left position, so viewport culling
-      // and trail collision lookup remain correct across cluster boundaries.
-      if (tile.x < left || tile.x >= left + CELL || tile.y < top || tile.y >= top + CELL) continue;
-      const region = nearestRegion({ x: tile.x + tile.size / 2, y: tile.y + tile.size / 2 });
-      const pool = regionAt(region.col, region.row, groups)?.songs ?? [];
-      const slot = Number(tile.key.split(":")[4]);
-      result.push({ ...tile, song: pool.length ? pool[hash(clusterCol * 9 + slot + 31, clusterRow + 73) % pool.length] : null });
-    }
-  }
-  for (const tile of bridgeTiles(col, row)) {
-    const region = nearestRegion({ x: tile.x + tile.size / 2, y: tile.y + tile.size / 2 });
-    const pool = regionAt(region.col, region.row, groups)?.songs ?? [];
-    const slot = Number(tile.key.split(":")[4]);
-    result.push({ ...tile, song: pool.length ? pool[hash(col * 13 + slot + 431, row - 179) % pool.length] : null });
-  }
-  return result;
+  const seed = hash(col, row);
+  const size = 125 + seed % 74;
+  const slack = CELL - size - GAP;
+  const rowOffset = ((hash(row, 73) % 1000) / 999 - .5) * CELL * .8;
+  const x = col * CELL + rowOffset + GAP / 2 + (hash(col + 819, row - 42) % 1000) / 999 * Math.max(0, slack);
+  const y = row * CELL + GAP / 2 + (hash(col - 437, row + 91) % 1000) / 999 * Math.max(0, slack);
+  const region = nearestRegion({ x: x + size / 2, y: y + size / 2 });
+  const pool = regionAt(region.col, region.row, groups)?.songs ?? [];
+  return [{ key: `base:${col}:${row}`, song: pool.length ? pool[hash(col + 31, row + 73) % pool.length] : null, x, y, size: Math.min(size, CELL - GAP) }];
 }
 
 export function overlaps(a: SpatialTile, b: SpatialTile, gap = GAP) {
