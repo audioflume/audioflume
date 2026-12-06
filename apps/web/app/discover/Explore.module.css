@@ -218,15 +218,14 @@
   position: absolute;
   z-index: 5;
   white-space: nowrap;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--bg-primary) 90%, transparent);
-  color: var(--text-primary);
-  backdrop-filter: blur(12px);
-  padding: 8px 15px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  mix-blend-mode: difference;
+  padding: 0;
   font: inherit;
-  font-size: .8125rem;
-  font-weight: 400;
+  font-size: 3rem;
+  font-weight: 500;
   cursor: pointer;
 }
 .viewport[data-overview="true"] .tile[data-trail="false"] .tileInfo,
