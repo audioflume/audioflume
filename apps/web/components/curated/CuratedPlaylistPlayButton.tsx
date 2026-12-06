@@ -140,7 +140,6 @@ export default function CuratedPlaylistPlayButton({
     if (previewEnabled) {
       setOpenCardPlaylistId(playlistKey);
       if (isCurrentPlaylist && currentSong) return;
-      if (isPlaying && currentSong) togglePlayPause(currentSong);
     } else if (isCurrentPlaylist && currentSong) {
       togglePlayPause(currentSong);
       return;
