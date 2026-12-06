@@ -234,6 +234,20 @@
   font-weight: 500;
   cursor: pointer;
 }
+/* White difference blending is equivalent to inverting the backdrop.
+   Apply inversion after blur, then clip the result to the measured glyph mask. */
+.neighbourhoodLabel[data-masked="true"] {
+  color: transparent;
+  mix-blend-mode: normal;
+  -webkit-backdrop-filter: blur(12px) invert(1);
+  backdrop-filter: blur(12px) invert(1);
+  -webkit-mask-image: var(--neighbourhood-mask);
+  mask-image: var(--neighbourhood-mask);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
 .viewport[data-overview="true"] .tile[data-trail="false"] .tileInfo,
 .viewport[data-overview="true"] .tile[data-trail="false"] .tileSimilar,
 .viewport[data-overview="true"] .tile[data-trail="false"] .tileShade,
