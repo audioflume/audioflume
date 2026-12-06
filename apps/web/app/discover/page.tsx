@@ -27,7 +27,7 @@ export default function Discover3Page() {
           <span>Meet the founding artists</span>
           <span>Featured artists</span>
         </h2>
-        <Link href="/artist2" className="audioflume-arrow-text-link inline-flex items-center gap-[5px] font-light">Explore artists<ArrowUpRightIcon size={16} strokeWidth={1.5} className="translate-y-[2px]" /></Link>
+        <Link href="/artist2" className="audioflume-arrow-text-link inline-flex items-center gap-[5px] font-light">Explore artists<ArrowUpRightIcon size={18} strokeWidth={1.5} className="translate-y-[2px]" /></Link>
       </div>
       <Discover3ArtistShelves featured sideArrows />
       <h2 className={`${styles.sectionHeading} discover3-heading-scope`}>
@@ -46,7 +46,7 @@ export default function Discover3Page() {
           <span>In demand artists &amp; composers</span>
           <span>Featured this month</span>
         </h2>
-        <Link href="/artist2" className="audioflume-arrow-text-link inline-flex items-center gap-[5px] font-light">Explore artists<ArrowUpRightIcon size={16} strokeWidth={1.5} className="translate-y-[2px]" /></Link>
+        <Link href="/artist2" className="audioflume-arrow-text-link inline-flex items-center gap-[5px] font-light">Explore artists<ArrowUpRightIcon size={18} strokeWidth={1.5} className="translate-y-[2px]" /></Link>
       </div>
       <Discover3ArtistShelves sideArrows />
       <section className={styles.collection} aria-label="Discover music, artists and playlists">
@@ -56,7 +56,7 @@ export default function Discover3Page() {
             <span>Discover</span>
             <span>Music, artists and playlists</span>
           </h2>
-          <Link href="/music" className="audioflume-arrow-text-link inline-flex items-center gap-[5px] font-light">Explore music<ArrowUpRightIcon size={16} strokeWidth={1.5} className="translate-y-[2px]" /></Link>
+          <Link href="/music" className="audioflume-arrow-text-link inline-flex items-center gap-[5px] font-light">Explore music<ArrowUpRightIcon size={18} strokeWidth={1.5} className="translate-y-[2px]" /></Link>
         </div>
         <Discover2MixedCarousel songs={songs} variant="discover3" sideArrows />
       </section>
@@ -77,7 +77,7 @@ export default function Discover3Page() {
             <span>New music added weekly</span>
             <span>Find new music</span>
           </h2>
-          <Link href="/music" className="audioflume-arrow-text-link inline-flex items-center gap-[5px] font-light">Explore music library<ArrowUpRightIcon size={16} strokeWidth={1.5} className="translate-y-[2px]" /></Link>
+          <Link href="/music" className="audioflume-arrow-text-link inline-flex items-center gap-[5px] font-light">Explore music library<ArrowUpRightIcon size={18} strokeWidth={1.5} className="translate-y-[2px]" /></Link>
         </div>
         <div className={`${styles.songRows} audioflume-discover-music-rows`}>
           {loading ? <p className={styles.loading} role="status">Loading new music…</p> : (
@@ -113,7 +113,7 @@ export default function Discover3Page() {
           <span>Curated playlists</span>
           <span>Made for the edit</span>
         </h2>
-        <Link href="/curated-playlists" className="audioflume-arrow-text-link inline-flex items-center gap-[5px] font-light">Explore playlists<ArrowUpRightIcon size={16} strokeWidth={1.5} className="translate-y-[2px]" /></Link>
+        <Link href="/curated-playlists" className="audioflume-arrow-text-link inline-flex items-center gap-[5px] font-light">Explore playlists<ArrowUpRightIcon size={18} strokeWidth={1.5} className="translate-y-[2px]" /></Link>
       </div>
       <Discover3Playlists showHeading={false} />
       <section className={styles.cta} aria-label="Explore membership">
