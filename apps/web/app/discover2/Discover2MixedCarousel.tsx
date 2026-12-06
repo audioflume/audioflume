@@ -192,12 +192,22 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
           }
           if (item.kind === "playlist") {
             const playlist = item.data;
+            const artwork = playlist.songs.filter((song) => song.coverArt);
+            const initialCircleCount = Math.min(3, artwork.length);
+            const circles = variant === "discover3" && artwork.length
+              ? Array.from({ length: 8 }, (_, index) => artwork[index % artwork.length])
+              : artwork.slice(0, 3);
             return (
               <article className={carouselStyles.item} key={"playlist-" + playlist.id + "-" + index}>
                 <Link className={carouselStyles.card} href={"/curated-playlists/" + playlist.id}>
                   <span className={carouselStyles.playlistTop}>Playlists</span>
                   <div className={carouselStyles.playlistBottom}>
-                    <div className={carouselStyles.circles}>{playlist.songs.filter((song) => song.coverArt).slice(0, 3).map((song, index) => <img key={index} src={song.coverArt || ""} alt="" />)}</div>
+                    <div className={carouselStyles.circles}>
+                      {circles.map((song, index) => {
+                        const extra = variant === "discover3" && index >= initialCircleCount;
+                        return <img key={index} src={song.coverArt || ""} alt="" className={extra ? discover3Styles.extraCircle : undefined} style={extra ? { "--circle-enter-delay": `${260 + (index - initialCircleCount) * 75}ms` } as React.CSSProperties : undefined} />;
+                      })}
+                    </div>
                     <span className={carouselStyles.playlistLabel}><svg width={18} height={18} viewBox="59.9 2.59 21.97 20.34" fill="currentColor" aria-hidden="true">
                       <path d="M71.49,2.59h1.93v10.17h-1.93V2.59Z"/>
                       <path d="M68.36,12.76h1.93v10.17h-1.93v-10.17Z"/>
