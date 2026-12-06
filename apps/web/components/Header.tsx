@@ -457,6 +457,8 @@ export default function Header() {
           padding: 0 24px;
           color: #fff;
           font-family: var(--font-aktiv-grotesk), ui-sans-serif, system-ui, sans-serif;
+          font-style: normal;
+          font-kerning: auto;
         }
 
         :where(html:not(.light):not([data-theme="light"])) .audioflume-artist-cta-bar {
@@ -630,7 +632,7 @@ export default function Header() {
           height: var(--filmwave-header-nav-height);
           align-items: center;
           color: inherit;
-          font-family: inherit;
+          font-family: var(--font-aktiv-grotesk), sans-serif;
           font-size: var(--audioflume-reference-nav-font-size, .875rem);
           font-weight: var(--audioflume-reference-nav-font-weight, 400);
           line-height: 1;
