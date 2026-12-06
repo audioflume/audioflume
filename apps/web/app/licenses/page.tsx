@@ -1,5 +1,7 @@
 "use client";
 
+import LoadingSpinner from "@/components/LoadingSpinner";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import GlobalMusicSearchField from "@/components/GlobalMusicSearchField";
@@ -94,9 +96,9 @@ export default function MyLicensesPage() {
           </div>
           {current && !current.error && <span className={styles.count}>{cleanQuery ? `${displayedLicenses.length} of ${current.licenses.length}` : current.licenses.length} {current.licenses.length === 1 ? "license" : "licenses"}</span>}
         </header>
-      {!isLoaded ? <p role="status">Loading licenses…</p> : !userId ? (
+      {!isLoaded ? <div className="flex min-h-[120px] items-center justify-center"><LoadingSpinner size={28} stroke={7} /></div> : !userId ? (
         <Link href="/sign-in">Sign in to view your licenses</Link>
-      ) : !current ? <p role="status">Loading licenses…</p> : current.error ? (
+      ) : !current ? <div className="flex min-h-[120px] items-center justify-center"><LoadingSpinner size={28} stroke={7} /></div> : current.error ? (
         <div role="alert" className={styles.empty}><h2>Couldn&apos;t load licenses</h2><p>{current.error}</p><button className={primaryPillButtonClass} type="button" onClick={() => setRetry((value) => value + 1)}>Try again</button></div>
       ) : current.licenses.length === 0 ? (
         <div className={styles.empty}><h2>No licenses yet</h2><p>Generate a license for a song to find it here.</p><Link href="/music" className={primaryPillButtonClass}>Explore music</Link></div>
