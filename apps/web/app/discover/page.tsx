@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import GlobalSearchBar from "@/components/GlobalSearchBar";
+import DiscoverModeNav from "./DiscoverModeNav";
 import Footer from "@/components/Footer";
 import SongCard from "@/components/SongCard";
 import ArrowUpRightIcon from "@/components/icons/ArrowUpRightIcon";
@@ -22,6 +23,7 @@ export default function Discover3Page() {
   return (
     <main className={styles.page} style={{ "--shelf-side-navigation-background": "transparent", "--shelf-side-navigation-backdrop": "none" } as React.CSSProperties}>
       <GlobalSearchBar position="flow" musicFieldStyle darkSimilarButton />
+      <DiscoverModeNav active="discover" />
       <div className={`${styles.stackedSectionRow} ${styles.firstSectionRow} filmwave-section-heading-row`}>
         <h2 className={styles.stackedSectionHeading}>
           <span>Meet the Founding Artists</span>
