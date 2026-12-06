@@ -107,28 +107,80 @@ function candidate(col: number, row: number, slot: number): SpatialTile {
   const y = row * CELL + (hash(col * 3 + slot - 437, row + 91) / 4294967295 - .5) * CELL * 1.25;
   return { key: `base:${col}:${row}:${slot}`, song: null, x, y, size };
 }
-export function baseTile(col: number, row: number, groups: Neighbourhood[]): SpatialTile[] {
-  const result: SpatialTile[] = [];
-  for (let slot = 0; slot < 3; slot++) {
-    const tile = candidate(col, row, slot);
-    const priority = hash(col * 3 + slot + 137, row + 89);
-    let blocked = false;
-    for (let x = col - 2; x <= col + 2 && !blocked; x++) {
-      for (let y = row - 2; y <= row + 2 && !blocked; y++) {
-        for (let s = 0; s < 3; s++) {
-          if (x === col && y === row && s === slot) continue;
-          const otherPriority = hash(x * 3 + s + 137, y + 89);
-          if (otherPriority > priority || (otherPriority === priority && (x > col || (x === col && (y > row || (y === row && s >= slot)))))) continue;
-          if (overlaps(tile, candidate(x, y, s))) { blocked = true; break; }
+// A second packing pass fills gaps left by rejected candidates. Geometry is
+// cached independently of song metadata so panning does not redo the packing.
+const primaryCache = new Map<string, SpatialTile[]>();
+const eligibleCache = new Map<string, SpatialTile[]>();
+const packedCache = new Map<string, SpatialTile[]>();
+function cachedCell(cache: Map<string, SpatialTile[]>, col: number, row: number, build: () => SpatialTile[]) {
+  const key = `${col}:${row}`;
+  const existing = cache.get(key);
+  if (existing) return existing;
+  const result = build();
+  if (cache.size >= 8192) cache.delete(cache.keys().next().value!);
+  cache.set(key, result);
+  return result;
+}
+function primaryTiles(col: number, row: number) {
+  return cachedCell(primaryCache, col, row, () => {
+    const result: SpatialTile[] = [];
+    for (let slot = 0; slot < 3; slot++) {
+      const tile = candidate(col, row, slot);
+      const priority = hash(col * 3 + slot + 137, row + 89);
+      let blocked = false;
+      for (let x = col - 2; x <= col + 2 && !blocked; x++) {
+        for (let y = row - 2; y <= row + 2 && !blocked; y++) {
+          for (let s = 0; s < 3; s++) {
+            if (x === col && y === row && s === slot) continue;
+            const otherPriority = hash(x * 3 + s + 137, y + 89);
+            if (otherPriority > priority || (otherPriority === priority && (x > col || (x === col && (y > row || (y === row && s >= slot)))))) continue;
+            if (overlaps(tile, candidate(x, y, s))) { blocked = true; break; }
+          }
         }
       }
+      if (!blocked) result.push(tile);
     }
-    if (blocked) continue;
+    return result;
+  });
+}
+function eligibleFillTiles(col: number, row: number) {
+  return cachedCell(eligibleCache, col, row, () => {
+    const occupied: SpatialTile[] = [];
+    for (let x = col - 2; x <= col + 2; x++) {
+      for (let y = row - 2; y <= row + 2; y++) occupied.push(...primaryTiles(x, y));
+    }
+    return Array.from({ length: 3 }, (_, slot) => candidate(col, row, slot))
+      .filter(tile => !occupied.some(other => overlaps(tile, other)));
+  });
+}
+function packedTiles(col: number, row: number) {
+  return cachedCell(packedCache, col, row, () => {
+    const fill = eligibleFillTiles(col, row).filter(tile => {
+      const slot = Number(tile.key.split(":")[3]);
+      const priority = hash(col * 3 + slot + 137, row + 89);
+      for (let x = col - 2; x <= col + 2; x++) {
+        for (let y = row - 2; y <= row + 2; y++) {
+          for (const other of eligibleFillTiles(x, y)) {
+            if (other.key === tile.key) continue;
+            const s = Number(other.key.split(":")[3]);
+            const otherPriority = hash(x * 3 + s + 137, y + 89);
+            if (otherPriority > priority || (otherPriority === priority && (x > col || (x === col && (y > row || (y === row && s >= slot)))))) continue;
+            if (overlaps(tile, other)) return false;
+          }
+        }
+      }
+      return true;
+    });
+    return [...primaryTiles(col, row), ...fill];
+  });
+}
+export function baseTile(col: number, row: number, groups: Neighbourhood[]): SpatialTile[] {
+  return packedTiles(col, row).map(tile => {
+    const slot = Number(tile.key.split(":")[3]);
     const region = nearestRegion({ x: tile.x + tile.size / 2, y: tile.y + tile.size / 2 });
     const pool = regionAt(region.col, region.row, groups)?.songs ?? [];
-    result.push({ ...tile, song: pool.length ? pool[hash(col * 3 + slot + 31, row + 73) % pool.length] : null });
-  }
-  return result;
+    return { ...tile, song: pool.length ? pool[hash(col * 3 + slot + 31, row + 73) % pool.length] : null };
+  });
 }
 
 export function overlaps(a: SpatialTile, b: SpatialTile, gap = GAP) {
