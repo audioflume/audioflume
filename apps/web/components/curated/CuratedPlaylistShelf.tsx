@@ -11,6 +11,7 @@ import CuratedPlaylistBookmarkButton from "./CuratedPlaylistBookmarkButton";
 import CuratedPlaylistPlayButton from "./CuratedPlaylistPlayButton";
 import PlaylistCardShell from "@/components/playlists/PlaylistCardShell";
 import { cardWaveformStyles } from "@/components/playlists/CardPlayingWaveform";
+import skeletonStyles from "@/components/FrontendSkeleton.module.css";
 import cardStyles from "./CuratedPlaylistCard.module.css";
 import shelfStyles from "./CuratedPlaylistShelf.module.css";
 
@@ -128,6 +129,17 @@ export function CuratedPlaylistCard({
             </Link>
           ) : null
         }
+      />
+    </div>
+  );
+}
+
+export function CuratedPlaylistCardSkeleton() {
+  return (
+    <div className={cardStyles.shell} aria-hidden="true">
+      <PlaylistCardShell className={`${cardStyles.card} ${cardStyles.homeCard}`} squareMedia
+        mediaClassName={cardStyles.image} media={<span className={`${skeletonStyles.block} ${skeletonStyles.cover}`} />}
+        details={<div className={cardStyles.details}><div className={cardStyles.copy}><h3><span className={skeletonStyles.block}>Playlist name</span></h3><p><span className={skeletonStyles.block}>12 tracks</span></p></div></div>}
       />
     </div>
   );
