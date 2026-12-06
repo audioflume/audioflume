@@ -186,7 +186,7 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
                   )}
                   {arrow}
                 </Link>
-                {variant === "discover3" ? <Link className={carouselStyles.caption} href={"/artists/" + artist.slug} tabIndex={-1}><span>Explore</span><span>View Artist Page</span></Link> : <div className={carouselStyles.caption}><span>Explore</span><span>View Artist Page</span></div>}
+                {variant !== "discover3" && <div className={carouselStyles.caption}><span>Explore</span><span>View Artist Page</span></div>}
               </article>
             );
           }
@@ -211,7 +211,7 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
                   </div>
                   {arrow}
                 </Link>
-                {variant === "discover3" ? <Link className={carouselStyles.caption} href={"/curated-playlists/" + playlist.id} tabIndex={-1}><span>Discover</span><span>Explore Playlist</span></Link> : <div className={carouselStyles.caption}><span>Discover</span><span>Explore Playlist</span></div>}
+                {variant !== "discover3" && <div className={carouselStyles.caption}><span>Discover</span><span>Explore Playlist</span></div>}
               </article>
             );
           }
@@ -237,7 +237,7 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
                   <span className={carouselStyles.songCopy}><span>{song.title}</span><span>{song.artist}</span></span>
                 </div>
               </div>
-              {variant === "discover3" ? <button className={carouselStyles.caption} type="button" tabIndex={-1} onClick={() => { setQueue(playable); togglePlayPause(song); }}><span>Listen</span><span>{song.title}</span></button> : <div className={carouselStyles.caption}><span>Listen</span><span>{song.title}</span></div>}
+              {variant !== "discover3" && <div className={carouselStyles.caption}><span>Listen</span><span>{song.title}</span></div>}
             </article>
           );
         })}
