@@ -335,7 +335,7 @@ export default function ArtistDashboardShell({ profiles }: ArtistDashboardShellP
     <main
       className={`backend-workspace-page min-h-screen text-[var(--text-primary)] pt-0 ${sectionReady ? "" : "invisible"}`}
     >
-      <BackendSidebarShell workspace bottom={playerVisible ? "64px" : "0px"} footer={<BackendProfileMenu profiles={dashboardProfiles} activeArtistId={activeArtist.id} onArtistChange={handleArtistChange} activeArtistDetail={`${formatStatus(activeArtist.status)} · ${formatRole(activeArtist.role)}`} unreadCount={notificationUnreadCount} notificationsHref={getArtistDashboardHref("notifications", activeArtist.id)} />}>
+      <BackendSidebarShell workspace bottom={playerVisible ? "64px" : "0px"} footer={<BackendProfileMenu profiles={dashboardProfiles} activeArtistId={activeArtist.id} onArtistChange={handleArtistChange} activeArtistDetail={`${formatStatus(activeArtist.status)} · ${formatRole(activeArtist.role)}`} />}>
         <BackendSidebarScrollArea>
           <div>
             <BackendSidebarHeading>Artist</BackendSidebarHeading>
@@ -380,6 +380,7 @@ export default function ArtistDashboardShell({ profiles }: ArtistDashboardShellP
                       href={getArtistDashboardHref(item.section, activeArtist.id)}
                       active={sectionReady && activeSection === item.section}
                       leading={<BackendSidebarGlyph name={ARTIST_NAV_ICONS[item.section]} />}
+                      trailing={item.section === "notifications" && notificationUnreadCount > 0 ? <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[var(--danger)] px-1.5 text-[10px] font-medium leading-none text-[var(--danger-contrast)]" aria-label={`${notificationUnreadCount} unread ${notificationUnreadCount === 1 ? "notification" : "notifications"}`}>{notificationUnreadCount > 99 ? "99+" : notificationUnreadCount}</span> : null}
                       onClick={() => handleSectionChange(item.section)}
                     >
                       {item.label}
@@ -443,6 +444,7 @@ export default function ArtistDashboardShell({ profiles }: ArtistDashboardShellP
                   }`}
                 >
                   {item.label}
+                  {item.section === "notifications" && notificationUnreadCount > 0 && <span className="ml-2"><span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[var(--danger)] px-1.5 text-[10px] font-medium leading-none text-[var(--danger-contrast)]" aria-label={`${notificationUnreadCount} unread ${notificationUnreadCount === 1 ? "notification" : "notifications"}`}>{notificationUnreadCount > 99 ? "99+" : notificationUnreadCount}</span></span>}
                 </Link>
               ))}
             </nav>
