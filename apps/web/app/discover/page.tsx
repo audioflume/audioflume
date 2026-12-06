@@ -24,8 +24,8 @@ export default function Discover3Page() {
       <GlobalSearchBar position="flow" musicFieldStyle darkSimilarButton />
       <div className={`${styles.stackedSectionRow} ${styles.firstSectionRow} filmwave-section-heading-row`}>
         <h2 className={styles.stackedSectionHeading}>
-          <span>Founding artists</span>
-          <span>Meet the artists</span>
+          <span>Meet the founding artists</span>
+          <span>Featured artists</span>
         </h2>
         <Link href="/artist2" className="audioflume-arrow-text-link inline-flex items-center gap-[5px]">Explore artists<ArrowUpRightIcon size={16} strokeWidth={1.5} className="translate-y-[2px]" /></Link>
       </div>
@@ -43,8 +43,8 @@ export default function Discover3Page() {
       </h2>
       <div className={`${styles.stackedSectionRow} filmwave-section-heading-row`}>
         <h2 className={styles.stackedSectionHeading}>
-          <span>Artists we’re watching</span>
-          <span>Explore artists</span>
+          <span>In demand artists &amp; composers</span>
+          <span>Featured this month</span>
         </h2>
         <Link href="/artist2" className="audioflume-arrow-text-link inline-flex items-center gap-[5px]">Explore artists<ArrowUpRightIcon size={16} strokeWidth={1.5} className="translate-y-[2px]" /></Link>
       </div>
@@ -74,10 +74,10 @@ export default function Discover3Page() {
       </h2>
         <div className={`${styles.stackedSectionRow} filmwave-section-heading-row`}>
           <h2 className={styles.stackedSectionHeading}>
-            <span>Newly added music</span>
-            <span>Explore new music</span>
+            <span>New music added weekly</span>
+            <span>Find new music</span>
           </h2>
-          <Link href="/music" className="audioflume-arrow-text-link inline-flex items-center gap-[5px]">Explore more music<ArrowUpRightIcon size={16} strokeWidth={1.5} className="translate-y-[2px]" /></Link>
+          <Link href="/music" className="audioflume-arrow-text-link inline-flex items-center gap-[5px]">Explore music library<ArrowUpRightIcon size={16} strokeWidth={1.5} className="translate-y-[2px]" /></Link>
         </div>
         <div className={`${styles.songRows} audioflume-discover-music-rows`}>
           {loading ? <p className={styles.loading} role="status">Loading new music…</p> : (
