@@ -13,6 +13,7 @@ export const MAX_ZOOM = 1.6;
 export const DETAIL_ZOOM = .55;
 export const TRAIL_LIMIT = 30;
 const GAP = 14;
+const ARTWORK_SIZE = 160;
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 
@@ -101,8 +102,7 @@ function nearestRegion(point: Point) {
 // One tile per staggered cell keeps the original dense layout while
 // preserving deterministic variation in artwork size and placement.
 export function baseTile(col: number, row: number, groups: Neighbourhood[]): SpatialTile[] {
-  const seed = hash(col, row);
-  const size = 125 + seed % 74;
+  const size = ARTWORK_SIZE;
   const slack = CELL - size - GAP;
   const rowOffset = ((hash(row, 73) % 1000) / 999 - .5) * CELL * .8;
   const x = col * CELL + rowOffset + GAP / 2 + (hash(col + 819, row - 42) % 1000) / 999 * Math.max(0, slack);
@@ -153,7 +153,7 @@ export function extendTrail(existing: TrailTile[], source: SpatialTile, songs: S
   const center = { x: root.x + root.size / 2, y: root.y + root.size / 2 };
   const placed: TrailTile[] = [];
   candidates.forEach(({ song }, index) => {
-    const size = 137;
+    const size = ARTWORK_SIZE;
     const baseAngle = -Math.PI / 2 + index * Math.PI / 3;
     for (let ring = 0; ring < 3; ring++) {
       let found = false;
