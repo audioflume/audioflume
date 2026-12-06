@@ -1566,7 +1566,7 @@ export default function MusicPage() {
               <button
                 key={pill.id}
                 type="button"
-                className="audioflume-music-active-filter-pill"
+                className="filmwave-web-discovery-pill audioflume-music-active-filter-pill"
                 onClick={pill.onRemove}
                 aria-label={`Remove ${pill.label} filter`}
               >
@@ -1834,7 +1834,7 @@ export default function MusicPage() {
                       <button
                         key={pill.id}
                         type="button"
-                        className="audioflume-music-active-filter-pill"
+                        className="filmwave-web-discovery-pill audioflume-music-active-filter-pill"
                         onClick={pill.onRemove}
                         aria-label={`Remove ${pill.label} filter`}
                       >
