@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { AudioflumeLogo } from "@/components/LifetimeAccessCard";
 
 function joinClasses(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -22,12 +23,16 @@ type BackendSidebarShellProps = {
   children: ReactNode;
   className?: string;
   bottom?: string;
+  workspace?: boolean;
+  footer?: ReactNode;
 };
 
 export function BackendSidebarShell({
   children,
   className = "",
   bottom = "0px",
+  workspace = false,
+  footer,
 }: BackendSidebarShellProps) {
   return (
     <>
@@ -42,17 +47,19 @@ export function BackendSidebarShell({
       `}</style>
       <aside
         className={joinClasses(
-          "sticky z-30 hidden w-[var(--admin-sidebar-width)] border-r-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] md:flex md:flex-col",
+          workspace ? "backend-floating-sidebar w-[var(--admin-sidebar-width)]" : "sticky z-30 hidden w-[var(--admin-sidebar-width)] border-r-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] md:flex md:flex-col",
           className,
         )}
-        style={{
+        style={workspace ? { "--backend-player-clearance": bottom } as React.CSSProperties : {
           top: "var(--filmwave-web-header-bottom, var(--filmwave-top-chrome-initial-bottom))",
           height: `calc(100dvh - var(--filmwave-web-header-bottom, var(--filmwave-top-chrome-initial-bottom)) - ${bottom})`,
           marginLeft: "calc(-1 * var(--admin-sidebar-width))",
           marginBottom: `calc(-1 * (100dvh - var(--filmwave-web-header-bottom, var(--filmwave-top-chrome-initial-bottom)) - ${bottom}))`,
         }}
       >
+        {workspace && <Link className="backend-workspace-brand" href="/discover" aria-label="Audioflume — return to website"><AudioflumeLogo /></Link>}
         {children}
+        {workspace && footer}
       </aside>
     </>
   );
