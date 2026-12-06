@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import GlobalSearchBar from "@/components/GlobalSearchBar";
 import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
 import { usePlayer, usePlayerProgress } from "@/context/PlayerContext";
@@ -12,12 +12,7 @@ import DiscoverModeNav from "../DiscoverModeNav";
 import styles from "../Explore.module.css";
 
 type ArtistPhoto = { id: string; hero_image_url?: string | null; profile_image_url?: string | null; hero_image_position_x?: number; hero_image_position_y?: number };
-const positiveMod = (n: number, m: number) => ((n % m) + m) % m;
-function cellHash(x: number, y: number) {
-  let n = Math.imul(x, 374761393) + Math.imul(y, 668265263);
-  n = Math.imul(n ^ (n >>> 13), 1274126177);
-  return (n ^ (n >>> 16)) >>> 0;
-}
+import { CELL, REGION, MIN_ZOOM, MAX_ZOOM, DETAIL_ZOOM, TRAIL_LIMIT, makeNeighbourhoods, regionAt, visibleTiles, zoomAt, extendTrail, trailDisplacements, type Camera, type Point, type SpatialTile, type TrailTile } from "./spatialLayout";
 
 function TileWaveform({ song, active, onSeek }: { song: Song; active: boolean; onSeek: (progress: number) => void }) {
   const { currentTime, duration } = usePlayerProgress();
@@ -41,11 +36,39 @@ export default function ExplorePage() {
   const [hoveredTile, setHoveredTile] = useState<string | null>(null);
   const [photos, setPhotos] = useState<Record<string, ArtistPhoto>>({});
   const [size, setSize] = useState({ width: 0, height: 0 });
-  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [camera, setCamera] = useState<Camera>({ x: 0, y: 0, zoom: 1 });
+  const cameraRef = useRef<Camera>({ x: 0, y: 0, zoom: 1 });
+  const [trail, setTrail] = useState<TrailTile[]>([]);
+  const [clearing, setClearing] = useState(false);
+  const [trailMessage, setTrailMessage] = useState("");
+  const clearTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const touchPointers = useRef(new Map<number, Point>());
+  const pinchRef = useRef<{ distance: number; center: Point } | null>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
   const playable = useMemo(() => songs.filter(song => Boolean(song.audioUrl)), [songs]);
+  const neighbourhoods = useMemo(() => makeNeighbourhoods(playable), [playable]);
+  const overview = camera.zoom < DETAIL_ZOOM;
+
+  function updateCamera(next: Camera) {
+    cameraRef.current = next;
+    setCamera(next);
+  }
+
+  function zoomBy(factor: number) {
+    const el = viewportRef.current;
+    if (!el) return;
+    updateCamera(zoomAt(cameraRef.current, cameraRef.current.zoom * factor, { x: el.clientWidth / 2, y: el.clientHeight / 2 }));
+  }
+
+  function focusPoint(point: Point, zoom: number) {
+    const el = viewportRef.current;
+    if (!el) return;
+    updateCamera({ zoom, x: point.x - el.clientWidth / (2 * zoom), y: point.y - el.clientHeight / (2 * zoom) });
+  }
+
+  useEffect(() => () => { if (clearTimer.current) clearTimeout(clearTimer.current); }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -66,43 +89,113 @@ export default function ExplorePage() {
     const observer = new ResizeObserver(() => setSize({ width: el.clientWidth, height: el.clientHeight }));
     observer.observe(el);
     const wheel = (event: WheelEvent) => {
-      if (event.ctrlKey || event.metaKey) return;
       event.preventDefault();
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? el.clientHeight : 1;
-      setPosition(prev => ({ x: prev.x + (event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX) * unit, y: prev.y + (event.shiftKey && !event.deltaX ? 0 : event.deltaY) * unit }));
+      const current = cameraRef.current;
+      if (event.ctrlKey || event.metaKey) {
+        const rect = el.getBoundingClientRect();
+        updateCamera(zoomAt(current, current.zoom * Math.exp(-event.deltaY * unit * .004), { x: event.clientX - rect.left, y: event.clientY - rect.top }));
+        return;
+      }
+      updateCamera({ ...current, x: current.x + (event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX) * unit / current.zoom, y: current.y + (event.shiftKey && !event.deltaX ? 0 : event.deltaY) * unit / current.zoom });
     };
     el.addEventListener("wheel", wheel, { passive: false });
     return () => { observer.disconnect(); el.removeEventListener("wheel", wheel); };
   }, []);
 
-  const columns = Math.max(2, Math.round(size.width / 320));
-  const gap = size.width < 650 ? 12 : 24;
-  const width = Math.max(100, (size.width - (columns + 1) * gap) / columns);
-  const pitchX = width + gap;
-  const pitchY = width + gap;
+  const displacements = useMemo(() => trailDisplacements(trail, neighbourhoods), [trail, neighbourhoods]);
   const tiles = useMemo(() => {
     if ((!playable.length && !loading) || !size.width || !size.height) return [];
-    const result = [];
-    const firstX = Math.floor(position.x / pitchX) - 1;
-    const lastX = Math.ceil((position.x + size.width) / pitchX) + 1;
-    for (let col = firstX; col <= lastX; col++) {
-      const stagger = positiveMod(col, 3) * pitchY / 3;
-      const firstRow = Math.floor((position.y - stagger) / pitchY) - 1;
-      const lastRow = Math.ceil((position.y + size.height - stagger) / pitchY) + 1;
-      for (let row = firstRow; row <= lastRow; row++) {
-        const top = row * pitchY + stagger - position.y;
-        result.push({ key: `${col}:${row}`, song: playable.length ? playable[cellHash(col, row) % playable.length] : null, left: col * pitchX + gap - position.x, top, height: width });
+    const sourceKeys = new Set(trail.map(tile => tile.sourceKey).filter(Boolean));
+    const base = new Map(visibleTiles(camera, size.width, size.height, neighbourhoods, 2).map(tile => [tile.key, { ...tile, dx: 0, dy: 0, hidden: false }]));
+    for (const tile of displacements) {
+      const x = tile.x + tile.dx, y = tile.y + tile.dy;
+      if (base.has(tile.key) || (x + tile.size > camera.x && y + tile.size > camera.y && x < camera.x + size.width / camera.zoom && y < camera.y + size.height / camera.zoom)) {
+        base.set(tile.key, tile);
       }
     }
-    return result;
-  }, [playable, loading, size, position, pitchX, pitchY, width, gap]);
+    return [...base.values()].filter(tile => !sourceKeys.has(tile.key));
+  }, [camera, size, neighbourhoods, playable.length, loading, trail, displacements]);
+
+  const regionLabels = useMemo(() => {
+    if (!overview || !neighbourhoods.length) return [];
+    const span = CELL * REGION;
+    const labels = [];
+    for (let col = Math.floor(camera.x / span); col <= Math.floor((camera.x + size.width / camera.zoom) / span); col++) {
+      for (let row = Math.floor(camera.y / span); row <= Math.floor((camera.y + size.height / camera.zoom) / span); row++) {
+        const group = regionAt(col, row, neighbourhoods);
+        if (group) labels.push({ key: `${col}:${row}`, label: group.label, x: (col + .5) * span, y: (row + .5) * span });
+      }
+    }
+    return labels;
+  }, [camera, size, neighbourhoods, overview]);
+
+  const trailByKey = useMemo(() => new Map(trail.map(tile => [tile.key, tile])), [trail]);
+  const renderedTiles = [
+    ...tiles.map(tile => ({ ...tile, trailNode: undefined as TrailTile | undefined })),
+    ...trail.map(tile => ({ ...tile, dx: 0, dy: 0, hidden: false, trailNode: tile })),
+  ];
+
+  function findSimilar(tile: SpatialTile) {
+    if (clearing) return;
+    const source = trail.find(node => node.key === tile.key || node.song.id === tile.song?.id) ?? tile;
+    const next = extendTrail(trail, source, playable);
+    if (next === trail) {
+      setTrailMessage(trail.length >= TRAIL_LIMIT ? "Trail is full. Clear it to start a new one." : trail.some(node => node.parentKey === source.key) ? "This song's trail is already open." : "No more matching tracks in this trail.");
+      return;
+    }
+    setTrailMessage("");
+    setTrail(next);
+  }
+
+  function clearTrail() {
+    if (clearing) return;
+    setClearing(true);
+    setTrailMessage("");
+    clearTimer.current = setTimeout(() => {
+      setTrail([]);
+      setClearing(false);
+      clearTimer.current = null;
+    }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420);
+  }
+
+  function pinchGeometry() {
+    const points = [...touchPointers.current.values()];
+    if (points.length < 2) return null;
+    const [a, b] = points;
+    return { distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), center: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
+  }
 
   function startDrag(event: PointerEvent<HTMLDivElement>) {
-    if (event.button !== 0 || !event.isPrimary || (event.target instanceof Element && event.target.closest('[data-tile-control]'))) return;
+    if (event.button !== 0 || (event.target instanceof Element && event.target.closest('[data-tile-control]'))) return;
+    if (event.pointerType === "touch") {
+      touchPointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (touchPointers.current.size >= 2) {
+        pinchRef.current = pinchGeometry();
+        dragRef.current = null;
+        suppressClick.current = true;
+        for (const id of touchPointers.current.keys()) event.currentTarget.setPointerCapture(id);
+        return;
+      }
+    }
+    if (!event.isPrimary) return;
     suppressClick.current = false;
     dragRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
   }
   function moveDrag(event: PointerEvent<HTMLDivElement>) {
+    if (touchPointers.current.has(event.pointerId)) {
+      touchPointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      const next = pinchGeometry();
+      const previous = pinchRef.current;
+      if (next && previous) {
+        const rect = event.currentTarget.getBoundingClientRect();
+        const current = cameraRef.current;
+        const zoomed = zoomAt(current, current.zoom * next.distance / previous.distance, { x: previous.center.x - rect.left, y: previous.center.y - rect.top });
+        updateCamera({ ...zoomed, x: zoomed.x - (next.center.x - previous.center.x) / zoomed.zoom, y: zoomed.y - (next.center.y - previous.center.y) / zoomed.zoom });
+        pinchRef.current = next;
+        return;
+      }
+    }
     const drag = dragRef.current;
     if (!drag || drag.id !== event.pointerId) return;
     const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
@@ -114,40 +207,55 @@ export default function ExplorePage() {
     }
     drag.x = event.clientX;
     drag.y = event.clientY;
-    setPosition(prev => ({ x: prev.x - dx, y: prev.y - dy }));
+    const current = cameraRef.current;
+    updateCamera({ ...current, x: current.x - dx / current.zoom, y: current.y - dy / current.zoom });
   }
-  function endDrag() { dragRef.current = null; }
+  function endDrag(event: PointerEvent<HTMLDivElement>) {
+    touchPointers.current.delete(event.pointerId);
+    if (touchPointers.current.size < 2) pinchRef.current = null;
+    if (dragRef.current?.id === event.pointerId) dragRef.current = null;
+  }
 
   return (
     <main className={styles.page}>
       <GlobalSearchBar position="flow" musicFieldStyle darkSimilarButton />
       <div className={styles.gridShell}>
       <DiscoverModeNav active="explore" />
-      <div ref={viewportRef} className={styles.viewport} tabIndex={0} role="region" aria-label="Explore songs. Scroll or drag in any direction; arrow keys move the grid."
-        onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onPointerLeave={() => { if (!dragRef.current?.moved) endDrag(); }}
+      <div ref={viewportRef} className={styles.viewport} data-overview={overview} data-map={camera.zoom < .4} tabIndex={0} role="region" aria-label="Explore songs. Drag or scroll to move; pinch, Control-scroll or plus and minus to zoom."
+        onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onPointerLeave={event => { if (!dragRef.current?.moved && !pinchRef.current) endDrag(event); }}
         onClickCapture={event => { if (suppressClick.current && event.detail !== 0) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false; } }}
         onKeyDown={event => {
           if (event.target !== event.currentTarget) return;
-          const moves: Record<string, [number, number]> = { ArrowLeft: [-pitchX, 0], ArrowRight: [pitchX, 0], ArrowUp: [0, -pitchY], ArrowDown: [0, pitchY] };
+          if (event.key === "+" || event.key === "=" || event.key === "-") { event.preventDefault(); zoomBy(event.key === "-" ? 1 / 1.2 : 1.2); return; }
+          const moves: Record<string, [number, number]> = { ArrowLeft: [-180, 0], ArrowRight: [180, 0], ArrowUp: [0, -180], ArrowDown: [0, 180] };
           const move = moves[event.key];
-          if (move) { event.preventDefault(); setPosition(prev => ({ x: prev.x + move[0], y: prev.y + move[1] })); }
+          if (move) { event.preventDefault(); const current = cameraRef.current; updateCamera({ ...current, x: current.x + move[0] / current.zoom, y: current.y + move[1] / current.zoom }); }
         }}>
         {loading && !playable.length && <span className="sr-only" role="status">Loading music</span>}
         {!loading && !playable.length && <div className={styles.message} role="status">{error ? "Unable to load music." : "No music available yet."}</div>}
-        {tiles.map(({ key, song, left, top, height }) => {
-          if (!song) return <div key={key} aria-hidden="true" className={`${styles.tile} ${styles.skeletonTile}`} style={{ width, height, transform: `translate3d(${left}px,${top}px,0)` }} />;
+        <div className={styles.world} data-clearing={clearing} style={{ transform: `translate3d(${-camera.x * camera.zoom}px,${-camera.y * camera.zoom}px,0) scale(${camera.zoom})` }}>
+        {trail.length > 0 && <svg className={styles.trailLines} aria-hidden="true">
+          {trail.map(node => {
+            const parent = node.parentKey ? trailByKey.get(node.parentKey) : undefined;
+            return parent ? <line key={node.key} x1={parent.x + parent.size / 2} y1={parent.y + parent.size / 2} x2={node.x + node.size / 2} y2={node.y + node.size / 2} vectorEffect="non-scaling-stroke" /> : null;
+          })}
+        </svg>}
+        {renderedTiles.map(({ key, song, x, y, size: tileSize, dx, dy, hidden, trailNode }) => {
+          const parent = trailNode?.parentKey ? trailByKey.get(trailNode.parentKey) : undefined;
+          const tileStyle = { left: x, top: y, width: tileSize, height: tileSize, transform: `translate3d(${dx}px,${dy}px,0)`, "--trail-from-x": parent ? `${parent.x + parent.size / 2 - x - tileSize / 2}px` : "0px", "--trail-from-y": parent ? `${parent.y + parent.size / 2 - y - tileSize / 2}px` : "0px" } as CSSProperties;
+          if (!song) return <div key={key} aria-hidden="true" className={`${styles.tile} ${styles.skeletonTile}`} style={tileStyle} />;
           const artist = song.artistId ? photos[song.artistId] : undefined;
           const photo = artist?.hero_image_url || artist?.profile_image_url;
           const image = photo || song.coverArt;
           const active = currentSong?.id === song.id;
           return (
-            <article className={styles.tile} key={key} data-active={active} onPointerEnter={() => setHoveredTile(key)} onPointerLeave={() => setHoveredTile(prev => prev === key ? null : prev)} onFocusCapture={() => setHoveredTile(key)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setHoveredTile(prev => prev === key ? null : prev); }} style={{ width, height, transform: `translate3d(${left}px,${top}px,0)` }}>
-              {image && <img src={image} alt="" draggable={false} decoding="async" style={photo ? { objectPosition: `${artist?.hero_image_position_x ?? 50}% ${artist?.hero_image_position_y ?? 50}%` } : undefined} />}
+            <article className={styles.tile} key={key} data-active={active} data-hidden={hidden} inert={hidden || undefined} data-trail={Boolean(trailNode)} data-branch={Boolean(parent)} onPointerEnter={() => setHoveredTile(key)} onPointerLeave={() => setHoveredTile(prev => prev === key ? null : prev)} onFocusCapture={() => setHoveredTile(key)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setHoveredTile(prev => prev === key ? null : prev); }} style={tileStyle}>
+              {image && (camera.zoom >= .4 || trailNode) && <img src={image} alt="" draggable={false} loading="lazy" decoding="async" style={photo ? { objectPosition: `${artist?.hero_image_position_x ?? 50}% ${artist?.hero_image_position_y ?? 50}%` } : undefined} />}
               <div className={styles.tileShade} />
-              <button className={styles.tilePlay} type="button" aria-label={`${active && isPlaying ? "Pause" : "Play"} ${song.title} by ${song.artist}`} onClick={() => { setQueue(playable); togglePlayPause(song); }}>
+              <button className={styles.tilePlay} type="button" aria-label={`${overview ? "Zoom to" : active && isPlaying ? "Pause" : "Play"} ${song.title} by ${song.artist}`} onClick={() => { if (overview) { focusPoint({ x: x + dx + tileSize / 2, y: y + dy + tileSize / 2 }, 1); return; } setQueue(playable); togglePlayPause(song); }}>
                 <span className={styles.playGlyph}><PlaybackStateIcon playing={active && isPlaying} size={30} /></span>
               </button>
-              <button type="button" data-tile-control className={`${styles.tileAction} ${styles.tileSimilar}`} aria-label="Find similar" aria-disabled="true" title="Find similar for Audioflume tracks is not yet available">
+              <button type="button" data-tile-control className={`${styles.tileAction} ${styles.tileSimilar}`} aria-label={`Find music similar to ${song.title}`} title="Find similar music" disabled={clearing} onClick={() => findSimilar({ key, song, x: x + dx, y: y + dy, size: tileSize })}>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46}/><circle cx="16" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46}/></svg>
               </button>
               <div className={styles.tileInfo}>
@@ -157,11 +265,22 @@ export default function ExplorePage() {
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.46} strokeLinecap="round"/></svg>
                   </button>
                 </div>
-                {(hoveredTile === key || active) && <TileWaveform song={song} active={active} onSeek={progress => { setQueue(playable); seekTo(song, progress, active ? isPlaying : true); }} />}
+                {!overview && (hoveredTile === key || active) && <TileWaveform song={song} active={active} onSeek={progress => { setQueue(playable); seekTo(song, progress, active ? isPlaying : true); }} />}
               </div>
             </article>
           );
         })}
+        {regionLabels.map(region => <button type="button" key={region.key} data-tile-control className={styles.neighbourhoodLabel} style={{ left: region.x, top: region.y, transform: `translate(-50%, -50%) scale(${1 / camera.zoom})` }} onClick={() => focusPoint(region, .8)}>{region.label}</button>)}
+        </div>
+        <div className={styles.spatialControls} data-tile-control style={{ bottom: currentSong ? 88 : 20 }}>
+          {trail.length > 0 && <button type="button" className={styles.clearTrail} onClick={clearTrail} disabled={clearing}>Clear trail</button>}
+          <div className={styles.zoomControls} role="group" aria-label="Explore zoom">
+            <button type="button" aria-label="Zoom out" title="Zoom out" onClick={() => zoomBy(1 / 1.25)} disabled={camera.zoom <= MIN_ZOOM}>−</button>
+            <button type="button" aria-label="Reset zoom" title="Reset zoom" onClick={() => zoomBy(1 / cameraRef.current.zoom)}>{Math.round(camera.zoom * 100)}%</button>
+            <button type="button" aria-label="Zoom in" title="Zoom in" onClick={() => zoomBy(1.25)} disabled={camera.zoom >= MAX_ZOOM}>+</button>
+          </div>
+        </div>
+        {trailMessage && <div className={styles.trailMessage} role="status" style={{ bottom: currentSong ? 140 : 72 }}>{trailMessage}<button type="button" data-tile-control aria-label="Dismiss message" onClick={() => setTrailMessage("")}>×</button></div>}
       </div>
       </div>
       {playlistSong && <AddToPlaylistModal isOpen song={playlistSong} onClose={() => setPlaylistSong(null)} />}
