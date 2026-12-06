@@ -288,6 +288,10 @@
   margin: 100px var(--discover3-gutter) 28px;
 }
 
+.page .firstSectionRow {
+  margin-top: 60px;
+}
+
 .page .stackedSectionHeading {
   min-width: 0;
   margin: 0;
@@ -311,7 +315,7 @@
 }
 
 .stackedSectionHeading span:last-child {
-  color: light-dark(#aaa, #888);
+  color: light-dark(#aaa, var(--filmwave-song-secondary, var(--text-secondary)));
 }
 
 .page .collection:has(> .stackedSectionRow) {
