@@ -1,5 +1,7 @@
 "use client";
 
+import LoadingSpinner from "@/components/LoadingSpinner";
+
 import { PremiumLabel } from "@filmwave/shared";
 import Link from "next/link";
 import {
@@ -716,7 +718,7 @@ export default function ArtistOverview({
 
           {loading ? (
             <div className="flex min-h-[260px] items-center justify-center px-5 text-xs text-[var(--text-muted)]">
-              Loading songs...
+              <LoadingSpinner size={28} stroke={7} />
             </div>
           ) : recentSongs.length === 0 ? (
             <div className="flex min-h-[220px] items-center justify-center px-5 text-center text-xs text-[var(--text-muted)]">
@@ -864,7 +866,7 @@ export default function ArtistOverview({
 
             {loading ? (
               <div className="flex min-h-[220px] items-center justify-center px-5 text-xs text-[var(--text-muted)]">
-                Loading earnings...
+                <LoadingSpinner size={28} stroke={7} />
               </div>
             ) : currencies.length === 0 ? (
               <div className="flex min-h-[220px] items-center justify-center px-5 text-center text-xs text-[var(--text-muted)]">
@@ -943,7 +945,7 @@ export default function ArtistOverview({
 
           {loading ? (
             <div className="flex min-h-[220px] items-center justify-center px-5 text-xs text-[var(--text-muted)]">
-              Loading notifications...
+              <LoadingSpinner size={28} stroke={7} />
             </div>
           ) : recentNotifications.length === 0 ? (
             <div className="flex min-h-[220px] items-center justify-center px-5 text-center text-xs text-[var(--text-muted)]">
