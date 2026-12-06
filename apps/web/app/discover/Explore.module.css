@@ -165,7 +165,14 @@
   transform-origin: 0 0;
 }
 .world .tile {
-  transition: transform 560ms cubic-bezier(.2,.75,.25,1), opacity 280ms ease;
+  transition: opacity 560ms ease;
+}
+.world[data-focused="true"] .tile[data-trail="false"]:not([data-hidden="true"]) {
+  opacity: .1;
+  pointer-events: none;
+}
+.world[data-focused="true"] .tile[data-trail="false"] :is(button, .tileInfo) {
+  pointer-events: none;
 }
 .world .tile[data-hidden="true"] {
   opacity: 0;
@@ -222,13 +229,13 @@
   font-weight: 400;
   cursor: pointer;
 }
-.viewport[data-overview="true"] .tileInfo,
-.viewport[data-overview="true"] .tile:not([data-branch-open="true"]) .tileSimilar,
-.viewport[data-overview="true"] .tileShade,
-.viewport[data-overview="true"] .playGlyph {
+.viewport[data-overview="true"] .tile[data-trail="false"] .tileInfo,
+.viewport[data-overview="true"] .tile[data-trail="false"] .tileSimilar,
+.viewport[data-overview="true"] .tile[data-trail="false"] .tileShade,
+.viewport[data-overview="true"] .tile[data-trail="false"] .playGlyph {
   display: none;
 }
-.viewport[data-overview="true"] .tilePlay { cursor: zoom-in; }
+.viewport[data-overview="true"] .tile[data-trail="false"] .tilePlay { cursor: zoom-in; }
 .tile[data-branch-open="true"] .tileSimilar { opacity: 1; pointer-events: auto; background: rgba(20,20,20,.58); }
 .spatialControls {
   position: absolute;
