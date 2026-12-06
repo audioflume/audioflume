@@ -55,7 +55,7 @@ export function DiscoverArtistCardContents({ artist, index, featured, previewOpe
   );
 }
 
-export default function Discover3ArtistShelves({ featured = false, source, sideArrows = true }: { featured?: boolean; source?: { artists: Artist[]; loading: boolean }; sideArrows?: boolean }) {
+export default function Discover3ArtistShelves({ featured = false, source, sideArrows = true, fullWidthScrollbar = false }: { featured?: boolean; source?: { artists: Artist[]; loading: boolean }; sideArrows?: boolean; fullWidthScrollbar?: boolean }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const cancelScrollRef = useRef<(() => void) | null>(null);
 
@@ -187,6 +187,21 @@ export default function Discover3ArtistShelves({ featured = false, source, sideA
             itemCount={artists.length}
             onPrev={() => moveShelf(-1)}
             onNext={() => moveShelf(1)}
+            progressScrollbar
+            onProgressPointerDown={() => cancelScrollRef.current?.()}
+          />
+        </div>
+      ) : null}
+      {!loading && artists.length > 1 && sideArrows && fullWidthScrollbar ? (
+        <div className={styles.fullWidthShelfNavigation}>
+          <ShelfIndicatorNavigation
+            label={featured ? "founding artists" : "artists we're watching"}
+            scrollerRef={scrollerRef}
+            itemCount={artists.length}
+            onPrev={() => moveShelf(-1)}
+            onNext={() => moveShelf(1)}
+            sideArrows={false}
+            fullWidthScrollbar
             progressScrollbar
             onProgressPointerDown={() => cancelScrollRef.current?.()}
           />
