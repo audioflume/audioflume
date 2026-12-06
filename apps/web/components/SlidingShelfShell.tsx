@@ -4,9 +4,9 @@ import ShelfIndicatorNavigation from "@/components/ShelfIndicatorNavigation";
 import styles from "./SlidingShelfShell.module.css";
 import navigationStyles from "./ShelfIndicatorNavigation.module.css";
 
-type Props = { children: ReactNode; label: string; itemCount: number; disabled?: boolean; perCardArrows?: boolean };
+type Props = { children: ReactNode; label: string; itemCount: number; disabled?: boolean; perCardArrows?: boolean; fullWidthScrollbar?: boolean };
 
-export default function SlidingShelfShell({ children, label, itemCount, disabled = false, perCardArrows = false }: Props) {
+export default function SlidingShelfShell({ children, label, itemCount, disabled = false, perCardArrows = false, fullWidthScrollbar = false }: Props) {
   const scroller = useRef<HTMLDivElement>(null);
   const slide = (direction: number, cardIndex?: number) => {
     const el = scroller.current;
@@ -52,6 +52,7 @@ export default function SlidingShelfShell({ children, label, itemCount, disabled
         }) : children}
       </div>
       {!perCardArrows && <ShelfIndicatorNavigation label={label} itemCount={itemCount} scrollerRef={scroller} onPrev={() => slide(-1)} onNext={() => slide(1)} disabled={disabled} />}
+      {perCardArrows && fullWidthScrollbar && itemCount > 1 && <ShelfIndicatorNavigation label={label} itemCount={itemCount} scrollerRef={scroller} onPrev={() => slide(-1)} onNext={() => slide(1)} disabled={disabled} sideArrows={false} fullWidthScrollbar progressScrollbar />}
     </div>
   );
 }
