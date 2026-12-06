@@ -32,9 +32,10 @@
 .progress { stroke: var(--filmwave-player-volume-fill, var(--text-primary)); }
 
 .face {
-  fill: var(--bg-hover);
+  fill: var(--bg-primary);
   stroke: var(--border);
-  stroke-width: 1;
+  stroke-width: .6;
+  filter: drop-shadow(0 9px 12px rgba(0, 0, 0, .22)) drop-shadow(0 3px 4px rgba(0, 0, 0, .10));
 }
 
 .marker {
