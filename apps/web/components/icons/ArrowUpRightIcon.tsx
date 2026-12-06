@@ -22,13 +22,13 @@ export default function ArrowUpRightIcon({
         d="M7 17L17 7"
         stroke="currentColor"
         strokeWidth={strokeWidth}
-        strokeLinecap="round"
+        strokeLinecap="square"
       />
       <path
         d="M9 7H17V15"
         stroke="currentColor"
         strokeWidth={strokeWidth}
-        strokeLinecap="round"
+        strokeLinecap="square"
         strokeLinejoin="round"
       />
     </svg>
