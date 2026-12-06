@@ -8,6 +8,7 @@ import ShelfIndicatorNavigation from "@/components/ShelfIndicatorNavigation";
 import { usePlayer } from "@/context/PlayerContext";
 import type { Song } from "@/lib/types";
 import { buildWaveformBars, parseWaveformPeaks } from "@filmwave/shared";
+import skeletonStyles from "@/components/FrontendSkeleton.module.css";
 import styles from "./Discover2MixedCarousel.module.css";
 import discover3Styles from "../discover3/Discover3MixedCarousel.module.css";
 
@@ -162,7 +163,8 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
     element.scrollBy({ left: (direction === "next" ? 1 : -1) * step, behavior: "smooth" });
   }
 
-  if (loading || !items.length) return null;
+  if (loading) return <section className={carouselStyles.shelf} role="status" aria-label="Loading discovery cards"><div className={carouselStyles.scroller} aria-hidden="true">{Array.from({ length: 6 }, (_, index) => <article className={carouselStyles.item} key={index}><div className={carouselStyles.card} style={{ background: "var(--bg-secondary)" }}><span className={`${skeletonStyles.block} ${skeletonStyles.cover}`} /></div>{variant !== "discover3" && <div className={carouselStyles.caption}><span className={skeletonStyles.block}>Explore</span><span className={skeletonStyles.block}>View content</span></div>}</article>)}</div></section>;
+  if (!items.length) return null;
   return (
     <section className={carouselStyles.shelf} aria-label="Discover artists, songs and playlists" style={sideArrows ? { "--discover-side-navigation-top": "var(--lift)", "--discover-side-navigation-bottom": "var(--caption-feather)" } as React.CSSProperties : undefined}>
       <div className={carouselStyles.scroller} ref={scroller} tabIndex={0} aria-label="Scroll to explore">
