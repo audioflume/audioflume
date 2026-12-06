@@ -1,5 +1,7 @@
 "use client";
 
+import LoadingSpinner from "@/components/LoadingSpinner";
+
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import {
   DndContext,
@@ -321,7 +323,7 @@ export default function ArtistPlaylistManager({
 
           {loadState === "loading" ? (
             <div className="flex min-h-[144px] items-center justify-center text-xs text-[var(--text-muted)]">
-              Loading playlists...
+              <LoadingSpinner size={28} stroke={7} />
             </div>
           ) : null}
           {loadState === "error" ? (
@@ -388,7 +390,7 @@ export default function ArtistPlaylistManager({
               <div className="divide-y divide-[var(--border-subtle)]">
                 {loadState === "loading" ? (
                   <div className="flex min-h-[144px] items-center justify-center px-5 text-xs text-[var(--text-muted)]">
-                    Loading playlists...
+                    <LoadingSpinner size={28} stroke={7} />
                   </div>
                 ) : null}
                 {loadState === "error" ? (
