@@ -1,5 +1,7 @@
 "use client";
 
+import LoadingSpinner from "@/components/LoadingSpinner";
+
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import GlobalSearchBar from "@/components/GlobalSearchBar";
 import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
@@ -132,7 +134,7 @@ export default function ExplorePage() {
           const move = moves[event.key];
           if (move) { event.preventDefault(); setPosition(prev => ({ x: prev.x + move[0], y: prev.y + move[1] })); }
         }}>
-        {!playable.length && <div className={styles.message} role="status">{loading ? "Loading music…" : error ? "Unable to load music." : "No music available yet."}</div>}
+        {!playable.length && <div className={styles.message}>{loading ? <LoadingSpinner size={28} stroke={7} /> : error ? "Unable to load music." : "No music available yet."}</div>}
         {tiles.map(({ key, song, left, top, height }) => {
           const artist = song.artistId ? photos[song.artistId] : undefined;
           const photo = artist?.hero_image_url || artist?.profile_image_url;
