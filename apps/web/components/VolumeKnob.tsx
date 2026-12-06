@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import styles from "./VolumeKnob.module.css";
 
 type Props = {
   volume: number;
-  onChange: (volume: number) => void;
+  onChange: (volume: number, previewOnly?: boolean) => void;
 };
 
 function clampVolume(value: number) {
@@ -16,15 +16,18 @@ export default function VolumeKnob({ volume, onChange }: Props) {
   const knobRef = useRef<HTMLDivElement>(null);
   const gradientId = useId();
   const currentVolume = useRef(volume);
+  const [displayVolume, setDisplayVolume] = useState(volume);
   const drag = useRef<{ pointerId: number; x: number; y: number; volume: number } | null>(null);
 
   useEffect(() => {
     currentVolume.current = volume;
+    setDisplayVolume(volume);
   }, [volume]);
 
   function updateVolume(value: number) {
     const next = clampVolume(value);
     currentVolume.current = next;
+    setDisplayVolume(next);
     onChange(next);
   }
 
@@ -32,7 +35,9 @@ export default function VolumeKnob({ volume, onChange }: Props) {
     const knob = knobRef.current;
     if (!knob) return;
     let frame: number | null = null;
+    let commitTimer: ReturnType<typeof setTimeout> | null = null;
     let pendingDelta = 0;
+    let dirty = false;
 
     const flushWheel = () => {
       frame = null;
@@ -40,7 +45,22 @@ export default function VolumeKnob({ volume, onChange }: Props) {
       pendingDelta = 0;
       if (next === currentVolume.current) return;
       currentVolume.current = next;
-      onChange(next);
+      dirty = true;
+      setDisplayVolume(next);
+      onChange(next, true);
+    };
+
+    const finishWheel = () => {
+      if (commitTimer !== null) clearTimeout(commitTimer);
+      commitTimer = null;
+      if (frame !== null) {
+        cancelAnimationFrame(frame);
+        flushWheel();
+      }
+      if (dirty) {
+        dirty = false;
+        onChange(currentVolume.current);
+      }
     };
 
     const handleWheel = (event: WheelEvent) => {
@@ -49,29 +69,22 @@ export default function VolumeKnob({ volume, onChange }: Props) {
       event.stopPropagation();
       pendingDelta += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 100 : 1);
       if (frame === null) frame = requestAnimationFrame(flushWheel);
-    };
-
-    const finishWheel = () => {
-      if (frame === null) return;
-      cancelAnimationFrame(frame);
-      flushWheel();
+      if (commitTimer !== null) clearTimeout(commitTimer);
+      commitTimer = setTimeout(finishWheel, 140);
     };
 
     knob.addEventListener("wheel", handleWheel, { passive: false });
     knob.addEventListener("pointerdown", finishWheel);
     knob.addEventListener("keydown", finishWheel);
     return () => {
-      if (frame !== null) {
-        cancelAnimationFrame(frame);
-        flushWheel();
-      }
+      finishWheel();
       knob.removeEventListener("wheel", handleWheel);
       knob.removeEventListener("pointerdown", finishWheel);
       knob.removeEventListener("keydown", finishWheel);
     };
   }, [onChange]);
 
-  const level = Math.round(volume * 100);
+  const level = Math.round(displayVolume * 100);
 
   return (
     <div
@@ -130,8 +143,8 @@ export default function VolumeKnob({ volume, onChange }: Props) {
     >
       <svg className={styles.dial} viewBox="0 0 88 80" aria-hidden="true">
         <path className={styles.track} d="M5 44 A39 39 0 0 1 83 44" pathLength="100" />
-        {volume > 0 && (
-          <path className={styles.progress} d="M5 44 A39 39 0 0 1 83 44" pathLength="100" strokeDasharray={`${volume * 100} 100`} />
+        {displayVolume > 0 && (
+          <path className={styles.progress} d="M5 44 A39 39 0 0 1 83 44" pathLength="100" strokeDasharray={`${displayVolume * 100} 100`} />
         )}
         <defs>
           <linearGradient id={`${gradientId}-face`} x1="0%" y1="0%" x2="100%" y2="85%">
@@ -145,7 +158,7 @@ export default function VolumeKnob({ volume, onChange }: Props) {
           </linearGradient>
         </defs>
         <circle className={styles.face} cx="44" cy="44" r="30" fill={`url(#${gradientId}-face)`} stroke={`url(#${gradientId}-rim)`} />
-        <line className={styles.marker} x1="44" y1="19" x2="44" y2="26" transform={`rotate(${-90 + volume * 180} 44 44)`} />
+        <line className={styles.marker} x1="44" y1="19" x2="44" y2="26" transform={`rotate(${-90 + displayVolume * 180} 44 44)`} />
       </svg>
       <span className={styles.value} aria-hidden="true">{level}</span>
     </div>
