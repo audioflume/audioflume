@@ -573,3 +573,8 @@ body:has(.backend-workspace-page) { background: light-dark(#f7f7f7, var(--filmwa
   .backend-workspace-page:has(> .backend-floating-sidebar[data-animate-toggle="true"]) { transition: margin-left 180ms ease; }
   .backend-floating-sidebar[data-animate-toggle="true"] { transition: width 180ms ease; }
 }
+
+.backend-sidebar-label,
+.backend-profile-popover .backend-profile-action:not(.backend-profile-danger) {
+  -webkit-font-smoothing: antialiased;
+}
