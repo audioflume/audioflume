@@ -126,7 +126,7 @@
 .tileAdd { width: 24px; height: 24px; }
 .tileSimilar svg { width: 18px; height: 18px; }
 .tileAdd svg { width: 15px; height: 15px; }
-.tileSimilar { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; opacity: 0; pointer-events: none; transition: opacity 180ms ease; }
+.tileSimilar { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; transform: scale(var(--similar-control-scale, 1)); transform-origin: top right; opacity: 0; pointer-events: none; transition: opacity 180ms ease; }
 .tileAction[aria-disabled="true"] { cursor: default; }
 .tile:is(:hover,:focus-within,[data-active="true"]) .tileSimilar { opacity: 1; pointer-events: auto; }
 .tile:is(:hover,:focus-within,[data-active="true"]) .tileInfo { pointer-events: auto; }
