@@ -82,12 +82,13 @@
 .playlistBottom { position: absolute; bottom: var(--inset); left: var(--inset); right: calc(var(--inset) + 34px); }
 .circles { display: flex; margin-bottom: 15px; }
 .circles img { width: 41px; aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
-.circles img + img { margin-left: -9px; transition: margin-left 260ms cubic-bezier(.2,.7,.2,1); }
+.circles img + img { margin-left: -9px; }
 .playlistLabel { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 300; }
 .playlistTitle { margin: 12px 0 10px; max-width: 100%; font-size: 21px; line-height: 1.08; letter-spacing: -.045em; }
 .songBackdrop { filter: blur(36px) brightness(.6); transform: scale(1.2); }
 .songVisual { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 50%; display: flex; flex-direction: column; gap: 12px; }
-.songArt { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform 420ms cubic-bezier(.22,1,.36,1); }
+.songArtFrame { width: 100%; aspect-ratio: 1; overflow: hidden; }
+.songArt { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 420ms cubic-bezier(.22,1,.36,1); }
 .songWaveform { width: 100%; height: 15px; display: block; color: rgba(255,255,255,.5); pointer-events: none; }
 .songInfo { position: absolute; bottom: var(--inset); left: var(--inset); right: var(--inset); display: flex; align-items: center; gap: 10px; }
 .play { flex: 0 0 auto; display: grid; place-items: center; width: 33px; aspect-ratio: 1; border: 0; border-radius: 50%; background: #fff; color: #111; cursor: pointer; padding: 0; }
@@ -95,11 +96,10 @@
 .songCopy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .songCopy span:last-child { font-size: 10px; }
 @media (hover: hover) {
-  .item:is(:hover, :has(:focus-visible)) .artistImage { transform: scale(1.035); }
+  .item:is(:hover, :has(:focus-visible)) .artistImage { transform: scale(1.02); }
   .item:is(:hover, :has(:focus-visible)) .songArt { transform: scale(1.035); }
-  .item:is(:hover, :has(:focus-visible)) .circles img + img { margin-left: -3px; }
   .item:is(:hover, :has(:focus-visible)) .arrow { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .artistImage, .songArt, .circles img + img, .arrow { transition: none; }
+  .artistImage, .songArt, .arrow { transition: none; }
 }
