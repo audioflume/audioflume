@@ -103,7 +103,7 @@
     justify-content: center;
     gap: 8px;
     margin-top: 12px;
-    font-size: 12px;
+    font-size: .875rem;
     font-weight: 400;
   }
 
@@ -117,7 +117,8 @@
   .miniPlayerSongDuration {
     flex: 0 0 auto;
     color: rgba(255, 255, 255, .6);
-    font-size: 11px;
+    font-size: .875rem;
+    font-weight: 300;
     white-space: nowrap;
   }
 
@@ -494,7 +495,7 @@
 
   .miniPlayerCompactTitle {
     overflow: hidden;
-    font-size: clamp(12px, calc(9px + 1.125cqw), 18px);
+    font-size: .875rem;
     font-weight: 400;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -502,8 +503,8 @@
 
   .miniPlayerCompactDuration {
     color: rgba(255, 255, 255, .6);
-    font-size: clamp(12px, calc(9px + 1.125cqw), 18px);
-    font-weight: 200;
+    font-size: .875rem;
+    font-weight: 300;
     text-align: right;
     white-space: nowrap;
   }
@@ -595,7 +596,6 @@
     justify-content: center;
     gap: 5px;
     margin-top: 14px;
-    font-size: 14px;
     text-align: center;
   }
 
@@ -610,7 +610,6 @@
 
   .miniPlayerWideHero .miniPlayerSongDuration {
     display: block;
-    font-size: 12px;
   }
 
   .miniPlayerWideHero .miniPlayerCompactSongs {
@@ -663,20 +662,12 @@
     height: clamp(26px, 2.375cqw, 38px);
   }
 
-  .miniPlayerWideHero .miniPlayerCompactTitle {
-    font-size: 20px;
-  }
-
   .miniPlayerWideHero .miniPlayerCompactArtist {
     display: none;
   }
 
   .miniPlayerWideHero .miniPlayerCompactPlayTarget > :is(svg, span:last-child) {
     grid-column: 4;
-  }
-
-  .miniPlayerWideHero .miniPlayerCompactDuration {
-    font-size: 20px;
   }
 
   .miniPlayerWideHero .miniPlayerCompactPlayTarget > :is(svg, span:last-child) svg,
