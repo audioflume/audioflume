@@ -31,17 +31,44 @@ export default function VolumeKnob({ volume, onChange }: Props) {
   useEffect(() => {
     const knob = knobRef.current;
     if (!knob) return;
+    let frame: number | null = null;
+    let pendingDelta = 0;
+
+    const flushWheel = () => {
+      frame = null;
+      const next = clampVolume(currentVolume.current - pendingDelta / 650);
+      pendingDelta = 0;
+      if (next === currentVolume.current) return;
+      currentVolume.current = next;
+      onChange(next);
+    };
+
     const handleWheel = (event: WheelEvent) => {
       if (event.ctrlKey || event.deltaY === 0) return;
       event.preventDefault();
       event.stopPropagation();
-      const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 100 : 1);
-      const next = clampVolume(currentVolume.current - delta / 650);
-      currentVolume.current = next;
-      onChange(next);
+      pendingDelta += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 100 : 1);
+      if (frame === null) frame = requestAnimationFrame(flushWheel);
     };
+
+    const finishWheel = () => {
+      if (frame === null) return;
+      cancelAnimationFrame(frame);
+      flushWheel();
+    };
+
     knob.addEventListener("wheel", handleWheel, { passive: false });
-    return () => knob.removeEventListener("wheel", handleWheel);
+    knob.addEventListener("pointerdown", finishWheel);
+    knob.addEventListener("keydown", finishWheel);
+    return () => {
+      if (frame !== null) {
+        cancelAnimationFrame(frame);
+        flushWheel();
+      }
+      knob.removeEventListener("wheel", handleWheel);
+      knob.removeEventListener("pointerdown", finishWheel);
+      knob.removeEventListener("keydown", finishWheel);
+    };
   }, [onChange]);
 
   const level = Math.round(volume * 100);
@@ -119,8 +146,8 @@ export default function VolumeKnob({ volume, onChange }: Props) {
         </defs>
         <circle className={styles.face} cx="44" cy="44" r="30" fill={`url(#${gradientId}-face)`} stroke={`url(#${gradientId}-rim)`} />
         <line className={styles.marker} x1="44" y1="19" x2="44" y2="26" transform={`rotate(${-90 + volume * 180} 44 44)`} />
-        <text className={styles.value} x="44" y="47" textAnchor="middle" dominantBaseline="middle">{level}</text>
       </svg>
+      <span className={styles.value} aria-hidden="true">{level}</span>
     </div>
   );
 }
