@@ -469,7 +469,7 @@ function AdminDashboard({ user, clerkLoaded }: {
         label="Dashboard"
         title="Dashboard"
         compactHeader
-        contentAreaClassName="bg-[var(--filmwave-neutral-surface)]"
+        contentAreaClassName="bg-[var(--backend-workspace-canvas)]"
         contentAreaBottomPadding={false}
       >
         <section className="rounded-[10px] border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] p-5 text-xs text-[var(--text-secondary)] flex items-center justify-center">
@@ -486,7 +486,7 @@ function AdminDashboard({ user, clerkLoaded }: {
         label="Dashboard"
         title="Dashboard"
         compactHeader
-        contentAreaClassName="bg-[var(--filmwave-neutral-surface)]"
+        contentAreaClassName="bg-[var(--backend-workspace-canvas)]"
         contentAreaBottomPadding={false}
       >
         <section className="rounded-[10px] border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] p-5 text-xs text-[var(--text-secondary)]">
@@ -502,7 +502,7 @@ function AdminDashboard({ user, clerkLoaded }: {
       label="Dashboard"
       title="Dashboard"
       compactHeader
-      contentAreaClassName="bg-[var(--filmwave-neutral-surface)]"
+      contentAreaClassName="bg-[var(--backend-workspace-canvas)]"
       contentAreaBottomPadding={false}
     >
       <style>{`
