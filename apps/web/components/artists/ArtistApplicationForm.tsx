@@ -566,7 +566,7 @@ export default function ArtistApplicationForm() {
 
   return (
     <form onSubmit={(event) => event.preventDefault()}>
-      <section className="artist-application-form-panel relative flex h-[420px] flex-col overflow-hidden bg-[var(--bg-primary)] p-[50px]">
+      <section className="artist-application-form-panel relative flex h-[420px] flex-col overflow-hidden p-[50px]">
         <div
           className="flex-1 pb-px"
           style={{
@@ -578,7 +578,7 @@ export default function ArtistApplicationForm() {
         >
           {step === 1 ? (
             <>
-              <p className="m-0 max-w-[560px] text-[18px] font-[300] leading-[1.35] tracking-normal text-[var(--text-primary)]">
+              <p className="m-0 max-w-[560px] text-[1rem] font-[300] leading-[1.35] tracking-normal text-[var(--text-primary)]">
                 Create your artist profile and submit it for review. Once approved, this profile will become the home for your catalogue, releases, playlists, and artist tools.
               </p>
 
@@ -654,7 +654,7 @@ export default function ArtistApplicationForm() {
 
           {step === 2 ? (
             <div className="grid gap-4 pb-2">
-              <div className="text-[18px] font-[300] leading-[1.35] text-[var(--text-primary)]">
+              <div className="text-[1rem] font-[300] leading-[1.35] text-[var(--text-primary)]">
                 Intro Text is a short descriptive blurb used when featuring artists across Audioflume.
               </div>
 
@@ -765,7 +765,7 @@ export default function ArtistApplicationForm() {
 
           {step === 3 ? (
             <div className="grid gap-4 pb-2">
-              <div className="text-[18px] font-[300] leading-[1.35] text-[var(--text-primary)]">
+              <div className="text-[1rem] font-[300] leading-[1.35] text-[var(--text-primary)]">
                 Description is the artist bio shown on your public artist page.
               </div>
 
@@ -797,7 +797,7 @@ export default function ArtistApplicationForm() {
           {step === 4 ? (
             <div className="grid gap-5">
               <div>
-                <div className="text-[18px] font-[300] leading-[1.35] text-[var(--text-primary)]">
+                <div className="text-[1rem] font-[300] leading-[1.35] text-[var(--text-primary)]">
                   Add the images that will shape your artist profile.
                 </div>
                 <p className="mt-2 text-xs leading-5 text-[var(--text-muted)]">
@@ -870,7 +870,7 @@ export default function ArtistApplicationForm() {
           {step === 5 ? (
             <div className="grid gap-4">
               <div>
-                <div className="text-[18px] font-[300] leading-[1.35] text-[var(--text-primary)]">
+                <div className="text-[1rem] font-[300] leading-[1.35] text-[var(--text-primary)]">
                   Share a few samples of your music.
                 </div>
                 <p className="mt-2 text-xs leading-5 text-[var(--text-muted)]">
