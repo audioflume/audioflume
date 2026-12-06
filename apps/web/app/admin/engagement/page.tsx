@@ -522,7 +522,7 @@ export default function AdminEngagementPage() {
       title="Engagement"
       compactHeader
       hideIntro
-      contentAreaClassName="bg-[var(--filmwave-admin-canvas)]"
+      contentAreaClassName="bg-[var(--backend-workspace-canvas)]"
       contentStyle={{
         paddingBottom: playerVisible ? "104px" : "32px",
       }}
