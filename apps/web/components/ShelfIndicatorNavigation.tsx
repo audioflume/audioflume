@@ -144,6 +144,7 @@ type Props = {
   className?: string;
   progressScrollbar?: boolean;
   sideArrows?: boolean;
+  fullWidthScrollbar?: boolean;
   centerY?: number;
   loopItemCount?: number;
   onProgressPointerDown?: () => void;
@@ -160,6 +161,7 @@ export default function ShelfIndicatorNavigation({
   className = "",
   progressScrollbar = true,
   sideArrows = true,
+  fullWidthScrollbar = false,
   centerY,
   loopItemCount,
   onProgressPointerDown,
@@ -366,7 +368,7 @@ export default function ShelfIndicatorNavigation({
   }
 
   return (
-    <div className={`audioflume-discover-artist-navigation ${styles.navigation} ${className}`} aria-label={`${label} navigation`}>
+    <div className={`audioflume-discover-artist-navigation ${styles.navigation} ${fullWidthScrollbar ? styles.fullWidthScrollbar : ""} ${className}`} aria-label={`${label} navigation`}>
       {progressScrollbar ? (
         <div
           className={styles.scrollbarTrack}
@@ -408,7 +410,7 @@ export default function ShelfIndicatorNavigation({
           ))}
         </div>
       )}
-      <div className={`audioflume-discover-artist-navigation-arrows ${styles.arrows}`}>
+      {!fullWidthScrollbar && <div className={`audioflume-discover-artist-navigation-arrows ${styles.arrows}`}>
         <button type="button" onClick={onPrev} disabled={disabled || !position.canPrev} aria-label={`Previous ${label}`}>
           <svg width="6" height="11" viewBox="8 5 8 14" fill="none" aria-hidden="true">
             <path d="M15 18L9 12L15 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -419,7 +421,7 @@ export default function ShelfIndicatorNavigation({
             <path d="M9 18L15 12L9 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
-      </div>
+      </div>}
     </div>
   );
 }
