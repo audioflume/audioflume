@@ -1,0 +1,52 @@
+.knob {
+  width: 100%;
+  min-width: 0;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.knob:active { cursor: grabbing; }
+
+.knob:focus-visible {
+  outline: 1px solid var(--text-secondary);
+  outline-offset: 3px;
+  border-radius: 50%;
+}
+
+.dial {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.track, .progress {
+  fill: none;
+  stroke-width: 1.6;
+}
+
+.track { stroke: var(--border-strong); }
+.progress { stroke: var(--filmwave-player-volume-fill, var(--text-primary)); }
+
+.face {
+  fill: var(--bg-hover);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.marker {
+  stroke: var(--text-primary);
+  stroke-width: 1.4;
+  stroke-linecap: square;
+}
+
+.value {
+  fill: var(--text-primary);
+  font-family: var(--font-aktiv-grotesk), sans-serif;
+  font-size: 12px;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+}
