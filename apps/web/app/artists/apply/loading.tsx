@@ -14,20 +14,7 @@ function SkeletonBlock({
 export default function Loading() {
   return (
     <main className="artist-apply-page-root min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)]">
-      <style>{`
-        .artist-onboarding-loading-hero {
-          background: #e5e5df;
-        }
-
-        html:not(.light):not([data-theme="light"]) .artist-onboarding-loading-hero {
-          background: #111111;
-        }
-      `}</style>
-      <section className="artist-onboarding-loading-hero relative isolate overflow-hidden px-5 pb-[120px] pt-[152px] md:px-8 xl:px-10">
-        <div
-          aria-hidden="true"
-          className="absolute inset-y-0 right-0 w-1/2 bg-[rgba(255,255,255,0.035)]"
-        />
+      <section className="artist-onboarding-loading-hero relative isolate min-h-[100dvh] overflow-hidden bg-[var(--bg-primary)] px-5 pb-[120px] pt-[152px] md:px-8 xl:px-10">
 
         <div
           aria-hidden="true"
