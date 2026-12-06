@@ -1,0 +1,183 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { SongActionButton } from "@filmwave/shared";
+import VolumeIcon from "@/components/icons/VolumeIcon";
+import styles from "./VolumePill.module.css";
+
+type Props = {
+  volume: number;
+  onChange: (volume: number, previewOnly?: boolean) => void;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+};
+
+function clampVolume(value: number) {
+  return Math.max(0, Math.min(1, value));
+}
+
+export default function VolumePill({ volume, onChange, open, onOpenChange }: Props) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const currentVolume = useRef(volume);
+  const [displayVolume, setDisplayVolume] = useState(volume);
+  const drag = useRef<number | null>(null);
+  const dirty = useRef(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (dirty.current) return;
+    currentVolume.current = volume;
+    setDisplayVolume(volume);
+  }, [volume]);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    let frame: number | null = null;
+    let delta = 0;
+
+    const flush = () => {
+      frame = null;
+      const next = clampVolume(currentVolume.current - delta / 650);
+      delta = 0;
+      if (next === currentVolume.current) return;
+      currentVolume.current = next;
+      dirty.current = true;
+      setDisplayVolume(next);
+      onChange(next, true);
+    };
+
+    const finish = () => {
+      if (timer.current !== null) clearTimeout(timer.current);
+      timer.current = null;
+      if (frame !== null) {
+        cancelAnimationFrame(frame);
+        flush();
+      }
+      if (dirty.current) {
+        dirty.current = false;
+        onChange(currentVolume.current);
+      }
+    };
+
+    const wheel = (event: WheelEvent) => {
+      if (event.ctrlKey || !event.deltaY) return;
+      event.preventDefault();
+      event.stopPropagation();
+      onOpenChange(true);
+      delta += event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 100 : 1);
+      if (frame === null) frame = requestAnimationFrame(flush);
+      if (timer.current !== null) clearTimeout(timer.current);
+      timer.current = setTimeout(finish, 140);
+    };
+
+    root.addEventListener("wheel", wheel, { passive: false });
+    root.addEventListener("pointerdown", finish);
+    root.addEventListener("keydown", finish);
+    return () => {
+      finish();
+      root.removeEventListener("wheel", wheel);
+      root.removeEventListener("pointerdown", finish);
+      root.removeEventListener("keydown", finish);
+    };
+  }, [onChange, onOpenChange]);
+
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) onOpenChange(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onOpenChange(false);
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open, onOpenChange]);
+
+  function updateFromPointer(clientY: number) {
+    const rect = trackRef.current?.getBoundingClientRect();
+    if (!rect?.height) return;
+    const next = clampVolume((rect.bottom - clientY) / rect.height);
+    currentVolume.current = next;
+    dirty.current = true;
+    setDisplayVolume(next);
+    onChange(next, true);
+  }
+
+  function finishDrag() {
+    drag.current = null;
+    if (dirty.current) {
+      dirty.current = false;
+      onChange(currentVolume.current);
+    }
+  }
+
+  const level = Math.round(displayVolume * 100);
+
+  return (
+    <div ref={rootRef} className={styles.control} data-open={open}>
+      <div className={styles.pill} aria-hidden="true" />
+      <div className={styles.slider}
+        role="slider"
+        aria-label="Player volume"
+        aria-orientation="vertical"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={level}
+        aria-valuetext={`${level}%`}
+        tabIndex={open ? 0 : -1}
+        aria-hidden={!open}
+        onPointerDown={(event) => {
+          if (!event.isPrimary || event.button !== 0) return;
+          event.preventDefault();
+          event.currentTarget.focus({ preventScroll: true });
+          event.currentTarget.setPointerCapture(event.pointerId);
+          drag.current = event.pointerId;
+          updateFromPointer(event.clientY);
+        }}
+        onPointerMove={(event) => {
+          if (drag.current === event.pointerId) updateFromPointer(event.clientY);
+        }}
+        onPointerUp={(event) => {
+          if (drag.current === event.pointerId) finishDrag();
+        }}
+        onPointerCancel={finishDrag}
+        onLostPointerCapture={finishDrag}
+        onKeyDown={(event) => {
+          let next = currentVolume.current;
+          switch (event.key) {
+            case "ArrowUp":
+            case "ArrowRight": next += .01; break;
+            case "ArrowDown":
+            case "ArrowLeft": next -= .01; break;
+            case "PageUp": next += .1; break;
+            case "PageDown": next -= .1; break;
+            case "Home": next = 0; break;
+            case "End": next = 1; break;
+            default: return;
+          }
+          event.preventDefault();
+          event.stopPropagation();
+          next = clampVolume(next);
+          currentVolume.current = next;
+          setDisplayVolume(next);
+          onChange(next);
+        }}
+      >
+        <div ref={trackRef} className={styles.track}>
+          <div className={styles.level} style={{ height: `${displayVolume * 100}%` }} />
+        </div>
+      </div>
+      <SongActionButton label="Volume" aria-expanded={open} className={styles.trigger}
+        onClick={() => onOpenChange(!open)}
+      >
+        <VolumeIcon muted={displayVolume === 0} strokeWidth={0.975} className="[--filmwave-player-action-icon-color:currentColor]" />
+      </SongActionButton>
+    </div>
+  );
+}
