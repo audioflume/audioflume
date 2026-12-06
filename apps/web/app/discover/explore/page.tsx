@@ -11,7 +11,7 @@ import { useSongs } from "@/hooks/useSongs";
 import DiscoverModeNav from "../DiscoverModeNav";
 import styles from "../Explore.module.css";
 
-import { CELL, REGION, MIN_ZOOM, MAX_ZOOM, DETAIL_ZOOM, TRAIL_LIMIT, makeNeighbourhoods, regionAt, regionCenter, visibleTiles, zoomAt, extendTrail, collapseBranch, oldestClosableBranch, retireOldestPathSection, trailDisplacements, type Camera, type Point, type SpatialTile, type TrailTile } from "./spatialLayout";
+import { gridGeometry, REGION, MIN_ZOOM, MAX_ZOOM, DETAIL_ZOOM, TRAIL_LIMIT, makeNeighbourhoods, regionAt, regionCenter, visibleTiles, zoomAt, extendTrail, collapseBranch, oldestClosableBranch, retireOldestPathSection, trailDisplacements, type Camera, type Point, type SpatialTile, type TrailTile } from "./spatialLayout";
 
 type ArtistPhoto = { id: string; hero_image_url?: string | null; profile_image_url?: string | null; hero_image_position_x?: number; hero_image_position_y?: number };
 
@@ -54,6 +54,7 @@ export default function ExplorePage() {
   const playable = useMemo(() => songs.filter(song => Boolean(song.audioUrl)), [songs]);
   const neighbourhoods = useMemo(() => makeNeighbourhoods(playable), [playable]);
   const overview = camera.zoom < DETAIL_ZOOM;
+  const grid = useMemo(() => gridGeometry(size.width), [size.width]);
 
   function updateCamera(next: Camera) {
     cameraRef.current = next;
@@ -130,11 +131,11 @@ export default function ExplorePage() {
     return () => { observer.disconnect(); el.removeEventListener("wheel", wheel); };
   }, []);
 
-  const displacements = useMemo(() => trailDisplacements(activeTrail, neighbourhoods), [activeTrail, neighbourhoods]);
+  const displacements = useMemo(() => trailDisplacements(activeTrail, neighbourhoods, grid), [activeTrail, neighbourhoods, grid]);
   const tiles = useMemo(() => {
     if ((!playable.length && !loading) || !size.width || !size.height) return [];
     const sourceKeys = new Set(activeTrail.map(tile => tile.sourceKey).filter(Boolean));
-    const base = new Map(visibleTiles(camera, size.width, size.height, neighbourhoods, 2).map(tile => [tile.key, { ...tile, dx: 0, dy: 0, hidden: false }]));
+    const base = new Map(visibleTiles(camera, size.width, size.height, neighbourhoods, grid, 2).map(tile => [tile.key, { ...tile, dx: 0, dy: 0, hidden: false }]));
     for (const tile of displacements) {
       const x = tile.x + tile.dx, y = tile.y + tile.dy;
       if (base.has(tile.key) || (x + tile.size > camera.x && y + tile.size > camera.y && x < camera.x + size.width / camera.zoom && y < camera.y + size.height / camera.zoom)) {
@@ -142,20 +143,20 @@ export default function ExplorePage() {
       }
     }
     return [...base.values()].filter(tile => !sourceKeys.has(tile.key));
-  }, [camera, size, neighbourhoods, playable.length, loading, activeTrail, displacements]);
+  }, [camera, size, neighbourhoods, playable.length, loading, activeTrail, displacements, grid]);
 
   const regionLabels = useMemo(() => {
     if (!overview || !neighbourhoods.length) return [];
-    const span = CELL * REGION;
+    const span = grid.pitch * REGION;
     const labels = [];
     for (let col = Math.floor(camera.x / span) - 1; col <= Math.floor((camera.x + size.width / camera.zoom) / span) + 1; col++) {
       for (let row = Math.floor(camera.y / span) - 1; row <= Math.floor((camera.y + size.height / camera.zoom) / span) + 1; row++) {
         const group = regionAt(col, row, neighbourhoods);
-        if (group) labels.push({ key: `${col}:${row}`, label: group.label, ...regionCenter(col, row) });
+        if (group) labels.push({ key: `${col}:${row}`, label: group.label, ...regionCenter(col, row, grid) });
       }
     }
     return labels;
-  }, [camera, size, neighbourhoods, overview]);
+  }, [camera, size, neighbourhoods, overview, grid]);
 
   const trailByKey = useMemo(() => new Map(trail.map(tile => [tile.key, tile])), [trail]);
   const renderedTiles = [
