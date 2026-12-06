@@ -1,30 +1,35 @@
 .modeNav {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  justify-content: flex-start;
+  gap: 5px;
   padding: 18px var(--filmwave-page-gutter) 0;
+  background: transparent;
 }
-.modeNav a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 34px;
-  padding: 0 20px;
-  border: var(--filmwave-border-width, 1px) solid var(--filmwave-border-color);
-  border-radius: 999px;
-  color: var(--text-primary);
-  text-decoration: none;
-  font-size: .875rem;
-  font-weight: 500;
-  transition: background-color 160ms ease, color 160ms ease;
+.modeNav .modePill {
+  background: light-dark(rgba(0,0,0,.07), rgba(255,255,255,.14));
+  color: light-dark(rgba(0,0,0,.55), rgba(255,255,255,.4));
 }
-.modeNav a:hover { background: light-dark(#eee, #303030); }
-.modeNav a[aria-current="page"] {
-  background: light-dark(#111, #fff);
-  border-color: light-dark(#111, #fff);
-  color: light-dark(#fff, #111);
+.modeNav .modePill:is(:hover, :focus-visible, [aria-current="page"]) {
+  color: light-dark(#111,#fff);
 }
+.overlayNav {
+  position: absolute;
+  z-index: 9;
+  top: 0;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+}
+.overlayNav .modePill {
+  pointer-events: auto;
+  background: rgba(25,25,25,.48);
+  color: rgba(255,255,255,.65);
+}
+.overlayNav .modePill:is(:hover,:focus-visible,[aria-current="page"]) {
+  color: #fff;
+}
+.gridShell { position: relative; }
 .page {
   min-height: 100vh;
   padding-top: var(--filmwave-header-height, 75px);
@@ -35,8 +40,7 @@
 }
 .viewport {
   position: relative;
-  height: max(260px, calc(100dvh - var(--filmwave-artist-invite-banner-height, 0px) - var(--audioflume-cta-bar-height, 0px) - var(--filmwave-header-height, 75px) - var(--filmwave-searchbar-height, 75px) - 78px));
-  margin-top: 26px;
+  height: max(260px, calc(100dvh - var(--filmwave-artist-invite-banner-height, 0px) - var(--audioflume-cta-bar-height, 0px) - var(--filmwave-header-height, 75px) - var(--filmwave-searchbar-height, 75px)));
   overflow: hidden;
   touch-action: none;
   cursor: grab;
@@ -93,8 +97,34 @@
   transition: opacity 180ms ease, transform 180ms ease;
   pointer-events: none;
 }
-.tileInfo span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; line-height: 1.4; }
-.tileInfo span:last-child { font-weight: 300; color: rgba(255,255,255,.85); }
+.tileInfoHeader { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.tileText { min-width: 0; flex: 1; }
+.tileText span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; line-height: 1.4; }
+.tileText span:last-child { font-weight: 300; color: rgba(255,255,255,.85); }
+.tileAction {
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+  background: rgba(255,255,255,.12);
+  color: #fff;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.tileAdd { width: 34px; height: 34px; }
+.tileSimilar { position: absolute; top: 14px; right: 14px; width: 46px; height: 46px; opacity: 0; pointer-events: none; transition: opacity 180ms ease; }
+.tileAction[aria-disabled="true"] { cursor: default; }
+.tile:is(:hover,:focus-within,[data-active="true"]) .tileSimilar { opacity: 1; pointer-events: auto; }
+.tile:is(:hover,:focus-within,[data-active="true"]) .tileInfo { pointer-events: auto; }
+.tileWaveform { margin-top: 14px; height: 22px; --waveform-progress: #fff; --waveform-color: rgba(255,255,255,.58); }
+.tileWaveformTrack { width: 100%; height: 100%; cursor: pointer; }
+.tileWaveformCanvas { width: 100%; height: 100%; }
+.tileWaveform input { width: 100%; accent-color: #fff; }
+@media (hover: none) {
+  .tileSimilar { opacity: 1; pointer-events: auto; }
+  .tileInfo { pointer-events: auto; }
+}
 .tile:is(:hover,:focus-within,[data-active="true"]) .tileShade,
 .tile:is(:hover,:focus-within,[data-active="true"]) .playGlyph,
 .tile:is(:hover,:focus-within,[data-active="true"]) .tileInfo { opacity: 1; transform: none; }
