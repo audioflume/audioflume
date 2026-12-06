@@ -16,6 +16,7 @@ import CatalogueHeadingSearch from "@/components/CatalogueHeadingSearch";
 import CardPlayingWaveform, { cardWaveformStyles } from "@/components/playlists/CardPlayingWaveform";
 import type { Song } from "@/lib/types";
 import "@/components/curated/curated-browse-filters.css";
+import skeletonStyles from "@/components/FrontendSkeleton.module.css";
 import styles from "./page.module.css";
 
 type DirectoryArtist = {
@@ -217,10 +218,11 @@ export default function Artist2Page() {
         {loading ? (
           <div className={styles.grid} aria-label="Loading artists">
             {Array.from({ length: 9 }, (_, index) => (
-              <div className={styles.skeletonCard} key={index}>
-                <div className={styles.skeleton} />
-                <div className={styles.skeletonTitle} />
-                <div className={styles.skeletonSubtitle} />
+              <div className={playlistCardStyles.shell} key={index} aria-hidden="true">
+                <PlaylistCardShell className={`${playlistCardStyles.card} ${styles.artistCard}`} squareMedia mediaClassName={styles.artistMedia}
+                  media={<span className={`${skeletonStyles.block} ${skeletonStyles.cover}`} />}
+                  details={<div className={styles.artistDetails}><div className={playlistCardStyles.copy}><h3><span className={skeletonStyles.block}>Artist name</span></h3><p><span className={skeletonStyles.block}>Composer</span></p></div></div>}
+                />
               </div>
             ))}
           </div>
