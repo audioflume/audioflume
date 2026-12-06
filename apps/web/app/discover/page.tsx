@@ -29,7 +29,7 @@ export default function Discover3Page() {
         </h2>
         <Link href="/artist2" className="audioflume-arrow-text-link inline-flex items-center gap-[5px] font-light">Explore artists<ArrowUpRightIcon size={18} strokeWidth={1.2} className="translate-y-[2px]" /></Link>
       </div>
-      <Discover3ArtistShelves featured sideArrows splitPreview />
+      <Discover3ArtistShelves featured sideArrows />
       <h2 className={`${styles.sectionHeading} discover3-heading-scope`}>
         <Link className="discover2-watching-heading-link" href="/artist2" aria-label="Explore artists">
           <span className="discover2-watching-heading-default" aria-hidden="true">Artists we’re watching</span>
@@ -48,7 +48,7 @@ export default function Discover3Page() {
         </h2>
         <Link href="/artist2" className="audioflume-arrow-text-link inline-flex items-center gap-[5px] font-light">Explore artists<ArrowUpRightIcon size={18} strokeWidth={1.2} className="translate-y-[2px]" /></Link>
       </div>
-      <Discover3ArtistShelves sideArrows splitPreview />
+      <Discover3ArtistShelves sideArrows />
       <section className={styles.collection} aria-label="Discover music, artists and playlists">
         <h2>Discover a thoughtfully curated collection of human-made music, crafted to bring stories to life.</h2>
         <div className={`${styles.stackedSectionRow} filmwave-section-heading-row`}>
