@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import ArrowUpRightIcon from "@/components/icons/ArrowUpRightIcon";
 import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
+import PlayIconSmall from "@/components/icons/PlayIconSmall";
+import PauseIcon from "@/components/icons/PauseIcon";
 import ShelfIndicatorNavigation from "@/components/ShelfIndicatorNavigation";
 import { usePlayer } from "@/context/PlayerContext";
 import type { Song } from "@/lib/types";
@@ -197,15 +199,33 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
             const circles = variant === "discover3" && artwork.length
               ? Array.from({ length: 8 }, (_, index) => artwork[index % artwork.length])
               : artwork.slice(0, 3);
-            return (
-              <article className={carouselStyles.item} key={"playlist-" + playlist.id + "-" + index}>
-                <Link className={carouselStyles.card} href={"/curated-playlists/" + playlist.id}>
+            const playlistHref = "/curated-playlists/" + playlist.id;
+            const queue = playlist.songs.filter((song) => Boolean(song.audioUrl));
+            const cardContents = (
+              <>
                   <span className={carouselStyles.playlistTop}>Playlists</span>
                   <div className={carouselStyles.playlistBottom}>
                     <div className={carouselStyles.circles}>
                       {circles.map((song, index) => {
                         const extra = variant === "discover3" && index >= initialCircleCount;
-                        return <img key={index} src={song.coverArt || ""} alt="" className={extra ? discover3Styles.extraCircle : undefined} style={extra ? { "--circle-enter-delay": `${65 + (index - initialCircleCount) * 45}ms` } as React.CSSProperties : undefined} />;
+                        if (variant !== "discover3") return <img key={index} src={song.coverArt || ""} alt="" />;
+                        const playing = currentSong?.id === song.id && isPlaying;
+                        return (
+                          <button
+                            key={index}
+                            type="button"
+                            className={`${discover3Styles.circlePreview}${extra ? ` ${discover3Styles.extraCircle}` : ""}`}
+                            style={extra ? { "--circle-enter-delay": `${65 + (index - initialCircleCount) * 45}ms` } as React.CSSProperties : undefined}
+                            aria-label={`${playing ? "Pause" : "Play"} ${song.title}`}
+                            disabled={!song.audioUrl}
+                            onClick={() => { setQueue(queue); togglePlayPause(song); }}
+                          >
+                            <img src={song.coverArt || ""} alt="" />
+                            <span className={discover3Styles.circlePlayIcon} aria-hidden="true">
+                              {playing ? <PauseIcon size={17} /> : <PlayIconSmall size={17} />}
+                            </span>
+                          </button>
+                        );
                       })}
                     </div>
                     <span className={carouselStyles.playlistLabel}><svg width={18} height={18} viewBox="59.9 2.59 21.97 20.34" fill="currentColor" aria-hidden="true">
@@ -220,7 +240,18 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
                     <span className={carouselStyles.pill}>{playlist.song_count ?? playlist.songs.length} songs</span>
                   </div>
                   {arrow}
-                </Link>
+              </>
+            );
+            return (
+              <article className={carouselStyles.item} key={"playlist-" + playlist.id + "-" + index}>
+                {variant === "discover3" ? (
+                  <div className={`${carouselStyles.card} ${discover3Styles.playlistCard}`}>
+                    <Link className={discover3Styles.playlistCardLink} href={playlistHref} aria-label={`Explore ${playlist.name}`} />
+                    {cardContents}
+                  </div>
+                ) : (
+                  <Link className={carouselStyles.card} href={playlistHref}>{cardContents}</Link>
+                )}
                 {variant !== "discover3" && <div className={carouselStyles.caption}><span>Discover</span><span>Explore Playlist</span></div>}
               </article>
             );
