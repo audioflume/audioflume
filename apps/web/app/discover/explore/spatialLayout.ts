@@ -1,0 +1,183 @@
+import type { Song } from "@/lib/types";
+
+export type Point = { x: number; y: number };
+export type SpatialTile = Point & { key: string; song: Song | null; size: number };
+export type TrailTile = SpatialTile & { song: Song; parentKey?: string; sourceKey?: string };
+export type Neighbourhood = { label: string; songs: Song[] };
+export type Camera = Point & { zoom: number };
+
+export const CELL = 350;
+export const REGION = 4;
+export const MIN_ZOOM = .28;
+export const MAX_ZOOM = 1.6;
+export const DETAIL_ZOOM = .55;
+export const TRAIL_LIMIT = 30;
+const GAP = 24;
+const mod = (n: number, m: number) => ((n % m) + m) % m;
+const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
+
+function hash(x: number, y: number) {
+  let n = Math.imul(x, 374761393) + Math.imul(y, 668265263);
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return (n ^ (n >>> 16)) >>> 0;
+}
+
+function tags(values: string[] | undefined) {
+  return new Set((values ?? []).map(value => value.trim().toLowerCase()).filter(Boolean));
+}
+function overlap(a: Set<string>, b: Set<string>) {
+  if (!a.size || !b.size) return 0;
+  let count = 0;
+  for (const value of a) if (b.has(value)) count++;
+  return count / Math.sqrt(a.size * b.size);
+}
+
+export function similarity(a: Song, b: Song) {
+  const genres = overlap(tags(a.genres), tags(b.genres));
+  const moods = overlap(tags(a.moods), tags(b.moods));
+  const instruments = overlap(tags(a.instruments), tags(b.instruments));
+  const builds = overlap(tags(a.builds), tags(b.builds));
+  const evidence = genres + moods + instruments + builds;
+  if (!evidence) return 0;
+  const tempo = a.bpm > 0 && b.bpm > 0 ? Math.max(0, 1 - Math.abs(a.bpm - b.bpm) / 65) : 0;
+  return .32 * genres + .34 * moods + .22 * instruments + .06 * builds + .04 * tempo + .02 * Number(a.instrumental === b.instrumental);
+}
+
+export function makeNeighbourhoods(songs: Song[]): Neighbourhood[] {
+  const groups = new Map<string, Neighbourhood>();
+  for (const song of [...songs].sort((a, b) => a.id.localeCompare(b.id))) {
+    const label = song.genres?.find(value => value.trim())?.trim() || song.moods?.find(value => value.trim())?.trim() || "Unclassified";
+    const key = label.toLowerCase();
+    const group = groups.get(key) ?? { label, songs: [] };
+    group.songs.push(song);
+    groups.set(key, group);
+  }
+  const remaining = [...groups.values()].sort((a, b) => b.songs.length - a.songs.length || a.label.localeCompare(b.label));
+  const ordered: Neighbourhood[] = [];
+  // Neighbouring regions favour overlapping genre, mood and instrumentation tags.
+  const signatures = new Map(remaining.map(group => [group.label, {
+    genres: tags(group.songs.flatMap(song => song.genres ?? [])),
+    moods: tags(group.songs.flatMap(song => song.moods ?? [])),
+    instruments: tags(group.songs.flatMap(song => song.instruments ?? [])),
+  }]));
+  while (remaining.length) {
+    let best = 0;
+    if (ordered.length) {
+      const previous = signatures.get(ordered[ordered.length - 1].label)!;
+      let score = -1;
+      remaining.forEach((group, index) => {
+        const next = signatures.get(group.label)!;
+        const value = .4 * overlap(previous.genres, next.genres) + .35 * overlap(previous.moods, next.moods) + .25 * overlap(previous.instruments, next.instruments);
+        if (value > score) { best = index; score = value; }
+      });
+    }
+    ordered.push(remaining.splice(best, 1)[0]);
+  }
+  return ordered;
+}
+
+export function regionAt(col: number, row: number, groups: Neighbourhood[]) {
+  return groups.length ? groups[mod(col + row, groups.length)] : undefined;
+}
+
+export function baseTile(col: number, row: number, groups: Neighbourhood[]): SpatialTile {
+  const seed = hash(col, row);
+  const size = 188 + (seed % 111);
+  // The jitter is bounded within each cell, leaving a minimum gap even at maximum size.
+  const slack = CELL - size - GAP;
+  const x = col * CELL + GAP / 2 + (hash(col + 819, row - 42) % 1000) / 999 * slack;
+  const y = row * CELL + GAP / 2 + (hash(col - 437, row + 91) % 1000) / 999 * slack;
+  const regionCol = Math.floor(col / REGION), regionRow = Math.floor(row / REGION);
+  let pool = regionAt(regionCol, regionRow, groups)?.songs ?? [];
+  // Blend some tracks from adjacent regions along the region edges.
+  if (groups.length > 1 && seed % 4 === 0) {
+    const edge = mod(col, REGION);
+    if (edge === 0 || edge === REGION - 1) pool = regionAt(regionCol + (edge === 0 ? -1 : 1), regionRow, groups)?.songs ?? pool;
+    else if (mod(row, REGION) === 0 || mod(row, REGION) === REGION - 1) pool = regionAt(regionCol, regionRow + (mod(row, REGION) === 0 ? -1 : 1), groups)?.songs ?? pool;
+  }
+  return { key: `base:${col}:${row}`, song: pool.length ? pool[hash(col + 31, row + 73) % pool.length] : null, x, y, size };
+}
+
+export function overlaps(a: SpatialTile, b: SpatialTile, gap = GAP) {
+  return a.x < b.x + b.size + gap && a.x + a.size + gap > b.x &&
+    a.y < b.y + b.size + gap && a.y + a.size + gap > b.y;
+}
+
+export function visibleTiles(camera: Camera, width: number, height: number, groups: Neighbourhood[], margin = 1) {
+  const tiles: SpatialTile[] = [];
+  if (!width || !height) return tiles;
+  const firstCol = Math.floor(camera.x / CELL) - margin;
+  const lastCol = Math.floor((camera.x + width / camera.zoom) / CELL) + margin;
+  const firstRow = Math.floor(camera.y / CELL) - margin;
+  const lastRow = Math.floor((camera.y + height / camera.zoom) / CELL) + margin;
+  for (let col = firstCol; col <= lastCol; col++) {
+    for (let row = firstRow; row <= lastRow; row++) tiles.push(baseTile(col, row, groups));
+  }
+  return tiles;
+}
+
+export function zoomAt(camera: Camera, nextZoom: number, screen: Point): Camera {
+  const zoom = clamp(nextZoom, MIN_ZOOM, MAX_ZOOM);
+  return { zoom, x: camera.x + screen.x / camera.zoom - screen.x / zoom, y: camera.y + screen.y / camera.zoom - screen.y / zoom };
+}
+
+export function extendTrail(existing: TrailTile[], source: SpatialTile, songs: Song[]): TrailTile[] {
+  if (!source.song || existing.length >= TRAIL_LIMIT) return existing;
+  const selectedSong = source.song;
+  const oldRoot = existing.find(tile => tile.key === source.key);
+  if (oldRoot && existing.some(tile => tile.parentKey === oldRoot.key)) return existing;
+  const root: TrailTile = oldRoot ?? { ...source, song: selectedSong, key: `trail:${source.key}`, sourceKey: source.key };
+  const occupied = oldRoot ? [...existing] : [...existing, root];
+  const excluded = new Set(occupied.map(tile => tile.song.id));
+  const candidates = songs.filter(song => !excluded.has(song.id))
+    .map(song => ({ song, score: similarity(selectedSong, song) }))
+    .filter(entry => entry.score > 0)
+    .sort((a, b) => b.score - a.score || a.song.id.localeCompare(b.song.id))
+    .slice(0, Math.min(6, TRAIL_LIMIT - occupied.length));
+  if (!candidates.length) return existing;
+  const radius = root.size / 2 + 215;
+  const center = { x: root.x + root.size / 2, y: root.y + root.size / 2 };
+  const placed: TrailTile[] = [];
+  candidates.forEach(({ song }, index) => {
+    const size = 206;
+    const baseAngle = -Math.PI / 2 + index * Math.PI / 3;
+    for (let ring = 0; ring < 3; ring++) {
+      let found = false;
+      for (let step = 0; step < 12; step++) {
+        const angle = baseAngle + step * Math.PI / 6;
+        const r = radius + ring * 255;
+        const tile: TrailTile = { key: `trail:${root.key}:${song.id}`, parentKey: root.key, song, size, x: center.x + Math.cos(angle) * r - size / 2, y: center.y + Math.sin(angle) * r - size / 2 };
+        if ([...occupied, ...placed].some(other => overlaps(tile, other, 20))) continue;
+        placed.push(tile);
+        found = true;
+        break;
+      }
+      if (found) break;
+    }
+  });
+  return placed.length ? [...occupied, ...placed] : existing;
+}
+
+// Reserve undisturbed cards first, then move only cards that intersect a trail.
+// A crowded local area may temporarily hide a card instead of overlapping it.
+export function displaceTiles(tiles: SpatialTile[], trail: TrailTile[]) {
+  const sourceKeys = new Set(trail.map(tile => tile.sourceKey).filter(Boolean));
+  const base = tiles.filter(tile => !sourceKeys.has(tile.key));
+  const fixed = base.filter(tile => !trail.some(node => overlaps(tile, node)));
+  const occupied: SpatialTile[] = [...trail, ...fixed];
+  const result = fixed.map(tile => ({ ...tile, dx: 0, dy: 0, hidden: false }));
+  for (const tile of base.filter(tile => trail.some(node => overlaps(tile, node)))) {
+    const nearest = trail.reduce((a, b) => Math.hypot(a.x + a.size / 2 - tile.x - tile.size / 2, a.y + a.size / 2 - tile.y - tile.size / 2) < Math.hypot(b.x + b.size / 2 - tile.x - tile.size / 2, b.y + b.size / 2 - tile.y - tile.size / 2) ? a : b);
+    const angle = Math.atan2(tile.y + tile.size / 2 - nearest.y - nearest.size / 2, tile.x + tile.size / 2 - nearest.x - nearest.size / 2);
+    let moved: SpatialTile | undefined;
+    for (let distance = 48; distance <= 480 && !moved; distance += 48) {
+      for (const offset of [0, .4, -.4, .8, -.8, 1.3, -1.3]) {
+        const candidate = { ...tile, x: tile.x + Math.cos(angle + offset) * distance, y: tile.y + Math.sin(angle + offset) * distance };
+        if (!occupied.some(other => overlaps(candidate, other))) { moved = candidate; break; }
+      }
+    }
+    if (moved) occupied.push(moved);
+    result.push({ ...tile, dx: moved ? moved.x - tile.x : 0, dy: moved ? moved.y - tile.y : 0, hidden: !moved });
+  }
+  return result;
+}
