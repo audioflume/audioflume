@@ -2269,6 +2269,11 @@ main
   background: transparent;
 }
 
-.audioflume-music-page .fw-filter-rail :is(.fw-filter-option-label, .fw-license-filter-label, button.fw-filter-rail-clear-all) {
+.audioflume-music-page .fw-filter-panel-wrap :is(.fw-filter-option, .fw-license-filter-option) {
+  -webkit-font-smoothing: antialiased;
+}
+
+.audioflume-music-page .fw-filter-panel-wrap :is(button.fw-filter-rail-clear-all, button.fw-filter-clear-all) {
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
 }
