@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import flashStyles from "@/components/GlobalReferenceSearch.module.css";
+import discoverIntroStyles from "./discover3/Discover3.module.css";
 
 import Footer from "@/components/Footer";
 import { AudioflumeMark } from "@/components/LifetimeAccessCard";
@@ -212,6 +213,21 @@ export default function HomeLandingContent({ homeFlashImages }: { homeFlashImage
       <div className="audioflume-experiment-main">
         <HomeIntroSection homeFlashImages={homeFlashImages} />
       </div>
+      <section className={discoverIntroStyles.intro}>
+        <h2>Human made music &amp; SFX for film.</h2>
+        <div className={discoverIntroStyles.introRating}>
+          <div className="audioflume-home-intro-rating">
+            <span aria-hidden="true" className="audioflume-home-intro-stars">
+              {Array.from({ length: 5 }, (_, index) => (
+                <svg key={index} viewBox="0 0 24 24" fill="currentColor" focusable="false">
+                  <path d="M12 1L14.84 8.16L22.54 8.65L16.61 13.58L18.51 21.05L12 16.91L5.49 21.05L7.39 13.58L1.46 8.65L9.16 8.16Z" />
+                </svg>
+              ))}
+            </span>
+            <span>Music made for filmmakers and storytellers</span>
+          </div>
+        </div>
+      </section>
       <Footer showTopBorder={false} />
     </main>
   );
