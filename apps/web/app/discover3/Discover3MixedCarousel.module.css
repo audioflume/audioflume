@@ -5,7 +5,7 @@
   --inset: 22px;
   position: relative;
   width: 100vw;
-  margin: calc(-1 * var(--lift)) 0 calc(-1 * var(--caption-feather)) calc(50% - 50vw);
+  margin: 0 0 calc(-1 * var(--caption-feather)) calc(50% - 50vw);
 }
 .shelfNavigation {
   position: absolute;
@@ -29,7 +29,7 @@
   position: relative;
   flex: 0 0 var(--card-width);
   min-width: 0;
-  padding-top: var(--lift);
+  padding-bottom: var(--lift);
   isolation: isolate;
 }
 .card {
@@ -133,7 +133,6 @@
 .songCopy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .songCopy span:last-child { font-size: 10px; }
 @media (hover: hover) {
-  .item:is(:hover, :has(:focus-visible)) .card { transform: translateY(calc(-1 * var(--lift))); }
   .item:is(:hover, :has(:focus-visible)) .caption { opacity: 1; pointer-events: auto; }
   .item:is(:hover, :has(:focus-visible)) .caption > span { transform: none; }
   .item:is(:hover, :has(:focus-visible)) .arrow { opacity: 1; }
