@@ -414,3 +414,31 @@
 @media (max-width: 690px) {
   .cta h2 { font-size: 36px; }
 }
+
+.splitPreviewIdentity {
+  display: none;
+}
+@container (min-width: 801px) {
+  .splitPreviewIdentity {
+    position: absolute;
+    bottom: 29px;
+    left: 29px;
+    right: 60%;
+    z-index: 8;
+    display: grid;
+    gap: 3px;
+    color: #fff;
+    font-size: 18px;
+    line-height: 1.2;
+    font-weight: 300;
+    pointer-events: none;
+  }
+  .splitPreviewIdentity a {
+    justify-self: start;
+    margin-top: 12px;
+    color: inherit;
+    font-size: 13px;
+    text-decoration: none;
+    pointer-events: auto;
+  }
+}
