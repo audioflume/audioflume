@@ -54,6 +54,8 @@ export default function Discover3Page() {
               <path d="M4 21 19 5M4 5h15v15" />
             </svg>
           </span>
+        </Link>
+      </h2>
       <div className={`${styles.stackedSectionRow} filmwave-section-heading-row`}>
         <h2 className={styles.stackedSectionHeading}>
           <span>Artists we’re watching</span>
