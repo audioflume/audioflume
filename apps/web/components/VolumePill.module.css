@@ -1,0 +1,86 @@
+.control {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  isolation: isolate;
+  z-index: 1;
+}
+
+.control[data-open="true"] {
+  z-index: 20;
+}
+
+.pill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 999px;
+  background: var(--bg-hover-strong);
+  opacity: 0;
+  transition: top 200ms cubic-bezier(.2,.75,.25,1), opacity 150ms ease;
+  pointer-events: none;
+}
+
+.control:is(:hover, :focus-within, [data-open="true"]) .pill {
+  opacity: 1;
+}
+
+.control[data-open="true"] .pill {
+  top: -152px;
+}
+
+.trigger {
+  position: relative;
+  background: transparent;
+}
+
+.slider {
+  position: absolute;
+  bottom: 28px;
+  left: 0;
+  right: 0;
+  height: 152px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  touch-action: none;
+  cursor: ns-resize;
+  transition: opacity 120ms ease, visibility 0ms linear 200ms;
+}
+
+.control[data-open="true"] .slider {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 150ms ease 70ms, visibility 0ms;
+}
+
+.slider:focus-visible {
+  outline: 1px solid var(--text-secondary);
+  outline-offset: -4px;
+  border-radius: 999px;
+}
+
+.track {
+  position: relative;
+  width: 3px;
+  height: calc(100% - 24px);
+  border-radius: 999px;
+  background: var(--border-strong);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.level {
+  position: absolute;
+  inset: auto 0 0;
+  background: var(--text-secondary);
+  border-radius: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pill, .slider, .control[data-open="true"] .slider { transition: none; }
+}
