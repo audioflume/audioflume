@@ -205,7 +205,7 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
                     <div className={carouselStyles.circles}>
                       {circles.map((song, index) => {
                         const extra = variant === "discover3" && index >= initialCircleCount;
-                        return <img key={index} src={song.coverArt || ""} alt="" className={extra ? discover3Styles.extraCircle : undefined} style={extra ? { "--circle-enter-delay": `${260 + (index - initialCircleCount) * 75}ms` } as React.CSSProperties : undefined} />;
+                        return <img key={index} src={song.coverArt || ""} alt="" className={extra ? discover3Styles.extraCircle : undefined} style={extra ? { "--circle-enter-delay": `${65 + (index - initialCircleCount) * 45}ms` } as React.CSSProperties : undefined} />;
                       })}
                     </div>
                     <span className={carouselStyles.playlistLabel}><svg width={18} height={18} viewBox="59.9 2.59 21.97 20.34" fill="currentColor" aria-hidden="true">
