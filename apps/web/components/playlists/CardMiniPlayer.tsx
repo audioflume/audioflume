@@ -34,7 +34,6 @@ export default function CardMiniPlayer({
   onClose,
   discoverPlaybackIcon = true,
   wideHero = false,
-  splitPreview = false,
 }: {
   artistName: string;
   trackCount: number;
@@ -46,7 +45,6 @@ export default function CardMiniPlayer({
   onClose?: () => void;
   discoverPlaybackIcon?: boolean;
   wideHero?: boolean;
-  splitPreview?: boolean;
 }) {
   const { currentTime, duration } = usePlayerProgress();
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -66,7 +64,7 @@ export default function CardMiniPlayer({
 
   return (
     <div className={styles.miniPlayerContainer}>
-    <div className={`${styles.miniPlayer}${wideHero ? ` ${styles.miniPlayerWideHero}` : ""}${splitPreview ? ` ${styles.miniPlayerSplit}` : ""}`} aria-label={`Preview music by ${artistName}`}>
+    <div className={`${styles.miniPlayer}${wideHero ? ` ${styles.miniPlayerWideHero}` : ""}`} aria-label={`Preview music by ${artistName}`}>
       {onClose ? (
         <button
           type="button"
@@ -90,13 +88,12 @@ export default function CardMiniPlayer({
         </div>
       </div>
       <div className={styles.miniPlayerCompactSongs} aria-label={`Songs by ${artistName}`} tabIndex={0}>
-        {Array.from({ length: splitPreview ? Math.ceil(songs.length / 3) : Math.max(3, Math.ceil(songs.length / 3)) }, (_, groupIndex) => (
+        {Array.from({ length: Math.max(3, Math.ceil(songs.length / 3)) }, (_, groupIndex) => (
           <div className={styles.miniPlayerCompactPage} key={groupIndex}>
             {Array.from({ length: 3 }, (_, rowIndex) => {
               const songIndex = groupIndex * 3 + rowIndex;
               const previewSong = songs[songIndex];
               if (!previewSong) {
-                if (splitPreview) return null;
                 return (
                   <div className={`${styles.miniPlayerCompactRow} ${styles.miniPlayerCompactPlaceholder}`} key={`preview-${songIndex}`}>
                     <span className={styles.miniPlayerCompactCover} />
