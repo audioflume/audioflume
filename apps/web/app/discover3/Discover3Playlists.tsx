@@ -1,10 +1,8 @@
 "use client";
 
-import LoadingSpinner from "@/components/LoadingSpinner";
-
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { CuratedPlaylistCard } from "@/components/curated/CuratedPlaylistShelf";
+import { CuratedPlaylistCard, CuratedPlaylistCardSkeleton } from "@/components/curated/CuratedPlaylistShelf";
 import type { CuratedPlaylist } from "@/lib/curatedPlaylists";
 import styles from "./Discover3.module.css";
 
@@ -51,9 +49,13 @@ export default function Discover3Playlists({ source, showHeading = true }: { sou
           </span>
         </Link>
       </h2> : null}
-      {loading || error ? (
+      {loading ? (
+        <div className={styles.playlistGrid} role="status" aria-label="Loading playlists">
+          {Array.from({ length: 8 }, (_, index) => <CuratedPlaylistCardSkeleton key={index} />)}
+        </div>
+      ) : error ? (
         <div className={styles.songRows}>
-          <div className={styles.loading}>{loading ? <LoadingSpinner size={28} stroke={7} /> : <span role="status">Unable to load curated playlists.</span>}</div>
+          <div className={styles.loading} role="status">Unable to load curated playlists.</div>
         </div>
       ) : (
         <div className={styles.playlistGrid}>
