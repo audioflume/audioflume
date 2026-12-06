@@ -159,20 +159,30 @@ export function extendTrail(existing: TrailTile[], source: SpatialTile, songs: S
   return placed.length ? [...occupied, ...placed] : existing;
 }
 
-// Reserve undisturbed cards first, then move only cards that intersect a trail.
-// A crowded local area may temporarily hide a card instead of overlapping it.
+// Reflow only a local halo around the trail, keeping distant artwork fixed.
+// Directly obstructed cards get first choice of free space; their neighbours
+// can then move to accommodate them, rather than disappearing immediately.
 export function displaceTiles(tiles: SpatialTile[], trail: TrailTile[]) {
   const sourceKeys = new Set(trail.map(tile => tile.sourceKey).filter(Boolean));
   const base = tiles.filter(tile => !sourceKeys.has(tile.key));
-  const fixed = base.filter(tile => !trail.some(node => overlaps(tile, node)));
+  const movable = base.filter(tile => trail.some(node => overlaps(tile, node, 500)));
+  const movableKeys = new Set(movable.map(tile => tile.key));
+  const fixed = base.filter(tile => !movableKeys.has(tile.key));
   const occupied: SpatialTile[] = [...trail, ...fixed];
   const result = fixed.map(tile => ({ ...tile, dx: 0, dy: 0, hidden: false }));
-  for (const tile of base.filter(tile => trail.some(node => overlaps(tile, node)))) {
+  const obstructed = new Set(movable.filter(tile => trail.some(node => overlaps(tile, node))).map(tile => tile.key));
+  movable.sort((a, b) => Number(obstructed.has(b.key)) - Number(obstructed.has(a.key)) || b.size - a.size || a.key.localeCompare(b.key));
+  for (const tile of movable) {
+    if (!occupied.some(other => overlaps(tile, other))) {
+      occupied.push(tile);
+      result.push({ ...tile, dx: 0, dy: 0, hidden: false });
+      continue;
+    }
     const nearest = trail.reduce((a, b) => Math.hypot(a.x + a.size / 2 - tile.x - tile.size / 2, a.y + a.size / 2 - tile.y - tile.size / 2) < Math.hypot(b.x + b.size / 2 - tile.x - tile.size / 2, b.y + b.size / 2 - tile.y - tile.size / 2) ? a : b);
     const angle = Math.atan2(tile.y + tile.size / 2 - nearest.y - nearest.size / 2, tile.x + tile.size / 2 - nearest.x - nearest.size / 2);
     let moved: SpatialTile | undefined;
-    for (let distance = 48; distance <= 480 && !moved; distance += 48) {
-      for (const offset of [0, .4, -.4, .8, -.8, 1.3, -1.3]) {
+    for (let distance = 32; distance <= 1024 && !moved; distance += 32) {
+      for (const offset of [0, .26, -.26, .52, -.52, .79, -.79, 1.05, -1.05, 1.57, -1.57, 2.1, -2.1, 2.62, -2.62, Math.PI]) {
         const candidate = { ...tile, x: tile.x + Math.cos(angle + offset) * distance, y: tile.y + Math.sin(angle + offset) * distance };
         if (!occupied.some(other => overlaps(candidate, other))) { moved = candidate; break; }
       }
@@ -187,12 +197,12 @@ export function trailDisplacements(trail: TrailTile[], groups: Neighbourhood[]) 
   if (!trail.length) return [];
   const local = new Map<string, SpatialTile>();
   // Reserve a fixed world-space neighbourhood, independent of the current camera.
-  // Three cells of padding exceed the maximum displacement plus the tile extent.
+  // Seven cells of padding reserve the reflow halo and maximum travel distance.
   for (const node of trail) {
-    const firstCol = Math.floor(node.x / CELL) - 3;
-    const lastCol = Math.floor((node.x + node.size) / CELL) + 3;
-    const firstRow = Math.floor(node.y / CELL) - 3;
-    const lastRow = Math.floor((node.y + node.size) / CELL) + 3;
+    const firstCol = Math.floor(node.x / CELL) - 7;
+    const lastCol = Math.floor((node.x + node.size) / CELL) + 7;
+    const firstRow = Math.floor(node.y / CELL) - 7;
+    const lastRow = Math.floor((node.y + node.size) / CELL) + 7;
     for (let col = firstCol; col <= lastCol; col++) {
       for (let row = firstRow; row <= lastRow; row++) {
         const key = `base:${col}:${row}`;
