@@ -1,0 +1,15 @@
+.block {
+  display: block;
+  color: transparent;
+  background: color-mix(in srgb, var(--text-primary) 7%, transparent);
+  animation: frontendSkeletonPulse 1.35s ease-in-out infinite;
+}
+.cover { width: 100%; height: 100%; position: absolute; inset: 0; }
+.title { width: min(100%, 132px); height: 14px; }
+.artist { width: min(100%, 88px); height: 13px; }
+.genre { width: min(100%, 84px); height: 10px; }
+.waveform { width: 100%; height: 24px; }
+.duration { width: 28px; height: 12px; }
+.icon { width: 16px; height: 16px; border-radius: 50%; }
+@keyframes frontendSkeletonPulse { 0%, 100% { opacity: .45; } 50% { opacity: .9; } }
+@media (prefers-reduced-motion: reduce) { .block { animation: none; } }
