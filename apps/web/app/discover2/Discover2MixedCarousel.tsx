@@ -194,9 +194,7 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
             const playlist = item.data;
             const artwork = playlist.songs.filter((song) => song.coverArt);
             const initialCircleCount = Math.min(3, artwork.length);
-            const circles = variant === "discover3" && artwork.length
-              ? Array.from({ length: 8 }, (_, index) => artwork[index % artwork.length])
-              : artwork.slice(0, 3);
+            const circles = artwork.slice(0, variant === "discover3" ? 8 : 3);
             const playlistHref = "/curated-playlists/" + playlist.id;
             const queue = playlist.songs.filter((song) => Boolean(song.audioUrl));
             const cardContents = (
