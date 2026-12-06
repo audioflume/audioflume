@@ -2,7 +2,8 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { currentUser } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
 import { Roboto_Mono } from "next/font/google";
-import type { CSSProperties } from "react";
+import { Suspense, type CSSProperties } from "react";
+import LastFrontendPage from "@/components/LastFrontendPage";
 import { cookies } from "next/headers";
 import { PlayerProvider } from "@/context/PlayerContext";
 import { ThemeProvider } from "@/context/ThemeContext";
@@ -215,6 +216,7 @@ export default async function RootLayout({
                       <FavoritesProvider>
                         <ArtistInviteBanner />
                         <Header />
+                        <Suspense fallback={null}><LastFrontendPage /></Suspense>
                         <WebsiteAuthModal provider={accountProvider} />
                         <SidebarRenderer initialCollapsed={initialSidebarCollapsed} />
                         {children}
