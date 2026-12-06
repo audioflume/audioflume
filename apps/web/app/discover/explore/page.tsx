@@ -1,7 +1,5 @@
 "use client";
 
-import LoadingSpinner from "@/components/LoadingSpinner";
-
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import GlobalSearchBar from "@/components/GlobalSearchBar";
 import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
@@ -83,7 +81,7 @@ export default function ExplorePage() {
   const pitchX = width + gap;
   const pitchY = width + gap;
   const tiles = useMemo(() => {
-    if (!playable.length || !size.width || !size.height) return [];
+    if ((!playable.length && !loading) || !size.width || !size.height) return [];
     const result = [];
     const firstX = Math.floor(position.x / pitchX) - 1;
     const lastX = Math.ceil((position.x + size.width) / pitchX) + 1;
@@ -93,11 +91,11 @@ export default function ExplorePage() {
       const lastRow = Math.ceil((position.y + size.height - stagger) / pitchY) + 1;
       for (let row = firstRow; row <= lastRow; row++) {
         const top = row * pitchY + stagger - position.y;
-        result.push({ key: `${col}:${row}`, song: playable[cellHash(col, row) % playable.length], left: col * pitchX + gap - position.x, top, height: width });
+        result.push({ key: `${col}:${row}`, song: playable.length ? playable[cellHash(col, row) % playable.length] : null, left: col * pitchX + gap - position.x, top, height: width });
       }
     }
     return result;
-  }, [playable, size, position, pitchX, pitchY, width, gap]);
+  }, [playable, loading, size, position, pitchX, pitchY, width, gap]);
 
   function startDrag(event: PointerEvent<HTMLDivElement>) {
     if (event.button !== 0 || !event.isPrimary || (event.target instanceof Element && event.target.closest('[data-tile-control]'))) return;
@@ -134,8 +132,10 @@ export default function ExplorePage() {
           const move = moves[event.key];
           if (move) { event.preventDefault(); setPosition(prev => ({ x: prev.x + move[0], y: prev.y + move[1] })); }
         }}>
-        {!playable.length && <div className={styles.message}>{loading ? <LoadingSpinner size={28} stroke={7} /> : error ? "Unable to load music." : "No music available yet."}</div>}
+        {loading && !playable.length && <span className="sr-only" role="status">Loading music</span>}
+        {!loading && !playable.length && <div className={styles.message} role="status">{error ? "Unable to load music." : "No music available yet."}</div>}
         {tiles.map(({ key, song, left, top, height }) => {
+          if (!song) return <div key={key} aria-hidden="true" className={`${styles.tile} ${styles.skeletonTile}`} style={{ width, height, transform: `translate3d(${left}px,${top}px,0)` }} />;
           const artist = song.artistId ? photos[song.artistId] : undefined;
           const photo = artist?.hero_image_url || artist?.profile_image_url;
           const image = photo || song.coverArt;
