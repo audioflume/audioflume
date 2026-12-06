@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { AudioflumeMark } from "@/components/LifetimeAccessCard";
 import { supabaseServer } from "@/lib/supabaseServer";
 import styles from "./ArtistOnboardingScene.module.css";
+import ArtistOnboardingOrbit from "./ArtistOnboardingOrbit";
 
 async function getArtwork() {
   try {
@@ -23,9 +24,8 @@ export default async function ArtistOnboardingScene({ title, children }: { title
 
   return (
     <section className={styles.scene}>
-      <div className={styles.artworkMask} aria-hidden="true">
-        <div className={styles.orbit}>
-          {artwork.length > 0 && Array.from({ length: 30 }, (_, index) => {
+      {artwork.length > 0 && <ArtistOnboardingOrbit>
+          {Array.from({ length: 30 }, (_, index) => {
             const ring = index < 11 ? 0 : index < 21 ? 1 : 2;
             const slot = ring === 0 ? index : ring === 1 ? index - 11 : index - 21;
             const count = ring === 0 ? 11 : ring === 1 ? 10 : 9;
@@ -51,8 +51,7 @@ export default async function ArtistOnboardingScene({ title, children }: { title
               />
             );
           })}
-        </div>
-      </div>
+      </ArtistOnboardingOrbit>}
       <div className={styles.content}>
         <AudioflumeMark className={styles.mark} />
         <h1 className={styles.title}>{title}</h1>
