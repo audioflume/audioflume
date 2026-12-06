@@ -7,7 +7,7 @@
 }
 
 .control[data-open="true"] {
-  z-index: 20;
+  z-index: 10001;
 }
 
 .pill {
