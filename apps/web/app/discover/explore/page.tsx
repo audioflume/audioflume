@@ -3,7 +3,10 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import GlobalSearchBar from "@/components/GlobalSearchBar";
 import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
-import { usePlayer } from "@/context/PlayerContext";
+import { usePlayer, usePlayerProgress } from "@/context/PlayerContext";
+import { SharedWaveformCanvas } from "@filmwave/shared";
+import AddToPlaylistModal from "@/components/AddToPlaylistModal";
+import type { Song } from "@/lib/types";
 import { useSongs } from "@/hooks/useSongs";
 import DiscoverModeNav from "../DiscoverModeNav";
 import styles from "../Explore.module.css";
@@ -16,9 +19,26 @@ function cellHash(x: number, y: number) {
   return (n ^ (n >>> 16)) >>> 0;
 }
 
+function TileWaveform({ song, active, onSeek }: { song: Song; active: boolean; onSeek: (progress: number) => void }) {
+  const { currentTime, duration } = usePlayerProgress();
+  const peaks = useMemo(() => {
+    try {
+      const values: unknown = JSON.parse(song.waveformPeaks);
+      return Array.isArray(values) ? values.filter((value): value is number => typeof value === "number" && Number.isFinite(value)) : [];
+    } catch { return []; }
+  }, [song.waveformPeaks]);
+  const progress = active && duration > 0 ? Math.min(1, Math.max(0, currentTime / duration)) : 0;
+  return <div className={styles.tileWaveform} data-tile-control>
+    {peaks.length ? <SharedWaveformCanvas peaks={peaks} progress={progress} onSeek={onSeek} ariaLabel={`Seek ${song.title}`} className={styles.tileWaveformTrack} canvasClassName={styles.tileWaveformCanvas} /> :
+      <input type="range" min={0} max={1} step={.001} value={progress} aria-label={`Seek ${song.title}`} onChange={event => onSeek(Number(event.target.value))} />}
+  </div>;
+}
+
 export default function ExplorePage() {
   const { songs, loading, error } = useSongs();
-  const { currentSong, isPlaying, setQueue, togglePlayPause } = usePlayer();
+  const { currentSong, isPlaying, setQueue, togglePlayPause, seekTo } = usePlayer();
+  const [playlistSong, setPlaylistSong] = useState<Song | null>(null);
+  const [hoveredTile, setHoveredTile] = useState<string | null>(null);
   const [photos, setPhotos] = useState<Record<string, ArtistPhoto>>({});
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [position, setPosition] = useState({ x: 0, y: 0 });
@@ -55,12 +75,11 @@ export default function ExplorePage() {
     return () => { observer.disconnect(); el.removeEventListener("wheel", wheel); };
   }, []);
 
-  const columns = Math.max(2, Math.round(size.width / 260));
+  const columns = Math.max(2, Math.round(size.width / 320));
   const gap = size.width < 650 ? 12 : 24;
   const width = Math.max(100, (size.width - (columns + 1) * gap) / columns);
   const pitchX = width + gap;
-  const unitHeight = width * 1.12;
-  const pitchY = unitHeight + gap;
+  const pitchY = width + gap;
   const tiles = useMemo(() => {
     if (!playable.length || !size.width || !size.height) return [];
     const result = [];
@@ -68,25 +87,18 @@ export default function ExplorePage() {
     const lastX = Math.ceil((position.x + size.width) / pitchX) + 1;
     for (let col = firstX; col <= lastX; col++) {
       const stagger = positiveMod(col, 3) * pitchY / 3;
-      const firstPair = Math.floor((position.y - stagger) / (pitchY * 2)) - 1;
-      const lastPair = Math.ceil((position.y + size.height - stagger) / (pitchY * 2)) + 1;
-      for (let pair = firstPair; pair <= lastPair; pair++) {
-        const tallerFirst = positiveMod(col + pair, 2) === 0;
-        const firstHeight = unitHeight * (tallerFirst ? 1.15 : .85);
-        for (let half = 0; half < 2; half++) {
-          const row = pair * 2 + half;
-          const height = half === 0 ? firstHeight : unitHeight * 2 - firstHeight;
-          const top = pair * pitchY * 2 + stagger + (half ? firstHeight + gap : 0) - position.y;
-          if (top + height < -pitchY || top > size.height + pitchY) continue;
-          result.push({ key: `${col}:${row}`, song: playable[cellHash(col, row) % playable.length], left: col * pitchX + gap - position.x, top, height });
-        }
+      const firstRow = Math.floor((position.y - stagger) / pitchY) - 1;
+      const lastRow = Math.ceil((position.y + size.height - stagger) / pitchY) + 1;
+      for (let row = firstRow; row <= lastRow; row++) {
+        const top = row * pitchY + stagger - position.y;
+        result.push({ key: `${col}:${row}`, song: playable[cellHash(col, row) % playable.length], left: col * pitchX + gap - position.x, top, height: width });
       }
     }
     return result;
-  }, [playable, size, position, pitchX, pitchY, unitHeight, gap]);
+  }, [playable, size, position, pitchX, pitchY, width, gap]);
 
   function startDrag(event: PointerEvent<HTMLDivElement>) {
-    if (event.button !== 0 || !event.isPrimary) return;
+    if (event.button !== 0 || !event.isPrimary || (event.target instanceof Element && event.target.closest('[data-tile-control]'))) return;
     suppressClick.current = false;
     dragRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
   }
@@ -109,6 +121,7 @@ export default function ExplorePage() {
   return (
     <main className={styles.page}>
       <GlobalSearchBar position="flow" musicFieldStyle darkSimilarButton />
+      <div className={styles.gridShell}>
       <DiscoverModeNav active="explore" />
       <div ref={viewportRef} className={styles.viewport} tabIndex={0} role="region" aria-label="Explore songs. Scroll or drag in any direction; arrow keys move the grid."
         onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onPointerLeave={() => { if (!dragRef.current?.moved) endDrag(); }}
@@ -126,17 +139,30 @@ export default function ExplorePage() {
           const image = photo || song.coverArt;
           const active = currentSong?.id === song.id;
           return (
-            <article className={styles.tile} key={key} data-active={active} style={{ width, height, transform: `translate3d(${left}px,${top}px,0)` }}>
+            <article className={styles.tile} key={key} data-active={active} onPointerEnter={() => setHoveredTile(key)} onPointerLeave={() => setHoveredTile(prev => prev === key ? null : prev)} onFocusCapture={() => setHoveredTile(key)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setHoveredTile(prev => prev === key ? null : prev); }} style={{ width, height, transform: `translate3d(${left}px,${top}px,0)` }}>
               {image && <img src={image} alt="" draggable={false} decoding="async" style={photo ? { objectPosition: `${artist?.hero_image_position_x ?? 50}% ${artist?.hero_image_position_y ?? 50}%` } : undefined} />}
               <div className={styles.tileShade} />
               <button className={styles.tilePlay} type="button" aria-label={`${active && isPlaying ? "Pause" : "Play"} ${song.title} by ${song.artist}`} onClick={() => { setQueue(playable); togglePlayPause(song); }}>
                 <span className={styles.playGlyph}><PlaybackStateIcon playing={active && isPlaying} size={30} /></span>
               </button>
-              <div className={styles.tileInfo}><span>{song.artist}</span><span>{song.title}</span></div>
+              <button type="button" data-tile-control className={`${styles.tileAction} ${styles.tileSimilar}`} aria-label="Find similar" aria-disabled="true" title="Find similar for Audioflume tracks is not yet available">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46}/><circle cx="16" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46}/></svg>
+              </button>
+              <div className={styles.tileInfo}>
+                <div className={styles.tileInfoHeader}>
+                  <div className={styles.tileText}><span>{song.artist}</span><span>{song.title}</span></div>
+                  <button type="button" data-tile-control className={`${styles.tileAction} ${styles.tileAdd}`} aria-label={`Add ${song.title} to playlist`} onClick={() => setPlaylistSong(song)}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.46} strokeLinecap="round"/></svg>
+                  </button>
+                </div>
+                {(hoveredTile === key || active) && <TileWaveform song={song} active={active} onSeek={progress => { setQueue(playable); seekTo(song, progress, active ? isPlaying : true); }} />}
+              </div>
             </article>
           );
         })}
       </div>
+      </div>
+      {playlistSong && <AddToPlaylistModal isOpen song={playlistSong} onClose={() => setPlaylistSong(null)} />}
     </main>
   );
 }
