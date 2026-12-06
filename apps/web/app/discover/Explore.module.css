@@ -167,6 +167,18 @@
 .world .tile {
   transition: opacity 560ms ease;
 }
+.trailBackdrop {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: opacity 560ms ease;
+}
+.world[data-focused="true"] .trailBackdrop {
+  opacity: 1;
+}
 .world[data-focused="true"] .tile[data-trail="false"]:not([data-hidden="true"]) {
   opacity: .1;
   pointer-events: none;
@@ -293,7 +305,7 @@
 }
 .trailMessage button { font-size: 1rem; padding: 2px 5px; }
 @media (prefers-reduced-motion: reduce) {
-  .world .tile, .trailLines { transition: none; }
+  .world .tile, .trailLines, .trailBackdrop { transition: none; }
   .world .tile[data-branch="true"], .world .tile[data-closing="true"], .trailLines, .trailLines line[data-closing="true"] { animation: none; }
   .trailLines line[data-closing="true"] { opacity: 0; }
 }
