@@ -21,8 +21,7 @@ import DownloadIcon from "@/components/icons/DownloadIcon";
 import SongLicenseModal from "@/components/SongLicenseModal";
 import HeartIcon from "@/components/icons/HeartIcon";
 import FolderIcon from "@/components/icons/FolderIcon";
-import VolumeIcon from "@/components/icons/VolumeIcon";
-import VolumeKnob from "@/components/VolumeKnob";
+import VolumePill from "@/components/VolumePill";
 import MoreIcon from "@/components/icons/MoreIcon";
 import { useFavorites } from "@/context/FavoritesContext";
 import { usePlayer, usePlayerProgress } from "@/context/PlayerContext";
@@ -706,35 +705,7 @@ export default function MusicPlayer() {
           className="filmwave-player-actions"
           style={{ marginLeft: `${playerWidth < 700 ? 0 : metaToActionsGap - mainGap}px` }}
         >
-          <DropdownShell
-            open={volumeOpen}
-            onOpenChange={setVolumeOpen}
-            placement="top"
-            offsetAmount={8}
-            flippedOffsetAmount={8}
-            collisionPadding={{
-              top: 72,
-              right: 16,
-              bottom: 58,
-              left: 16,
-            }}
-            className="filmwave-player-volume-popover filmwave-web-player-volume-popover"
-            trigger={({ open }) => (
-              <SongActionButton
-                label="Volume"
-                aria-expanded={open}
-                className="filmwave-player-volume-button"
-              >
-                <VolumeIcon
-                  muted={volume === 0}
-                  strokeWidth={0.975}
-                  className="[--filmwave-player-action-icon-color:currentColor]"
-                />
-              </SongActionButton>
-            )}
-          >
-            <VolumeKnob volume={volume} onChange={setVolume} />
-          </DropdownShell>
+          <VolumePill volume={volume} onChange={setVolume} open={volumeOpen} onOpenChange={setVolumeOpen} />
 
           <DropdownShell
             open={actionsOpen}
