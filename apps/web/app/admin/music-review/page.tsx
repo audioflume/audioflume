@@ -544,7 +544,7 @@ export default function AdminMusicReviewPage() {
       description="Review artist submissions before they enter the Audioflume catalogue."
       compactHeader
       hideIntro
-      contentAreaClassName="bg-[var(--filmwave-neutral-surface)]"
+      contentAreaClassName="bg-[var(--backend-workspace-canvas)]"
     >
       {selectedSongId ? (
         <div className="grid gap-4">
