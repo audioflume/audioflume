@@ -1,7 +1,7 @@
 .shelf {
   --card-width: 367px;
-  --lift: 46px;
-  --caption-feather: 12px;
+  --lift: 0px;
+  --caption-feather: 0px;
   --inset: 22px;
   position: relative;
   width: 100vw;
@@ -42,7 +42,6 @@
   color: #fff;
   background: #131313;
   text-decoration: none;
-  transition: transform 260ms cubic-bezier(.2,.7,.2,1);
 }
 .card::after {
   content: "";
@@ -52,38 +51,6 @@
   border-radius: inherit;
   box-shadow: var(--audioflume-image-inset-border);
   pointer-events: none;
-}
-.caption {
-  position: absolute;
-  bottom: calc(-1 * var(--caption-feather));
-  left: 0;
-  right: 0;
-  z-index: 0;
-  display: grid;
-  box-sizing: border-box;
-  height: calc(var(--lift) + var(--caption-feather));
-  align-content: end;
-  padding-bottom: 8px;
-  overflow: hidden;
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 8px), transparent);
-  font-size: 18px;
-  line-height: 1.05;
-  letter-spacing: -.045em;
-  opacity: 0;
-  transition: opacity 200ms ease;
-  pointer-events: none;
-}
-.caption:is(a, button) {
-  width: 100%;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font-family: inherit;
-  text-align: left;
-  text-decoration: none;
-  padding-inline: 0;
-  padding-top: 0;
-  cursor: pointer;
 }
 .songCardTarget {
   position: absolute;
@@ -98,11 +65,6 @@
 }
 .songInfo { z-index: 3; pointer-events: none; }
 .songInfo .play { pointer-events: auto; }
-.caption > span {
-  transform: translateY(10px);
-  transition: transform 260ms ease;
-}
-.caption span:last-child { color: light-dark(#c0c0c0, #777); }
 .artistImage, .songBackdrop {
   position: absolute;
   width: 100%;
@@ -110,7 +72,7 @@
   object-fit: cover;
   inset: 0;
 }
-.artistImage { object-position: center; }
+.artistImage { object-position: center; transition: transform 420ms cubic-bezier(.22,1,.36,1); }
 .artistShade { position: absolute; inset: 0; background: linear-gradient(transparent 55%,rgba(0,0,0,.65)); }
 .mark { position: absolute; top: var(--inset); right: var(--inset); width: 92px; height: auto; }
 .pill { display: inline-flex; align-items: center; justify-content: center; background: #252525; color: white; border-radius: 99px; min-width: 64px; padding: 5px 9px; font-size: 9px; line-height: 1.15; }
@@ -120,12 +82,12 @@
 .playlistBottom { position: absolute; bottom: var(--inset); left: var(--inset); right: calc(var(--inset) + 34px); }
 .circles { display: flex; margin-bottom: 15px; }
 .circles img { width: 41px; aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
-.circles img + img { margin-left: -9px; }
+.circles img + img { margin-left: -9px; transition: margin-left 260ms cubic-bezier(.2,.7,.2,1); }
 .playlistLabel { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 300; }
 .playlistTitle { margin: 12px 0 10px; max-width: 100%; font-size: 21px; line-height: 1.08; letter-spacing: -.045em; }
 .songBackdrop { filter: blur(36px) brightness(.6); transform: scale(1.2); }
 .songVisual { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 50%; display: flex; flex-direction: column; gap: 12px; }
-.songArt { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.songArt { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; transition: transform 420ms cubic-bezier(.22,1,.36,1); }
 .songWaveform { width: 100%; height: 15px; display: block; color: rgba(255,255,255,.5); pointer-events: none; }
 .songInfo { position: absolute; bottom: var(--inset); left: var(--inset); right: var(--inset); display: flex; align-items: center; gap: 10px; }
 .play { flex: 0 0 auto; display: grid; place-items: center; width: 33px; aspect-ratio: 1; border: 0; border-radius: 50%; background: #fff; color: #111; cursor: pointer; padding: 0; }
@@ -133,16 +95,11 @@
 .songCopy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .songCopy span:last-child { font-size: 10px; }
 @media (hover: hover) {
-  .item:is(:hover, :has(:focus-visible)) .caption { opacity: 1; pointer-events: auto; }
-  .item:is(:hover, :has(:focus-visible)) .caption > span { transform: none; }
+  .item:is(:hover, :has(:focus-visible)) .artistImage { transform: scale(1.035); }
+  .item:is(:hover, :has(:focus-visible)) .songArt { transform: scale(1.035); }
+  .item:is(:hover, :has(:focus-visible)) .circles img + img { margin-left: -3px; }
   .item:is(:hover, :has(:focus-visible)) .arrow { opacity: 1; }
 }
-@media (hover: none) {
-  .shelf { --caption-feather: 0px; margin-top: 0; }
-  .item { padding-top: 0; padding-bottom: var(--lift); }
-  .caption { opacity: 1; mask-image: none; padding-bottom: 0; pointer-events: auto; }
-  .caption > span { transform: none; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .card, .caption, .caption > span, .arrow { transition: none; }
+  .artistImage, .songArt, .circles img + img, .arrow { transition: none; }
 }
