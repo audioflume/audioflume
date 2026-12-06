@@ -11,8 +11,9 @@ import { useSongs } from "@/hooks/useSongs";
 import DiscoverModeNav from "../DiscoverModeNav";
 import styles from "../Explore.module.css";
 
-type ArtistPhoto = { id: string; hero_image_url?: string | null; profile_image_url?: string | null; hero_image_position_x?: number; hero_image_position_y?: number };
 import { CELL, REGION, MIN_ZOOM, MAX_ZOOM, DETAIL_ZOOM, TRAIL_LIMIT, makeNeighbourhoods, regionAt, visibleTiles, zoomAt, extendTrail, trailDisplacements, type Camera, type Point, type SpatialTile, type TrailTile } from "./spatialLayout";
+
+type ArtistPhoto = { id: string; hero_image_url?: string | null; profile_image_url?: string | null; hero_image_position_x?: number; hero_image_position_y?: number };
 
 function TileWaveform({ song, active, onSeek }: { song: Song; active: boolean; onSeek: (progress: number) => void }) {
   const { currentTime, duration } = usePlayerProgress();
@@ -38,6 +39,7 @@ export default function ExplorePage() {
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [camera, setCamera] = useState<Camera>({ x: 0, y: 0, zoom: 1 });
   const cameraRef = useRef<Camera>({ x: 0, y: 0, zoom: 1 });
+  const cameraFrame = useRef<number | null>(null);
   const [trail, setTrail] = useState<TrailTile[]>([]);
   const [clearing, setClearing] = useState(false);
   const [trailMessage, setTrailMessage] = useState("");
@@ -56,19 +58,41 @@ export default function ExplorePage() {
     setCamera(next);
   }
 
+  function stopCameraAnimation() {
+    if (cameraFrame.current !== null) cancelAnimationFrame(cameraFrame.current);
+    cameraFrame.current = null;
+  }
+
+  function animateCamera(next: Camera) {
+    stopCameraAnimation();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { updateCamera(next); return; }
+    const start = cameraRef.current;
+    const started = performance.now();
+    function frame(now: number) {
+      const t = Math.min(1, (now - started) / 380);
+      const progress = 1 - Math.pow(1 - t, 3);
+      updateCamera({ x: start.x + (next.x - start.x) * progress, y: start.y + (next.y - start.y) * progress, zoom: start.zoom + (next.zoom - start.zoom) * progress });
+      cameraFrame.current = t < 1 ? requestAnimationFrame(frame) : null;
+    }
+    cameraFrame.current = requestAnimationFrame(frame);
+  }
+
   function zoomBy(factor: number) {
     const el = viewportRef.current;
     if (!el) return;
-    updateCamera(zoomAt(cameraRef.current, cameraRef.current.zoom * factor, { x: el.clientWidth / 2, y: el.clientHeight / 2 }));
+    animateCamera(zoomAt(cameraRef.current, cameraRef.current.zoom * factor, { x: el.clientWidth / 2, y: el.clientHeight / 2 }));
   }
 
   function focusPoint(point: Point, zoom: number) {
     const el = viewportRef.current;
     if (!el) return;
-    updateCamera({ zoom, x: point.x - el.clientWidth / (2 * zoom), y: point.y - el.clientHeight / (2 * zoom) });
+    animateCamera({ zoom, x: point.x - el.clientWidth / (2 * zoom), y: point.y - el.clientHeight / (2 * zoom) });
   }
 
-  useEffect(() => () => { if (clearTimer.current) clearTimeout(clearTimer.current); }, []);
+  useEffect(() => () => {
+    if (clearTimer.current) clearTimeout(clearTimer.current);
+    if (cameraFrame.current !== null) cancelAnimationFrame(cameraFrame.current);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -90,6 +114,7 @@ export default function ExplorePage() {
     observer.observe(el);
     const wheel = (event: WheelEvent) => {
       event.preventDefault();
+      stopCameraAnimation();
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? el.clientHeight : 1;
       const current = cameraRef.current;
       if (event.ctrlKey || event.metaKey) {
@@ -138,7 +163,7 @@ export default function ExplorePage() {
 
   function findSimilar(tile: SpatialTile) {
     if (clearing) return;
-    const source = trail.find(node => node.key === tile.key || node.song.id === tile.song?.id) ?? tile;
+    const source = trail.find(node => node.key === tile.key) ?? tile;
     const next = extendTrail(trail, source, playable);
     if (next === trail) {
       setTrailMessage(trail.length >= TRAIL_LIMIT ? "Trail is full. Clear it to start a new one." : trail.some(node => node.parentKey === source.key) ? "This song's trail is already open." : "No more matching tracks in this trail.");
@@ -146,6 +171,18 @@ export default function ExplorePage() {
     }
     setTrailMessage("");
     setTrail(next);
+    const el = viewportRef.current;
+    const added = next.filter(node => !trailByKey.has(node.key));
+    const parentKey = added.find(node => node.parentKey)?.parentKey;
+    const branch = next.filter(node => node.key === parentKey || added.some(addedNode => addedNode.key === node.key));
+    if (el && branch.length) {
+      const left = Math.min(...branch.map(node => node.x));
+      const top = Math.min(...branch.map(node => node.y));
+      const right = Math.max(...branch.map(node => node.x + node.size));
+      const bottom = Math.max(...branch.map(node => node.y + node.size));
+      const zoom = Math.max(DETAIL_ZOOM + .05, Math.min(cameraRef.current.zoom, (el.clientWidth - 64) / (right - left), (el.clientHeight - (currentSong ? 148 : 100)) / (bottom - top)));
+      focusPoint({ x: (left + right) / 2, y: (top + bottom) / 2 }, zoom);
+    }
   }
 
   function clearTrail() {
@@ -167,7 +204,12 @@ export default function ExplorePage() {
   }
 
   function startDrag(event: PointerEvent<HTMLDivElement>) {
-    if (event.button !== 0 || (event.target instanceof Element && event.target.closest('[data-tile-control]'))) return;
+    if (event.button !== 0) return;
+    if (event.target instanceof Element && event.target.closest('[data-tile-control]')) {
+      if (!pinchRef.current) suppressClick.current = false;
+      return;
+    }
+    stopCameraAnimation();
     if (event.pointerType === "touch") {
       touchPointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
       if (touchPointers.current.size >= 2) {
@@ -222,14 +264,14 @@ export default function ExplorePage() {
       <div className={styles.gridShell}>
       <DiscoverModeNav active="explore" />
       <div ref={viewportRef} className={styles.viewport} data-overview={overview} data-map={camera.zoom < .4} tabIndex={0} role="region" aria-label="Explore songs. Drag or scroll to move; pinch, Control-scroll or plus and minus to zoom."
-        onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onPointerLeave={event => { if (!dragRef.current?.moved && !pinchRef.current) endDrag(event); }}
+        onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag} onPointerLeave={event => { if (!dragRef.current?.moved && !pinchRef.current) endDrag(event); }}
         onClickCapture={event => { if (suppressClick.current && event.detail !== 0) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false; } }}
         onKeyDown={event => {
           if (event.target !== event.currentTarget) return;
           if (event.key === "+" || event.key === "=" || event.key === "-") { event.preventDefault(); zoomBy(event.key === "-" ? 1 / 1.2 : 1.2); return; }
           const moves: Record<string, [number, number]> = { ArrowLeft: [-180, 0], ArrowRight: [180, 0], ArrowUp: [0, -180], ArrowDown: [0, 180] };
           const move = moves[event.key];
-          if (move) { event.preventDefault(); const current = cameraRef.current; updateCamera({ ...current, x: current.x + move[0] / current.zoom, y: current.y + move[1] / current.zoom }); }
+          if (move) { event.preventDefault(); stopCameraAnimation(); const current = cameraRef.current; updateCamera({ ...current, x: current.x + move[0] / current.zoom, y: current.y + move[1] / current.zoom }); }
         }}>
         {loading && !playable.length && <span className="sr-only" role="status">Loading music</span>}
         {!loading && !playable.length && <div className={styles.message} role="status">{error ? "Unable to load music." : "No music available yet."}</div>}
