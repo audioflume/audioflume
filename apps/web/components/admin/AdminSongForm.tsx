@@ -2,9 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePlayer } from "@/context/PlayerContext";
-import { useUser } from "@clerk/nextjs";
 import { useRouter } from "next/navigation";
-import { ADMIN_EMAILS } from "@/lib/adminEmails";
 import AdminContentPage from "@/components/admin/AdminContentPage";
 import AdminSongEditPointsSection from "@/components/admin/AdminSongEditPointsSection";
 import {
@@ -77,6 +75,7 @@ const keyOptions = [
 ];
 
 type AdminSongFormProps = {
+  isAdmin: boolean;
   mode: "create" | "edit";
   songId?: string;
 };
@@ -882,18 +881,11 @@ function UploadStatusIcon({
   return null;
 }
 
-export default function AdminSongForm({ mode, songId }: AdminSongFormProps) {
+export default function AdminSongForm({ mode, songId, isAdmin }: AdminSongFormProps) {
   const router = useRouter();
-  const { user, isLoaded } = useUser();
   const { currentSong } = usePlayer();
   const playerVisible = !!currentSong;
 
-  const userEmail = user?.primaryEmailAddress?.emailAddress;
-  const isAdminByRole =
-    (user?.publicMetadata as Record<string, unknown> | undefined)?.role ===
-    "admin";
-  const isAdminByEmail = !!userEmail && ADMIN_EMAILS.includes(userEmail);
-  const isAdmin = isAdminByRole || isAdminByEmail;
   const isEditMode = mode === "edit";
 
   const [title, setTitle] = useState("");
@@ -1546,20 +1538,6 @@ export default function AdminSongForm({ mode, songId }: AdminSongFormProps) {
       )}
     </div>
   );
-
-  if (!isLoaded) {
-    return (
-      <AdminContentPage
-        label="Song Editor"
-        title={pageTitle}
-        description={pageDescription}
-      >
-        <div className="flex min-h-[240px] items-center justify-center">
-          <LoadingSpinner size={32} stroke={7} color="var(--text-primary)" />
-        </div>
-      </AdminContentPage>
-    );
-  }
 
   if (!isAdmin) {
     return (
