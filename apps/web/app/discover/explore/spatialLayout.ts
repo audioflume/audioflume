@@ -161,7 +161,7 @@ export function extendTrail(existing: TrailTile[], source: SpatialTile, songs: S
   candidates.forEach(({ song }, index) => {
     const size = root.size;
     const baseAngle = -Math.PI / 2 + index * Math.PI / 3;
-    for (let ring = 0; ring < 3; ring++) {
+    for (let ring = 0; ; ring++) {
       let found = false;
       for (let step = 0; step < 12; step++) {
         const angle = baseAngle + step * Math.PI / 6;
