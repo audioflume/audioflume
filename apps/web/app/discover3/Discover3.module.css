@@ -318,10 +318,6 @@
   color: light-dark(#aaa, var(--filmwave-song-secondary, var(--text-secondary)));
 }
 
-.page .collection:has(> .stackedSectionRow) {
-  margin-top: 0;
-}
-
 .page .collection .stackedSectionHeading {
   width: auto;
   max-width: none;
