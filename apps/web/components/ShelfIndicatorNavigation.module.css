@@ -11,6 +11,14 @@
   margin-left: auto;
 }
 
+.navigation.fullWidthScrollbar {
+  width: 100%;
+}
+.fullWidthScrollbar .scrollbarTrack {
+  width: 100%;
+  flex: 1 1 100%;
+}
+
 .arrows {
   display: flex;
   align-items: center;
