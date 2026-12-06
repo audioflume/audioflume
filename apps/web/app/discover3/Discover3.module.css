@@ -210,7 +210,7 @@
   max-width: 65%;
   z-index: 2;
 }
-.genres a {
+.genres a, .featurePill {
   display: inline-flex;
   min-height: 28px;
   align-items: center;
@@ -228,7 +228,7 @@
   text-decoration: none;
   transition: color 160ms ease;
 }
-.genres a:hover, .genres a:focus-visible { color: #fff; }
+.genres a:hover, .genres a:focus-visible, .featurePill:hover, .featurePill:focus-visible { color: #fff; }
 .identity {
   position: absolute;
   bottom: 29px;
