@@ -27,7 +27,6 @@ export default function ArtistApplyPage() {
         }
 
         html:not(.light):not([data-theme="light"]) .artist-application-form-panel {
-          background: #151515;
           box-shadow: none;
         }
 
