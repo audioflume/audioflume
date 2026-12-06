@@ -17,37 +17,153 @@ import "../web-music-song-cards.css";
 
 function FilmLightLeakHeading({ children }: { children: string }) {
   const rowRef = useRef<HTMLSpanElement>(null);
-  const arrowRef = useRef<HTMLSpanElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
+  const arrowRef = useRef<SVGSVGElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   useLayoutEffect(() => {
     const row = rowRef.current;
+    const text = textRef.current;
     const arrow = arrowRef.current;
-    if (!row || !arrow) return;
+    const canvas = canvasRef.current;
+    const video = videoRef.current;
+    const link = row?.closest("a");
+    const ctx = canvas?.getContext("2d");
+    if (!row || !text || !arrow || !canvas || !video || !link || !ctx) return;
 
-    const alignTexture = () => {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let active = false;
+    let frame = 0;
+    let mask: HTMLCanvasElement | null = null;
+    let disposed = false;
+
+    const rebuildMask = () => {
       const bounds = row.getBoundingClientRect();
+      const textBounds = text.getBoundingClientRect();
       const arrowBounds = arrow.getBoundingClientRect();
-      row.style.setProperty("--film-leak-width", `${bounds.width}px`);
-      row.style.setProperty("--film-leak-height", `${bounds.height}px`);
-      arrow.style.setProperty("--film-leak-arrow-x", `${arrowBounds.left - bounds.left}px`);
-      arrow.style.setProperty("--film-leak-arrow-y", `${arrowBounds.top - bounds.top}px`);
+      if (!bounds.width || !bounds.height) return;
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.ceil(bounds.width * ratio);
+      canvas.height = Math.ceil(bounds.height * ratio);
+      const next = document.createElement("canvas");
+      next.width = canvas.width;
+      next.height = canvas.height;
+      const maskContext = next.getContext("2d");
+      if (!maskContext) return;
+      const computed = getComputedStyle(text);
+      maskContext.scale(ratio, ratio);
+      maskContext.fillStyle = "#fff";
+      maskContext.font = `${computed.fontWeight} ${computed.fontSize} ${computed.fontFamily}`;
+      maskContext.textBaseline = "alphabetic";
+      maskContext.letterSpacing = computed.letterSpacing === "normal" ? "0px" : computed.letterSpacing;
+      // A DOM baseline probe keeps the canvas aligned to the original typography.
+      const probe = document.createElement("span");
+      probe.style.cssText = "display:inline-block;width:0;height:0;padding:0;margin:0;vertical-align:baseline";
+      text.appendChild(probe);
+      const baseline = probe.getBoundingClientRect().top - bounds.top;
+      probe.remove();
+      maskContext.fillText(children, textBounds.left - bounds.left, baseline);
+      maskContext.save();
+      maskContext.translate(arrowBounds.left - bounds.left, arrowBounds.top - bounds.top);
+      maskContext.scale(arrowBounds.width / 24, arrowBounds.height / 24);
+      maskContext.strokeStyle = "#fff";
+      maskContext.lineWidth = 2.7;
+      maskContext.lineCap = "butt";
+      maskContext.lineJoin = "miter";
+      maskContext.stroke(new Path2D("M4 21 19 5M4 5h15v15"));
+      maskContext.restore();
+      mask = next;
+      draw();
     };
 
-    alignTexture();
-    const observer = new ResizeObserver(alignTexture);
+    const draw = () => {
+      if (!mask || video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
+      const width = canvas.width;
+      const height = canvas.height;
+      const scale = Math.max(width / video.videoWidth, height / video.videoHeight);
+      const w = video.videoWidth * scale;
+      const h = video.videoHeight * scale;
+      ctx.globalCompositeOperation = "source-over";
+      ctx.clearRect(0, 0, width, height);
+      ctx.drawImage(video, (width - w) / 2, (height - h) / 2, w, h);
+      ctx.globalCompositeOperation = "destination-in";
+      ctx.drawImage(mask, 0, 0);
+      ctx.globalCompositeOperation = "source-over";
+      row.dataset.videoReady = "true";
+    };
+
+    const tick = () => {
+      if (!active || reducedMotion.matches) return;
+      draw();
+      frame = requestAnimationFrame(tick);
+    };
+
+    const sync = () => {
+      const next = link.matches(":hover, :focus-visible");
+      if (next === active) return;
+      active = next;
+      cancelAnimationFrame(frame);
+      if (active) {
+        if (reducedMotion.matches) {
+          draw();
+        } else {
+          void video.play().catch(() => {});
+          tick();
+        }
+      } else {
+        video.pause();
+      }
+    };
+
+    const onMotionChange = () => {
+      cancelAnimationFrame(frame);
+      if (reducedMotion.matches) {
+        video.pause();
+        draw();
+      } else if (active) {
+        void video.play().catch(() => {});
+        tick();
+      }
+    };
+
+    const observer = new ResizeObserver(rebuildMask);
     observer.observe(row);
+    observer.observe(text);
     observer.observe(arrow);
-    return () => observer.disconnect();
-  }, []);
+    video.addEventListener("loadeddata", draw);
+    link.addEventListener("pointerenter", sync);
+    link.addEventListener("pointerleave", sync);
+    link.addEventListener("focus", sync);
+    link.addEventListener("blur", sync);
+    reducedMotion.addEventListener("change", onMotionChange);
+    rebuildMask();
+    void document.fonts.ready.then(() => { if (!disposed) rebuildMask(); });
+    sync();
+
+    return () => {
+      disposed = true;
+      active = false;
+      cancelAnimationFrame(frame);
+      video.pause();
+      observer.disconnect();
+      video.removeEventListener("loadeddata", draw);
+      link.removeEventListener("pointerenter", sync);
+      link.removeEventListener("pointerleave", sync);
+      link.removeEventListener("focus", sync);
+      link.removeEventListener("blur", sync);
+      reducedMotion.removeEventListener("change", onMotionChange);
+    };
+  }, [children]);
 
   return (
     <span ref={rowRef} className={`discover2-watching-heading-hover ${styles.filmLightLeakLabel}`} aria-hidden="true">
-      <span className={styles.filmLightLeakText}>{children}</span>
-      <span ref={arrowRef} className={`discover2-watching-heading-arrow ${styles.filmLightLeakArrow}`}>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.7" strokeLinecap="butt" strokeLinejoin="miter" aria-hidden="true">
-          <path d="M4 21 19 5M4 5h15v15" />
-        </svg>
-      </span>
+      <span ref={textRef} className={styles.filmLightLeakText}>{children}</span>
+      <svg ref={arrowRef} className="discover2-watching-heading-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.7" strokeLinecap="butt" strokeLinejoin="miter" aria-hidden="true">
+        <path d="M4 21 19 5M4 5h15v15" />
+      </svg>
+      <video ref={videoRef} className={styles.filmLightLeakVideo} src="https://pub-cd585d75522a44bb9dad78b6f9974d03.r2.dev/13394686_1920_1080_25fps.mp4" muted loop playsInline preload="auto" />
+      <canvas ref={canvasRef} className={styles.filmLightLeakCanvas} />
     </span>
   );
 }
