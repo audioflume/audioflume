@@ -84,8 +84,8 @@
 }
 .tileInfo {
   position: absolute;
-  inset: auto 10px 10px;
-  padding: 12px;
+  inset: auto 5px 5px;
+  padding: 6px;
   background: rgba(20,20,20,.62);
   backdrop-filter: blur(14px);
   color: #fff;
@@ -96,7 +96,7 @@
 }
 .tileInfoHeader { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
 .tileText { min-width: 0; flex: 1; }
-.tileText span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; line-height: 1.4; }
+.tileText span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .6875rem; line-height: 1.3; }
 .tileText span:last-child { font-weight: 300; color: rgba(255,255,255,.85); }
 .tileAction {
   display: grid;
@@ -109,12 +109,14 @@
   cursor: pointer;
   flex: 0 0 auto;
 }
-.tileAdd { width: 34px; height: 34px; }
-.tileSimilar { position: absolute; top: 14px; right: 14px; width: 46px; height: 46px; opacity: 0; pointer-events: none; transition: opacity 180ms ease; }
+.tileAdd { width: 24px; height: 24px; }
+.tileSimilar svg { width: 18px; height: 18px; }
+.tileAdd svg { width: 15px; height: 15px; }
+.tileSimilar { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; opacity: 0; pointer-events: none; transition: opacity 180ms ease; }
 .tileAction[aria-disabled="true"] { cursor: default; }
 .tile:is(:hover,:focus-within,[data-active="true"]) .tileSimilar { opacity: 1; pointer-events: auto; }
 .tile:is(:hover,:focus-within,[data-active="true"]) .tileInfo { pointer-events: auto; }
-.tileWaveform { margin-top: 14px; height: 22px; --waveform-progress: #fff; --waveform-color: rgba(255,255,255,.58); }
+.tileWaveform { margin-top: 6px; height: 14px; --waveform-progress: #fff; --waveform-color: rgba(255,255,255,.58); }
 .tileWaveformTrack { width: 100%; height: 100%; cursor: pointer; }
 .tileWaveformCanvas { width: 100%; height: 100%; }
 .tileWaveform input { width: 100%; accent-color: #fff; }
@@ -157,8 +159,6 @@
 }
 .world .tile[data-trail="true"] {
   z-index: 3;
-  outline: 1px solid color-mix(in srgb, var(--text-primary) 22%, transparent);
-  outline-offset: 4px;
 }
 .world .tile[data-branch="true"] {
   animation: exploreTrailEnter 560ms cubic-bezier(.2,.75,.25,1) both;
@@ -167,7 +167,7 @@
   from { opacity: 0; transform: translate3d(var(--trail-from-x), var(--trail-from-y), 0) scale(.72); }
   to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
 }
-.world[data-clearing="true"] .tile[data-trail="true"] {
+.world .tile[data-closing="true"] {
   animation: exploreTrailExit 400ms cubic-bezier(.3,0,.5,1) both;
   pointer-events: none;
 }
@@ -193,7 +193,7 @@
   stroke-dasharray: 3 5;
 }
 @keyframes exploreTrailLinesIn { from { opacity: 0; } to { opacity: 1; } }
-.world[data-clearing="true"] .trailLines { animation: none; opacity: 0; }
+.trailLines line[data-closing="true"] { opacity: 0; transition: opacity 400ms ease; }
 .neighbourhoodLabel {
   position: absolute;
   z-index: 5;
@@ -210,50 +210,55 @@
   cursor: pointer;
 }
 .viewport[data-overview="true"] .tileInfo,
-.viewport[data-overview="true"] .tileSimilar,
+.viewport[data-overview="true"] .tile:not([data-branch-open="true"]) .tileSimilar,
 .viewport[data-overview="true"] .tileShade,
 .viewport[data-overview="true"] .playGlyph {
   display: none;
 }
 .viewport[data-overview="true"] .tilePlay { cursor: zoom-in; }
-.viewport[data-map="true"] .tile:not([data-trail="true"]) {
-  background: color-mix(in srgb, var(--text-primary) 9%, var(--bg-primary));
-}
+.tile[data-branch-open="true"] .tileSimilar { opacity: 1; pointer-events: auto; background: rgba(20,20,20,.58); }
 .spatialControls {
   position: absolute;
+  top: 16px;
   right: var(--filmwave-page-gutter);
-  z-index: 8;
+  z-index: 10;
   display: flex;
   align-items: center;
   gap: 8px;
   cursor: default;
 }
-.zoomControls, .clearTrail, .trailMessage {
+.zoomControls { display: flex; align-items: center; gap: 8px; }
+.zoomControls button, .closeAllTrails {
+  display: grid;
+  place-items: center;
+  height: 38px;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: #111;
+  box-shadow: 0 3px 8px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.10);
+  font: inherit;
+  font-size: .75rem;
+  cursor: pointer;
+}
+.zoomControls button { width: 38px; padding: 0; }
+.closeAllTrails { padding: 0 14px; white-space: nowrap; }
+.zoomControls button:hover, .closeAllTrails:hover { background: #f7f7f7; }
+.zoomControls button:disabled, .closeAllTrails:disabled { opacity: .45; cursor: default; }
+.trailMessage {
   background: var(--bg-primary);
   color: var(--text-primary);
   border: 1px solid var(--border);
   border-radius: 6px;
   box-shadow: 0 3px 18px rgba(0,0,0,.06);
 }
-.zoomControls { display: flex; align-items: center; overflow: hidden; }
-.zoomControls button, .clearTrail, .trailMessage button {
+.trailMessage button {
   border: 0;
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: .75rem;
-  font-weight: 400;
   cursor: pointer;
 }
-.zoomControls button {
-  min-width: 35px;
-  height: 36px;
-  padding: 0 10px;
-}
-.zoomControls button:first-child, .zoomControls button:last-child { font-size: 1rem; }
-.zoomControls button:hover, .clearTrail:hover, .trailMessage button:hover { background: var(--bg-hover); }
-.zoomControls button:disabled, .clearTrail:disabled { opacity: .35; cursor: default; }
-.clearTrail { min-height: 38px; padding: 0 12px; background: var(--bg-primary); border: 1px solid var(--border); }
 .trailMessage {
   position: absolute;
   z-index: 8;
@@ -269,5 +274,5 @@
 .trailMessage button { font-size: 1rem; padding: 2px 5px; }
 @media (prefers-reduced-motion: reduce) {
   .world .tile, .trailLines { transition: none; }
-  .world .tile[data-branch="true"], .world[data-clearing="true"] .tile[data-trail="true"], .trailLines { animation: none; }
+  .world .tile[data-branch="true"], .world .tile[data-closing="true"], .trailLines { animation: none; }
 }
