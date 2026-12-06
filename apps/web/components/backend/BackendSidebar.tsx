@@ -10,11 +10,8 @@ function joinClasses(...values: Array<string | false | null | undefined>) {
 
 function ChevronRightIcon() {
   return (
-    <svg viewBox="0 0 24 24" width="11" height="11" aria-hidden="true">
-      <path
-        fill="currentColor"
-        d="M8.6 5.3a1.3 1.3 0 0 1 1.84.04l5.5 5.76a1.3 1.3 0 0 1 0 1.8l-5.5 5.76a1.3 1.3 0 0 1-1.88-1.8L13.2 12 8.56 7.14a1.3 1.3 0 0 1 .04-1.84Z"
-      />
+    <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
+      <path d="M2.5 4L5.5 7L8.5 4" stroke="currentColor" strokeWidth="1" strokeLinecap="butt" strokeLinejoin="miter" />
     </svg>
   );
 }
@@ -194,7 +191,7 @@ export function BackendSidebarNavItem({
         {trailing ? <span className="backend-sidebar-extra shrink-0">{trailing}</span> : null}
         <span
           className={joinClasses(
-            "backend-sidebar-chevron backend-sidebar-nav-icon inline-flex shrink-0 transition-opacity duration-[130ms]",
+            "backend-sidebar-chevron inline-flex shrink-0 transition-opacity duration-[130ms]",
             active
               ? "opacity-100"
               : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100",
