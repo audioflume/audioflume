@@ -60,7 +60,7 @@ export default function Discover3Page() {
           {loading ? <p className={styles.loading} role="status">Loading new music…</p> : (
             <MusicListShell title={null}>
               {recentSongs.map((song, index) => {
-                const card = <SongCard key={song.id} song={song} musicLayout showWideMusicMeta showPlaybackStateIcon />;
+                const card = <SongCard key={song.id} song={song} musicLayout showWideMusicMeta showPlaybackStateIcon showDivider={false} />;
                 if (index < 8) return card;
                 const last = index === recentSongs.length - 1;
                 return (
