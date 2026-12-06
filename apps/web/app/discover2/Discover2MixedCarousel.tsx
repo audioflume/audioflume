@@ -27,6 +27,9 @@ type Item = { kind: "artist"; data: Artist } | { kind: "playlist"; data: Playlis
 
 export default function Discover2MixedCarousel({ songs, variant = "discover2", sideArrows = true }: { songs: Song[]; variant?: "discover2" | "discover3"; sideArrows?: boolean }) {
   const carouselStyles = variant === "discover3" ? discover3Styles : styles;
+  const artistLimit = variant === "discover3" ? 12 : 6;
+  const playlistLimit = variant === "discover3" ? 10 : 3;
+  const songLimit = variant === "discover3" ? 12 : 5;
   const [artists, setArtists] = useState<Artist[]>([]);
   const [playlists, setPlaylists] = useState<Playlist[]>([]);
   const [loading, setLoading] = useState(true);
@@ -47,13 +50,13 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
         const available: Artist[] = data.artists.filter((artist: Artist) => artist.hero_image_url || artist.profile_image_url);
         const judah = available.find((artist) => artist.name.toLowerCase() === "judah earl");
         const others = available.filter((artist) => artist !== judah);
-        setArtists(judah ? [...others.slice(0, 1), judah, ...others.slice(1, 5)] : available.slice(0, 6));
+        setArtists(judah ? [...others.slice(0, 1), judah, ...others.slice(1, artistLimit - 1)] : available.slice(0, artistLimit));
       }
     });
     const playlistRequest = get("/api/curated-playlists").then(async (data) => {
       if (!Array.isArray(data)) return;
       const preferred = data.find((playlist) => /emotive.*cinematic/i.test(playlist.name));
-      const selected = (preferred ? [preferred, ...data.filter((playlist) => playlist.id !== preferred.id)] : data).slice(0, 3);
+      const selected = (preferred ? [preferred, ...data.filter((playlist) => playlist.id !== preferred.id)] : data).slice(0, playlistLimit);
       const entries = await Promise.all(selected.map(async (playlist) => {
         try {
           const tracks = await get("/api/curated-playlists/" + encodeURIComponent(String(playlist.id)) + "/songs");
@@ -66,13 +69,13 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
       if (!controller.signal.aborted) setLoading(false);
     });
     return () => controller.abort();
-  }, []);
+  }, [artistLimit, playlistLimit]);
 
   const playable = useMemo(() => {
     const available = songs.filter((song) => song.audioUrl && song.coverArt);
     const preferred = available.find((song) => song.title.toLowerCase() === "the final crossing");
-    return (preferred ? [preferred, ...available.filter((song) => song.id !== preferred.id)] : available).slice(0, 5);
-  }, [songs]);
+    return (preferred ? [preferred, ...available.filter((song) => song.id !== preferred.id)] : available).slice(0, songLimit);
+  }, [songs, songLimit]);
   const waveformBars = useMemo(() => new Map(playable.map((song) => [
     song.id,
     buildWaveformBars(parseWaveformPeaks(song.waveformPeaks), 160, { barWidth: 1, barGap: 0.6, minBarHeight: 1, maxBarHeight: 24 }),
