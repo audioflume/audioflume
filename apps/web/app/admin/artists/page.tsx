@@ -1,5 +1,7 @@
 "use client";
 
+import LoadingSpinner from "@/components/LoadingSpinner";
+
 import { useEffect, useMemo, useState } from "react";
 
 import AdminContentPage from "@/components/admin/AdminContentPage";
@@ -701,7 +703,7 @@ export default function AdminArtistsPage() {
         <div className="min-w-0">
           {loading ? (
             <div className="mt-2.5 flex min-h-[180px] items-center justify-center rounded-[10px] border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] text-xs text-[var(--text-muted)]">
-              Loading artists...
+              <LoadingSpinner size={28} stroke={7} />
             </div>
           ) : error ? (
             <div className="mt-2.5 flex min-h-[180px] flex-col items-center justify-center gap-3 rounded-[10px] border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] px-5 text-center text-xs text-[var(--text-secondary)]">
