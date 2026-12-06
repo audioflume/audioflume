@@ -33,9 +33,6 @@ export default async function ArtistClaimPage() {
           box-shadow: none;
         }
 
-        html:not(.light):not([data-theme="light"]) .artist-claim-panel-surface {
-          background: #151515;
-        }
 
       `}</style>
 
@@ -44,7 +41,7 @@ export default async function ArtistClaimPage() {
           {signedIn ? (
             <ArtistClaimPanel />
           ) : (
-            <section className="artist-claim-panel-surface overflow-hidden bg-[var(--bg-primary)] p-[50px]">
+            <section className="artist-claim-panel-surface overflow-hidden p-[50px]">
               <div className="flex w-full justify-center">
                 {provider === "clerk" ? (
                   <SignIn
