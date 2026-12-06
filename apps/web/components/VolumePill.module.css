@@ -73,7 +73,7 @@
 
 .track {
   position: relative;
-  width: 8px;
+  width: 7px;
   height: max(0px, calc(100% - 34px));
   border-radius: 999px;
   background: var(--border-strong);
