@@ -1,7 +1,8 @@
 "use client";
 
 import { useAccountSession } from "@/context/AccountSessionContext";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import BackendProfileMenu from "@/components/backend/BackendProfileMenu";
 import { Fragment, useEffect, useState } from "react";
 import {
   BackendSidebarHeading,
@@ -48,17 +49,10 @@ function InviteCountBadge({ count }: { count: number }) {
 
 export default function AccountSidebar() {
   const pathname = usePathname();
-  const router = useRouter();
   const { currentSong } = usePlayer();
   const { user } = useAccountSession();
   const { pendingInviteCount } = useArtistInvites();
   const [notificationUnreadCount, setNotificationUnreadCount] = useState(0);
-  const displayName =
-    user?.fullName ||
-    user?.username ||
-    user?.primaryEmailAddress?.emailAddress ||
-    "Audioflume Member";
-  const email = user?.primaryEmailAddress?.emailAddress || "Audioflume Member";
 
   useEffect(() => {
     let cancelled = false;
@@ -110,46 +104,9 @@ export default function AccountSidebar() {
   }, [pathname, user?.id]);
 
   return (
-    <BackendSidebarShell bottom={currentSong ? "64px" : "0px"}>
+    <BackendSidebarShell workspace bottom={currentSong ? "64px" : "0px"} footer={<BackendProfileMenu />}>
       <BackendSidebarScrollArea>
-        <div className="relative rounded-[10px] border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] p-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-[6px] bg-[var(--bg-tertiary)] text-[14px] font-medium text-[var(--text-secondary)]">
-              {user?.imageUrl ? (
-                <img
-                  src={user.imageUrl}
-                  alt=""
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <span>{displayName.slice(0, 1).toUpperCase()}</span>
-              )}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-xs font-medium text-[var(--text-primary)]">
-                {displayName}
-              </div>
-              <div className="mt-1.5 truncate text-[10px] text-[var(--text-muted)]">
-                {email}
-              </div>
-            </div>
-          </div>
-
-          {notificationUnreadCount > 0 ? (
-            <button
-              type="button"
-              onClick={() => router.push("/account/notifications")}
-              className="absolute -right-2 -top-2 z-10 flex h-5 min-w-5 cursor-pointer items-center justify-center rounded-full bg-[var(--danger)] px-1.5 text-[10px] font-medium leading-none text-[var(--danger-contrast)] ring-2 ring-[var(--bg-primary)]"
-              aria-label={`${notificationUnreadCount} unread ${
-                notificationUnreadCount === 1 ? "notification" : "notifications"
-              }`}
-            >
-              {notificationUnreadCount > 99 ? "99+" : notificationUnreadCount}
-            </button>
-          ) : null}
-        </div>
-
-        <div className="mt-8 pb-8">
+        <div className="pb-8">
           <BackendSidebarHeading>Account</BackendSidebarHeading>
           <div className="flex flex-col gap-px">
             {navItems.map((item) => (
@@ -157,6 +114,7 @@ export default function AccountSidebar() {
                 <BackendSidebarNavItem
                   href={item.href}
                   active={pathname === item.href}
+                  trailing={item.section === "notifications" && notificationUnreadCount > 0 ? <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[var(--danger)] px-1.5 text-[10px] font-medium leading-none text-[var(--danger-contrast)]" aria-label={`${notificationUnreadCount} unread notifications`}>{notificationUnreadCount > 99 ? "99+" : notificationUnreadCount}</span> : null}
                   leading={
                     item.section === "notifications" ? (
                       <BackendSidebarGlyph name="notifications" />
