@@ -223,7 +223,13 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
                 {variant === "discover3" && <button className={discover3Styles.songCardTarget} type="button" tabIndex={-1} aria-label={(playing ? "Pause " : "Play ") + song.title} onClick={() => { setQueue(playable); togglePlayPause(song); }} />}
                 <img className={carouselStyles.songBackdrop} src={song.coverArt || ""} alt="" />
                 <div className={carouselStyles.songVisual}>
-                  <img className={carouselStyles.songArt} src={song.coverArt || ""} alt="" />
+                  {variant === "discover3" ? (
+                    <div className={discover3Styles.songArtFrame}>
+                      <img className={carouselStyles.songArt} src={song.coverArt || ""} alt="" />
+                    </div>
+                  ) : (
+                    <img className={carouselStyles.songArt} src={song.coverArt || ""} alt="" />
+                  )}
                   {(waveformBars.get(song.id)?.length ?? 0) > 0 ? (
                     <svg className={carouselStyles.songWaveform} viewBox="0 0 160 24" preserveAspectRatio="none" aria-hidden="true" fill="currentColor">
                       {waveformBars.get(song.id)?.map((height, barIndex) => (
