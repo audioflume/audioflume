@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { AudioflumeLogo } from "@/components/LifetimeAccessCard";
+import { useEffect, useState, type ReactNode } from "react";
+import { AudioflumeLogo, AudioflumeMark } from "@/components/LifetimeAccessCard";
 
 function joinClasses(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -34,6 +34,20 @@ export function BackendSidebarShell({
   workspace = false,
   footer,
 }: BackendSidebarShellProps) {
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    if (!workspace) return;
+    const sync = () => { try { setCollapsed(localStorage.getItem("audioflume:backend-sidebar-collapsed") === "true"); } catch {} };
+    sync();
+    window.addEventListener("audioflume:backend-sidebar-change", sync);
+    return () => window.removeEventListener("audioflume:backend-sidebar-change", sync);
+  }, [workspace]);
+  function toggleCollapsed() {
+    const next = !collapsed;
+    setCollapsed(next);
+    try { localStorage.setItem("audioflume:backend-sidebar-collapsed", String(next)); } catch {}
+    window.dispatchEvent(new Event("audioflume:backend-sidebar-change"));
+  }
   return (
     <>
       <style>{`
@@ -50,6 +64,7 @@ export function BackendSidebarShell({
           workspace ? "backend-floating-sidebar w-[var(--admin-sidebar-width)]" : "sticky z-30 hidden w-[var(--admin-sidebar-width)] border-r-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] md:flex md:flex-col",
           className,
         )}
+        data-collapsed={workspace ? collapsed : undefined}
         style={workspace ? { "--backend-player-clearance": bottom } as React.CSSProperties : {
           top: "var(--filmwave-web-header-bottom, var(--filmwave-top-chrome-initial-bottom))",
           height: `calc(100dvh - var(--filmwave-web-header-bottom, var(--filmwave-top-chrome-initial-bottom)) - ${bottom})`,
@@ -57,7 +72,15 @@ export function BackendSidebarShell({
           marginBottom: `calc(-1 * (100dvh - var(--filmwave-web-header-bottom, var(--filmwave-top-chrome-initial-bottom)) - ${bottom}))`,
         }}
       >
-        {workspace && <Link className="backend-workspace-brand" href="/discover" aria-label="Audioflume — return to website"><AudioflumeLogo /></Link>}
+        {workspace && <div className="backend-workspace-brand">
+          <Link className="backend-workspace-logo" href="/discover" aria-label="Audioflume — return to website">
+            <span className="backend-brand-full"><AudioflumeLogo /></span>
+            <span className="backend-brand-mark"><AudioflumeMark /></span>
+          </Link>
+          <button type="button" className="backend-collapse-toggle" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed} onClick={toggleCollapsed}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M9 4.5v15"/><path d={collapsed ? "m13 9 3 3-3 3" : "m16 9-3 3 3 3"}/></svg>
+          </button>
+        </div>}
         {children}
         {workspace && footer}
       </aside>
@@ -77,7 +100,7 @@ export function BackendSidebarScrollArea({
   return (
     <div
       className={joinClasses(
-        "flex flex-1 flex-col overflow-y-auto px-7 pb-8 pt-8",
+        "backend-sidebar-scroll flex flex-1 flex-col overflow-y-auto px-7 pb-8 pt-8",
         className,
       )}
     >
@@ -88,7 +111,7 @@ export function BackendSidebarScrollArea({
 
 export function BackendSidebarHeading({ children }: { children: ReactNode }) {
   return (
-    <div className="mb-[17px] px-3 font-[family-name:var(--font-aktiv-grotesk)] text-[11px] font-medium uppercase leading-none tracking-[0.02em] text-[var(--text-primary)]">
+    <div className="backend-sidebar-heading mb-[17px] px-3 font-[family-name:var(--font-aktiv-grotesk)] text-[11px] font-medium uppercase leading-none tracking-[0.02em] text-[var(--text-primary)]">
       {children}
     </div>
   );
@@ -136,8 +159,10 @@ export function BackendSidebarNavItem({
     <Link
       href={href}
       onClick={onClick}
+      title={typeof children === "string" ? children : undefined}
+      aria-current={active ? "page" : undefined}
       className={joinClasses(
-        "group flex h-[38px] w-full items-center gap-2.5 pl-3 pr-2 text-left text-[12.5px] font-normal transition-colors focus-visible:bg-[var(--bg-hover)] focus-visible:text-[var(--text-primary)] focus-visible:outline-none",
+        "backend-sidebar-item group flex h-[38px] w-full items-center gap-2.5 pl-3 pr-2 text-left text-[12.5px] font-normal transition-colors focus-visible:bg-[var(--bg-hover)] focus-visible:text-[var(--text-primary)] focus-visible:outline-none",
         active
           ? "bg-[var(--bg-hover)] text-[var(--text-primary)]"
           : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]",
@@ -156,12 +181,12 @@ export function BackendSidebarNavItem({
           {leading}
         </span>
       ) : null}
-      <span className="min-w-0 flex-1 truncate">{children}</span>
-      <span className="ml-auto flex shrink-0 items-center gap-2">
-        {trailing ? <span className="shrink-0">{trailing}</span> : null}
+      <span className="backend-sidebar-label min-w-0 flex-1 truncate">{children}</span>
+      <span className="backend-sidebar-trailing ml-auto flex shrink-0 items-center gap-2">
+        {trailing ? <span className="backend-sidebar-extra shrink-0">{trailing}</span> : null}
         <span
           className={joinClasses(
-            "backend-sidebar-nav-icon inline-flex shrink-0 transition-opacity duration-[130ms]",
+            "backend-sidebar-chevron backend-sidebar-nav-icon inline-flex shrink-0 transition-opacity duration-[130ms]",
             active
               ? "opacity-100"
               : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100",
