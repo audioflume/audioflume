@@ -98,89 +98,18 @@ function nearestRegion(point: Point) {
   return best;
 }
 
-// Generate free-position candidates, then accept them in deterministic priority
-// order locally. No aligned rows, and the result is independent of the camera.
-function candidate(col: number, row: number, slot: number): SpatialTile {
-  const seed = hash(col * 3 + slot, row);
-  const size = 125 + seed % 74;
-  const x = col * CELL + (hash(col * 3 + slot + 819, row - 42) / 4294967295 - .5) * CELL * 1.25;
-  const y = row * CELL + (hash(col * 3 + slot - 437, row + 91) / 4294967295 - .5) * CELL * 1.25;
-  return { key: `base:${col}:${row}:${slot}`, song: null, x, y, size };
-}
-// A second packing pass fills gaps left by rejected candidates. Geometry is
-// cached independently of song metadata so panning does not redo the packing.
-const primaryCache = new Map<string, SpatialTile[]>();
-const eligibleCache = new Map<string, SpatialTile[]>();
-const packedCache = new Map<string, SpatialTile[]>();
-function cachedCell(cache: Map<string, SpatialTile[]>, col: number, row: number, build: () => SpatialTile[]) {
-  const key = `${col}:${row}`;
-  const existing = cache.get(key);
-  if (existing) return existing;
-  const result = build();
-  if (cache.size >= 8192) cache.delete(cache.keys().next().value!);
-  cache.set(key, result);
-  return result;
-}
-function primaryTiles(col: number, row: number) {
-  return cachedCell(primaryCache, col, row, () => {
-    const result: SpatialTile[] = [];
-    for (let slot = 0; slot < 3; slot++) {
-      const tile = candidate(col, row, slot);
-      const priority = hash(col * 3 + slot + 137, row + 89);
-      let blocked = false;
-      for (let x = col - 2; x <= col + 2 && !blocked; x++) {
-        for (let y = row - 2; y <= row + 2 && !blocked; y++) {
-          for (let s = 0; s < 3; s++) {
-            if (x === col && y === row && s === slot) continue;
-            const otherPriority = hash(x * 3 + s + 137, y + 89);
-            if (otherPriority > priority || (otherPriority === priority && (x > col || (x === col && (y > row || (y === row && s >= slot)))))) continue;
-            if (overlaps(tile, candidate(x, y, s))) { blocked = true; break; }
-          }
-        }
-      }
-      if (!blocked) result.push(tile);
-    }
-    return result;
-  });
-}
-function eligibleFillTiles(col: number, row: number) {
-  return cachedCell(eligibleCache, col, row, () => {
-    const occupied: SpatialTile[] = [];
-    for (let x = col - 2; x <= col + 2; x++) {
-      for (let y = row - 2; y <= row + 2; y++) occupied.push(...primaryTiles(x, y));
-    }
-    return Array.from({ length: 3 }, (_, slot) => candidate(col, row, slot))
-      .filter(tile => !occupied.some(other => overlaps(tile, other)));
-  });
-}
-function packedTiles(col: number, row: number) {
-  return cachedCell(packedCache, col, row, () => {
-    const fill = eligibleFillTiles(col, row).filter(tile => {
-      const slot = Number(tile.key.split(":")[3]);
-      const priority = hash(col * 3 + slot + 137, row + 89);
-      for (let x = col - 2; x <= col + 2; x++) {
-        for (let y = row - 2; y <= row + 2; y++) {
-          for (const other of eligibleFillTiles(x, y)) {
-            if (other.key === tile.key) continue;
-            const s = Number(other.key.split(":")[3]);
-            const otherPriority = hash(x * 3 + s + 137, y + 89);
-            if (otherPriority > priority || (otherPriority === priority && (x > col || (x === col && (y > row || (y === row && s >= slot)))))) continue;
-            if (overlaps(tile, other)) return false;
-          }
-        }
-      }
-      return true;
-    });
-    return [...primaryTiles(col, row), ...fill];
-  });
-}
+// One tile per staggered cell keeps the original dense layout while
+// preserving deterministic variation in artwork size and placement.
 export function baseTile(col: number, row: number, groups: Neighbourhood[]): SpatialTile[] {
-  return packedTiles(col, row).map(tile => {
-    const slot = Number(tile.key.split(":")[3]);
-    const region = nearestRegion({ x: tile.x + tile.size / 2, y: tile.y + tile.size / 2 });
-    const pool = regionAt(region.col, region.row, groups)?.songs ?? [];
-    return { ...tile, song: pool.length ? pool[hash(col * 3 + slot + 31, row + 73) % pool.length] : null };
-  });
+  const seed = hash(col, row);
+  const size = 125 + seed % 74;
+  const slack = CELL - size - GAP;
+  const rowOffset = ((hash(row, 73) % 1000) / 999 - .5) * CELL * .8;
+  const x = col * CELL + rowOffset + GAP / 2 + (hash(col + 819, row - 42) % 1000) / 999 * Math.max(0, slack);
+  const y = row * CELL + GAP / 2 + (hash(col - 437, row + 91) % 1000) / 999 * Math.max(0, slack);
+  const region = nearestRegion({ x: x + size / 2, y: y + size / 2 });
+  const pool = regionAt(region.col, region.row, groups)?.songs ?? [];
+  return [{ key: `base:${col}:${row}`, song: pool.length ? pool[hash(col + 31, row + 73) % pool.length] : null, x, y, size: Math.min(size, CELL - GAP) }];
 }
 
 export function overlaps(a: SpatialTile, b: SpatialTile, gap = GAP) {
