@@ -253,7 +253,7 @@ export default function AdminSidebar() {
           ))}
         </div>
 
-        <div className="mt-auto pt-8">
+        <div className="backend-sidebar-console mt-auto pt-8">
           <SystemStatusConsole
             statuses={consoleStatuses}
             loading={systemHealthLoading}
