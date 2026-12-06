@@ -128,6 +128,7 @@ export default function Header() {
         new URLSearchParams(window.location.search).get("tab") === "community-playlists"));
 
   const isBackendPage = pathname === "/admin" || pathname?.startsWith("/admin/") || pathname === "/artists/dashboard" || pathname?.startsWith("/artists/dashboard/") || pathname === "/account" || pathname?.startsWith("/account/");
+  const workspaceRoute = pathname === "/admin" || pathname?.startsWith("/admin/") || pathname === "/artists/dashboard" || pathname?.startsWith("/artists/dashboard/");
   const homeChromeRoute = pathname === "/" || pathname === "/discover3" || pathname === "/curated-playlists" || pathname === "/community-playlists" || pathname === "/artists" || pathname === "/pricing";
   const transparentAtTop = pathname === "/founding-artists";
   const hideBorderOnScroll = !isBackendPage && pathname !== "/music" && pathname !== "/sound-fx";
@@ -342,7 +343,7 @@ export default function Header() {
       window.removeEventListener("resize", syncHeaderBottom);
       document.documentElement.style.removeProperty("--filmwave-web-header-bottom");
     };
-  }, []);
+  }, [workspaceRoute]);
 
   useEffect(() => {
     return () => {
@@ -435,7 +436,7 @@ export default function Header() {
     }, 120);
   }
 
-  if (pathname === "/lab/dual-sidebar") return null;
+  if (workspaceRoute || pathname === "/lab/dual-sidebar") return null;
 
   return (
     <>
