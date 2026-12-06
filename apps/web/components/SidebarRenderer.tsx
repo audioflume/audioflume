@@ -34,7 +34,7 @@ export default function SidebarRenderer({
   }, [initialCollapsed]);
 
   if (isAdminPage) return <AdminSidebar />;
-  if (isDiscoverPage || pathname === "/lab/dual-sidebar") return null;
+  if (isDiscoverPage || pathname === "/artists/dashboard" || pathname.startsWith("/artists/dashboard/") || pathname === "/lab/dual-sidebar") return null;
 
   return (
     <>
