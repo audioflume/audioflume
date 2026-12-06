@@ -85,7 +85,8 @@ export function baseTile(col: number, row: number, groups: Neighbourhood[]): Spa
   const size = 188 + (seed % 111);
   // The jitter is bounded within each cell, leaving a minimum gap even at maximum size.
   const slack = CELL - size - GAP;
-  const x = col * CELL + GAP / 2 + (hash(col + 819, row - 42) % 1000) / 999 * slack;
+  const rowOffset = ((hash(row, 73) % 1000) / 999 - .5) * CELL * .8;
+  const x = col * CELL + rowOffset + GAP / 2 + (hash(col + 819, row - 42) % 1000) / 999 * slack;
   const y = row * CELL + GAP / 2 + (hash(col - 437, row + 91) % 1000) / 999 * slack;
   const regionCol = Math.floor(col / REGION), regionRow = Math.floor(row / REGION);
   let pool = regionAt(regionCol, regionRow, groups)?.songs ?? [];
@@ -180,4 +181,24 @@ export function displaceTiles(tiles: SpatialTile[], trail: TrailTile[]) {
     result.push({ ...tile, dx: moved ? moved.x - tile.x : 0, dy: moved ? moved.y - tile.y : 0, hidden: !moved });
   }
   return result;
+}
+
+export function trailDisplacements(trail: TrailTile[], groups: Neighbourhood[]) {
+  if (!trail.length) return [];
+  const local = new Map<string, SpatialTile>();
+  // Reserve a fixed world-space neighbourhood, independent of the current camera.
+  // Three cells of padding exceed the maximum displacement plus the tile extent.
+  for (const node of trail) {
+    const firstCol = Math.floor(node.x / CELL) - 3;
+    const lastCol = Math.floor((node.x + node.size) / CELL) + 3;
+    const firstRow = Math.floor(node.y / CELL) - 3;
+    const lastRow = Math.floor((node.y + node.size) / CELL) + 3;
+    for (let col = firstCol; col <= lastCol; col++) {
+      for (let row = firstRow; row <= lastRow; row++) {
+        const key = `base:${col}:${row}`;
+        if (!local.has(key)) local.set(key, baseTile(col, row, groups));
+      }
+    }
+  }
+  return displaceTiles([...local.values()], trail).filter(tile => tile.hidden || tile.dx !== 0 || tile.dy !== 0);
 }
