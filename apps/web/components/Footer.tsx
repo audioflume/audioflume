@@ -22,7 +22,7 @@ const listenLinks = [
 ];
 
 const artistLinks = [
-  { href: "/artists/dashboard", label: "Artist dashboard" },
+  { href: "/artists/dashboard?section=overview", label: "Artist dashboard" },
   { href: "/artists/apply", label: "Artist applications" },
   { href: "/artists/claim", label: "Claim your profile" },
   { href: "/artists/earnings", label: "Artist earnings" },
