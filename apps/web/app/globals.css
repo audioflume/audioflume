@@ -146,6 +146,10 @@ html.light, html[data-theme="light"] {
   --waveform-color: #2d2d2d;
 }
 
+html {
+  -webkit-font-smoothing: antialiased;
+}
+
 html,
 body {
   overscroll-behavior-x: none;
