@@ -28,7 +28,7 @@ export default function BackendProfileMenu({ profiles, activeArtistId, activeArt
   const name = user?.firstName || user?.fullName || user?.username || user?.primaryEmailAddress?.emailAddress || "Audioflume account";
 
   useEffect(() => {
-    if (!open || !userId) return;
+    if (!userId || profiles) return;
     const controller = new AbortController();
     if (!profiles) {
       Promise.all([
@@ -41,7 +41,7 @@ export default function BackendProfileMenu({ profiles, activeArtistId, activeArt
       }).catch(() => {});
     }
     return () => controller.abort();
-  }, [open, userId, profiles]);
+  }, [userId, profiles]);
 
   useEffect(() => { setAvailable([]); setOpen(false); }, [userId]);
   useEffect(() => {
@@ -54,6 +54,14 @@ export default function BackendProfileMenu({ profiles, activeArtistId, activeArt
   }, [open]);
 
   const artists = profiles ?? available;
+  useEffect(() => {
+    for (const artist of artists) {
+      if (artist.profile_image_url) {
+        const image = new Image();
+        image.src = artist.profile_image_url;
+      }
+    }
+  }, [artists]);
   const active = artists.find(profile => profile.id === activeArtistId);
   const close = () => setOpen(false);
   return (
