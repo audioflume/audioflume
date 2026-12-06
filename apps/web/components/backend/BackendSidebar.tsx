@@ -170,7 +170,7 @@ export function BackendSidebarNavItem({
       title={typeof children === "string" ? children : undefined}
       aria-current={active ? "page" : undefined}
       className={joinClasses(
-        "backend-sidebar-item group flex h-[38px] w-full items-center gap-2.5 pl-3 pr-2 text-left text-[12.5px] font-light transition-colors focus-visible:bg-[light-dark(var(--filmwave-web-search-field-light-surface),var(--filmwave-search-surface))] focus-visible:text-[var(--text-primary)] focus-visible:outline-none",
+        "backend-sidebar-item group flex h-[38px] w-full items-center gap-2.5 pl-3 pr-2 text-left text-[12.5px] font-normal transition-colors focus-visible:bg-[light-dark(var(--filmwave-web-search-field-light-surface),var(--filmwave-search-surface))] focus-visible:text-[var(--text-primary)] focus-visible:outline-none",
         active
           ? "bg-[light-dark(var(--filmwave-web-search-field-light-surface),var(--filmwave-search-surface))] text-[var(--text-primary)]"
           : "text-[var(--text-secondary)] hover:bg-[light-dark(var(--filmwave-web-search-field-light-surface),var(--filmwave-search-surface))] hover:text-[var(--text-primary)]",
