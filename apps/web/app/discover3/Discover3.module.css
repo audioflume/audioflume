@@ -279,8 +279,17 @@
   line-height: 1.15;
   letter-spacing: -.045em;
 }
-.page .stackedSectionHeading {
+.page .stackedSectionRow {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
   margin: 60px var(--discover3-gutter) 28px;
+}
+
+.page .stackedSectionHeading {
+  min-width: 0;
+  margin: 0;
   color: var(--text-primary);
   font-family: var(--font-aktiv-grotesk), sans-serif;
   font-size: 32px;
@@ -304,14 +313,13 @@
   color: light-dark(#aaa, #888);
 }
 
-.page .collection:has(> .stackedSectionHeading) {
+.page .collection:has(> .stackedSectionRow) {
   margin-top: 0;
 }
 
-.page .collection > .stackedSectionHeading {
+.page .collection .stackedSectionHeading {
   width: auto;
   max-width: none;
-  margin-bottom: 74px;
 }
 
 .newMusic .sectionHeading {
