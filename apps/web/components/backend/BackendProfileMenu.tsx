@@ -12,20 +12,17 @@ type Props = {
   activeArtistId?: string;
   activeArtistDetail?: string;
   onArtistChange?: (id: string) => void;
-  unreadCount?: number;
-  notificationsHref?: string;
 };
 
 function Avatar({ name, image }: { name: string; image?: string | null }) {
   return <span className="backend-profile-avatar">{image ? <img src={image} alt="" /> : name.slice(0, 1).toUpperCase()}</span>;
 }
 
-export default function BackendProfileMenu({ profiles, activeArtistId, activeArtistDetail, onArtistChange, unreadCount = 0, notificationsHref }: Props) {
+export default function BackendProfileMenu({ profiles, activeArtistId, activeArtistDetail, onArtistChange }: Props) {
   const { user, userId, signOut } = useAccountSession();
   const { theme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const [available, setAvailable] = useState<Profile[]>([]);
-  const [membership, setMembership] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const name = user?.firstName || user?.fullName || user?.username || user?.primaryEmailAddress?.emailAddress || "Audioflume account";
@@ -33,10 +30,6 @@ export default function BackendProfileMenu({ profiles, activeArtistId, activeArt
   useEffect(() => {
     if (!open || !userId) return;
     const controller = new AbortController();
-    fetch("/api/account/membership", { signal: controller.signal, cache: "no-store" })
-      .then(r => r.ok ? r.json() : null)
-      .then(data => { if (!controller.signal.aborted) setMembership(typeof data?.display?.plan_label === "string" ? data.display.plan_label : null); })
-      .catch(() => {});
     if (!profiles) {
       Promise.all([
         fetch("/api/artists/access", { signal: controller.signal, cache: "no-store" }).then(r => r.ok ? r.json() : null),
@@ -50,7 +43,7 @@ export default function BackendProfileMenu({ profiles, activeArtistId, activeArt
     return () => controller.abort();
   }, [open, userId, profiles]);
 
-  useEffect(() => { setAvailable([]); setMembership(null); setOpen(false); }, [userId]);
+  useEffect(() => { setAvailable([]); setOpen(false); }, [userId]);
   useEffect(() => {
     if (!open) return;
     function outside(event: PointerEvent) { if (event.target instanceof Node && !root.current?.contains(event.target)) setOpen(false); }
@@ -66,10 +59,6 @@ export default function BackendProfileMenu({ profiles, activeArtistId, activeArt
   return (
     <div className="backend-profile-footer" ref={root}>
       {open && <div className="backend-profile-popover" aria-label="Profile options">
-        <div className="backend-profile-section">
-          <div className="backend-profile-caption">Membership</div>
-          <Link className="backend-profile-membership" href="/account/membership" onClick={close}>{membership ?? "View membership"}</Link>
-        </div>
         {artists.length > 0 && <div className="backend-profile-section">
           <div className="backend-profile-caption">Artist profiles</div>
           {artists.map(profile => onArtistChange ? (
@@ -96,7 +85,6 @@ export default function BackendProfileMenu({ profiles, activeArtistId, activeArt
         <span className="backend-profile-text"><span>{name}</span>{active && <span className="backend-profile-detail">{active.name}{activeArtistDetail ? ` · ${activeArtistDetail}` : ""}</span>}</span>
         <svg className="backend-profile-more" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3" r="1.25"/><circle cx="8" cy="8" r="1.25"/><circle cx="8" cy="13" r="1.25"/></svg>
       </button>
-      {unreadCount > 0 && notificationsHref && <Link className="backend-profile-action backend-profile-notification" href={notificationsHref} onClick={close}>{unreadCount} unread notification{unreadCount === 1 ? "" : "s"}</Link>}
     </div>
   );
 }
