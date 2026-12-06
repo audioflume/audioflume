@@ -18,7 +18,7 @@
   background: var(--bg-hover-strong);
   opacity: 0;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0);
-  transition: top 200ms cubic-bezier(.2,.75,.25,1), opacity 150ms ease, background-color 200ms ease, box-shadow 200ms ease;
+  transition: top 200ms cubic-bezier(.2,.75,.25,1), left 200ms cubic-bezier(.2,.75,.25,1), right 200ms cubic-bezier(.2,.75,.25,1), opacity 150ms ease, background-color 200ms ease, box-shadow 200ms ease;
   pointer-events: none;
 }
 
@@ -28,6 +28,8 @@
 
 .control[data-open="true"] .pill {
   top: -152px;
+  left: -7px;
+  right: -7px;
   background: light-dark(#fff, var(--bg-hover-strong));
   box-shadow: 0 8px 28px light-dark(rgba(0, 0, 0, .14), rgba(0, 0, 0, .32));
 }
@@ -40,8 +42,8 @@
 .slider {
   position: absolute;
   bottom: 28px;
-  left: 0;
-  right: 0;
+  left: -7px;
+  right: -7px;
   height: 152px;
   display: flex;
   align-items: center;
@@ -69,8 +71,8 @@
 
 .track {
   position: relative;
-  width: 3px;
-  height: calc(100% - 24px);
+  width: 5px;
+  height: calc(100% - 20px);
   border-radius: 999px;
   background: var(--border-strong);
   overflow: hidden;
