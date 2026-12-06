@@ -9,7 +9,7 @@ type Props = {
 };
 
 function clampVolume(value: number) {
-  return Math.round(Math.max(0, Math.min(1, value)) * 100) / 100;
+  return Math.max(0, Math.min(1, value));
 }
 
 export default function VolumeKnob({ volume, onChange }: Props) {
@@ -30,18 +30,37 @@ export default function VolumeKnob({ volume, onChange }: Props) {
   useEffect(() => {
     const knob = knobRef.current;
     if (!knob) return;
+    let frame = 0;
+    let target = currentVolume.current;
+    const animate = () => {
+      const difference = target - currentVolume.current;
+      const next = Math.abs(difference) < .0005 ? target : currentVolume.current + difference * .32;
+      currentVolume.current = next;
+      onChange(next);
+      frame = next === target ? 0 : requestAnimationFrame(animate);
+    };
     const handleWheel = (event: WheelEvent) => {
       if (event.ctrlKey || event.deltaY === 0) return;
       event.preventDefault();
       event.stopPropagation();
       const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 100 : 1);
-      const step = Math.min(.08, Math.max(.01, Math.abs(delta) / 1200));
-      const next = clampVolume(currentVolume.current - Math.sign(delta) * step);
-      currentVolume.current = next;
-      onChange(next);
+      if (!frame) target = currentVolume.current;
+      target = clampVolume(target - delta / 1800);
+      if (!frame) frame = requestAnimationFrame(animate);
     };
     knob.addEventListener("wheel", handleWheel, { passive: false });
-    return () => knob.removeEventListener("wheel", handleWheel);
+    const stopWheel = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+    };
+    knob.addEventListener("pointerdown", stopWheel);
+    knob.addEventListener("keydown", stopWheel);
+    return () => {
+      stopWheel();
+      knob.removeEventListener("wheel", handleWheel);
+      knob.removeEventListener("pointerdown", stopWheel);
+      knob.removeEventListener("keydown", stopWheel);
+    };
   }, [onChange]);
 
   const level = Math.round(volume * 100);
@@ -103,7 +122,7 @@ export default function VolumeKnob({ volume, onChange }: Props) {
     >
       <svg className={styles.dial} viewBox="0 0 88 80" aria-hidden="true">
         <path className={styles.track} d="M5 44 A39 39 0 0 1 83 44" pathLength="100" />
-        {level > 0 && (
+        {volume > 0 && (
           <path className={styles.progress} d="M5 44 A39 39 0 0 1 83 44" pathLength="100" strokeDasharray={`${volume * 100} 100`} />
         )}
         <circle className={styles.face} cx="44" cy="44" r="30" />
