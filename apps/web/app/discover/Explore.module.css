@@ -168,12 +168,8 @@
   to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
 }
 .world .tile[data-closing="true"] {
-  animation: exploreTrailExit 400ms cubic-bezier(.3,0,.5,1) both;
+  animation: exploreTrailEnter 560ms cubic-bezier(.2,.75,.25,1) reverse both;
   pointer-events: none;
-}
-@keyframes exploreTrailExit {
-  from { opacity: 1; transform: translate3d(0,0,0); }
-  to { opacity: 0; transform: translate3d(var(--trail-from-x), var(--trail-from-y),0) scale(.72); }
 }
 .trailLines {
   position: absolute;
@@ -193,7 +189,8 @@
   stroke-dasharray: 3 5;
 }
 @keyframes exploreTrailLinesIn { from { opacity: 0; } to { opacity: 1; } }
-.trailLines line[data-closing="true"] { opacity: 0; transition: opacity 400ms ease; }
+.trailLines line { transition: opacity 560ms cubic-bezier(.75,0,.8,.25); }
+.trailLines line[data-closing="true"] { opacity: 0; }
 .neighbourhoodLabel {
   position: absolute;
   z-index: 5;
