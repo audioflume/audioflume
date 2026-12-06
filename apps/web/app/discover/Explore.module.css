@@ -164,6 +164,12 @@
   inset: 0;
   transform-origin: 0 0;
 }
+.worldBackground {
+  position: absolute;
+  z-index: -1;
+  background: light-dark(#fff, #111);
+  pointer-events: none;
+}
 .world .tile {
   transition: opacity 560ms ease;
 }
