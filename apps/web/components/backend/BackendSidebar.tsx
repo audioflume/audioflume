@@ -32,10 +32,12 @@ export function BackendSidebarShell({
   footer,
 }: BackendSidebarShellProps) {
   const [collapsed, setCollapsed] = useState(false);
+  const [sidebarReady, setSidebarReady] = useState(false);
   const [animateToggle, setAnimateToggle] = useState(false);
   useLayoutEffect(() => {
     if (!workspace) return;
     try { setCollapsed(localStorage.getItem("audioflume:backend-sidebar-collapsed") === "true"); } catch {}
+    setSidebarReady(true);
     const sync = (event: Event) => {
       const next = (event as CustomEvent<boolean>).detail;
       if (typeof next !== "boolean") return;
@@ -69,6 +71,7 @@ export function BackendSidebarShell({
           className,
         )}
         data-collapsed={workspace ? collapsed : undefined}
+        data-sidebar-ready={workspace ? sidebarReady : undefined}
         data-animate-toggle={workspace && animateToggle ? "true" : undefined}
         style={workspace ? { "--backend-player-clearance": bottom } as React.CSSProperties : {
           top: "var(--filmwave-web-header-bottom, var(--filmwave-top-chrome-initial-bottom))",
