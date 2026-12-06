@@ -22,12 +22,12 @@
   pointer-events: none;
 }
 
-.control:is(:hover, :focus-within, [data-open="true"]) .pill {
+.control[data-open="true"] .pill {
   opacity: 1;
 }
 
 .control[data-open="true"] .pill {
-  top: -152px;
+  top: -180px;
   left: -7px;
   right: -7px;
   background: light-dark(#fff, var(--bg-hover-strong));
@@ -44,7 +44,7 @@
   bottom: 28px;
   left: -7px;
   right: -7px;
-  height: 152px;
+  height: 180px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -71,8 +71,8 @@
 
 .track {
   position: relative;
-  width: 5px;
-  height: calc(100% - 20px);
+  width: 8px;
+  height: calc(100% - 34px);
   border-radius: 999px;
   background: var(--border-strong);
   overflow: hidden;
