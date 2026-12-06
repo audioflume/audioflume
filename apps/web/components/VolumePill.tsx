@@ -111,6 +111,7 @@ export default function VolumePill({ volume, onChange, open, onOpenChange }: Pro
 
   function finishDrag() {
     drag.current = null;
+    if (rootRef.current && window.matchMedia("(hover: hover)").matches && !rootRef.current.matches(":hover")) onOpenChange(false);
     if (dirty.current) {
       dirty.current = false;
       onChange(currentVolume.current);
@@ -120,7 +121,17 @@ export default function VolumePill({ volume, onChange, open, onOpenChange }: Pro
   const level = Math.round(displayVolume * 100);
 
   return (
-    <div ref={rootRef} className={styles.control} data-open={open}>
+    <div ref={rootRef} className={styles.control} data-open={open}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") onOpenChange(true);
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse" && drag.current === null) onOpenChange(false);
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node) && !event.currentTarget.matches(":hover")) onOpenChange(false);
+      }}
+    >
       <div className={styles.pill} aria-hidden="true" />
       <div className={styles.slider}
         role="slider"
@@ -175,7 +186,10 @@ export default function VolumePill({ volume, onChange, open, onOpenChange }: Pro
       </div>
       <SongActionButton label="Volume" aria-expanded={open} className={styles.trigger}
         style={{ "--filmwave-song-card-action-hover-bg": "transparent" } as React.CSSProperties}
-        onClick={() => onOpenChange(!open)}
+        onClick={(event) => {
+          if (event.detail === 0 || !window.matchMedia("(hover: hover)").matches) onOpenChange(!open);
+          else onOpenChange(true);
+        }}
       >
         <VolumeIcon muted={displayVolume === 0} strokeWidth={0.975} className="[--filmwave-player-action-icon-color:currentColor]" />
       </SongActionButton>
