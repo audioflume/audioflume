@@ -6,13 +6,13 @@ export type TrailTile = SpatialTile & { song: Song; parentKey?: string; sourceKe
 export type Neighbourhood = { label: string; songs: Song[] };
 export type Camera = Point & { zoom: number };
 
-export const CELL = 350;
+export const CELL = 210;
 export const REGION = 4;
 export const MIN_ZOOM = .28;
 export const MAX_ZOOM = 1.6;
 export const DETAIL_ZOOM = .55;
 export const TRAIL_LIMIT = 30;
-const GAP = 24;
+const GAP = 14;
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
 
@@ -80,23 +80,55 @@ export function regionAt(col: number, row: number, groups: Neighbourhood[]) {
   return groups.length ? groups[mod(col + row, groups.length)] : undefined;
 }
 
-export function baseTile(col: number, row: number, groups: Neighbourhood[]): SpatialTile {
-  const seed = hash(col, row);
-  const size = 188 + (seed % 111);
-  // The jitter is bounded within each cell, leaving a minimum gap even at maximum size.
-  const slack = CELL - size - GAP;
-  const rowOffset = ((hash(row, 73) % 1000) / 999 - .5) * CELL * .8;
-  const x = col * CELL + rowOffset + GAP / 2 + (hash(col + 819, row - 42) % 1000) / 999 * slack;
-  const y = row * CELL + GAP / 2 + (hash(col - 437, row + 91) % 1000) / 999 * slack;
-  const regionCol = Math.floor(col / REGION), regionRow = Math.floor(row / REGION);
-  let pool = regionAt(regionCol, regionRow, groups)?.songs ?? [];
-  // Blend some tracks from adjacent regions along the region edges.
-  if (groups.length > 1 && seed % 4 === 0) {
-    const edge = mod(col, REGION);
-    if (edge === 0 || edge === REGION - 1) pool = regionAt(regionCol + (edge === 0 ? -1 : 1), regionRow, groups)?.songs ?? pool;
-    else if (mod(row, REGION) === 0 || mod(row, REGION) === REGION - 1) pool = regionAt(regionCol, regionRow + (mod(row, REGION) === 0 ? -1 : 1), groups)?.songs ?? pool;
+const REGION_SPAN = CELL * REGION;
+export function regionCenter(col: number, row: number): Point {
+  return { x: (col + .5) * REGION_SPAN + (hash(col + 17, row - 91) / 4294967295 - .5) * REGION_SPAN * .7,
+    y: (row + .5) * REGION_SPAN + (hash(col - 79, row + 13) / 4294967295 - .5) * REGION_SPAN * .7 };
+}
+function nearestRegion(point: Point) {
+  const col = Math.floor(point.x / REGION_SPAN), row = Math.floor(point.y / REGION_SPAN);
+  let best = { col, row }, distance = Infinity;
+  for (let x = col - 1; x <= col + 1; x++) {
+    for (let y = row - 1; y <= row + 1; y++) {
+      const center = regionCenter(x, y);
+      const d = Math.hypot(point.x - center.x, point.y - center.y);
+      if (d < distance) { best = { col: x, row: y }; distance = d; }
+    }
   }
-  return { key: `base:${col}:${row}`, song: pool.length ? pool[hash(col + 31, row + 73) % pool.length] : null, x, y, size };
+  return best;
+}
+
+// Generate free-position candidates, then accept them in deterministic priority
+// order locally. No aligned rows, and the result is independent of the camera.
+function candidate(col: number, row: number, slot: number): SpatialTile {
+  const seed = hash(col * 3 + slot, row);
+  const size = 113 + seed % 67;
+  const x = col * CELL + (hash(col * 3 + slot + 819, row - 42) / 4294967295 - .5) * CELL * 1.25;
+  const y = row * CELL + (hash(col * 3 + slot - 437, row + 91) / 4294967295 - .5) * CELL * 1.25;
+  return { key: `base:${col}:${row}:${slot}`, song: null, x, y, size };
+}
+export function baseTile(col: number, row: number, groups: Neighbourhood[]): SpatialTile[] {
+  const result: SpatialTile[] = [];
+  for (let slot = 0; slot < 3; slot++) {
+    const tile = candidate(col, row, slot);
+    const priority = hash(col * 3 + slot + 137, row + 89);
+    let blocked = false;
+    for (let x = col - 2; x <= col + 2 && !blocked; x++) {
+      for (let y = row - 2; y <= row + 2 && !blocked; y++) {
+        for (let s = 0; s < 3; s++) {
+          if (x === col && y === row && s === slot) continue;
+          const otherPriority = hash(x * 3 + s + 137, y + 89);
+          if (otherPriority > priority || (otherPriority === priority && (x > col || (x === col && (y > row || (y === row && s >= slot)))))) continue;
+          if (overlaps(tile, candidate(x, y, s))) { blocked = true; break; }
+        }
+      }
+    }
+    if (blocked) continue;
+    const region = nearestRegion({ x: tile.x + tile.size / 2, y: tile.y + tile.size / 2 });
+    const pool = regionAt(region.col, region.row, groups)?.songs ?? [];
+    result.push({ ...tile, song: pool.length ? pool[hash(col * 3 + slot + 31, row + 73) % pool.length] : null });
+  }
+  return result;
 }
 
 export function overlaps(a: SpatialTile, b: SpatialTile, gap = GAP) {
@@ -112,7 +144,7 @@ export function visibleTiles(camera: Camera, width: number, height: number, grou
   const firstRow = Math.floor(camera.y / CELL) - margin;
   const lastRow = Math.floor((camera.y + height / camera.zoom) / CELL) + margin;
   for (let col = firstCol; col <= lastCol; col++) {
-    for (let row = firstRow; row <= lastRow; row++) tiles.push(baseTile(col, row, groups));
+    for (let row = firstRow; row <= lastRow; row++) tiles.push(...baseTile(col, row, groups));
   }
   return tiles;
 }
@@ -136,19 +168,19 @@ export function extendTrail(existing: TrailTile[], source: SpatialTile, songs: S
     .sort((a, b) => b.score - a.score || a.song.id.localeCompare(b.song.id))
     .slice(0, Math.min(6, TRAIL_LIMIT - occupied.length));
   if (!candidates.length) return existing;
-  const radius = root.size / 2 + 215;
+  const radius = root.size / 2 + 129;
   const center = { x: root.x + root.size / 2, y: root.y + root.size / 2 };
   const placed: TrailTile[] = [];
   candidates.forEach(({ song }, index) => {
-    const size = 206;
+    const size = 124;
     const baseAngle = -Math.PI / 2 + index * Math.PI / 3;
     for (let ring = 0; ring < 3; ring++) {
       let found = false;
       for (let step = 0; step < 12; step++) {
         const angle = baseAngle + step * Math.PI / 6;
-        const r = radius + ring * 255;
+        const r = radius + ring * 153;
         const tile: TrailTile = { key: `trail:${root.key}:${song.id}`, parentKey: root.key, song, size, x: center.x + Math.cos(angle) * r - size / 2, y: center.y + Math.sin(angle) * r - size / 2 };
-        if ([...occupied, ...placed].some(other => overlaps(tile, other, 20))) continue;
+        if ([...occupied, ...placed].some(other => overlaps(tile, other, 12))) continue;
         placed.push(tile);
         found = true;
         break;
@@ -165,7 +197,7 @@ export function extendTrail(existing: TrailTile[], source: SpatialTile, songs: S
 export function displaceTiles(tiles: SpatialTile[], trail: TrailTile[]) {
   const sourceKeys = new Set(trail.map(tile => tile.sourceKey).filter(Boolean));
   const base = tiles.filter(tile => !sourceKeys.has(tile.key));
-  const movable = base.filter(tile => trail.some(node => overlaps(tile, node, 500)));
+  const movable = base.filter(tile => trail.some(node => overlaps(tile, node, 300)));
   const movableKeys = new Set(movable.map(tile => tile.key));
   const fixed = base.filter(tile => !movableKeys.has(tile.key));
   const occupied: SpatialTile[] = [...trail, ...fixed];
@@ -181,7 +213,7 @@ export function displaceTiles(tiles: SpatialTile[], trail: TrailTile[]) {
     const nearest = trail.reduce((a, b) => Math.hypot(a.x + a.size / 2 - tile.x - tile.size / 2, a.y + a.size / 2 - tile.y - tile.size / 2) < Math.hypot(b.x + b.size / 2 - tile.x - tile.size / 2, b.y + b.size / 2 - tile.y - tile.size / 2) ? a : b);
     const angle = Math.atan2(tile.y + tile.size / 2 - nearest.y - nearest.size / 2, tile.x + tile.size / 2 - nearest.x - nearest.size / 2);
     let moved: SpatialTile | undefined;
-    for (let distance = 32; distance <= 1024 && !moved; distance += 32) {
+    for (let distance = 20; distance <= 620 && !moved; distance += 20) {
       for (const offset of [0, .26, -.26, .52, -.52, .79, -.79, 1.05, -1.05, 1.57, -1.57, 2.1, -2.1, 2.62, -2.62, Math.PI]) {
         const candidate = { ...tile, x: tile.x + Math.cos(angle + offset) * distance, y: tile.y + Math.sin(angle + offset) * distance };
         if (!occupied.some(other => overlaps(candidate, other))) { moved = candidate; break; }
@@ -205,10 +237,20 @@ export function trailDisplacements(trail: TrailTile[], groups: Neighbourhood[]) 
     const lastRow = Math.floor((node.y + node.size) / CELL) + 7;
     for (let col = firstCol; col <= lastCol; col++) {
       for (let row = firstRow; row <= lastRow; row++) {
-        const key = `base:${col}:${row}`;
-        if (!local.has(key)) local.set(key, baseTile(col, row, groups));
+        for (const tile of baseTile(col, row, groups)) local.set(tile.key, tile);
       }
     }
   }
   return displaceTiles([...local.values()], trail).filter(tile => tile.hidden || tile.dx !== 0 || tile.dy !== 0);
+}
+
+export function collapseBranch(trail: TrailTile[], key: string): TrailTile[] {
+  const removed = new Set<string>();
+  const root = trail.find(node => node.key === key);
+  if (!root) return trail;
+  if (!root.parentKey) removed.add(key);
+  for (const node of trail) {
+    if (node.parentKey === key || (node.parentKey && removed.has(node.parentKey))) removed.add(node.key);
+  }
+  return trail.filter(node => !removed.has(node.key));
 }
