@@ -714,7 +714,7 @@ export default function ArtistApplicationForm() {
           {step === 2 ? (
             <div className="grid gap-4 pb-2">
               <div className="text-center text-[1rem] font-[300] leading-[1.35] text-[var(--text-primary)]">
-                Intro Text is a short descriptive blurb used when featuring artists across Audioflume.
+                A short descriptive blurb used when featuring artists across Audioflume.
               </div>
 
               <div className="grid gap-1.5">
@@ -863,7 +863,7 @@ export default function ArtistApplicationForm() {
                 <div className="text-center text-[1rem] font-[300] leading-[1.35] text-[var(--text-primary)]">
                   Add the images that will shape your artist profile.
                 </div>
-                <p className="mt-2 text-xs leading-5 text-[var(--text-muted)]">
+                <p className="mt-2 text-center text-xs leading-5 text-[var(--text-muted)]">
                   Both images are required. Images are optimized automatically after upload.
                 </p>
               </div>
@@ -936,7 +936,7 @@ export default function ArtistApplicationForm() {
                 <div className="text-center text-[1rem] font-[300] leading-[1.35] text-[var(--text-primary)]">
                   Share a few samples of your music.
                 </div>
-                <p className="mt-2 text-xs leading-5 text-[var(--text-muted)]">
+                <p className="mt-2 text-center text-xs leading-5 text-[var(--text-muted)]">
                   Upload up to four sample songs so our team can hear your music. If you have an active website, Spotify, or Instagram profile where your music can be heard, these uploads are optional.
                 </p>
               </div>
