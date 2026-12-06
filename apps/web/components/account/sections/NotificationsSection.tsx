@@ -301,7 +301,7 @@ export default function NotificationsSection() {
             return (
               <div
                 key={notification.id}
-                className="relative flex w-full items-start gap-4 rounded-[15px] border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] p-4"
+                className="filmwave-backend-notification-card relative flex w-full items-start gap-4 border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] p-4"
               >
                 <span
                   className="mt-[7px] h-2.5 w-2.5 shrink-0 rounded-full"
