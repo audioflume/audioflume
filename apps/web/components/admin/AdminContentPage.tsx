@@ -164,7 +164,7 @@ export default function AdminContentPage({
         style={{ paddingTop: "24px" }}
       >
         <div
-          className={`mx-auto max-w-[1180px] ${contentClassName}`}
+          className={`mx-auto max-w-[var(--filmwave-backend-content-max-width)] ${contentClassName}`}
           style={contentStyle}
         >
           <BackendPageHeader
