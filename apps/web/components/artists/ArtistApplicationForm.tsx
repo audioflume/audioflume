@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import exampleStyles from "./ArtistApplicationExample.module.css";
 
 import {
   Button,
@@ -164,6 +166,63 @@ function RequiredMark() {
     <span className="text-[9px] font-normal text-[var(--text-muted)]">
       Required
     </span>
+  );
+}
+
+function ExampleInfo({ label, example }: { label: string; example: string }) {
+  const id = useId();
+  const [position, setPosition] = useState<{ left: number; top: number; below: boolean } | null>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  function show() {
+    const rect = triggerRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const width = Math.min(290, window.innerWidth - 24);
+    const below = rect.top < 210;
+    setPosition({
+      left: Math.max(12, Math.min(rect.left, window.innerWidth - width - 12)),
+      top: below ? rect.bottom + 8 : rect.top - 8,
+      below,
+    });
+  }
+
+  useEffect(() => {
+    if (!position) return;
+    const close = () => setPosition(null);
+    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") close(); };
+    window.addEventListener("resize", close);
+    window.addEventListener("scroll", close, true);
+    window.addEventListener("keydown", escape);
+    return () => {
+      window.removeEventListener("resize", close);
+      window.removeEventListener("scroll", close, true);
+      window.removeEventListener("keydown", escape);
+    };
+  }, [position]);
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        className={exampleStyles.trigger}
+        aria-label={`Extra info: ${label} example`}
+        aria-describedby={position ? id : undefined}
+        onMouseEnter={show}
+        onMouseLeave={() => { if (document.activeElement !== triggerRef.current) setPosition(null); }}
+        onFocus={show}
+        onBlur={() => setPosition(null)}
+        onClick={show}
+      >i</button>
+      {position && createPortal(
+        <div id={id} role="tooltip" className={exampleStyles.popup}
+          style={{ left: position.left, top: position.top, transform: position.below ? "none" : undefined }}>
+          <span className={exampleStyles.heading}>Example {label.toLowerCase()}</span>
+          {example}
+        </div>,
+        document.body,
+      )}
+    </>
   );
 }
 
@@ -735,17 +794,19 @@ export default function ArtistApplicationForm() {
                 </div>
               </div>
 
-              <label className="grid gap-1.5">
+              <div className="grid gap-1.5">
                 <span className="flex items-baseline justify-between gap-4 text-[12px]">
                   <span className="flex items-baseline gap-1.5">
-                    <span>Intro Text</span>
+                    <label htmlFor="artist-application-intro_text">Intro Text</label>
                     <RequiredMark />
+                    <ExampleInfo label="Intro Text" example="A cinematic composer blending organic textures, intimate piano and atmospheric electronics." />
                   </span>
                   <span className="text-[10px] font-normal text-[var(--text-muted)]">
                     {form.intro_text.length} / {INTRO_CHARACTER_LIMIT}
                   </span>
                 </span>
                 <textarea
+                  id="artist-application-intro_text"
                   value={form.intro_text}
                   maxLength={INTRO_CHARACTER_LIMIT}
                   rows={3}
@@ -759,7 +820,7 @@ export default function ArtistApplicationForm() {
                   className="filmwave-backend-textarea h-[80px] overflow-y-auto"
                   style={{ resize: "none" }}
                 />
-              </label>
+              </div>
             </div>
           ) : null}
 
@@ -769,17 +830,19 @@ export default function ArtistApplicationForm() {
                 Description is the artist bio shown on your public artist page.
               </div>
 
-              <label className="grid gap-1.5">
+              <div className="grid gap-1.5">
                 <span className="flex items-baseline justify-between gap-4 text-[12px]">
                   <span className="flex items-baseline gap-1.5">
-                    <span>Description</span>
+                    <label htmlFor="artist-application-bio">Description</label>
                     <RequiredMark />
+                    <ExampleInfo label="Description" example="Alex Morgan is an independent composer and producer creating music for film and visual storytelling. Combining intimate piano, organic instrumentation and atmospheric electronics, Alex explores the space between minimalist composition and cinematic soundscapes. The work is shaped by a love of texture, emotion and the natural world." />
                   </span>
                   <span className="text-[10px] font-normal text-[var(--text-muted)]">
                     {form.bio.length} / {DESCRIPTION_CHARACTER_LIMIT}
                   </span>
                 </span>
                 <textarea
+                  id="artist-application-bio"
                   value={form.bio}
                   maxLength={DESCRIPTION_CHARACTER_LIMIT}
                   rows={6}
@@ -790,7 +853,7 @@ export default function ArtistApplicationForm() {
                   className="filmwave-backend-textarea h-[120px] overflow-y-auto"
                   style={{ resize: "none" }}
                 />
-              </label>
+              </div>
             </div>
           ) : null}
 
