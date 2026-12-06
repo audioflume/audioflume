@@ -13,6 +13,7 @@ import Discover3ArtistShelves from "../discover3/Discover3ArtistShelves";
 import Discover3Playlists from "../discover3/Discover3Playlists";
 import styles from "../discover3/Discover3.module.css";
 import "../home-page.css";
+import "../web-music-song-cards.css";
 
 export default function Discover3Page() {
   const { songs, loading } = useSongs();
@@ -21,7 +22,7 @@ export default function Discover3Page() {
   return (
     <main className={styles.page} style={{ "--shelf-side-navigation-background": "transparent", "--shelf-side-navigation-backdrop": "none" } as React.CSSProperties}>
       <GlobalSearchBar position="flow" musicFieldStyle darkSimilarButton />
-      <div className={`${styles.stackedSectionRow} filmwave-section-heading-row`}>
+      <div className={`${styles.stackedSectionRow} ${styles.firstSectionRow} filmwave-section-heading-row`}>
         <h2 className={styles.stackedSectionHeading}>
           <span>Founding artists</span>
           <span>Meet the artists</span>
@@ -55,11 +56,11 @@ export default function Discover3Page() {
           </h2>
           <Link href="/music" className="audioflume-arrow-text-link inline-flex items-center gap-[5px]">Explore more music<ArrowUpRightIcon size={16} strokeWidth={1.5} className="translate-y-[2px]" /></Link>
         </div>
-        <div className={styles.songRows}>
+        <div className={`${styles.songRows} audioflume-discover-music-rows`}>
           {loading ? <p className={styles.loading} role="status">Loading new music…</p> : (
             <MusicListShell title={null}>
               {recentSongs.map((song, index) => {
-                const card = <SongCard key={song.id} song={song} showDivider={false} showDuration={false} showPlaybackStateIcon />;
+                const card = <SongCard key={song.id} song={song} musicLayout showWideMusicMeta showPlaybackStateIcon />;
                 if (index < 8) return card;
                 const last = index === recentSongs.length - 1;
                 return (
