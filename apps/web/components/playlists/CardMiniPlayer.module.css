@@ -699,16 +699,10 @@
     grid-template-rows: minmax(0, 1fr) auto auto;
     gap: 14px;
     padding: 48px clamp(28px, 3cqw, 44px) 30px 36px;
-    background: rgba(17, 17, 17, .78);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    background: #242424;
+    animation: splitMiniPlayerEnter 420ms cubic-bezier(.22, 1, .36, 1);
   }
-  .miniPlayerSplit::before {
-    content: "";
-    position: absolute;
-    inset: 0 100% 0 auto;
-    width: 80px;
-    background: linear-gradient(to right, transparent, rgba(17, 17, 17, .78));
+  .miniPlayerContainer:has(> .miniPlayerSplit) {
     pointer-events: none;
   }
   .miniPlayerSplit .miniPlayerCompactSongs {
@@ -720,6 +714,7 @@
     mask-image: none;
     -webkit-mask-image: none;
     scroll-snap-type: none;
+    animation: splitMiniPlayerContentEnter 420ms cubic-bezier(.22, 1, .36, 1) 110ms both;
   }
   .miniPlayerSplit .miniPlayerCompactPage {
     height: auto;
@@ -736,6 +731,7 @@
     padding: 0;
     gap: 12px;
     min-height: 0;
+    animation: splitMiniPlayerContentEnter 420ms cubic-bezier(.22, 1, .36, 1) 170ms both;
   }
   .miniPlayerSplit .miniPlayerUpper .miniPlayerArt {
     width: 64px;
@@ -751,8 +747,24 @@
     grid-column: 1;
     grid-row: 3;
     margin: 0;
+    animation: splitMiniPlayerContentEnter 420ms cubic-bezier(.22, 1, .36, 1) 230ms both;
   }
   .miniPlayerSplit .miniPlayerListProgress {
     max-width: none;
   }
+}
+
+@keyframes splitMiniPlayerEnter {
+  from { opacity: 0; clip-path: inset(0 0 0 100%); }
+  to { opacity: 1; clip-path: inset(0); }
+}
+@keyframes splitMiniPlayerContentEnter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .miniPlayerSplit,
+  .miniPlayerSplit .miniPlayerCompactSongs,
+  .miniPlayerSplit .miniPlayerUpper,
+  .miniPlayerSplit .miniPlayerListFooter { animation: none; }
 }
