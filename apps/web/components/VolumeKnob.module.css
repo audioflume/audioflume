@@ -37,11 +37,11 @@
   filter: drop-shadow(0 9px 12px rgba(0, 0, 0, .12)) drop-shadow(0 3px 4px rgba(0, 0, 0, .05));
 }
 
-.faceShade { stop-color: light-dark(#e1e4e5, #303234); }
-.faceMid { stop-color: light-dark(#f5f6f6, #222324); }
-.faceHighlight { stop-color: light-dark(#fff, #191919); }
-.rimHighlight { stop-color: light-dark(#fff, #454749); }
-.rimShade { stop-color: light-dark(#d9dcdc, #171717); }
+.faceShade { stop-color: light-dark(#e1e4e5, #111112); }
+.faceMid { stop-color: light-dark(#f5f6f6, #171819); }
+.faceHighlight { stop-color: light-dark(#fff, #242526); }
+.rimHighlight { stop-color: light-dark(#fff, #171717); }
+.rimShade { stop-color: light-dark(#d9dcdc, #343536); }
 
 .marker {
   stroke: var(--text-primary);
