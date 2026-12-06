@@ -174,6 +174,7 @@ export default function VolumePill({ volume, onChange, open, onOpenChange }: Pro
         </div>
       </div>
       <SongActionButton label="Volume" aria-expanded={open} className={styles.trigger}
+        style={{ "--filmwave-song-card-action-hover-bg": "transparent" } as React.CSSProperties}
         onClick={() => onOpenChange(!open)}
       >
         <VolumeIcon muted={displayVolume === 0} strokeWidth={0.975} className="[--filmwave-player-action-icon-color:currentColor]" />
