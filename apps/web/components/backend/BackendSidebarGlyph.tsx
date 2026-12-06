@@ -12,6 +12,7 @@ export type BackendSidebarGlyphName =
   | "cue"
   | "storage"
   | "settings"
+  | "support"
   | "page"
   | "profile"
   | "release"
@@ -115,6 +116,12 @@ export default function BackendSidebarGlyph({
           <rect {...common} x="4" y="5" width="16" height="14" rx="2" />
           <path {...common} d="M4 9h16" />
           <path {...common} d="M7 7h.01M10 7h.01" />
+        </>
+      )}
+      {name === "support" && (
+        <>
+          <circle {...common} cx="12" cy="12" r="9" />
+          <path {...common} d="M9.5 9a2.5 2.5 0 1 1 4.1 1.9c-1.1.8-1.6 1.1-1.6 2.6M12 16.5h.01" />
         </>
       )}
       {name === "profile" && (
