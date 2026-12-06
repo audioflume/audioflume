@@ -284,7 +284,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  margin: 60px var(--discover3-gutter) 28px;
+  margin: 100px var(--discover3-gutter) 28px;
 }
 
 .page .stackedSectionHeading {
