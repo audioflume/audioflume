@@ -30,6 +30,42 @@ function TileWaveform({ song, active, onSeek }: { song: Song; active: boolean; o
   </div>;
 }
 
+function NeighbourhoodLabel({ label, x, y, onClick }: { label: string; x: number; y: number; onClick: () => void }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const [mask, setMask] = useState<string | null>(null);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element || !CSS.supports("backdrop-filter", "blur(1px) invert(1)") || !CSS.supports("mask-image", "url(test)")) return;
+    let disposed = false;
+    function update() {
+      if (disposed || !element) return;
+      const style = getComputedStyle(element);
+      const width = element.offsetWidth, height = element.offsetHeight;
+      if (!width || !height) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = width * 2;
+      canvas.height = height * 2;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.scale(2, 2);
+      ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      const metrics = ctx.measureText(label);
+      const baseline = (height + metrics.fontBoundingBoxAscent - metrics.fontBoundingBoxDescent) / 2;
+      ctx.fillStyle = "#fff";
+      ctx.fillText(label, width / 2, Number.isFinite(baseline) ? baseline : height * .75);
+      setMask(canvas.toDataURL());
+    }
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    void document.fonts.ready.then(update);
+    update();
+    return () => { disposed = true; observer.disconnect(); };
+  }, [label]);
+  return <button ref={ref} type="button" data-tile-control data-masked={Boolean(mask)} className={styles.neighbourhoodLabel} style={{ left: x, top: y, transform: "translate(-50%, -50%)", "--neighbourhood-mask": mask ? `url("${mask}")` : undefined } as CSSProperties} onClick={onClick}>{label}</button>;
+}
+
 export default function ExplorePage() {
   const { songs, loading, error } = useSongs();
   const { currentSong, isPlaying, setQueue, togglePlayPause, seekTo } = usePlayer();
@@ -366,7 +402,7 @@ export default function ExplorePage() {
             </article>
           );
         })}
-        {regionLabels.map(region => <button type="button" key={region.key} data-tile-control className={styles.neighbourhoodLabel} style={{ left: region.x, top: region.y, transform: "translate(-50%, -50%)" }} onClick={() => focusPoint(region, .8)}>{region.label}</button>)}
+        {regionLabels.map(region => <NeighbourhoodLabel key={region.key} label={region.label} x={region.x} y={region.y} onClick={() => focusPoint(region, .8)} />)}
         </div>
         <div className={styles.spatialControls} data-tile-control>
           {trail.length > 0 && <button type="button" className={styles.closeAllTrails} onClick={() => closeTrails([])} disabled={clearing}>Close all trails</button>}
