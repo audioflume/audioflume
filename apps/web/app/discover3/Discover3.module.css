@@ -15,12 +15,14 @@
 
 .intro {
   text-align: center;
-  margin: 0 var(--discover3-gutter);
+  font-family: var(--font-aktiv-grotesk), sans-serif;
+  margin: 0 var(--discover3-gutter, clamp(22px, 4vw, 80px));
   padding: 115px 0 32px;
   min-height: var(--audioflume-catalogue-intro-height);
   box-sizing: border-box;
 }
-.intro h1 {
+.intro h1,
+.intro h2 {
   margin: 0;
   font-size: 55px;
   font-weight: 400;
