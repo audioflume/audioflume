@@ -128,7 +128,7 @@ export default function Header() {
         new URLSearchParams(window.location.search).get("tab") === "community-playlists"));
 
   const isBackendPage = pathname === "/admin" || pathname?.startsWith("/admin/") || pathname === "/artists/dashboard" || pathname?.startsWith("/artists/dashboard/") || pathname === "/account" || pathname?.startsWith("/account/");
-  const workspaceRoute = pathname === "/admin" || pathname?.startsWith("/admin/") || pathname === "/artists/dashboard" || pathname?.startsWith("/artists/dashboard/");
+  const workspaceRoute = isBackendPage;
   const homeChromeRoute = pathname === "/" || pathname === "/discover3" || pathname === "/curated-playlists" || pathname === "/community-playlists" || pathname === "/artists" || pathname === "/pricing";
   const transparentAtTop = pathname === "/founding-artists";
   const hideBorderOnScroll = !isBackendPage && pathname !== "/music" && pathname !== "/sound-fx";
