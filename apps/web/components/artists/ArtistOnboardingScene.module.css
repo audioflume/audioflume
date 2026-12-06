@@ -1,0 +1,75 @@
+.scene {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - var(--filmwave-header-height, 99px));
+  box-sizing: border-box;
+  overflow: hidden;
+  padding: 72px var(--filmwave-page-gutter) 80px;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+.artworkMask {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+  mask-image: radial-gradient(ellipse 48% 60% at 50% 50%, transparent 0%, transparent 43%, rgba(0,0,0,.15) 61%, #000 100%);
+}
+.orbit {
+  position: absolute;
+  width: max(100vw, 1100px);
+  aspect-ratio: 1;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  animation: onboardingOrbit 160s linear infinite;
+}
+.artwork {
+  position: absolute;
+  display: block;
+  width: var(--art-size);
+  aspect-ratio: 1.16;
+  left: calc(50% + var(--art-x));
+  top: calc(50% + var(--art-y));
+  object-fit: cover;
+  transform: translate(-50%, -50%) rotate(var(--art-rotation));
+  opacity: var(--art-opacity);
+  box-shadow: 0 6px 24px rgba(0,0,0,.07);
+}
+.content {
+  position: relative;
+  width: min(100%, 650px);
+  text-align: center;
+  font-family: var(--font-aktiv-grotesk), sans-serif;
+}
+.mark {
+  display: block;
+  width: 36px;
+  height: auto;
+  margin: 0 auto 32px;
+}
+.title {
+  margin: 0 0 24px;
+  font-size: clamp(32px, 3.5vw, 48px);
+  font-weight: 300;
+  line-height: 1.08;
+  letter-spacing: -.045em;
+}
+.form {
+  position: relative;
+  text-align: left;
+}
+@keyframes onboardingOrbit {
+  to { rotate: 360deg; }
+}
+@media (max-width: 700px) {
+  .scene { padding-top: 56px; padding-bottom: 56px; }
+  .artworkMask { mask-image: radial-gradient(ellipse 75% 55% at center, transparent 50%, #000 100%); }
+  .orbit { width: 840px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit { animation: none; }
+}
