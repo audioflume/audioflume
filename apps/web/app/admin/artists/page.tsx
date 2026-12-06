@@ -594,7 +594,7 @@ export default function AdminArtistsPage() {
       description="Review artist applications and manage artist access status."
       compactHeader
       hideIntro
-      contentAreaClassName="bg-[var(--filmwave-neutral-surface)]"
+      contentAreaClassName="bg-[var(--backend-workspace-canvas)]"
     >
       {showCreateArtist ? (
         <section className="mb-4 rounded-[10px] border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] p-5">
