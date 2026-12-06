@@ -162,7 +162,7 @@ function FilmLightLeakHeading({ children }: { children: string }) {
       <svg ref={arrowRef} className="discover2-watching-heading-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.7" strokeLinecap="butt" strokeLinejoin="miter" aria-hidden="true">
         <path d="M4 21 19 5M4 5h15v15" />
       </svg>
-      <video ref={videoRef} className={styles.filmLightLeakVideo} src="https://pub-cd585d75522a44bb9dad78b6f9974d03.r2.dev/13394686_1920_1080_25fps.mp4" muted loop playsInline preload="auto" />
+      <video ref={videoRef} className={styles.filmLightLeakVideo} src="https://pub-cd585d75522a44bb9dad78b6f9974d03.r2.dev/15797673_1920_1080_25fps.mp4" muted loop playsInline preload="auto" />
       <canvas ref={canvasRef} className={styles.filmLightLeakCanvas} />
     </span>
   );
