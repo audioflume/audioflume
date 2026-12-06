@@ -411,7 +411,7 @@ export default function AdminMusicLibraryPage() {
       title="Music Library"
       description="Search and manage uploaded songs."
       compactHeader
-      contentAreaClassName="bg-[var(--filmwave-neutral-surface)]"
+      contentAreaClassName="bg-[var(--backend-workspace-canvas)]"
       contentAreaBottomPadding={false}
     >
       <style>{`
