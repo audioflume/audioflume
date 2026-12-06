@@ -43,8 +43,8 @@ export default function Discover3Page() {
       </h2>
       <div className={`${styles.stackedSectionRow} filmwave-section-heading-row`}>
         <h2 className={styles.stackedSectionHeading}>
-          <span>In demand artists &amp; composers</span>
           <span>Featured this month</span>
+          <span>In demand artists &amp; composers</span>
         </h2>
         <Link href="/artist2" className="audioflume-arrow-text-link inline-flex items-center gap-[5px] font-light">Explore artists<ArrowUpRightIcon size={18} strokeWidth={1.2} className="translate-y-[2px]" /></Link>
       </div>
