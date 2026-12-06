@@ -18,6 +18,8 @@
   pointer-events: auto;
   background: rgba(25,25,25,.48);
   color: rgba(255,255,255,.65);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 .overlayNav .modePill:is(:hover,:focus-visible) {
   color: #fff;
