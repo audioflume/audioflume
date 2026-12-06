@@ -34,7 +34,7 @@ export default function Discover3Page() {
         <Link className="discover2-watching-heading-link" href="/artist2" aria-label="Explore artists">
           <span className="discover2-watching-heading-default" aria-hidden="true">Artists we’re watching</span>
           <span className="discover2-watching-heading-hover" aria-hidden="true">
-            Explore artists
+            <span className={styles.filmLightLeakText}>Explore artists</span>
             <svg className="discover2-watching-heading-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.7" strokeLinecap="butt" strokeLinejoin="miter" aria-hidden="true">
               <path d="M4 21 19 5M4 5h15v15" />
             </svg>
@@ -65,7 +65,7 @@ export default function Discover3Page() {
         <Link className="discover2-watching-heading-link" href="/music" aria-label="Explore new music">
           <span className="discover2-watching-heading-default" aria-hidden="true">Newly added music</span>
           <span className="discover2-watching-heading-hover" aria-hidden="true">
-            Explore new music
+            <span className={styles.filmLightLeakText}>Explore new music</span>
             <svg className="discover2-watching-heading-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.7" strokeLinecap="butt" strokeLinejoin="miter" aria-hidden="true">
               <path d="M4 21 19 5M4 5h15v15" />
             </svg>
