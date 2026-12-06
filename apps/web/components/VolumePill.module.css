@@ -28,7 +28,7 @@
 
 .control[data-open="true"] .pill {
   top: -180px;
-  bottom: -9px;
+  bottom: -6px;
   left: -7px;
   right: -7px;
   background: light-dark(#fff, var(--bg-hover-strong));
