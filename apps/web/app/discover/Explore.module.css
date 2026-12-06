@@ -39,7 +39,7 @@
 }
 .viewport {
   position: relative;
-  height: max(260px, calc(100dvh - var(--filmwave-artist-invite-banner-height, 0px) - var(--audioflume-cta-bar-height, 0px) - var(--filmwave-header-height, 75px) - var(--filmwave-searchbar-height, 75px)));
+  height: max(260px, calc(100dvh - var(--filmwave-header-height, 75px) - var(--filmwave-searchbar-height, 75px)));
   overflow: hidden;
   touch-action: none;
   cursor: grab;
