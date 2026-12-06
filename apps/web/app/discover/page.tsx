@@ -24,7 +24,7 @@ export default function Discover3Page() {
       <GlobalSearchBar position="flow" musicFieldStyle darkSimilarButton />
       <div className={`${styles.stackedSectionRow} ${styles.firstSectionRow} filmwave-section-heading-row`}>
         <h2 className={styles.stackedSectionHeading}>
-          <span>Meet the founding artists</span>
+          <span>Meet the Founding Artists</span>
           <span>Featured artists</span>
         </h2>
         <Link href="/artist2" className="audioflume-arrow-text-link inline-flex items-center gap-[5px] font-light">Explore artists<ArrowUpRightIcon size={18} strokeWidth={1.2} className="translate-y-[2px]" /></Link>
