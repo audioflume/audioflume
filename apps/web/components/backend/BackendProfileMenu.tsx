@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useAccountSession } from "@/context/AccountSessionContext";
 import { useTheme } from "@/context/ThemeContext";
-import { UserMenuGlyph } from "@filmwave/shared";
+import BackendSidebarGlyph from "./BackendSidebarGlyph";
 
 type Profile = { id: string; name: string; profile_image_url?: string | null };
 type Props = {
@@ -79,9 +79,9 @@ export default function BackendProfileMenu({ profiles, activeArtistId, activeArt
           ) : <Link key={profile.id} className="backend-profile-action" href={`/artists/dashboard?artist=${encodeURIComponent(profile.id)}`} onClick={close}><Avatar name={profile.name} image={profile.profile_image_url} /><span className="backend-profile-text">{profile.name}</span></Link>)}
         </div>}
         <div className="backend-profile-section">
-          <Link className="backend-profile-action" href="/account/profile" onClick={close}><UserMenuGlyph name="profile" />My account</Link>
-          <Link className="backend-profile-action" href="/account/support" onClick={close}><UserMenuGlyph name="support" />Report issue</Link>
-          <Link className="backend-profile-action" href="/account/settings" onClick={close}><UserMenuGlyph name="settings" />Settings</Link>
+          <Link className="backend-profile-action" href="/account/profile" onClick={close}><BackendSidebarGlyph name="profile" />My account</Link>
+          <Link className="backend-profile-action" href="/account/support" onClick={close}><BackendSidebarGlyph name="support" />Report issue</Link>
+          <Link className="backend-profile-action" href="/account/settings" onClick={close}><BackendSidebarGlyph name="settings" />Settings</Link>
           <button type="button" className="backend-profile-action" onClick={() => setTheme(theme === "light" ? "dark" : "light")}>{theme === "light" ? "Dark appearance" : "Light appearance"}</button>
           <Link className="backend-profile-action" href="/discover" onClick={close}>Return to website ↗</Link>
         </div>
