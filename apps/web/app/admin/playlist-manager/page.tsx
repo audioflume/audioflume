@@ -117,7 +117,7 @@ export default function PlaylistManagerPage() {
       title="Content Manager"
       description="Manage playlists and featured content on Discover."
       compactHeader
-      contentAreaClassName="bg-[var(--filmwave-neutral-surface)]"
+      contentAreaClassName="bg-[var(--backend-workspace-canvas)]"
       contentAreaBottomPadding={false}
     >
       <div className="mb-4 flex items-center justify-between gap-4">
