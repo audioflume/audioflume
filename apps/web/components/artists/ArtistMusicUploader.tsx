@@ -1,5 +1,7 @@
 "use client";
 
+import LoadingSpinner from "@/components/LoadingSpinner";
+
 import { useEffect, useMemo, useState } from "react";
 import { PremiumLabel } from "@filmwave/shared";
 
@@ -436,7 +438,7 @@ export default function ArtistMusicUploader({
           <div className="min-w-[1140px]">
             {loadState === "loading" ? (
               <div className="flex min-h-[180px] items-center justify-center px-5 text-xs text-[var(--text-muted)]">
-                Loading music...
+                <LoadingSpinner size={28} stroke={7} />
               </div>
             ) : null}
 
