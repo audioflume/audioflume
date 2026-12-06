@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAccountSession } from "@/context/AccountSessionContext";
 import { useTheme } from "@/context/ThemeContext";
 import BackendSidebarGlyph from "./BackendSidebarGlyph";
+import { getLastFrontendPage } from "@/components/LastFrontendPage";
 
 type Profile = { id: string; name: string; profile_image_url?: string | null };
 type Props = {
@@ -22,6 +23,8 @@ export default function BackendProfileMenu({ profiles, activeArtistId, activeArt
   const { user, userId, signOut } = useAccountSession();
   const { theme, setTheme } = useTheme();
   const [open, setOpen] = useState(false);
+  const [returnHref, setReturnHref] = useState("/discover");
+  useEffect(() => { setReturnHref(getLastFrontendPage()); }, [open]);
   const [available, setAvailable] = useState<Profile[]>([]);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -80,7 +83,7 @@ export default function BackendProfileMenu({ profiles, activeArtistId, activeArt
           <Link className="backend-profile-action" href="/account/support" onClick={close}><BackendSidebarGlyph name="support" />Report issue</Link>
           <Link className="backend-profile-action" href="/account/settings" onClick={close}><BackendSidebarGlyph name="settings" />Settings</Link>
           <button type="button" className="backend-profile-action" onClick={() => setTheme(theme === "light" ? "dark" : "light")}>{theme === "light" ? "Dark appearance" : "Light appearance"}</button>
-          <Link className="backend-profile-action" href="/discover" onClick={close}>Return to website ↗</Link>
+          <Link className="backend-profile-action" href={returnHref} onClick={close}>Return to website ↗</Link>
         </div>
         <div className="backend-profile-section">
           <button type="button" className="backend-profile-action backend-profile-danger" onClick={async () => { try { await signOut(); window.location.assign("/sign-in"); } catch { /* Keep the session intact if sign-out fails. */ } }}>
