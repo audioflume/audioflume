@@ -415,30 +415,84 @@
   .cta h2 { font-size: 36px; }
 }
 
-.splitPreviewIdentity {
+.splitPreviewPanel {
   display: none;
 }
+
 @container (min-width: 801px) {
-  .splitPreviewIdentity {
+  .splitPreviewPanel {
     position: absolute;
-    bottom: 29px;
-    left: 29px;
-    right: 60%;
-    z-index: 8;
-    display: grid;
-    gap: 3px;
+    inset: 0 52% 0 0;
+    z-index: 6;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 30px;
+    box-sizing: border-box;
+    background: #191919;
     color: #fff;
+    animation: splitArtistPanelEnter 400ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .splitPreviewPhoto {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+    background: #202020;
+    animation: splitArtistPhotoEnter 620ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .splitPreviewPhoto img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: splitArtistPhotoSettle 760ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  .splitPreviewIdentity {
+    position: relative;
+    flex: 0 0 auto;
+    display: grid;
+    gap: 12px;
     font-size: 18px;
     line-height: 1.2;
     font-weight: 300;
-    pointer-events: none;
+  }
+  .splitPreviewName {
+    display: grid;
+    gap: 3px;
+    animation: splitArtistNameLift 480ms cubic-bezier(.22, 1, .36, 1) 80ms both;
   }
   .splitPreviewIdentity a {
     justify-self: start;
-    margin-top: 12px;
     color: inherit;
     font-size: 13px;
     text-decoration: none;
-    pointer-events: auto;
+    animation: splitArtistLinkEnter 400ms cubic-bezier(.22, 1, .36, 1) 220ms both;
   }
+  .splitPreviewIdentity a:is(:hover, :focus-visible) {
+    text-decoration: underline;
+  }
+}
+@keyframes splitArtistPanelEnter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes splitArtistPhotoEnter {
+  from { transform: scale(1.06); }
+  to { transform: scale(1); }
+}
+@keyframes splitArtistPhotoSettle {
+  from { transform: scale(1.12); }
+  to { transform: scale(1); }
+}
+@keyframes splitArtistNameLift {
+  from { transform: translateY(25px); }
+  to { transform: translateY(0); }
+}
+@keyframes splitArtistLinkEnter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splitPreviewPanel, .splitPreviewPhoto, .splitPreviewPhoto img,
+  .splitPreviewName, .splitPreviewIdentity a { animation: none; }
 }
