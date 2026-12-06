@@ -576,5 +576,6 @@ body:has(.backend-workspace-page) { background: light-dark(#f7f7f7, var(--filmwa
 
 .backend-sidebar-label,
 .backend-profile-popover .backend-profile-action:not(.backend-profile-danger) {
+  font-weight: 400;
   -webkit-font-smoothing: antialiased;
 }
