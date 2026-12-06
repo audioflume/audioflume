@@ -139,3 +139,11 @@
 @media (prefers-reduced-motion: reduce) {
   .tileShade, .playGlyph, .tileInfo, .modeNav a { transition: none; }
 }
+
+.skeletonTile {
+  background: color-mix(in srgb, var(--text-primary) 7%, var(--bg-primary));
+  animation: exploreSkeletonPulse 1.35s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes exploreSkeletonPulse { 0%, 100% { opacity: .45; } 50% { opacity: .9; } }
+@media (prefers-reduced-motion: reduce) { .skeletonTile { animation: none; } }
