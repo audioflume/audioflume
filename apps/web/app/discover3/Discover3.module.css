@@ -66,6 +66,14 @@
   position: relative;
   width: 100%;
 }
+.fullWidthShelfNavigation {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  opacity: 1;
+  pointer-events: auto;
+}
 .shelfNavigation {
   position: absolute;
   top: 100%;
