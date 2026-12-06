@@ -13,10 +13,6 @@
 .modeNav .modePill:is(:hover, :focus-visible, [aria-current="page"]) {
   color: light-dark(#111,#fff);
 }
-.modeNav:not(.overlayNav) .modePill[aria-current="page"] {
-  background: light-dark(#111, #fff);
-  color: light-dark(#fff, #111);
-}
 .overlayNav {
   position: absolute;
   z-index: 9;
@@ -30,8 +26,12 @@
   background: rgba(25,25,25,.48);
   color: rgba(255,255,255,.65);
 }
-.overlayNav .modePill:is(:hover,:focus-visible,[aria-current="page"]) {
+.overlayNav .modePill:is(:hover,:focus-visible) {
   color: #fff;
+}
+.modeNav .modePill[aria-current="page"] {
+  background: light-dark(#111, #fff);
+  color: light-dark(#fff, #111);
 }
 .gridShell { position: relative; }
 .page {
