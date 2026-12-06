@@ -110,6 +110,7 @@
   transition: opacity 150ms ease;
   pointer-events: none;
 }
+.circlePreview[data-playing="true"] .circlePlayIcon,
 .circlePreview:focus-visible .circlePlayIcon { opacity: 1; }
 @media (hover: hover) {
   .circlePreview:hover .circlePlayIcon { opacity: 1; }
