@@ -476,9 +476,9 @@ body:has(.backend-workspace-page) { background: light-dark(#f7f7f7, var(--filmwa
 .backend-brand-full svg { width: 116px; height: auto; display: block; }
 .backend-brand-mark { display: none; }
 .backend-brand-mark svg { width: 21.22px; height: auto; display: block; }
-.backend-collapse-toggle { display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 auto; border: 0; padding: 0; background: transparent; color: var(--text-secondary); cursor: pointer; }
+.backend-collapse-toggle { display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 auto; border: 0; padding: 0; background: transparent; color: color-mix(in srgb, var(--text-primary) 40%, var(--bg-primary)); cursor: pointer; }
 .backend-collapse-toggle svg { transform: rotate(90deg); }
-.backend-collapse-toggle:hover { color: var(--text-primary); background: var(--bg-hover); }
+.backend-collapse-toggle:hover { color: color-mix(in srgb, var(--text-primary) 40%, var(--bg-primary)); background: transparent; }
 .backend-floating-sidebar > .backend-workspace-brand + div {
   padding: 20px 10px;
 }
@@ -499,9 +499,9 @@ body:has(.backend-workspace-page) { background: light-dark(#f7f7f7, var(--filmwa
 .backend-profile-more { color: var(--text-muted); flex: 0 0 auto; }
 .backend-profile-popover {
   position: absolute; bottom: calc(100% + 6px); left: 10px; right: 10px;
-  z-index: 51; max-height: min(70dvh, 520px); overflow-y: auto;
+  z-index: 51; max-height: calc(100dvh - var(--backend-player-clearance, 0px) - 100px); overflow-y: auto;
   border: 1px solid var(--border); background: var(--bg-primary);
-  box-shadow: 0 8px 24px rgba(0,0,0,.12); animation: backendProfileEnter 160ms ease both;
+  box-shadow: 0 8px 24px rgba(0,0,0,.12); animation: backendProfileEnter 220ms cubic-bezier(.2,.75,.25,1) both;
 }
 .backend-profile-section { padding: 8px; border-bottom: 1px solid var(--border-subtle); }
 .backend-profile-section:last-child { border-bottom: 0; }
@@ -510,7 +510,7 @@ body:has(.backend-workspace-page) { background: light-dark(#f7f7f7, var(--filmwa
 .backend-profile-action svg { width: 17px; height: 17px; flex: 0 0 auto; }
 .backend-profile-action.backend-profile-danger { color: var(--status-error); }
 .backend-profile-notification { color: var(--status-error); font-size: 11px; }
-@keyframes backendProfileEnter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes backendProfileEnter { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
 @media (min-width: 768px) {
   .backend-workspace-page { margin-left: calc(var(--admin-sidebar-width) + 24px); transition: margin-left 180ms ease; }
   .backend-workspace-page:has(> .backend-floating-sidebar[data-collapsed="true"]) { margin-left: 96px; }
@@ -534,7 +534,7 @@ body:has(.backend-workspace-page) { background: light-dark(#f7f7f7, var(--filmwa
 @media (min-width: 768px) {
   .backend-floating-sidebar[data-collapsed="true"] { width: 72px; }
   .backend-floating-sidebar[data-collapsed="true"] .backend-workspace-brand { padding: 0; justify-content: center; }
-  .backend-floating-sidebar[data-collapsed="true"] .backend-collapse-toggle { position: absolute; top: 0; bottom: 0; left: 100%; width: 20px; height: auto; background: transparent; }
+  .backend-floating-sidebar .backend-collapse-toggle { position: absolute; top: 0; bottom: 0; left: 100%; width: 20px; height: auto; background: transparent; }
   .backend-floating-sidebar[data-collapsed="true"] .backend-collapse-toggle svg { transform: rotate(-90deg); }
   .backend-floating-sidebar[data-collapsed="true"] .backend-brand-full { display: none; }
   .backend-floating-sidebar[data-collapsed="true"] .backend-brand-mark { display: block; }
