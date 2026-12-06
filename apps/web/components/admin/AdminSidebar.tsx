@@ -13,6 +13,7 @@ import BackendSidebarGlyph, {
   type BackendSidebarGlyphName,
 } from "@/components/backend/BackendSidebarGlyph";
 import { usePlayer } from "@/context/PlayerContext";
+import BackendProfileMenu from "@/components/backend/BackendProfileMenu";
 
 type AdminNavItem = {
   label: string;
@@ -215,7 +216,7 @@ export default function AdminSidebar() {
   }, []);
 
   return (
-    <BackendSidebarShell bottom={playerVisible ? "64px" : "0px"}>
+    <BackendSidebarShell workspace bottom={playerVisible ? "64px" : "0px"} footer={<BackendProfileMenu />}>
       <BackendSidebarScrollArea>
         <div>
           <BackendSidebarHeading>Admin</BackendSidebarHeading>
