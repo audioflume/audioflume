@@ -11,7 +11,7 @@ import { useSongs } from "@/hooks/useSongs";
 import DiscoverModeNav from "../DiscoverModeNav";
 import styles from "../Explore.module.css";
 
-import { CELL, REGION, MIN_ZOOM, MAX_ZOOM, DETAIL_ZOOM, TRAIL_LIMIT, makeNeighbourhoods, regionAt, visibleTiles, zoomAt, extendTrail, trailDisplacements, type Camera, type Point, type SpatialTile, type TrailTile } from "./spatialLayout";
+import { CELL, REGION, MIN_ZOOM, MAX_ZOOM, DETAIL_ZOOM, TRAIL_LIMIT, makeNeighbourhoods, regionAt, regionCenter, visibleTiles, zoomAt, extendTrail, collapseBranch, trailDisplacements, type Camera, type Point, type SpatialTile, type TrailTile } from "./spatialLayout";
 
 type ArtistPhoto = { id: string; hero_image_url?: string | null; profile_image_url?: string | null; hero_image_position_x?: number; hero_image_position_y?: number };
 
@@ -41,7 +41,8 @@ export default function ExplorePage() {
   const cameraRef = useRef<Camera>({ x: 0, y: 0, zoom: 1 });
   const cameraFrame = useRef<number | null>(null);
   const [trail, setTrail] = useState<TrailTile[]>([]);
-  const [clearing, setClearing] = useState(false);
+  const [closingKeys, setClosingKeys] = useState<Set<string>>(new Set());
+  const clearing = closingKeys.size > 0;
   const [trailMessage, setTrailMessage] = useState("");
   const clearTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const touchPointers = useRef(new Map<number, Point>());
@@ -146,10 +147,10 @@ export default function ExplorePage() {
     if (!overview || !neighbourhoods.length) return [];
     const span = CELL * REGION;
     const labels = [];
-    for (let col = Math.floor(camera.x / span); col <= Math.floor((camera.x + size.width / camera.zoom) / span); col++) {
-      for (let row = Math.floor(camera.y / span); row <= Math.floor((camera.y + size.height / camera.zoom) / span); row++) {
+    for (let col = Math.floor(camera.x / span) - 1; col <= Math.floor((camera.x + size.width / camera.zoom) / span) + 1; col++) {
+      for (let row = Math.floor(camera.y / span) - 1; row <= Math.floor((camera.y + size.height / camera.zoom) / span) + 1; row++) {
         const group = regionAt(col, row, neighbourhoods);
-        if (group) labels.push({ key: `${col}:${row}`, label: group.label, x: (col + .5) * span, y: (row + .5) * span });
+        if (group) labels.push({ key: `${col}:${row}`, label: group.label, ...regionCenter(col, row) });
       }
     }
     return labels;
@@ -166,7 +167,7 @@ export default function ExplorePage() {
     const source = trail.find(node => node.key === tile.key) ?? tile;
     const next = extendTrail(trail, source, playable);
     if (next === trail) {
-      setTrailMessage(trail.length >= TRAIL_LIMIT ? "Trail is full. Clear it to start a new one." : trail.some(node => node.parentKey === source.key) ? "This song's trail is already open." : "No more matching tracks in this trail.");
+      setTrailMessage(trail.length >= TRAIL_LIMIT ? "Trail is full. Close a branch to make room." : trail.some(node => node.parentKey === source.key) ? "This song's trail is already open." : "No more matching tracks in this trail.");
       return;
     }
     setTrailMessage("");
@@ -185,13 +186,14 @@ export default function ExplorePage() {
     }
   }
 
-  function clearTrail() {
+  function closeTrails(next: TrailTile[]) {
     if (clearing) return;
-    setClearing(true);
+    const remaining = new Set(next.map(node => node.key));
+    setClosingKeys(new Set(trail.filter(node => !remaining.has(node.key)).map(node => node.key)));
     setTrailMessage("");
     clearTimer.current = setTimeout(() => {
-      setTrail([]);
-      setClearing(false);
+      setTrail(next);
+      setClosingKeys(new Set());
       clearTimer.current = null;
     }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420);
   }
@@ -263,7 +265,7 @@ export default function ExplorePage() {
       <GlobalSearchBar position="flow" musicFieldStyle darkSimilarButton />
       <div className={styles.gridShell}>
       <DiscoverModeNav active="explore" />
-      <div ref={viewportRef} className={styles.viewport} data-overview={overview} data-map={camera.zoom < .4} tabIndex={0} role="region" aria-label="Explore songs. Drag or scroll to move; pinch, Control-scroll or plus and minus to zoom."
+      <div ref={viewportRef} className={styles.viewport} data-overview={overview} tabIndex={0} role="region" aria-label="Explore songs. Drag or scroll to move; pinch, Control-scroll or plus and minus to zoom."
         onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag} onPointerLeave={event => { if (!dragRef.current?.moved && !pinchRef.current) endDrag(event); }}
         onClickCapture={event => { if (suppressClick.current && event.detail !== 0) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false; } }}
         onKeyDown={event => {
@@ -275,11 +277,11 @@ export default function ExplorePage() {
         }}>
         {loading && !playable.length && <span className="sr-only" role="status">Loading music</span>}
         {!loading && !playable.length && <div className={styles.message} role="status">{error ? "Unable to load music." : "No music available yet."}</div>}
-        <div className={styles.world} data-clearing={clearing} style={{ transform: `translate3d(${-camera.x * camera.zoom}px,${-camera.y * camera.zoom}px,0) scale(${camera.zoom})` }}>
+        <div className={styles.world} style={{ transform: `translate3d(${-camera.x * camera.zoom}px,${-camera.y * camera.zoom}px,0) scale(${camera.zoom})` }}>
         {trail.length > 0 && <svg className={styles.trailLines} aria-hidden="true">
           {trail.map(node => {
             const parent = node.parentKey ? trailByKey.get(node.parentKey) : undefined;
-            return parent ? <line key={node.key} x1={parent.x + parent.size / 2} y1={parent.y + parent.size / 2} x2={node.x + node.size / 2} y2={node.y + node.size / 2} vectorEffect="non-scaling-stroke" /> : null;
+            return parent ? <line key={node.key} data-closing={closingKeys.has(node.key)} x1={parent.x + parent.size / 2} y1={parent.y + parent.size / 2} x2={node.x + node.size / 2} y2={node.y + node.size / 2} vectorEffect="non-scaling-stroke" /> : null;
           })}
         </svg>}
         {renderedTiles.map(({ key, song, x, y, size: tileSize, dx, dy, hidden, trailNode }) => {
@@ -290,15 +292,16 @@ export default function ExplorePage() {
           const photo = artist?.hero_image_url || artist?.profile_image_url;
           const image = photo || song.coverArt;
           const active = currentSong?.id === song.id;
+          const branchOpen = Boolean(trailNode && trail.some(node => node.parentKey === key));
           return (
-            <article className={styles.tile} key={key} data-active={active} data-hidden={hidden} inert={hidden || undefined} data-trail={Boolean(trailNode)} data-branch={Boolean(parent)} onPointerEnter={() => setHoveredTile(key)} onPointerLeave={() => setHoveredTile(prev => prev === key ? null : prev)} onFocusCapture={() => setHoveredTile(key)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setHoveredTile(prev => prev === key ? null : prev); }} style={tileStyle}>
-              {image && (camera.zoom >= .4 || trailNode) && <img src={image} alt="" draggable={false} loading="lazy" decoding="async" style={photo ? { objectPosition: `${artist?.hero_image_position_x ?? 50}% ${artist?.hero_image_position_y ?? 50}%` } : undefined} />}
+            <article className={styles.tile} key={key} data-active={active} data-hidden={hidden} inert={hidden || undefined} data-trail={Boolean(trailNode)} data-branch={Boolean(parent)} data-branch-open={branchOpen} data-closing={closingKeys.has(key)} onPointerEnter={() => setHoveredTile(key)} onPointerLeave={() => setHoveredTile(prev => prev === key ? null : prev)} onFocusCapture={() => setHoveredTile(key)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setHoveredTile(prev => prev === key ? null : prev); }} style={tileStyle}>
+              {image && <img src={image} alt="" draggable={false} loading="lazy" decoding="async" style={photo ? { objectPosition: `${artist?.hero_image_position_x ?? 50}% ${artist?.hero_image_position_y ?? 50}%` } : undefined} />}
               <div className={styles.tileShade} />
               <button className={styles.tilePlay} type="button" aria-label={`${overview ? "Zoom to" : active && isPlaying ? "Pause" : "Play"} ${song.title} by ${song.artist}`} onClick={() => { if (overview) { focusPoint({ x: x + dx + tileSize / 2, y: y + dy + tileSize / 2 }, 1); return; } setQueue(playable); togglePlayPause(song); }}>
                 <span className={styles.playGlyph}><PlaybackStateIcon playing={active && isPlaying} size={30} /></span>
               </button>
-              <button type="button" data-tile-control className={`${styles.tileAction} ${styles.tileSimilar}`} aria-label={`Find music similar to ${song.title}`} title="Find similar music" disabled={clearing} onClick={() => findSimilar({ key, song, x: x + dx, y: y + dy, size: tileSize })}>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="8" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46}/><circle cx="16" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46}/></svg>
+              <button type="button" data-tile-control className={`${styles.tileAction} ${styles.tileSimilar}`} aria-label={branchOpen ? `Close trail from ${song.title}` : `Find music similar to ${song.title}`} aria-expanded={branchOpen} title={branchOpen ? "Close trail" : "Find similar music"} disabled={clearing} onClick={() => branchOpen ? closeTrails(collapseBranch(trail, key)) : findSimilar({ key, song, x: x + dx, y: y + dy, size: tileSize })}>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">{branchOpen ? <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth={1.46} strokeLinecap="round"/> : <><circle cx="8" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46}/><circle cx="16" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46}/></>}</svg>
               </button>
               <div className={styles.tileInfo}>
                 <div className={styles.tileInfoHeader}>
@@ -314,12 +317,11 @@ export default function ExplorePage() {
         })}
         {regionLabels.map(region => <button type="button" key={region.key} data-tile-control className={styles.neighbourhoodLabel} style={{ left: region.x, top: region.y, transform: `translate(-50%, -50%) scale(${1 / camera.zoom})` }} onClick={() => focusPoint(region, .8)}>{region.label}</button>)}
         </div>
-        <div className={styles.spatialControls} data-tile-control style={{ bottom: currentSong ? 88 : 20 }}>
-          {trail.length > 0 && <button type="button" className={styles.clearTrail} onClick={clearTrail} disabled={clearing}>Clear trail</button>}
-          <div className={styles.zoomControls} role="group" aria-label="Explore zoom">
-            <button type="button" aria-label="Zoom out" title="Zoom out" onClick={() => zoomBy(1 / 1.25)} disabled={camera.zoom <= MIN_ZOOM}>−</button>
-            <button type="button" aria-label="Reset zoom" title="Reset zoom" onClick={() => zoomBy(1 / cameraRef.current.zoom)}>{Math.round(camera.zoom * 100)}%</button>
-            <button type="button" aria-label="Zoom in" title="Zoom in" onClick={() => zoomBy(1.25)} disabled={camera.zoom >= MAX_ZOOM}>+</button>
+        <div className={styles.spatialControls} data-tile-control>
+          {trail.length > 0 && <button type="button" className={styles.closeAllTrails} onClick={() => closeTrails([])} disabled={clearing}>Close all trails</button>}
+          <div className={styles.zoomControls} role="group" aria-label={`Explore zoom: ${Math.round(camera.zoom * 100)}%`}>
+            <button type="button" aria-label="Zoom out" title="Zoom out" onClick={() => zoomBy(1 / 1.25)} disabled={camera.zoom <= MIN_ZOOM}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></button>
+            <button type="button" aria-label="Zoom in" title="Zoom in" onClick={() => zoomBy(1.25)} disabled={camera.zoom >= MAX_ZOOM}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M12 5v14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></button>
           </div>
         </div>
         {trailMessage && <div className={styles.trailMessage} role="status" style={{ bottom: currentSong ? 140 : 72 }}>{trailMessage}<button type="button" data-tile-control aria-label="Dismiss message" onClick={() => setTrailMessage("")}>×</button></div>}
