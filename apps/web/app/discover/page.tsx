@@ -1,6 +1,6 @@
 "use client";
 
-import LoadingSpinner from "@/components/LoadingSpinner";
+import SkeletonSongList from "@/components/SkeletonSongCard";
 
 import Link from "next/link";
 import { useMemo } from "react";
@@ -84,7 +84,7 @@ export default function Discover3Page() {
           <Link href="/music" className="audioflume-arrow-text-link inline-flex items-center gap-[5px] font-light">Explore music library<ArrowUpRightIcon size={18} strokeWidth={1.2} className="translate-y-[2px]" /></Link>
         </div>
         <div className={`${styles.songRows} audioflume-discover-music-rows`}>
-          {loading ? <div className={styles.loading}><LoadingSpinner size={28} stroke={7} /></div> : (
+          {loading ? <MusicListShell title={null}><SkeletonSongList count={10} musicLayout showWideMusicMeta showDivider={false} /></MusicListShell> : (
             <MusicListShell title={null}>
               {recentSongs.map((song, index) => {
                 const card = <SongCard key={song.id} song={song} musicLayout showWideMusicMeta showPlaybackStateIcon showDivider={false} />;
