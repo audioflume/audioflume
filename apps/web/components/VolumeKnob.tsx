@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import styles from "./VolumeKnob.module.css";
 
 type Props = {
@@ -14,6 +14,7 @@ function clampVolume(value: number) {
 
 export default function VolumeKnob({ volume, onChange }: Props) {
   const knobRef = useRef<HTMLDivElement>(null);
+  const gradientId = useId();
   const currentVolume = useRef(volume);
   const drag = useRef<{ pointerId: number; x: number; y: number; volume: number } | null>(null);
 
@@ -30,37 +31,17 @@ export default function VolumeKnob({ volume, onChange }: Props) {
   useEffect(() => {
     const knob = knobRef.current;
     if (!knob) return;
-    let frame = 0;
-    let target = currentVolume.current;
-    const animate = () => {
-      const difference = target - currentVolume.current;
-      const next = Math.abs(difference) < .0005 ? target : currentVolume.current + difference * .32;
-      currentVolume.current = next;
-      onChange(next);
-      frame = next === target ? 0 : requestAnimationFrame(animate);
-    };
     const handleWheel = (event: WheelEvent) => {
       if (event.ctrlKey || event.deltaY === 0) return;
       event.preventDefault();
       event.stopPropagation();
       const delta = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 100 : 1);
-      if (!frame) target = currentVolume.current;
-      target = clampVolume(target - delta / 1800);
-      if (!frame) frame = requestAnimationFrame(animate);
+      const next = clampVolume(currentVolume.current - delta / 650);
+      currentVolume.current = next;
+      onChange(next);
     };
     knob.addEventListener("wheel", handleWheel, { passive: false });
-    const stopWheel = () => {
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
-    };
-    knob.addEventListener("pointerdown", stopWheel);
-    knob.addEventListener("keydown", stopWheel);
-    return () => {
-      stopWheel();
-      knob.removeEventListener("wheel", handleWheel);
-      knob.removeEventListener("pointerdown", stopWheel);
-      knob.removeEventListener("keydown", stopWheel);
-    };
+    return () => knob.removeEventListener("wheel", handleWheel);
   }, [onChange]);
 
   const level = Math.round(volume * 100);
@@ -125,9 +106,20 @@ export default function VolumeKnob({ volume, onChange }: Props) {
         {volume > 0 && (
           <path className={styles.progress} d="M5 44 A39 39 0 0 1 83 44" pathLength="100" strokeDasharray={`${volume * 100} 100`} />
         )}
-        <circle className={styles.face} cx="44" cy="44" r="30" />
+        <defs>
+          <linearGradient id={`${gradientId}-face`} x1="0%" y1="0%" x2="100%" y2="85%">
+            <stop className={styles.faceShade} offset="0%" />
+            <stop className={styles.faceMid} offset="48%" />
+            <stop className={styles.faceHighlight} offset="100%" />
+          </linearGradient>
+          <linearGradient id={`${gradientId}-rim`} x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop className={styles.rimHighlight} offset="0%" />
+            <stop className={styles.rimShade} offset="100%" />
+          </linearGradient>
+        </defs>
+        <circle className={styles.face} cx="44" cy="44" r="30" fill={`url(#${gradientId}-face)`} stroke={`url(#${gradientId}-rim)`} />
         <line className={styles.marker} x1="44" y1="19" x2="44" y2="26" transform={`rotate(${-90 + volume * 180} 44 44)`} />
-        <text className={styles.value} x="44" y="47" textAnchor="middle" dominantBaseline="middle">{level}%</text>
+        <text className={styles.value} x="44" y="47" textAnchor="middle" dominantBaseline="middle">{level}</text>
       </svg>
     </div>
   );
