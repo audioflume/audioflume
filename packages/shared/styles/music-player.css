@@ -409,11 +409,11 @@
   width: var(--filmwave-player-volume-popover-width, 132px);
   align-items: center;
   overflow: visible;
-  border: 1.25px solid var(--border);
+  border: var(--filmwave-player-volume-popover-border, 1.25px solid var(--border));
   border-radius: 999px;
-  background: var(--bg-primary);
+  background: var(--filmwave-player-volume-popover-background, var(--bg-primary));
   padding: var(--filmwave-player-volume-popover-padding, 10px 14px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  box-shadow: var(--filmwave-player-volume-popover-shadow, 0 8px 24px rgba(0, 0, 0, 0.12));
 }
 
 .filmwave-player-volume-slider {
@@ -699,8 +699,11 @@
   flex: 0 0 16px;
 }
 .filmwave-web-player-volume-popover {
-  --filmwave-player-volume-popover-width: 108px;
-  --filmwave-player-volume-popover-padding: 10px;
+  --filmwave-player-volume-popover-width: 142px;
+  --filmwave-player-volume-popover-padding: 0;
+  --filmwave-player-volume-popover-border: 0;
+  --filmwave-player-volume-popover-background: transparent;
+  --filmwave-player-volume-popover-shadow: none;
   --filmwave-player-volume-fill: light-dark(
     color-mix(in srgb, var(--text-primary) 25%, var(--bg-control-hover)),
     color-mix(in srgb, var(--text-primary) 30%, var(--bg-control-hover))
