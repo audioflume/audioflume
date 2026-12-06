@@ -1,4 +1,5 @@
 import AdminSongForm from '@/components/admin/AdminSongForm'
+import { requireAdmin } from '@/lib/admin'
 
 export default async function EditSongPage({
   params,
@@ -7,5 +8,6 @@ export default async function EditSongPage({
 }) {
   const { id } = await params
 
-  return <AdminSongForm mode="edit" songId={id} />
+  const { isAdmin } = await requireAdmin()
+  return <AdminSongForm mode="edit" songId={id} isAdmin={isAdmin} />
 }
