@@ -1,5 +1,7 @@
 "use client";
 
+import SkeletonSongList from "@/components/SkeletonSongCard";
+
 import {
   BUILD_OPTIONS,
   EDIT_POINT_FILTER_OPTIONS,
@@ -115,29 +117,8 @@ function MusicFilterColumnSkeleton({ open }: { open: boolean }) {
   );
 }
 
-function MusicPageSkeleton() {
-  return (
-    <div className="audioflume-music-skeleton" aria-hidden="true">
-      <div className="audioflume-music-skeleton-rows">
-        {Array.from({ length: 6 }, (_, index) => (
-          <div key={index} className="audioflume-music-skeleton-row">
-            <span className="audioflume-music-skeleton-block is-cover" />
-            <div className="audioflume-music-skeleton-row-copy">
-              <span className="audioflume-music-skeleton-block is-title" />
-              <span className="audioflume-music-skeleton-block is-artist" />
-            </div>
-            <span className="audioflume-music-skeleton-block is-genre" />
-            <span className="audioflume-music-skeleton-block is-waveform" />
-            <span className="audioflume-music-skeleton-block is-duration" />
-            <div className="audioflume-music-skeleton-actions">
-              <span className="audioflume-music-skeleton-block is-license" />
-              <span className="audioflume-music-skeleton-block is-license" />
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+function MusicPageSkeleton({ filtersOpen }: { filtersOpen: boolean }) {
+  return <SkeletonSongList musicLayout showWideMusicMeta={!filtersOpen} />;
 }
 const LICENSE_FILTER_VALUES = ["standard", "premium"] as const;
 const SEMANTIC_SEARCH_DEBOUNCE_MS = 200;
@@ -1735,7 +1716,7 @@ export default function MusicPage() {
             meta={`${displayedSongs.length} of ${songs.length} tracks`}
           >
             {showResultsSkeleton ? (
-              <MusicPageSkeleton />
+              <MusicPageSkeleton filtersOpen={filtersOpen} />
             ) : (
               <>
                 {referenceSearchState ? (
