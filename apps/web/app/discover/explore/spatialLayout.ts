@@ -172,6 +172,50 @@ function clusterTiles(col: number, row: number): SpatialTile[] {
   return result;
 }
 
+// Bridge cluster boundaries with a second, sparse packing pass. Candidates
+// may cross block boundaries, but are checked against every nearby cluster
+// and higher-priority bridge candidate. This breaks up continuous empty lanes.
+const bridgeCache = new Map<string, SpatialTile[]>();
+function bridgeCandidates(col: number, row: number): SpatialTile[] {
+  const key = `${col}:${row}`;
+  const cached = bridgeCache.get(key);
+  if (cached) return cached;
+  const nearby: SpatialTile[] = [];
+  const left = col * CELL, top = row * CELL;
+  for (let r = Math.floor((top - CELL) / CLUSTER_SPAN); r <= Math.floor((top + CELL * 2) / CLUSTER_SPAN); r++) {
+    const offset = clusterOffset(r);
+    for (let x = Math.floor((left - CELL - offset) / CLUSTER_SPAN); x <= Math.floor((left + CELL * 2 - offset) / CLUSTER_SPAN); x++) {
+      nearby.push(...clusterTiles(x, r));
+    }
+  }
+  const result: SpatialTile[] = [];
+  for (let slot = 0; slot < 12; slot++) {
+    const seed = hash(col * 13 + slot + 1951, row - 817);
+    const size = 125 + seed % 26;
+    const x = left + hash(col * 13 + slot + 317, row + 113) / 4294967296 * CELL;
+    const y = top + hash(col * 13 + slot - 127, row - 371) / 4294967296 * CELL;
+    const tile = { key: `base:bridge:${col}:${row}:${slot}`, song: null, x, y, size };
+    if (!nearby.some(other => overlaps(tile, other))) result.push(tile);
+  }
+  if (bridgeCache.size >= 8192) bridgeCache.delete(bridgeCache.keys().next().value!);
+  bridgeCache.set(key, result);
+  return result;
+}
+function bridgeTiles(col: number, row: number) {
+  const priority = (tile: SpatialTile) => {
+    const [, , x, y, slot] = tile.key.split(":").map((v, i) => i < 2 ? v : Number(v));
+    return hash(Number(x) * 13 + Number(slot) + 691, Number(y) + 157);
+  };
+  const nearby: SpatialTile[] = [];
+  for (let x = col - 1; x <= col + 1; x++) {
+    for (let y = row - 1; y <= row + 1; y++) nearby.push(...bridgeCandidates(x, y));
+  }
+  return bridgeCandidates(col, row).filter(tile => {
+    const p = priority(tile);
+    return !nearby.some(other => other.key !== tile.key && (priority(other) < p || (priority(other) === p && other.key < tile.key)) && overlaps(tile, other));
+  });
+}
+
 export function baseTile(col: number, row: number, groups: Neighbourhood[]): SpatialTile[] {
   const left = col * CELL, top = row * CELL;
   const clusterRow = Math.floor(row / CLUSTER_CELLS);
@@ -189,6 +233,12 @@ export function baseTile(col: number, row: number, groups: Neighbourhood[]): Spa
       const slot = Number(tile.key.split(":")[4]);
       result.push({ ...tile, song: pool.length ? pool[hash(clusterCol * 9 + slot + 31, clusterRow + 73) % pool.length] : null });
     }
+  }
+  for (const tile of bridgeTiles(col, row)) {
+    const region = nearestRegion({ x: tile.x + tile.size / 2, y: tile.y + tile.size / 2 });
+    const pool = regionAt(region.col, region.row, groups)?.songs ?? [];
+    const slot = Number(tile.key.split(":")[4]);
+    result.push({ ...tile, song: pool.length ? pool[hash(col * 13 + slot + 431, row - 179) % pool.length] : null });
   }
   return result;
 }
@@ -216,8 +266,8 @@ export function zoomAt(camera: Camera, nextZoom: number, screen: Point): Camera 
   return { zoom, x: camera.x + screen.x / camera.zoom - screen.x / zoom, y: camera.y + screen.y / camera.zoom - screen.y / zoom };
 }
 
-export function extendTrail(existing: TrailTile[], source: SpatialTile, songs: Song[]): TrailTile[] {
-  if (!source.song || existing.length >= TRAIL_LIMIT) return existing;
+export function extendTrail(existing: TrailTile[], source: SpatialTile, songs: Song[], limit = TRAIL_LIMIT): TrailTile[] {
+  if (!source.song || existing.length >= limit) return existing;
   const selectedSong = source.song;
   const oldRoot = existing.find(tile => tile.key === source.key);
   if (oldRoot && existing.some(tile => tile.parentKey === oldRoot.key)) return existing;
@@ -228,7 +278,7 @@ export function extendTrail(existing: TrailTile[], source: SpatialTile, songs: S
     .map(song => ({ song, score: similarity(selectedSong, song) }))
     .filter(entry => entry.score > 0)
     .sort((a, b) => b.score - a.score || a.song.id.localeCompare(b.song.id))
-    .slice(0, Math.min(6, TRAIL_LIMIT - occupied.length));
+    .slice(0, Math.min(6, limit - occupied.length));
   if (!candidates.length) return existing;
   const radius = root.size / 2 + 129;
   const center = { x: root.x + root.size / 2, y: root.y + root.size / 2 };
@@ -315,4 +365,39 @@ export function collapseBranch(trail: TrailTile[], key: string): TrailTile[] {
     if (node.parentKey === key || (node.parentKey && removed.has(node.parentKey))) removed.add(node.key);
   }
   return trail.filter(node => !removed.has(node.key));
+}
+
+// Choose the oldest independently collapsible branch, protecting the selected
+// node and every ancestor required to keep its discovery path connected.
+export function oldestClosableBranch(trail: TrailTile[], sourceKey: string): string | undefined {
+  const byKey = new Map(trail.map(node => [node.key, node]));
+  const protectedKeys = new Set<string>();
+  let key: string | undefined = sourceKey;
+  while (key && !protectedKeys.has(key)) {
+    protectedKeys.add(key);
+    key = byKey.get(key)?.parentKey;
+  }
+  return trail.find(node => !protectedKeys.has(node.key) && trail.some(child => child.parentKey === node.key))?.key;
+}
+
+// A long single discovery path may have no independently collapsible branch.
+// Promote the next node on the selected path to a root, retiring the oldest
+// section without losing the song that the user is currently exploring.
+export function retireOldestPathSection(trail: TrailTile[], sourceKey: string): TrailTile[] {
+  const byKey = new Map(trail.map(node => [node.key, node]));
+  const path: TrailTile[] = [];
+  let node = byKey.get(sourceKey);
+  while (node) {
+    path.unshift(node);
+    node = node.parentKey ? byKey.get(node.parentKey) : undefined;
+  }
+  if (path.length < 2) return trail;
+  const root = path[0], nextRoot = path[1];
+  const keep = new Set([nextRoot.key]);
+  const remove = new Set([root.key]);
+  for (const entry of trail) {
+    if (entry.parentKey && keep.has(entry.parentKey)) keep.add(entry.key);
+    else if (entry.parentKey && remove.has(entry.parentKey) && entry.key !== nextRoot.key) remove.add(entry.key);
+  }
+  return trail.filter(entry => !remove.has(entry.key)).map(entry => entry.key === nextRoot.key ? { ...entry, parentKey: undefined } : entry);
 }
