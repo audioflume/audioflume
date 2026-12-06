@@ -448,3 +448,76 @@ main:has(> aside[class*="admin-sidebar-width"])
   + [class~="grid"][class~="px-5"][class~="pb-5"] {
   padding-top: 16px;
 }
+
+/* Headerless admin and artist workspace shell. Account settings retain their existing sidebar. */
+.backend-workspace-page {
+  --backend-workspace-canvas: light-dark(#f7f7f7, var(--filmwave-admin-canvas));
+  background: var(--backend-workspace-canvas);
+}
+body:has(.backend-workspace-page) { background: light-dark(#f7f7f7, var(--filmwave-admin-canvas)); }
+.backend-floating-sidebar {
+  display: none;
+  box-sizing: border-box;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+.backend-workspace-brand {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  flex-shrink: 0;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+}
+.backend-workspace-brand svg { width: 116px; height: auto; display: block; }
+.backend-floating-sidebar > .backend-workspace-brand + div {
+  padding: 20px 10px;
+}
+.backend-profile-footer { position: relative; flex-shrink: 0; border-top: 1px solid var(--border-subtle); padding: 10px; }
+.backend-profile-trigger, .backend-profile-action {
+  display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box;
+  border: 0; background: transparent; color: var(--text-secondary);
+  font: inherit; font-size: 13px; text-align: left; text-decoration: none; cursor: pointer;
+  padding: 10px 12px; min-height: 40px;
+}
+.backend-profile-trigger:hover, .backend-profile-action:hover, .backend-profile-action[aria-current="true"] { background: var(--bg-hover); color: var(--text-primary); }
+.backend-profile-trigger { min-height: 54px; color: var(--text-primary); }
+.backend-profile-avatar { width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--bg-tertiary); flex: 0 0 auto; }
+.backend-profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.backend-profile-text { min-width: 0; flex: 1; display: grid; gap: 3px; }
+.backend-profile-text > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.backend-profile-detail { color: var(--text-muted); font-size: 10px; }
+.backend-profile-more { color: var(--text-muted); flex: 0 0 auto; }
+.backend-profile-popover {
+  position: absolute; bottom: calc(100% + 6px); left: 10px; right: 10px;
+  z-index: 51; max-height: min(70dvh, 520px); overflow-y: auto;
+  border: 1px solid var(--border); background: var(--bg-primary);
+  box-shadow: 0 8px 24px rgba(0,0,0,.12); animation: backendProfileEnter 160ms ease both;
+}
+.backend-profile-section { padding: 8px; border-bottom: 1px solid var(--border-subtle); }
+.backend-profile-section:last-child { border-bottom: 0; }
+.backend-profile-caption { padding: 8px 12px 4px; color: var(--text-muted); font-size: 10px; text-transform: uppercase; }
+.backend-profile-membership { display: block; padding: 4px 12px 10px; color: var(--text-primary); font-size: 13px; text-decoration: none; }
+.backend-profile-action svg { width: 17px; height: 17px; flex: 0 0 auto; }
+.backend-profile-action.backend-profile-danger { color: var(--status-error); }
+.backend-profile-notification { color: var(--status-error); font-size: 11px; }
+@keyframes backendProfileEnter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@media (min-width: 768px) {
+  .backend-workspace-page { margin-left: calc(var(--admin-sidebar-width) + 24px); }
+  .backend-floating-sidebar {
+    position: fixed; top: 10px; left: 10px;
+    bottom: calc(10px + var(--backend-player-clearance, 0px));
+    width: var(--admin-sidebar-width); z-index: 30;
+    display: flex; flex-direction: column;
+    box-shadow: 0 2px 14px rgba(0,0,0,.055), 0 0 1px rgba(0,0,0,.14);
+  }
+  body:has(main.backend-workspace-page > .backend-floating-sidebar) > .backend-floating-sidebar { display: none; }
+}
+@media (max-width: 767px) {
+  .backend-floating-sidebar { display: flex; flex-direction: column; margin: 10px; width: auto; }
+  .backend-floating-sidebar > .backend-workspace-brand + div { max-height: 180px; }
+  .backend-profile-popover { bottom: auto; top: calc(100% + 6px); }
+  body:has(main.backend-workspace-page > .backend-floating-sidebar) > .backend-floating-sidebar { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .backend-profile-popover { animation: none; } }
