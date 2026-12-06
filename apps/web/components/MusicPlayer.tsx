@@ -22,6 +22,7 @@ import SongLicenseModal from "@/components/SongLicenseModal";
 import HeartIcon from "@/components/icons/HeartIcon";
 import FolderIcon from "@/components/icons/FolderIcon";
 import VolumeIcon from "@/components/icons/VolumeIcon";
+import VolumeKnob from "@/components/VolumeKnob";
 import MoreIcon from "@/components/icons/MoreIcon";
 import { useFavorites } from "@/context/FavoritesContext";
 import { usePlayer, usePlayerProgress } from "@/context/PlayerContext";
@@ -732,19 +733,7 @@ export default function MusicPlayer() {
               </SongActionButton>
             )}
           >
-            <input
-              type="range"
-              min="0"
-              max="1"
-              step="0.01"
-              value={volume}
-              aria-label="Player volume"
-              className="filmwave-player-volume-slider"
-              style={{
-                "--filmwave-player-volume-progress": `${volume * 100}%`,
-              } as React.CSSProperties}
-              onChange={(event) => setVolume(Number(event.currentTarget.value))}
-            />
+            <VolumeKnob volume={volume} onChange={setVolume} />
           </DropdownShell>
 
           <DropdownShell
