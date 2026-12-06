@@ -22,7 +22,7 @@ type Artist = {
   songs: Song[];
 };
 
-export function DiscoverArtistCardContents({ artist, index, featured, previewOpen, onOpen, onClose, player }: { artist: Artist; index: number; featured: boolean; previewOpen: boolean; onOpen: () => void; onClose: () => void; player: Pick<ReturnType<typeof usePlayer>, "currentSong" | "isPlaying" | "setQueue" | "togglePlayPause" | "seekTo"> }) {
+export function DiscoverArtistCardContents({ artist, index, featured, previewOpen, onOpen, onClose, player, splitPreview = false }: { artist: Artist; index: number; featured: boolean; previewOpen: boolean; splitPreview?: boolean; onOpen: () => void; onClose: () => void; player: Pick<ReturnType<typeof usePlayer>, "currentSong" | "isPlaying" | "setQueue" | "togglePlayPause" | "seekTo"> }) {
   const { currentSong, isPlaying, setQueue, togglePlayPause, seekTo } = player;
   const playable = (artist.songs || []).filter((song) => Boolean(song.audioUrl));
   const playing = isPlaying && playable.some((song) => song.id === currentSong?.id);
@@ -33,10 +33,13 @@ export function DiscoverArtistCardContents({ artist, index, featured, previewOpe
       <img className={styles.artistImage} src={artist.hero_image_url || artist.profile_image_url || ""} alt="" draggable={false} loading={index < 3 ? "eager" : "lazy"} style={{ objectPosition: `${artist.hero_image_position_x ?? 50}% ${artist.hero_image_position_y ?? 50}%` }} />
       <div className={styles.artistShade} />
       {previewOpen ? (
-        <CardMiniPlayer wideHero={featured} artistName={artist.name} trackCount={playable.length} songs={playable} currentSongId={currentSong?.id} isPlaying={isPlaying}
+        <>
+        {splitPreview && <div className={styles.splitPreviewIdentity}><span>{artist.name}</span><span>{artist.designation || "Musician / Composer"}</span><Link href={`/artists/${artist.slug}`}>Explore artist ↗</Link></div>}
+        <CardMiniPlayer splitPreview={splitPreview} wideHero={featured} artistName={artist.name} trackCount={playable.length} songs={playable} currentSongId={currentSong?.id} isPlaying={isPlaying}
           onPlay={(song) => { setQueue(playable); togglePlayPause(song); }}
           onSeek={(song, progress) => seekTo(song, progress, Boolean(isPlaying && currentSong?.id === song.id))}
           onClose={onClose} />
+        </>
       ) : (
         <>
           <Link href={`/artists/${artist.slug}`} className={styles.artistLink} aria-label={`View ${artist.name}`} />
@@ -55,7 +58,7 @@ export function DiscoverArtistCardContents({ artist, index, featured, previewOpe
   );
 }
 
-export default function Discover3ArtistShelves({ featured = false, source, sideArrows = true, fullWidthScrollbar = false }: { featured?: boolean; source?: { artists: Artist[]; loading: boolean }; sideArrows?: boolean; fullWidthScrollbar?: boolean }) {
+export default function Discover3ArtistShelves({ featured = false, source, sideArrows = true, fullWidthScrollbar = false, splitPreview = false }: { featured?: boolean; source?: { artists: Artist[]; loading: boolean }; sideArrows?: boolean; fullWidthScrollbar?: boolean; splitPreview?: boolean }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const cancelScrollRef = useRef<(() => void) | null>(null);
 
@@ -163,7 +166,7 @@ export default function Discover3ArtistShelves({ featured = false, source, sideA
           artists.map((artist, index) => {
             return (
               <article className={styles.artistCard} key={artist.id}>
-                <DiscoverArtistCardContents artist={artist} index={index} featured={featured} previewOpen={preview === artist.id}
+                <DiscoverArtistCardContents artist={artist} index={index} featured={featured} splitPreview={splitPreview} previewOpen={preview === artist.id}
                   onOpen={() => { window.dispatchEvent(new Event("audioflume:discover3-preview-open")); setPreview(artist.id); }}
                   onClose={() => setPreview(null)} player={{ currentSong, isPlaying, setQueue, togglePlayPause, seekTo }} />
               </article>
