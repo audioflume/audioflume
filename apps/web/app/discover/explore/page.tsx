@@ -42,6 +42,7 @@ export default function ExplorePage() {
   const cameraFrame = useRef<number | null>(null);
   const [trail, setTrail] = useState<TrailTile[]>([]);
   const [closingKeys, setClosingKeys] = useState<Set<string>>(new Set());
+  const activeTrail = useMemo(() => trail.filter(node => !closingKeys.has(node.key)), [trail, closingKeys]);
   const clearing = closingKeys.size > 0;
   const [trailMessage, setTrailMessage] = useState("");
   const clearTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -129,10 +130,10 @@ export default function ExplorePage() {
     return () => { observer.disconnect(); el.removeEventListener("wheel", wheel); };
   }, []);
 
-  const displacements = useMemo(() => trailDisplacements(trail, neighbourhoods), [trail, neighbourhoods]);
+  const displacements = useMemo(() => trailDisplacements(activeTrail, neighbourhoods), [activeTrail, neighbourhoods]);
   const tiles = useMemo(() => {
     if ((!playable.length && !loading) || !size.width || !size.height) return [];
-    const sourceKeys = new Set(trail.map(tile => tile.sourceKey).filter(Boolean));
+    const sourceKeys = new Set(activeTrail.map(tile => tile.sourceKey).filter(Boolean));
     const base = new Map(visibleTiles(camera, size.width, size.height, neighbourhoods, 2).map(tile => [tile.key, { ...tile, dx: 0, dy: 0, hidden: false }]));
     for (const tile of displacements) {
       const x = tile.x + tile.dx, y = tile.y + tile.dy;
@@ -141,7 +142,7 @@ export default function ExplorePage() {
       }
     }
     return [...base.values()].filter(tile => !sourceKeys.has(tile.key));
-  }, [camera, size, neighbourhoods, playable.length, loading, trail, displacements]);
+  }, [camera, size, neighbourhoods, playable.length, loading, activeTrail, displacements]);
 
   const regionLabels = useMemo(() => {
     if (!overview || !neighbourhoods.length) return [];
@@ -195,7 +196,7 @@ export default function ExplorePage() {
       setTrail(next);
       setClosingKeys(new Set());
       clearTimer.current = null;
-    }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420);
+    }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 560);
   }
 
   function pinchGeometry() {
@@ -294,7 +295,7 @@ export default function ExplorePage() {
           const active = currentSong?.id === song.id;
           const branchOpen = Boolean(trailNode && trail.some(node => node.parentKey === key));
           return (
-            <article className={styles.tile} key={key} data-active={active} data-hidden={hidden} inert={hidden || undefined} data-trail={Boolean(trailNode)} data-branch={Boolean(parent)} data-branch-open={branchOpen} data-closing={closingKeys.has(key)} onPointerEnter={() => setHoveredTile(key)} onPointerLeave={() => setHoveredTile(prev => prev === key ? null : prev)} onFocusCapture={() => setHoveredTile(key)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setHoveredTile(prev => prev === key ? null : prev); }} style={tileStyle}>
+            <article className={styles.tile} key={key} data-active={active} data-hidden={hidden} inert={hidden || closingKeys.has(key) || undefined} data-trail={Boolean(trailNode)} data-branch={Boolean(parent)} data-branch-open={branchOpen} data-closing={closingKeys.has(key)} onPointerEnter={() => setHoveredTile(key)} onPointerLeave={() => setHoveredTile(prev => prev === key ? null : prev)} onFocusCapture={() => setHoveredTile(key)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setHoveredTile(prev => prev === key ? null : prev); }} style={tileStyle}>
               {image && <img src={image} alt="" draggable={false} loading="lazy" decoding="async" style={photo ? { objectPosition: `${artist?.hero_image_position_x ?? 50}% ${artist?.hero_image_position_y ?? 50}%` } : undefined} />}
               <div className={styles.tileShade} />
               <button className={styles.tilePlay} type="button" aria-label={`${overview ? "Zoom to" : active && isPlaying ? "Pause" : "Play"} ${song.title} by ${song.artist}`} onClick={() => { if (overview) { focusPoint({ x: x + dx + tileSize / 2, y: y + dy + tileSize / 2 }, 1); return; } setQueue(playable); togglePlayPause(song); }}>
@@ -319,7 +320,7 @@ export default function ExplorePage() {
         </div>
         <div className={styles.spatialControls} data-tile-control>
           {trail.length > 0 && <button type="button" className={styles.closeAllTrails} onClick={() => closeTrails([])} disabled={clearing}>Close all trails</button>}
-          <div className={styles.zoomControls} role="group" aria-label={`Explore zoom: ${Math.round(camera.zoom * 100)}%`}>
+          <div className={styles.zoomControls} role="group" aria-label="Explore zoom">
             <button type="button" aria-label="Zoom out" title="Zoom out" onClick={() => zoomBy(1 / 1.25)} disabled={camera.zoom <= MIN_ZOOM}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></button>
             <button type="button" aria-label="Zoom in" title="Zoom in" onClick={() => zoomBy(1.25)} disabled={camera.zoom >= MAX_ZOOM}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M12 5v14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></button>
           </div>
