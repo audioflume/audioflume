@@ -25,7 +25,7 @@
   left: 50%;
   top: 50%;
   translate: -50% -50%;
-  animation: onboardingOrbit 5s cubic-bezier(.15,.65,.25,1) both;
+  animation: onboardingOrbit 16s cubic-bezier(.333333,.666667,.666667,1) both;
 }
 .artwork {
   position: absolute;
