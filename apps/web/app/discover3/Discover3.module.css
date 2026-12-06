@@ -76,6 +76,7 @@
   container: discover-artist-shelf / inline-size;
 }
 .page > :is(.featured, .watching) .artistScroller {
+  gap: 10px;
   --discover3-shelf-snap-type: x mandatory;
   --discover3-card-snap-align: center;
   --discover3-card-snap-stop: always;
@@ -98,7 +99,7 @@
 }
 @container discover-artist-shelf (min-width: 1198px) {
   .page > .watching .artistScroller:has(> .artistCard:nth-child(2)) {
-    --discover3-card-snap-margin-end: 619px;
+    --discover3-card-snap-margin-end: 589px;
   }
 }
 .artistScroller {
@@ -292,8 +293,8 @@
   margin: 0;
   color: var(--text-primary);
   font-family: var(--font-aktiv-grotesk), sans-serif;
-  font-size: 32px;
-  font-weight: 400;
+  font-size: 26px;
+  font-weight: 300;
   letter-spacing: -.045em;
   line-height: 1.05;
   text-align: left;
