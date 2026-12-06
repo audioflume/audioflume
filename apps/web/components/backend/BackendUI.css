@@ -512,7 +512,7 @@ body:has(.backend-workspace-page) { background: light-dark(#f7f7f7, var(--filmwa
 .backend-profile-notification { color: var(--status-error); font-size: 11px; }
 @keyframes backendProfileEnter { from { opacity: 0; translate: 0 8px; } to { opacity: 1; translate: 0 0; } }
 @media (min-width: 768px) {
-  .backend-workspace-page { margin-left: calc(var(--admin-sidebar-width) + 24px); margin-right: 14px; transition: margin-left 180ms ease; }
+  .backend-workspace-page { margin-left: calc(var(--admin-sidebar-width) + 24px); margin-right: 14px; }
   .backend-workspace-page:has(> .backend-floating-sidebar[data-collapsed="true"]) {
     margin-left: 96px;
     --filmwave-backend-content-max-width: 100%;
@@ -520,7 +520,7 @@ body:has(.backend-workspace-page) { background: light-dark(#f7f7f7, var(--filmwa
   .backend-floating-sidebar {
     position: fixed; top: 10px; left: 10px;
     bottom: calc(10px + var(--backend-player-clearance, 0px));
-    width: var(--admin-sidebar-width); z-index: 30; transition: width 180ms ease;
+    width: var(--admin-sidebar-width); z-index: 30;
     display: flex; flex-direction: column;
     box-shadow: 0 2px 14px rgba(0,0,0,.055), 0 0 1px rgba(0,0,0,.14);
   }
@@ -561,6 +561,7 @@ body:has(.backend-workspace-page) { background: light-dark(#f7f7f7, var(--filmwa
 @media (max-width: 767px) {
   .backend-collapse-toggle { display: none; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .backend-workspace-page, .backend-floating-sidebar { transition: none; }
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .backend-workspace-page:has(> .backend-floating-sidebar[data-animate-toggle="true"]) { transition: margin-left 180ms ease; }
+  .backend-floating-sidebar[data-animate-toggle="true"] { transition: width 180ms ease; }
 }
