@@ -28,7 +28,7 @@
   border: 0;
   border-radius: 0;
   background: var(--bg-primary);
-  box-shadow: 0 -10px 32px light-dark(rgba(0, 0, 0, .05), rgba(0, 0, 0, .18));
+  box-shadow: 0 -10px 32px light-dark(rgba(0, 0, 0, .05), rgba(0, 0, 0, .32));
 }
 
 .filmwave-music-player[data-platform="desktop"],
