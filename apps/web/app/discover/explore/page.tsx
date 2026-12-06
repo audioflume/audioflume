@@ -221,6 +221,7 @@ export default function ExplorePage() {
 
   function closeTrails(next: TrailTile[]) {
     if (clearing) return;
+    if (!next.length) zoomBy(1 / cameraRef.current.zoom);
     const remaining = new Set(next.map(node => node.key));
     setClosingKeys(new Set(trail.filter(node => !remaining.has(node.key)).map(node => node.key)));
     setTrailMessage("");
@@ -325,6 +326,7 @@ export default function ExplorePage() {
         {loading && !playable.length && <span className="sr-only" role="status">Loading music</span>}
         {!loading && !playable.length && <div className={styles.message} role="status">{error ? "Unable to load music." : "No music available yet."}</div>}
         <div className={styles.world} data-focused={focused} style={{ transform: `translate3d(${-camera.x * camera.zoom}px,${-camera.y * camera.zoom}px,0) scale(${camera.zoom})` }}>
+        <div className={styles.trailBackdrop} aria-hidden="true" />
         {trail.length > 0 && <svg className={styles.trailLines} aria-hidden="true">
           {trail.map(node => {
             const parent = node.parentKey ? trailByKey.get(node.parentKey) : undefined;
