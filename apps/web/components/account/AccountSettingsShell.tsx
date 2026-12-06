@@ -33,12 +33,12 @@ export default function AccountSettingsShell({ section }: AccountSettingsShellPr
   const activeNav = navItems.find((item) => item.section === section);
 
   return (
-    <main className="filmwave-account-content-page min-h-screen bg-[var(--bg-primary)] pt-0 text-[var(--text-primary)] md:ml-[var(--admin-sidebar-width)]">
+    <main className="filmwave-account-content-page backend-workspace-page min-h-screen pt-0 text-[var(--text-primary)]">
       <AccountSidebar />
 
       <section
-        className="min-h-screen bg-[var(--filmwave-web-backend-canvas)] px-5 pb-0 md:px-10"
-        style={{ paddingTop: "calc(var(--filmwave-header-height, 75px) + 13px)" }}
+        className="min-h-screen bg-[var(--backend-workspace-canvas)] px-5 pb-0 md:px-10"
+        style={{ paddingTop: "24px" }}
       >
         <div className="mx-auto flex min-h-full max-w-[1180px] flex-col">
           <BackendPageHeader
