@@ -277,6 +277,35 @@
   color: light-dark(#111111, #ffffff);
 }
 
+.filmLightLeakText {
+  background-color: light-dark(#a13f32, #da7656);
+  background-image:
+    radial-gradient(ellipse at center, #ffca78 0%, #ed8050 27%, transparent 66%),
+    radial-gradient(ellipse at center, #e95d46 0%, #b23849 30%, transparent 68%),
+    radial-gradient(ellipse at center, #a583cf 0%, #66579e 34%, transparent 70%),
+    radial-gradient(ellipse at center, #759bc4 0%, #434a83 30%, transparent 68%);
+  background-repeat: no-repeat;
+  background-size: 125% 240%, 110% 220%, 105% 230%, 120% 230%;
+  background-position: -65% 55%, 115% 35%, 55% 105%, 30% -55%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+:global(.discover2-watching-heading-link):is(:hover, :focus-visible) .filmLightLeakText {
+  animation: filmLightLeakDrift 6s ease-in-out infinite alternate;
+}
+@keyframes filmLightLeakDrift {
+  0% { background-position: -65% 55%, 115% 35%, 55% 105%, 30% -55%; }
+  33% { background-position: 65% -40%, -30% 90%, 120% 15%, 45% 95%; }
+  66% { background-position: 135% 85%, 35% -45%, -45% 50%, 85% 15%; }
+  100% { background-position: 15% 110%, 125% 10%, 65% -35%, -35% 70%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :global(.discover2-watching-heading-link):is(:hover, :focus-visible) .filmLightLeakText {
+    animation: none;
+  }
+}
+
 .collection {
   margin-top: 139px;
 }
