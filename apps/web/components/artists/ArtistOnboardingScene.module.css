@@ -25,7 +25,7 @@
   left: 50%;
   top: 50%;
   translate: -50% -50%;
-  animation: onboardingOrbit 160s linear infinite;
+  animation: onboardingOrbit 5s cubic-bezier(.15,.65,.25,1) both;
 }
 .artwork {
   position: absolute;
@@ -63,37 +63,14 @@
   text-align: left;
 }
 @keyframes onboardingOrbit {
-  to { rotate: 360deg; }
+  from { rotate: -18deg; }
+  to { rotate: 0deg; }
 }
 @media (max-width: 700px) {
   .scene { padding-top: calc(var(--filmwave-header-height, 99px) + 24px); padding-bottom: 24px; }
   .artworkMask { mask-image: radial-gradient(ellipse 75% 55% at center, transparent 50%, #000 100%); }
   .orbit { width: 840px; }
 }
-.artworkMask[data-paused="true"] .orbit {
-  animation-play-state: paused;
-}
-.animationToggle {
-  position: absolute;
-  right: 24px;
-  bottom: 20px;
-  z-index: 2;
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--bg-primary);
-  color: var(--text-secondary);
-  cursor: pointer;
-}
-.animationToggle:hover,
-.animationToggle:focus-visible {
-  color: var(--text-primary);
-}
 @media (prefers-reduced-motion: reduce) {
   .orbit { animation: none; }
-  .animationToggle { display: none; }
 }
