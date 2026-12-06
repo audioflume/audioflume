@@ -79,6 +79,10 @@ main:has(> aside[class*="admin-sidebar-width"])
   margin-top: 6px;
 }
 
+.filmwave-backend-notification-card {
+  border-radius: 15px;
+}
+
 .filmwave-backend-section {
   overflow: hidden;
   border: 1.25px solid var(--border);
