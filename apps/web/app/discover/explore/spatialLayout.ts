@@ -16,7 +16,7 @@ export function gridGeometry(width: number): GridGeometry {
 export const REGION = 4;
 export const MIN_ZOOM = .28;
 export const MAX_ZOOM = 1.6;
-export const DETAIL_ZOOM = .55;
+export const DETAIL_ZOOM = .35;
 export const TRAIL_LIMIT = 30;
 const GAP = 14;
 const mod = (n: number, m: number) => ((n % m) + m) % m;
