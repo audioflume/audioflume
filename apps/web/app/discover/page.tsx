@@ -21,32 +21,40 @@ export default function Discover3Page() {
   return (
     <main className={styles.page} style={{ "--shelf-side-navigation-background": "transparent", "--shelf-side-navigation-backdrop": "none" } as React.CSSProperties}>
       <GlobalSearchBar position="flow" musicFieldStyle darkSimilarButton />
-      <h2 className={styles.stackedSectionHeading}>
-        <span>Founding artists</span>
-        <span>Meet the artists</span>
-      </h2>
+      <div className={`${styles.stackedSectionRow} filmwave-section-heading-row`}>
+        <h2 className={styles.stackedSectionHeading}>
+          <span>Founding artists</span>
+          <span>Meet the artists</span>
+        </h2>
+        <Link href="/artist2" className="audioflume-arrow-text-link inline-flex items-center gap-[5px]">Explore artists<ArrowUpRightIcon size={16} strokeWidth={1.5} className="translate-y-[2px]" /></Link>
+      </div>
       <Discover3ArtistShelves featured sideArrows />
-      <h2 className={styles.stackedSectionHeading}>
-        <Link href="/artist2">
+      <div className={`${styles.stackedSectionRow} filmwave-section-heading-row`}>
+        <h2 className={styles.stackedSectionHeading}>
           <span>Artists we’re watching</span>
           <span>Explore artists</span>
-        </Link>
-      </h2>
+        </h2>
+        <Link href="/artist2" className="audioflume-arrow-text-link inline-flex items-center gap-[5px]">Explore artists<ArrowUpRightIcon size={16} strokeWidth={1.5} className="translate-y-[2px]" /></Link>
+      </div>
       <Discover3ArtistShelves sideArrows />
       <section className={styles.collection} aria-label="Discover music, artists and playlists">
-        <h2 className={styles.stackedSectionHeading}>
-          <span>Discover</span>
-          <span>Music, artists and playlists</span>
-        </h2>
+        <div className={`${styles.stackedSectionRow} filmwave-section-heading-row`}>
+          <h2 className={styles.stackedSectionHeading}>
+            <span>Discover</span>
+            <span>Music, artists and playlists</span>
+          </h2>
+          <Link href="/music" className="audioflume-arrow-text-link inline-flex items-center gap-[5px]">Explore music<ArrowUpRightIcon size={16} strokeWidth={1.5} className="translate-y-[2px]" /></Link>
+        </div>
         <Discover2MixedCarousel songs={songs} variant="discover3" sideArrows />
       </section>
       <section className={`${styles.newMusic} audioflume-home-reference-new-songs`} aria-label="Newly added music">
-        <h2 className={styles.stackedSectionHeading}>
-          <Link href="/music">
+        <div className={`${styles.stackedSectionRow} filmwave-section-heading-row`}>
+          <h2 className={styles.stackedSectionHeading}>
             <span>Newly added music</span>
             <span>Explore new music</span>
-          </Link>
-        </h2>
+          </h2>
+          <Link href="/music" className="audioflume-arrow-text-link inline-flex items-center gap-[5px]">Explore more music<ArrowUpRightIcon size={16} strokeWidth={1.5} className="translate-y-[2px]" /></Link>
+        </div>
         <div className={styles.songRows}>
           {loading ? <p className={styles.loading} role="status">Loading new music…</p> : (
             <MusicListShell title={null}>
@@ -65,12 +73,13 @@ export default function Discover3Page() {
           )}
         </div>
       </section>
-      <h2 className={styles.stackedSectionHeading}>
-        <Link href="/curated-playlists">
+      <div className={`${styles.stackedSectionRow} filmwave-section-heading-row`}>
+        <h2 className={styles.stackedSectionHeading}>
           <span>Curated playlists</span>
           <span>Made for the edit</span>
-        </Link>
-      </h2>
+        </h2>
+        <Link href="/curated-playlists" className="audioflume-arrow-text-link inline-flex items-center gap-[5px]">Explore playlists<ArrowUpRightIcon size={16} strokeWidth={1.5} className="translate-y-[2px]" /></Link>
+      </div>
       <Discover3Playlists showHeading={false} />
       <section className={styles.cta} aria-label="Explore membership">
         <h2 className="discover3-heading-scope">
