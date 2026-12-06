@@ -1,0 +1,107 @@
+.modeNav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 18px var(--filmwave-page-gutter) 0;
+}
+.modeNav a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 20px;
+  border: var(--filmwave-border-width, 1px) solid var(--filmwave-border-color);
+  border-radius: 999px;
+  color: var(--text-primary);
+  text-decoration: none;
+  font-size: .875rem;
+  font-weight: 500;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.modeNav a:hover { background: light-dark(#eee, #303030); }
+.modeNav a[aria-current="page"] {
+  background: light-dark(#111, #fff);
+  border-color: light-dark(#111, #fff);
+  color: light-dark(#fff, #111);
+}
+.page {
+  min-height: 100vh;
+  padding-top: var(--filmwave-header-height, 75px);
+  background: light-dark(#fff, #111);
+  color: var(--text-primary);
+  font-family: var(--font-aktiv-grotesk), sans-serif;
+  overflow-x: clip;
+}
+.viewport {
+  position: relative;
+  height: max(260px, calc(100dvh - var(--filmwave-artist-invite-banner-height, 0px) - var(--audioflume-cta-bar-height, 0px) - var(--filmwave-header-height, 75px) - var(--filmwave-searchbar-height, 75px) - 78px));
+  margin-top: 26px;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  outline-offset: -2px;
+  background: light-dark(#fff, #111);
+}
+.viewport:active { cursor: grabbing; }
+.tile {
+  position: absolute;
+  overflow: hidden;
+  background: light-dark(#e5e5e5, #242424);
+  isolation: isolate;
+  color: #fff;
+  user-select: none;
+}
+.tile > img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.tileShade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(0,0,0,.72), transparent 70%), rgba(0,0,0,.12);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+.tilePlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+  padding: 0;
+}
+.playGlyph {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  opacity: 0;
+  transform: scale(.9);
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.tileInfo {
+  position: absolute;
+  inset: auto 10px 10px;
+  padding: 12px;
+  background: rgba(20,20,20,.62);
+  backdrop-filter: blur(14px);
+  color: #fff;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 180ms ease, transform 180ms ease;
+  pointer-events: none;
+}
+.tileInfo span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .875rem; line-height: 1.4; }
+.tileInfo span:last-child { font-weight: 300; color: rgba(255,255,255,.85); }
+.tile:is(:hover,:focus-within,[data-active="true"]) .tileShade,
+.tile:is(:hover,:focus-within,[data-active="true"]) .playGlyph,
+.tile:is(:hover,:focus-within,[data-active="true"]) .tileInfo { opacity: 1; transform: none; }
+@media (hover: none) {
+  .tileShade, .playGlyph, .tileInfo { opacity: 1; transform: none; }
+}
+.message { padding: 60px var(--filmwave-page-gutter); text-align: center; font-size: .875rem; }
+@media (prefers-reduced-motion: reduce) {
+  .tileShade, .playGlyph, .tileInfo, .modeNav a { transition: none; }
+}
