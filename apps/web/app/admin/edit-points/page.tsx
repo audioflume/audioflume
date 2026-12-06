@@ -223,7 +223,7 @@ export default function AdminEditPointsPage() {
       label="Cue Points"
       title="Cue Points"
       compactHeader
-      contentAreaClassName="bg-[var(--filmwave-neutral-surface)]"
+      contentAreaClassName="bg-[var(--backend-workspace-canvas)]"
       contentAreaBottomPadding={false}
     >
       <div className="mb-4 flex flex-wrap items-center gap-2">
