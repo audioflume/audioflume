@@ -45,8 +45,10 @@
   border-right: 0;
   padding: 0;
   color: inherit;
-  font-size: 13px;
-  font-weight: 400;
+  font-family: var(--font-aktiv-grotesk), sans-serif;
+  font-size: var(--filmwave-web-search-filter-font-size);
+  font-weight: var(--filmwave-web-search-control-font-weight);
+  letter-spacing: normal;
   text-decoration: none;
 }
 
@@ -181,9 +183,10 @@
   border: 0 solid var(--border);
   background: transparent;
   color: inherit;
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 400;
+  font-family: var(--font-aktiv-grotesk), sans-serif;
+  font-size: var(--filmwave-web-search-action-font-size);
+  font-weight: var(--filmwave-web-search-control-font-weight);
+  letter-spacing: normal;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -410,9 +413,6 @@
   background: transparent;
   color: #111;
   padding: 0 var(--filmwave-page-gutter) 0 calc(var(--filmwave-page-gutter) - 4px);
-  font: inherit;
-  font-size: 14px;
-  font-weight: 400;
   line-height: 1;
 }
 
