@@ -10,8 +10,8 @@
 .fullWidthShelfNavigation {
   position: absolute;
   top: 100%;
-  left: 0;
-  right: 0;
+  left: var(--discover3-gutter);
+  right: var(--discover3-gutter);
   opacity: 1;
   pointer-events: auto;
 }
