@@ -140,3 +140,134 @@
 }
 @keyframes exploreSkeletonPulse { 0%, 100% { opacity: .45; } 50% { opacity: .9; } }
 @media (prefers-reduced-motion: reduce) { .skeletonTile { animation: none; } }
+
+/* Explore's spatial world is transformed as a whole, so panning never
+   restarts individual card movement or trail animations. */
+.world {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+}
+.world .tile {
+  transition: transform 560ms cubic-bezier(.2,.75,.25,1), opacity 280ms ease;
+}
+.world .tile[data-hidden="true"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.world .tile[data-trail="true"] {
+  z-index: 3;
+  outline: 1px solid color-mix(in srgb, var(--text-primary) 22%, transparent);
+  outline-offset: 4px;
+}
+.world .tile[data-branch="true"] {
+  animation: exploreTrailEnter 560ms cubic-bezier(.2,.75,.25,1) both;
+}
+@keyframes exploreTrailEnter {
+  from { opacity: 0; transform: translate3d(var(--trail-from-x), var(--trail-from-y), 0) scale(.72); }
+  to { opacity: 1; transform: translate3d(0,0,0) scale(1); }
+}
+.world[data-clearing="true"] .tile[data-trail="true"] {
+  animation: exploreTrailExit 400ms cubic-bezier(.3,0,.5,1) both;
+  pointer-events: none;
+}
+@keyframes exploreTrailExit {
+  from { opacity: 1; transform: translate3d(0,0,0); }
+  to { opacity: 0; transform: translate3d(var(--trail-from-x), var(--trail-from-y),0) scale(.72); }
+}
+.trailLines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  z-index: 2;
+  pointer-events: none;
+  animation: exploreTrailLinesIn 650ms ease both;
+  transition: opacity 400ms ease;
+}
+.trailLines line {
+  stroke: color-mix(in srgb, var(--text-primary) 25%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+}
+@keyframes exploreTrailLinesIn { from { opacity: 0; } to { opacity: 1; } }
+.world[data-clearing="true"] .trailLines { animation: none; opacity: 0; }
+.neighbourhoodLabel {
+  position: absolute;
+  z-index: 5;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bg-primary) 90%, transparent);
+  color: var(--text-primary);
+  backdrop-filter: blur(12px);
+  padding: 8px 15px;
+  font: inherit;
+  font-size: .8125rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+.viewport[data-overview="true"] .tileInfo,
+.viewport[data-overview="true"] .tileSimilar,
+.viewport[data-overview="true"] .tileShade,
+.viewport[data-overview="true"] .playGlyph {
+  display: none;
+}
+.viewport[data-overview="true"] .tilePlay { cursor: zoom-in; }
+.viewport[data-map="true"] .tile:not([data-trail="true"]) {
+  background: color-mix(in srgb, var(--text-primary) 9%, var(--bg-primary));
+}
+.spatialControls {
+  position: absolute;
+  right: var(--filmwave-page-gutter);
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: default;
+}
+.zoomControls, .clearTrail, .trailMessage {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 3px 18px rgba(0,0,0,.06);
+}
+.zoomControls { display: flex; align-items: center; overflow: hidden; }
+.zoomControls button, .clearTrail, .trailMessage button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: .75rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+.zoomControls button {
+  min-width: 35px;
+  height: 36px;
+  padding: 0 10px;
+}
+.zoomControls button:first-child, .zoomControls button:last-child { font-size: 1rem; }
+.zoomControls button:hover, .clearTrail:hover, .trailMessage button:hover { background: var(--bg-hover); }
+.zoomControls button:disabled, .clearTrail:disabled { opacity: .35; cursor: default; }
+.clearTrail { min-height: 38px; padding: 0 12px; background: var(--bg-primary); border: 1px solid var(--border); }
+.trailMessage {
+  position: absolute;
+  z-index: 8;
+  right: var(--filmwave-page-gutter);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 2 * var(--filmwave-page-gutter));
+  padding: 8px 12px;
+  font-size: .75rem;
+  cursor: default;
+}
+.trailMessage button { font-size: 1rem; padding: 2px 5px; }
+@media (prefers-reduced-motion: reduce) {
+  .world .tile, .trailLines { transition: none; }
+  .world .tile[data-branch="true"], .world[data-clearing="true"] .tile[data-trail="true"], .trailLines { animation: none; }
+}
