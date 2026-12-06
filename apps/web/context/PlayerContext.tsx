@@ -67,7 +67,7 @@ type PlayerContextType = {
   currentTime: number;
   duration: number;
   volume: number;
-  setVolume: (volume: number) => void;
+  setVolume: (volume: number, previewOnly?: boolean) => void;
   togglePlayPause: (song: Song) => void;
   seekTo: (song: Song, progress: number, shouldPlay: boolean) => void;
   registerWaveform: (songId: string, handle: WaveformHandle) => void;
@@ -344,15 +344,16 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [emitProgressUpdate],
   );
 
-  const setVolume = useCallback((value: number) => {
+  const setVolume = useCallback((value: number, previewOnly = false) => {
     const nextVolume = Number.isFinite(value)
       ? Math.max(0, Math.min(1, value))
       : 1;
     volumeRef.current = nextVolume;
-    setVolumeState(nextVolume);
     if (audioRef.current) {
       audioRef.current.volume = nextVolume * WEBSITE_VOLUME_SCALE;
     }
+    if (previewOnly) return;
+    setVolumeState(nextVolume);
     try {
       window.localStorage.setItem(VOLUME_STORAGE_KEY, String(nextVolume));
     } catch {
