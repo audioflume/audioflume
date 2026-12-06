@@ -1006,7 +1006,7 @@ export default function ArtistApplicationForm() {
           </div>
 
           <div
-            className="absolute bottom-[22px] left-1/2 flex -translate-x-1/2 items-center gap-1"
+            className="absolute bottom-[68px] left-1/2 flex -translate-x-1/2 items-center gap-1"
             aria-label={`Step ${step} of ${TOTAL_STEPS}`}
           >
             {Array.from({ length: TOTAL_STEPS }, (_, index) => {
