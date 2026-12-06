@@ -11,7 +11,7 @@ import { useSongs } from "@/hooks/useSongs";
 import DiscoverModeNav from "../DiscoverModeNav";
 import styles from "../Explore.module.css";
 
-import { CELL, REGION, MIN_ZOOM, MAX_ZOOM, DETAIL_ZOOM, TRAIL_LIMIT, makeNeighbourhoods, regionAt, regionCenter, visibleTiles, zoomAt, extendTrail, collapseBranch, trailDisplacements, type Camera, type Point, type SpatialTile, type TrailTile } from "./spatialLayout";
+import { CELL, REGION, MIN_ZOOM, MAX_ZOOM, DETAIL_ZOOM, TRAIL_LIMIT, makeNeighbourhoods, regionAt, regionCenter, visibleTiles, zoomAt, extendTrail, collapseBranch, oldestClosableBranch, retireOldestPathSection, trailDisplacements, type Camera, type Point, type SpatialTile, type TrailTile } from "./spatialLayout";
 
 type ArtistPhoto = { id: string; hero_image_url?: string | null; profile_image_url?: string | null; hero_image_position_x?: number; hero_image_position_y?: number };
 
@@ -166,15 +166,53 @@ export default function ExplorePage() {
   function findSimilar(tile: SpatialTile) {
     if (clearing) return;
     const source = trail.find(node => node.key === tile.key) ?? tile;
-    const next = extendTrail(trail, source, playable);
-    if (next === trail) {
-      setTrailMessage(trail.length >= TRAIL_LIMIT ? "Trail is full. Close a branch to make room." : trail.some(node => node.parentKey === source.key) ? "This song's trail is already open." : "No more matching tracks in this trail.");
+    // Plan the new branch before retiring anything. Only evict old branches
+    // if the expansion would exceed the active-song budget.
+    let retained = trail;
+    let next = extendTrail(retained, source, playable, TRAIL_LIMIT + 7);
+    if (next === retained) {
+      setTrailMessage(trail.some(node => node.parentKey === source.key) ? "This song's trail is already open." : "No more matching tracks in this trail.");
       return;
     }
+    while (next.length > TRAIL_LIMIT) {
+      const oldest = oldestClosableBranch(retained, source.key);
+      const reduced = oldest ? collapseBranch(retained, oldest) : retireOldestPathSection(retained, source.key);
+      if (reduced.length >= retained.length) {
+        next = extendTrail(retained, source, playable);
+        break;
+      }
+      retained = reduced;
+      const retainedSource = retained.find(node => node.key === source.key) ?? source;
+      next = extendTrail(retained, retainedSource, playable, TRAIL_LIMIT + 7);
+      if (next === retained) break;
+    }
+    if (next === retained || next.length > TRAIL_LIMIT) {
+      setTrailMessage("No more matching tracks in this trail.");
+      return;
+    }
+    const retainedKeys = new Set(retained.map(node => node.key));
+    const retired = trail.filter(node => !retainedKeys.has(node.key));
     setTrailMessage("");
-    setTrail(next);
+    if (retired.length) {
+      // Keep the old nodes mounted for their existing exit animation while
+      // the active layout already reflects the newly opened branch.
+      // Do not reuse a closing node's React key if its song is selected again.
+      const nextKeys = new Set(next.map(node => node.key));
+      const exiting = retired.filter(node => !nextKeys.has(node.key));
+      setClosingKeys(new Set(exiting.map(node => node.key)));
+      setTrail([...next, ...exiting]);
+      if (exiting.length) {
+        clearTimer.current = setTimeout(() => {
+          setTrail(next);
+          setClosingKeys(new Set());
+          clearTimer.current = null;
+        }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 560);
+      }
+    } else {
+      setTrail(next);
+    }
     const el = viewportRef.current;
-    const added = next.filter(node => !trailByKey.has(node.key));
+    const added = next.filter(node => !retainedKeys.has(node.key));
     const parentKey = added.find(node => node.parentKey)?.parentKey;
     const branch = next.filter(node => node.key === parentKey || added.some(addedNode => addedNode.key === node.key));
     if (el && branch.length) {
