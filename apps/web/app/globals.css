@@ -55,6 +55,11 @@
   --audioflume-reference-nav-link-padding: 7px;
   --audioflume-reference-nav-font-size: .875rem;
   --audioflume-reference-nav-font-weight: 500;
+  --filmwave-web-search-input-font-size: 14px;
+  --filmwave-web-search-input-font-weight: 300;
+  --filmwave-web-search-filter-font-size: 13px;
+  --filmwave-web-search-action-font-size: 14px;
+  --filmwave-web-search-control-font-weight: 400;
 }
 
 :root:where(.light, [data-theme="light"]) {
@@ -330,9 +335,11 @@ body.sidebar-collapsed .desktop-app-sidebar-inner::before,
   background: transparent;
   padding: 0;
   color: var(--text-primary);
-  font-family: inherit;
-  font-size: 14px;
-  font-weight: 300;
+  font-family: var(--font-aktiv-grotesk), sans-serif;
+  font-size: var(--filmwave-web-search-input-font-size);
+  font-weight: var(--filmwave-web-search-input-font-weight);
+  font-style: normal;
+  letter-spacing: normal;
   -webkit-appearance: none;
   appearance: none;
 }
