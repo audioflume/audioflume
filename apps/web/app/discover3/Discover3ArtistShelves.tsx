@@ -34,7 +34,20 @@ export function DiscoverArtistCardContents({ artist, index, featured, previewOpe
       <div className={styles.artistShade} />
       {previewOpen ? (
         <>
-        {splitPreview && <div className={styles.splitPreviewIdentity}><span>{artist.name}</span><span>{artist.designation || "Musician / Composer"}</span><Link href={`/artists/${artist.slug}`}>Explore artist ↗</Link></div>}
+        {splitPreview && (
+          <div className={styles.splitPreviewPanel}>
+            <div className={styles.splitPreviewPhoto}>
+              <img src={artist.hero_image_url || artist.profile_image_url || ""} alt="" draggable={false} style={{ objectPosition: `${artist.hero_image_position_x ?? 50}% ${artist.hero_image_position_y ?? 50}%` }} />
+            </div>
+            <div className={styles.splitPreviewIdentity}>
+              <div className={styles.splitPreviewName}>
+                <span>{artist.name}</span>
+                <span>{artist.designation || "Musician / Composer"}</span>
+              </div>
+              <Link href={`/artists/${artist.slug}`}>Explore artist ↗</Link>
+            </div>
+          </div>
+        )}
         <CardMiniPlayer splitPreview={splitPreview} wideHero={featured} artistName={artist.name} trackCount={playable.length} songs={playable} currentSongId={currentSong?.id} isPlaying={isPlaying}
           onPlay={(song) => { setQueue(playable); togglePlayPause(song); }}
           onSeek={(song, progress) => seekTo(song, progress, Boolean(isPlaying && currentSong?.id === song.id))}
