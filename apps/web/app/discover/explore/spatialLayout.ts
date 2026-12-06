@@ -102,7 +102,7 @@ function nearestRegion(point: Point) {
 // order locally. No aligned rows, and the result is independent of the camera.
 function candidate(col: number, row: number, slot: number): SpatialTile {
   const seed = hash(col * 3 + slot, row);
-  const size = 113 + seed % 67;
+  const size = 125 + seed % 74;
   const x = col * CELL + (hash(col * 3 + slot + 819, row - 42) / 4294967295 - .5) * CELL * 1.25;
   const y = row * CELL + (hash(col * 3 + slot - 437, row + 91) / 4294967295 - .5) * CELL * 1.25;
   return { key: `base:${col}:${row}:${slot}`, song: null, x, y, size };
@@ -224,7 +224,7 @@ export function extendTrail(existing: TrailTile[], source: SpatialTile, songs: S
   const center = { x: root.x + root.size / 2, y: root.y + root.size / 2 };
   const placed: TrailTile[] = [];
   candidates.forEach(({ song }, index) => {
-    const size = 124;
+    const size = 137;
     const baseAngle = -Math.PI / 2 + index * Math.PI / 3;
     for (let ring = 0; ring < 3; ring++) {
       let found = false;
