@@ -11,7 +11,7 @@ import { useSongs } from "@/hooks/useSongs";
 import DiscoverModeNav from "../DiscoverModeNav";
 import styles from "../Explore.module.css";
 
-import { gridGeometry, REGION, MIN_ZOOM, MAX_ZOOM, DETAIL_ZOOM, TRAIL_LIMIT, makeNeighbourhoods, regionAt, regionCenter, visibleTiles, zoomAt, extendTrail, collapseBranch, oldestClosableBranch, retireOldestPathSection, trailDisplacements, type Camera, type Point, type SpatialTile, type TrailTile } from "./spatialLayout";
+import { gridGeometry, REGION, MIN_ZOOM, MAX_ZOOM, DETAIL_ZOOM, TRAIL_LIMIT, makeNeighbourhoods, regionAt, regionCenter, visibleTiles, zoomAt, extendTrail, collapseBranch, oldestClosableBranch, retireOldestPathSection, type Camera, type Point, type SpatialTile, type TrailTile } from "./spatialLayout";
 
 type ArtistPhoto = { id: string; hero_image_url?: string | null; profile_image_url?: string | null; hero_image_position_x?: number; hero_image_position_y?: number };
 
@@ -131,22 +131,14 @@ export default function ExplorePage() {
     return () => { observer.disconnect(); el.removeEventListener("wheel", wheel); };
   }, []);
 
-  const displacements = useMemo(() => trailDisplacements(activeTrail, neighbourhoods, grid), [activeTrail, neighbourhoods, grid]);
+  const focused = activeTrail.length > 0;
   const tiles = useMemo(() => {
     if ((!playable.length && !loading) || !size.width || !size.height) return [];
-    const sourceKeys = new Set(activeTrail.map(tile => tile.sourceKey).filter(Boolean));
-    const base = new Map(visibleTiles(camera, size.width, size.height, neighbourhoods, grid, 2).map(tile => [tile.key, { ...tile, dx: 0, dy: 0, hidden: false }]));
-    for (const tile of displacements) {
-      const x = tile.x + tile.dx, y = tile.y + tile.dy;
-      if (base.has(tile.key) || (x + tile.size > camera.x && y + tile.size > camera.y && x < camera.x + size.width / camera.zoom && y < camera.y + size.height / camera.zoom)) {
-        base.set(tile.key, tile);
-      }
-    }
-    return [...base.values()].filter(tile => !sourceKeys.has(tile.key));
-  }, [camera, size, neighbourhoods, playable.length, loading, activeTrail, displacements, grid]);
+    return visibleTiles(camera, size.width, size.height, neighbourhoods, grid, 2);
+  }, [camera, size, neighbourhoods, playable.length, loading, grid]);
 
   const regionLabels = useMemo(() => {
-    if (!overview || !neighbourhoods.length) return [];
+    if (focused || !overview || !neighbourhoods.length) return [];
     const span = grid.pitch * REGION;
     const labels = [];
     for (let col = Math.floor(camera.x / span) - 1; col <= Math.floor((camera.x + size.width / camera.zoom) / span) + 1; col++) {
@@ -156,12 +148,13 @@ export default function ExplorePage() {
       }
     }
     return labels;
-  }, [camera, size, neighbourhoods, overview, grid]);
+  }, [camera, size, neighbourhoods, overview, grid, focused]);
 
   const trailByKey = useMemo(() => new Map(trail.map(tile => [tile.key, tile])), [trail]);
+  const sourceKeys = new Set(activeTrail.map(tile => tile.sourceKey).filter(Boolean));
   const renderedTiles = [
     ...tiles.map(tile => ({ ...tile, trailNode: undefined as TrailTile | undefined })),
-    ...trail.map(tile => ({ ...tile, dx: 0, dy: 0, hidden: false, trailNode: tile })),
+    ...trail.map(tile => ({ ...tile, trailNode: tile })),
   ];
 
   function findSimilar(tile: SpatialTile) {
@@ -238,6 +231,19 @@ export default function ExplorePage() {
     }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 560);
   }
 
+  useEffect(() => {
+    if (!focused || playlistSong || clearing) return;
+    function dismiss(event: KeyboardEvent) {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return;
+      event.preventDefault();
+      closeTrails([]);
+      viewportRef.current?.focus({ preventScroll: true });
+    }
+    window.addEventListener("keydown", dismiss);
+    return () => window.removeEventListener("keydown", dismiss);
+  }, [focused, playlistSong, clearing, trail]);
+
   function pinchGeometry() {
     const points = [...touchPointers.current.values()];
     if (points.length < 2) return null;
@@ -308,6 +314,7 @@ export default function ExplorePage() {
       <div ref={viewportRef} className={styles.viewport} data-overview={overview} tabIndex={0} role="region" aria-label="Explore songs. Drag or scroll to move; pinch, Control-scroll or plus and minus to zoom."
         onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag} onPointerLeave={event => { if (!dragRef.current?.moved && !pinchRef.current) endDrag(event); }}
         onClickCapture={event => { if (suppressClick.current && event.detail !== 0) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false; } }}
+        onClick={event => { if (focused && !clearing && event.target instanceof Element && !event.target.closest(`[data-tile-control], [data-trail="true"]`)) { closeTrails([]); viewportRef.current?.focus({ preventScroll: true }); } }}
         onKeyDown={event => {
           if (event.target !== event.currentTarget) return;
           if (event.key === "+" || event.key === "=" || event.key === "-") { event.preventDefault(); zoomBy(event.key === "-" ? 1 / 1.2 : 1.2); return; }
@@ -317,16 +324,18 @@ export default function ExplorePage() {
         }}>
         {loading && !playable.length && <span className="sr-only" role="status">Loading music</span>}
         {!loading && !playable.length && <div className={styles.message} role="status">{error ? "Unable to load music." : "No music available yet."}</div>}
-        <div className={styles.world} style={{ transform: `translate3d(${-camera.x * camera.zoom}px,${-camera.y * camera.zoom}px,0) scale(${camera.zoom})` }}>
+        <div className={styles.world} data-focused={focused} style={{ transform: `translate3d(${-camera.x * camera.zoom}px,${-camera.y * camera.zoom}px,0) scale(${camera.zoom})` }}>
         {trail.length > 0 && <svg className={styles.trailLines} aria-hidden="true">
           {trail.map(node => {
             const parent = node.parentKey ? trailByKey.get(node.parentKey) : undefined;
             return parent ? <line key={node.key} data-closing={closingKeys.has(node.key)} x1={parent.x + parent.size / 2} y1={parent.y + parent.size / 2} x2={node.x + node.size / 2} y2={node.y + node.size / 2} vectorEffect="non-scaling-stroke" /> : null;
           })}
         </svg>}
-        {renderedTiles.map(({ key, song, x, y, size: tileSize, dx, dy, hidden, trailNode }) => {
+        {renderedTiles.map(({ key, song, x, y, size: tileSize, trailNode }) => {
+          const backgroundTile = !trailNode;
+          const hidden = backgroundTile && sourceKeys.has(key);
           const parent = trailNode?.parentKey ? trailByKey.get(trailNode.parentKey) : undefined;
-          const tileStyle = { left: x, top: y, width: tileSize, height: tileSize, transform: `translate3d(${dx}px,${dy}px,0)`, "--trail-from-x": parent ? `${parent.x + parent.size / 2 - x - tileSize / 2}px` : "0px", "--trail-from-y": parent ? `${parent.y + parent.size / 2 - y - tileSize / 2}px` : "0px" } as CSSProperties;
+          const tileStyle = { left: x, top: y, width: tileSize, height: tileSize, transform: "translate3d(0,0,0)", "--trail-from-x": parent ? `${parent.x + parent.size / 2 - x - tileSize / 2}px` : "0px", "--trail-from-y": parent ? `${parent.y + parent.size / 2 - y - tileSize / 2}px` : "0px" } as CSSProperties;
           if (!song) return <div key={key} aria-hidden="true" className={`${styles.tile} ${styles.skeletonTile}`} style={tileStyle} />;
           const artist = song.artistId ? photos[song.artistId] : undefined;
           const photo = artist?.hero_image_url || artist?.profile_image_url;
@@ -334,13 +343,13 @@ export default function ExplorePage() {
           const active = currentSong?.id === song.id;
           const branchOpen = Boolean(trailNode && trail.some(node => node.parentKey === key));
           return (
-            <article className={styles.tile} key={key} data-active={active} data-hidden={hidden} inert={hidden || closingKeys.has(key) || undefined} data-trail={Boolean(trailNode)} data-branch={Boolean(parent)} data-branch-open={branchOpen} data-closing={closingKeys.has(key)} onPointerEnter={() => setHoveredTile(key)} onPointerLeave={() => setHoveredTile(prev => prev === key ? null : prev)} onFocusCapture={() => setHoveredTile(key)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setHoveredTile(prev => prev === key ? null : prev); }} style={tileStyle}>
+            <article className={styles.tile} key={key} data-active={active} data-hidden={hidden} inert={(backgroundTile && focused) || hidden || closingKeys.has(key) || undefined} data-trail={Boolean(trailNode)} data-branch={Boolean(parent)} data-branch-open={branchOpen} data-closing={closingKeys.has(key)} onPointerEnter={() => setHoveredTile(key)} onPointerLeave={() => setHoveredTile(prev => prev === key ? null : prev)} onFocusCapture={() => setHoveredTile(key)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setHoveredTile(prev => prev === key ? null : prev); }} style={tileStyle}>
               {image && <img src={image} alt="" draggable={false} loading="lazy" decoding="async" style={photo ? { objectPosition: `${artist?.hero_image_position_x ?? 50}% ${artist?.hero_image_position_y ?? 50}%` } : undefined} />}
               <div className={styles.tileShade} />
-              <button className={styles.tilePlay} type="button" aria-label={`${overview ? "Zoom to" : active && isPlaying ? "Pause" : "Play"} ${song.title} by ${song.artist}`} onClick={() => { if (overview) { focusPoint({ x: x + dx + tileSize / 2, y: y + dy + tileSize / 2 }, 1); return; } setQueue(playable); togglePlayPause(song); }}>
+              <button className={styles.tilePlay} type="button" aria-label={`${overview && !trailNode ? "Zoom to" : active && isPlaying ? "Pause" : "Play"} ${song.title} by ${song.artist}`} onClick={() => { if (overview && !trailNode) { focusPoint({ x: x + tileSize / 2, y: y + tileSize / 2 }, 1); return; } setQueue(playable); togglePlayPause(song); }}>
                 <span className={styles.playGlyph}><PlaybackStateIcon playing={active && isPlaying} size={30} /></span>
               </button>
-              <button type="button" data-tile-control className={`${styles.tileAction} ${styles.tileSimilar}`} aria-label={branchOpen ? `Close trail from ${song.title}` : `Find music similar to ${song.title}`} aria-expanded={branchOpen} title={branchOpen ? "Close trail" : "Find similar music"} disabled={clearing} onClick={() => branchOpen ? closeTrails(collapseBranch(trail, key)) : findSimilar({ key, song, x: x + dx, y: y + dy, size: tileSize })}>
+              <button type="button" data-tile-control className={`${styles.tileAction} ${styles.tileSimilar}`} aria-label={branchOpen ? `Close trail from ${song.title}` : `Find music similar to ${song.title}`} aria-expanded={branchOpen} title={branchOpen ? "Close trail" : "Find similar music"} disabled={clearing} onClick={() => branchOpen ? closeTrails(collapseBranch(trail, key)) : findSimilar({ key, song, x, y, size: tileSize })}>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">{branchOpen ? <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth={1.46} strokeLinecap="round"/> : <><circle cx="8" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46}/><circle cx="16" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46}/></>}</svg>
               </button>
               <div className={styles.tileInfo}>
@@ -350,7 +359,7 @@ export default function ExplorePage() {
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.46} strokeLinecap="round"/></svg>
                   </button>
                 </div>
-                {!overview && (hoveredTile === key || active) && <TileWaveform song={song} active={active} onSeek={progress => { setQueue(playable); seekTo(song, progress, active ? isPlaying : true); }} />}
+                {(!overview || trailNode) && (!focused || trailNode) && (hoveredTile === key || active) && <TileWaveform song={song} active={active} onSeek={progress => { setQueue(playable); seekTo(song, progress, active ? isPlaying : true); }} />}
               </div>
             </article>
           );
