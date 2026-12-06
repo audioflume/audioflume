@@ -17,3 +17,8 @@
 .filmwave-player-song-copy > div {
   letter-spacing: normal;
 }
+
+:is(.audioflume-music-page, .audioflume-discover-music-rows) .filmwave-song-card.is-music-layout .filmwave-song-artist,
+.filmwave-web-music-player .filmwave-player-song-copy > .filmwave-song-artist {
+  -webkit-font-smoothing: antialiased;
+}
