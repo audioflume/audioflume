@@ -12,7 +12,7 @@
   --filmwave-admin-canvas: #0d0d0d;
   --filmwave-border-color: color-mix(
     in srgb,
-    var(--filmwave-white) 5%,
+    var(--filmwave-white) 3.5%,
     transparent
   );
 
@@ -184,7 +184,7 @@
   --filmwave-admin-canvas: #f2f2f2;
   --filmwave-border-color: color-mix(
     in srgb,
-    var(--filmwave-black) 9%,
+    var(--filmwave-black) 6%,
     transparent
   );
 
