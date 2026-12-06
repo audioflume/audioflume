@@ -454,7 +454,7 @@ export default function Header() {
           background: var(--audioflume-home-cta-background, #111111);
           transition: background-color 180ms ease;
           padding: 0 24px;
-          color: #e5e5df;
+          color: #fff;
           font-family: var(--font-aktiv-grotesk), ui-sans-serif, system-ui, sans-serif;
         }
 
