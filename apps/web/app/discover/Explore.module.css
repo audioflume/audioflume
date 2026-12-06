@@ -184,13 +184,15 @@
   transition: opacity 400ms ease;
 }
 .trailLines line {
-  stroke: color-mix(in srgb, var(--text-primary) 25%, transparent);
+  stroke: light-dark(rgba(0,0,0,.38), color-mix(in srgb, var(--text-primary) 25%, transparent));
   stroke-width: 1;
   stroke-dasharray: 3 5;
 }
 @keyframes exploreTrailLinesIn { from { opacity: 0; } to { opacity: 1; } }
-.trailLines line { transition: opacity 560ms cubic-bezier(.75,0,.8,.25); }
-.trailLines line[data-closing="true"] { opacity: 0; }
+.trailLines line[data-closing="true"] {
+  animation: exploreTrailLineExit 560ms ease-out both;
+}
+@keyframes exploreTrailLineExit { from { opacity: 1; } to { opacity: 0; } }
 .neighbourhoodLabel {
   position: absolute;
   z-index: 5;
@@ -271,5 +273,6 @@
 .trailMessage button { font-size: 1rem; padding: 2px 5px; }
 @media (prefers-reduced-motion: reduce) {
   .world .tile, .trailLines { transition: none; }
-  .world .tile[data-branch="true"], .world .tile[data-closing="true"], .trailLines { animation: none; }
+  .world .tile[data-branch="true"], .world .tile[data-closing="true"], .trailLines, .trailLines line[data-closing="true"] { animation: none; }
+  .trailLines line[data-closing="true"] { opacity: 0; }
 }
