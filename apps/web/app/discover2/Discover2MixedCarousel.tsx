@@ -4,8 +4,6 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import ArrowUpRightIcon from "@/components/icons/ArrowUpRightIcon";
 import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
-import PlayIconSmall from "@/components/icons/PlayIconSmall";
-import PauseIcon from "@/components/icons/PauseIcon";
 import ShelfIndicatorNavigation from "@/components/ShelfIndicatorNavigation";
 import { usePlayer } from "@/context/PlayerContext";
 import type { Song } from "@/lib/types";
@@ -217,12 +215,13 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
                             className={`${discover3Styles.circlePreview}${extra ? ` ${discover3Styles.extraCircle}` : ""}`}
                             style={extra ? { "--circle-enter-delay": `${65 + (index - initialCircleCount) * 45}ms` } as React.CSSProperties : undefined}
                             aria-label={`${playing ? "Pause" : "Play"} ${song.title}`}
+                            data-playing={playing ? "true" : undefined}
                             disabled={!song.audioUrl}
                             onClick={() => { setQueue(queue); togglePlayPause(song); }}
                           >
                             <img src={song.coverArt || ""} alt="" />
                             <span className={discover3Styles.circlePlayIcon} aria-hidden="true">
-                              {playing ? <PauseIcon size={17} /> : <PlayIconSmall size={17} />}
+                              <PlaybackStateIcon playing={playing} size={17} />
                             </span>
                           </button>
                         );
