@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type ReactNode } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 import { AudioflumeLogo, AudioflumeMark } from "@/components/LifetimeAccessCard";
 
 function joinClasses(...values: Array<string | false | null | undefined>) {
@@ -35,18 +35,25 @@ export function BackendSidebarShell({
   footer,
 }: BackendSidebarShellProps) {
   const [collapsed, setCollapsed] = useState(false);
-  useEffect(() => {
+  const [animateToggle, setAnimateToggle] = useState(false);
+  useLayoutEffect(() => {
     if (!workspace) return;
-    const sync = () => { try { setCollapsed(localStorage.getItem("audioflume:backend-sidebar-collapsed") === "true"); } catch {} };
-    sync();
+    try { setCollapsed(localStorage.getItem("audioflume:backend-sidebar-collapsed") === "true"); } catch {}
+    const sync = (event: Event) => {
+      const next = (event as CustomEvent<boolean>).detail;
+      if (typeof next !== "boolean") return;
+      setAnimateToggle(true);
+      setCollapsed(next);
+    };
     window.addEventListener("audioflume:backend-sidebar-change", sync);
     return () => window.removeEventListener("audioflume:backend-sidebar-change", sync);
   }, [workspace]);
   function toggleCollapsed() {
     const next = !collapsed;
+    setAnimateToggle(true);
     setCollapsed(next);
     try { localStorage.setItem("audioflume:backend-sidebar-collapsed", String(next)); } catch {}
-    window.dispatchEvent(new Event("audioflume:backend-sidebar-change"));
+    window.dispatchEvent(new CustomEvent("audioflume:backend-sidebar-change", { detail: next }));
   }
   return (
     <>
@@ -65,6 +72,7 @@ export function BackendSidebarShell({
           className,
         )}
         data-collapsed={workspace ? collapsed : undefined}
+        data-animate-toggle={workspace && animateToggle ? "true" : undefined}
         style={workspace ? { "--backend-player-clearance": bottom } as React.CSSProperties : {
           top: "var(--filmwave-web-header-bottom, var(--filmwave-top-chrome-initial-bottom))",
           height: `calc(100dvh - var(--filmwave-web-header-bottom, var(--filmwave-top-chrome-initial-bottom)) - ${bottom})`,
