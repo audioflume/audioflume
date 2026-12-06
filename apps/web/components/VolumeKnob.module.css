@@ -32,11 +32,15 @@
 .progress { stroke: var(--filmwave-player-volume-fill, var(--text-primary)); }
 
 .face {
-  fill: var(--bg-primary);
-  stroke: var(--border);
-  stroke-width: .6;
-  filter: drop-shadow(0 9px 12px rgba(0, 0, 0, .22)) drop-shadow(0 3px 4px rgba(0, 0, 0, .10));
+  stroke-width: .75;
+  filter: drop-shadow(0 9px 12px rgba(0, 0, 0, .12)) drop-shadow(0 3px 4px rgba(0, 0, 0, .05));
 }
+
+.faceShade { stop-color: light-dark(#e1e4e5, #303234); }
+.faceMid { stop-color: light-dark(#f5f6f6, #222324); }
+.faceHighlight { stop-color: light-dark(#fff, #191919); }
+.rimHighlight { stop-color: light-dark(#fff, #454749); }
+.rimShade { stop-color: light-dark(#d9dcdc, #171717); }
 
 .marker {
   stroke: var(--text-primary);
@@ -45,9 +49,9 @@
 }
 
 .value {
-  fill: var(--text-primary);
+  fill: light-dark(#d2d2d2, #666666);
   font-family: var(--font-aktiv-grotesk), sans-serif;
-  font-size: 12px;
-  font-weight: 300;
+  font-size: 11.155px;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
