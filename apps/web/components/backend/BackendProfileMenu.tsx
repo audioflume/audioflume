@@ -80,7 +80,7 @@ export default function BackendProfileMenu({ profiles, activeArtistId, activeArt
           </button>
         </div>
       </div>}
-      <button ref={trigger} type="button" className="backend-profile-trigger" aria-expanded={open} onClick={() => setOpen(value => !value)}>
+      <button ref={trigger} type="button" className="backend-profile-trigger" aria-label="Profile options" aria-expanded={open} onClick={() => setOpen(value => !value)}>
         <Avatar name={name} image={user?.imageUrl} />
         <span className="backend-profile-text"><span>{name}</span>{active && <span className="backend-profile-detail">{active.name}{activeArtistDetail ? ` · ${activeArtistDetail}` : ""}</span>}</span>
         <svg className="backend-profile-more" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3" r="1.25"/><circle cx="8" cy="8" r="1.25"/><circle cx="8" cy="13" r="1.25"/></svg>
