@@ -478,6 +478,8 @@ body:has(.backend-workspace-page) { background: light-dark(#f7f7f7, var(--filmwa
 .backend-brand-mark svg { width: 21.22px; height: auto; display: block; }
 .backend-collapse-toggle { display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 auto; border: 0; padding: 0; background: transparent; color: color-mix(in srgb, var(--text-primary) 40%, var(--bg-primary)); cursor: pointer; }
 .backend-collapse-toggle svg { transform: rotate(90deg); }
+.backend-sidebar-chevron { color: color-mix(in srgb, var(--text-primary) 40%, var(--bg-primary)); }
+.backend-sidebar-chevron svg { transform: rotate(-90deg); }
 .backend-collapse-toggle:hover { color: color-mix(in srgb, var(--text-primary) 40%, var(--bg-primary)); background: transparent; }
 .backend-floating-sidebar > .backend-workspace-brand + div {
   padding: 20px 10px;
