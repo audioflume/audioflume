@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import GlobalSearchBar from "@/components/GlobalSearchBar";
 import Footer from "@/components/Footer";
 import SongCard from "@/components/SongCard";
@@ -14,6 +14,43 @@ import Discover3Playlists from "../discover3/Discover3Playlists";
 import styles from "../discover3/Discover3.module.css";
 import "../home-page.css";
 import "../web-music-song-cards.css";
+
+function FilmLightLeakHeading({ children }: { children: string }) {
+  const rowRef = useRef<HTMLSpanElement>(null);
+  const arrowRef = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    const row = rowRef.current;
+    const arrow = arrowRef.current;
+    if (!row || !arrow) return;
+
+    const alignTexture = () => {
+      const bounds = row.getBoundingClientRect();
+      const arrowBounds = arrow.getBoundingClientRect();
+      row.style.setProperty("--film-leak-width", `${bounds.width}px`);
+      row.style.setProperty("--film-leak-height", `${bounds.height}px`);
+      arrow.style.setProperty("--film-leak-arrow-x", `${arrowBounds.left - bounds.left}px`);
+      arrow.style.setProperty("--film-leak-arrow-y", `${arrowBounds.top - bounds.top}px`);
+    };
+
+    alignTexture();
+    const observer = new ResizeObserver(alignTexture);
+    observer.observe(row);
+    observer.observe(arrow);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <span ref={rowRef} className={`discover2-watching-heading-hover ${styles.filmLightLeakLabel}`} aria-hidden="true">
+      <span className={styles.filmLightLeakText}>{children}</span>
+      <span ref={arrowRef} className={`discover2-watching-heading-arrow ${styles.filmLightLeakArrow}`}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.7" strokeLinecap="butt" strokeLinejoin="miter" aria-hidden="true">
+          <path d="M4 21 19 5M4 5h15v15" />
+        </svg>
+      </span>
+    </span>
+  );
+}
 
 export default function Discover3Page() {
   const { songs, loading } = useSongs();
@@ -33,12 +70,7 @@ export default function Discover3Page() {
       <h2 className={`${styles.sectionHeading} discover3-heading-scope`}>
         <Link className="discover2-watching-heading-link" href="/artist2" aria-label="Explore artists">
           <span className="discover2-watching-heading-default" aria-hidden="true">Artists we’re watching</span>
-          <span className="discover2-watching-heading-hover" aria-hidden="true">
-            <span className={styles.filmLightLeakText}>Explore artists</span>
-            <svg className="discover2-watching-heading-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.7" strokeLinecap="butt" strokeLinejoin="miter" aria-hidden="true">
-              <path d="M4 21 19 5M4 5h15v15" />
-            </svg>
-          </span>
+          <FilmLightLeakHeading>Explore artists</FilmLightLeakHeading>
         </Link>
       </h2>
       <div className={`${styles.stackedSectionRow} filmwave-section-heading-row`}>
@@ -64,12 +96,7 @@ export default function Discover3Page() {
         <h2 className={`${styles.sectionHeading} discover3-heading-scope`}>
         <Link className="discover2-watching-heading-link" href="/music" aria-label="Explore new music">
           <span className="discover2-watching-heading-default" aria-hidden="true">Newly added music</span>
-          <span className="discover2-watching-heading-hover" aria-hidden="true">
-            <span className={styles.filmLightLeakText}>Explore new music</span>
-            <svg className="discover2-watching-heading-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.7" strokeLinecap="butt" strokeLinejoin="miter" aria-hidden="true">
-              <path d="M4 21 19 5M4 5h15v15" />
-            </svg>
-          </span>
+          <FilmLightLeakHeading>Explore new music</FilmLightLeakHeading>
         </Link>
       </h2>
         <div className={`${styles.stackedSectionRow} filmwave-section-heading-row`}>
