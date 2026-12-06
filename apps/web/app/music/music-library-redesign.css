@@ -2,19 +2,8 @@
 @import "../../../../packages/shared/styles/music-filter-column-controls.css";
 @import "./fw-hero.css";
 @import "../home-page.css";
+@import "../web-music-song-cards.css";
 
-:where(html:not(.light):not([data-theme="light"])) .audioflume-music-page {
-  --filmwave-song-card-interaction-bg: color-mix(in srgb, var(--filmwave-song-card-state-surface) 40%, var(--bg-primary));
-}
-
-:where(html.light, html[data-theme="light"]) .audioflume-music-page {
-  --filmwave-song-card-state-surface: #f7f7f7;
-  --audioflume-music-hover-background: #f7f7f5;
-  --audioflume-download-color: var(--text-primary);
-  --audioflume-download-icon-color: var(--text-primary);
-  --audioflume-download-hover-background: transparent;
-  --audioflume-download-hover-border: color-mix(in srgb, var(--border) 88%, var(--text-primary));
-}
 
 .audioflume-music-page {
   --filmwave-filter-clear-all-background: transparent;
@@ -313,123 +302,6 @@ main
   display: none !important;
 }
 
-.audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-actions .filmwave-song-action-button {
-  color: var(--audioflume-music-song-action-color, color-mix(in srgb, var(--text-primary) 48%, var(--bg-primary)));
-  background: transparent;
-}
-
-:where(html.dark, html[data-theme="dark"]) .audioflume-music-page .filmwave-song-card.is-music-layout {
-  --audioflume-music-song-action-color: var(--filmwave-song-secondary, var(--text-secondary));
-  --filmwave-song-vocal-indicator-color: var(--filmwave-song-secondary, var(--text-secondary));
-}
-
-.audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-actions .filmwave-song-action-button svg {
-  width: 16px;
-  height: 16px;
-}
-
-.audioflume-music-page .filmwave-song-card.is-music-layout:has(.audioflume-music-add-actions:not(.is-modal-open):is(:hover, :has(:focus-visible))) {
-  position: relative;
-  z-index: 2;
-}
-
-.audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-actions .audioflume-music-project-reveal .filmwave-song-action-button {
-  color: var(--audioflume-music-song-action-color, color-mix(in srgb, var(--text-primary) 48%, var(--bg-primary)));
-  background: color-mix(in srgb, var(--text-primary) 4%, var(--filmwave-song-card-state-surface));
-}
-
-.audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-actions .audioflume-music-project-reveal .filmwave-song-action-button:is(:hover, :focus-visible) {
-  color: var(--text-primary);
-}
-
-.audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-actions .filmwave-song-action-button:is(:hover, :focus-visible) {
-  color: var(--text-primary);
-  background: color-mix(in srgb, var(--text-primary) 4%, var(--filmwave-song-card-state-surface));
-}
-
-.audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-actions .audioflume-music-add-actions:has(.audioflume-music-project-reveal:hover) > .filmwave-song-action-button {
-  background: color-mix(in srgb, var(--text-primary) 4%, var(--filmwave-song-card-state-surface));
-}
-
-.audioflume-music-page .filmwave-song-card.is-music-layout .audioflume-music-song-similar[aria-disabled="true"] {
-  cursor: default;
-}
-
-.audioflume-music-page .music-page-content-shell.is-filter-closed .filmwave-song-card.is-music-layout > .filmwave-song-key-bpm {
-  font-size: .75rem;
-  font-weight: 400;
-  color: var(--filmwave-song-secondary, var(--text-secondary));
-}
-
-@media (hover: hover) {
-  @container (width > 720px) {
-    .audioflume-music-page .filmwave-song-card.is-music-layout:not(:hover):not(:focus-within) .filmwave-song-actions .filmwave-song-action-button {
-      opacity: 0;
-      pointer-events: none;
-    }
-  }
-}
-
-@container (max-width: 720px) {
-  .audioflume-music-page .filmwave-song-card.is-music-layout > .filmwave-song-wave-wrap {
-    display: none;
-  }
-
-  .audioflume-music-page .filmwave-song-card.is-music-layout > .filmwave-song-info {
-    flex: 1 1 auto;
-    max-width: none;
-  }
-
-  .audioflume-music-page .filmwave-song-card.is-music-layout > .filmwave-song-compact-tail {
-    display: flex;
-    min-width: 0;
-    flex: 0 0 auto;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 12px;
-    margin-left: auto;
-  }
-
-  .audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-compact-duration {
-    display: inline-flex;
-  }
-
-  .audioflume-music-page .filmwave-song-card.is-music-layout .audioflume-music-song-download {
-    width: 28px;
-    flex: 0 0 28px;
-    padding-inline: 0;
-  }
-
-  .audioflume-music-page .filmwave-song-card.is-music-layout .audioflume-music-song-download > span {
-    display: none;
-  }
-}
-
-@container (max-width: 500px) {
-  .audioflume-music-page .filmwave-song-card.is-music-layout .filmwave-song-compact-duration,
-  .audioflume-music-page .filmwave-song-card.is-music-layout .audioflume-music-song-similar {
-    display: none;
-  }
-}
-
-/* Show the hover highlight on only the hovered row, not a different active song. */
-.audioflume-music-page .fw-song-list:has(.filmwave-song-card:hover)
-  .filmwave-song-card.is-current:not(:hover) {
-  background: transparent;
-}
-
-.audioflume-music-page .fw-song-list .filmwave-song-card,
-.audioflume-music-page .fw-song-list .desktop-song-card,
-.audioflume-music-page
-  .fw-song-list
-  .scroll-mt-48.scroll-mb-40.cursor-pointer.items-center {
-  --filmwave-song-card-padding-y: 15.375px !important;
-  --filmwave-song-card-padding-left: 15.375px !important;
-  --filmwave-song-card-padding-right: 15.375px !important;
-  --filmwave-song-card-hover-bg: var(--filmwave-song-card-state-surface);
-  border-radius: 0 !important;
-  padding: 15.375px !important;
-}
 
 @media (max-width: 640px) {
   .audioflume-music-page
@@ -692,9 +564,6 @@ main
   --filmwave-filter-rail-chevron-hover-color: var(--filmwave-filter-rail-chevron-color);
 }
 
-.audioflume-music-page .filmwave-song-card > .filmwave-song-cover .filmwave-song-play-overlay {
-  background: transparent;
-}
 
 .music-page-content-shell .filmwave-song-card {
   width: calc(
@@ -730,14 +599,6 @@ main
   > section
   > .fw-music-content-column
   > .fw-song-list {
-  --playlist-track-list-gap: 0px;
-  --playlist-track-min-height: 82px;
-  --filmwave-song-artist-font-size: .8rem;
-  --filmwave-song-artist-font-weight: 400;
-  --filmwave-song-title-font-weight: 500;
-  --filmwave-song-genre-font-weight: 400;
-  --filmwave-song-genre-justify: flex-start;
-  --filmwave-song-genre-align: left;
   box-sizing: border-box !important;
   width: calc(100% - 20px) !important;
   margin-top: 0 !important;
