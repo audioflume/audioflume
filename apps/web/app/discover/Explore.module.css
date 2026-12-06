@@ -13,6 +13,10 @@
 .modeNav .modePill:is(:hover, :focus-visible, [aria-current="page"]) {
   color: light-dark(#111,#fff);
 }
+.modeNav:not(.overlayNav) .modePill[aria-current="page"] {
+  background: light-dark(#111, #fff);
+  color: light-dark(#fff, #111);
+}
 .overlayNav {
   position: absolute;
   z-index: 9;
