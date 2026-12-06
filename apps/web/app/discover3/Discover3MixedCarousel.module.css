@@ -7,6 +7,14 @@
   width: 100vw;
   margin: 0 0 calc(-1 * var(--caption-feather)) calc(50% - 50vw);
 }
+.fullWidthShelfNavigation {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  opacity: 1;
+  pointer-events: auto;
+}
 .shelfNavigation {
   position: absolute;
   top: calc(100% - var(--caption-feather));
