@@ -60,6 +60,8 @@
   --filmwave-web-search-filter-font-size: 12px;
   --filmwave-web-search-action-font-size: 13px;
   --filmwave-web-search-control-font-weight: 400;
+  --filmwave-web-pill-background: light-dark(#f3f3f3, var(--bg-hover));
+  --filmwave-web-pill-color: light-dark(rgba(0,0,0,.55), rgba(255,255,255,.4));
 }
 
 :root:where(.light, [data-theme="light"]) {
@@ -383,4 +385,26 @@ body.sidebar-collapsed .desktop-app-sidebar-inner::before,
   width: 100%;
   height: 48px;
   flex-shrink: 0;
+}
+
+/* Shared website discovery and applied-filter pills. */
+.filmwave-web-discovery-pill {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--filmwave-web-pill-background);
+  padding: 0 14px;
+  color: var(--filmwave-web-pill-color);
+  font-family: var(--font-aktiv-grotesk), sans-serif;
+  font-size: 11px;
+  font-weight: 300;
+  line-height: 1;
+  text-decoration: none;
+  transition: color 160ms ease;
+}
+.filmwave-web-discovery-pill:is(:hover, :focus-visible) {
+  color: light-dark(#111, #fff);
 }
