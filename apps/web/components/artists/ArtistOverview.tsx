@@ -696,7 +696,7 @@ export default function ArtistOverview({
             key={stat.label}
             className="filmwave-backend-section flex min-h-[104px] flex-col justify-between p-4"
           >
-            <span className="text-[11px] font-medium text-[var(--text-secondary)]">
+            <span className="text-[11px] font-normal text-[var(--text-secondary)]">
               {stat.label}
             </span>
             <span className="font-[family-name:var(--font-aktiv-grotesk)] text-[24px] font-medium leading-none tracking-[-0.04em] text-[var(--text-primary)]">
