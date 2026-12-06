@@ -3,10 +3,10 @@
   isolation: isolate;
   display: grid;
   place-items: center;
-  min-height: calc(100svh - var(--filmwave-header-height, 99px));
+  min-height: 100dvh;
   box-sizing: border-box;
   overflow: hidden;
-  padding: 72px var(--filmwave-page-gutter) 80px;
+  padding: calc(var(--filmwave-header-height, 99px) + 32px) var(--filmwave-page-gutter) 32px;
   background: var(--bg-primary);
   color: var(--text-primary);
 }
@@ -53,7 +53,7 @@
 }
 .title {
   margin: 0 0 24px;
-  font-size: clamp(32px, 3.5vw, 48px);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
   font-weight: 300;
   line-height: 1.08;
   letter-spacing: -.045em;
@@ -66,7 +66,7 @@
   to { rotate: 360deg; }
 }
 @media (max-width: 700px) {
-  .scene { padding-top: 56px; padding-bottom: 56px; }
+  .scene { padding-top: calc(var(--filmwave-header-height, 99px) + 24px); padding-bottom: 24px; }
   .artworkMask { mask-image: radial-gradient(ellipse 75% 55% at center, transparent 50%, #000 100%); }
   .orbit { width: 840px; }
 }
