@@ -40,7 +40,7 @@ export default function AccountSettingsShell({ section }: AccountSettingsShellPr
         className="min-h-screen bg-[var(--backend-workspace-canvas)] px-5 pb-0 md:px-10"
         style={{ paddingTop: "24px" }}
       >
-        <div className="mx-auto flex min-h-full max-w-[1180px] flex-col">
+        <div className="mx-auto flex min-h-full max-w-[var(--filmwave-backend-content-max-width)] flex-col">
           <BackendPageHeader
             section="Account"
             label={activeNav?.label || "Account"}
