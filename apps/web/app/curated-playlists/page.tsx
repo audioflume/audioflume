@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
-import { CuratedPlaylistCard } from "@/components/curated/CuratedPlaylistShelf";
+import { CuratedPlaylistCard, CuratedPlaylistCardSkeleton } from "@/components/curated/CuratedPlaylistShelf";
 import Footer from "@/components/Footer";
 import GlobalSearchBar from "@/components/GlobalSearchBar";
 import CatalogueHeadingSearch from "@/components/CatalogueHeadingSearch";
@@ -33,11 +33,7 @@ function CuratedPlaylistsLoadingSkeleton() {
   return (
     <div className={styles.grid} aria-label="Loading playlists">
       {Array.from({ length: 9 }, (_, index) => (
-        <div className={styles.skeletonCard} key={index}>
-          <div className={styles.skeleton} />
-          <div className={styles.skeletonTitle} />
-          <div className={styles.skeletonSubtitle} />
-        </div>
+        <CuratedPlaylistCardSkeleton key={index} />
       ))}
     </div>
   );
