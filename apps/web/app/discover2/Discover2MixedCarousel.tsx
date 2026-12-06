@@ -25,7 +25,7 @@ type Artist = {
 type Playlist = { id: number; name: string; song_count: number; songs: Song[] };
 type Item = { kind: "artist"; data: Artist } | { kind: "playlist"; data: Playlist } | { kind: "song"; data: Song };
 
-export default function Discover2MixedCarousel({ songs, variant = "discover2", sideArrows = true }: { songs: Song[]; variant?: "discover2" | "discover3"; sideArrows?: boolean }) {
+export default function Discover2MixedCarousel({ songs, variant = "discover2", sideArrows = true, fullWidthScrollbar = false }: { songs: Song[]; variant?: "discover2" | "discover3"; sideArrows?: boolean; fullWidthScrollbar?: boolean }) {
   const carouselStyles = variant === "discover3" ? discover3Styles : styles;
   const artistLimit = variant === "discover3" ? 12 : 6;
   const playlistLimit = variant === "discover3" ? 10 : 3;
@@ -318,6 +318,23 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
         onProgressPointerDown={() => { scrollbarDragging.current = true; }}
         onProgressPointerUp={() => { scrollbarDragging.current = false; }}
       />}
+      {sideArrows && fullWidthScrollbar && variant === "discover3" && items.length > 1 ? (
+        <div className={discover3Styles.fullWidthShelfNavigation}>
+          <ShelfIndicatorNavigation
+            label="discover cards"
+            scrollerRef={scroller}
+            itemCount={items.length}
+            loopItemCount={loopEnabled ? items.length : undefined}
+            onPrev={() => moveCarousel("prev")}
+            onNext={() => moveCarousel("next")}
+            sideArrows={false}
+            fullWidthScrollbar
+            progressScrollbar
+            onProgressPointerDown={() => { scrollbarDragging.current = true; }}
+            onProgressPointerUp={() => { scrollbarDragging.current = false; }}
+          />
+        </div>
+      ) : null}
     </section>
   );
 }
