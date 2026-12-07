@@ -126,10 +126,10 @@
 }
 
 /* Minimal, one-question artist application. */
-.applicationPanel { width: min(100%, 440px); margin: 0 auto; padding: 12px 0 24px; text-align: center; min-height: 350px; }
+.applicationPanel { width: min(100%, 440px); margin: 0 auto; padding: 12px 0 0; text-align: center; }
 .questionPanel { opacity: 1; transition: opacity 160ms ease; }
 .questionPanel[data-visible="false"] { opacity: 0; transition-duration: 140ms; }
-.applicationIntro { margin: 0 auto 30px; font-size: 1rem; line-height: 1.5; color: var(--text-secondary); }
+.applicationIntro { margin: 0 auto 30px; font-size: 1rem; font-weight: 300; line-height: 1.5; color: var(--text-secondary); }
 .questionField { text-align: left; }
 .continueButton { display: block; width: 100%; height: 50px; margin-top: 12px; border: 0; border-radius: 0; background: var(--text-primary); color: var(--bg-primary); font: inherit; font-size: 14px; font-weight: 400; cursor: pointer; transition: opacity 150ms ease; }
 .continueButton:disabled { opacity: .35; cursor: not-allowed; }
