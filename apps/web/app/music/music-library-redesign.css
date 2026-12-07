@@ -1387,8 +1387,9 @@ main
   cursor: pointer;
 }
 
-.audioflume-music-page .audioflume-music-active-filter-pill:not(:hover):not(:focus-visible) {
-  color: light-dark(#aaa, var(--filmwave-web-search-muted, #444444));
+:where(html.dark, html[data-theme="dark"])
+  .audioflume-music-page .audioflume-music-active-filter-pill:not(:hover):not(:focus-visible) {
+  color: var(--filmwave-web-search-muted, #444444);
 }
 
 .audioflume-music-page .audioflume-music-active-filter-pill svg {
