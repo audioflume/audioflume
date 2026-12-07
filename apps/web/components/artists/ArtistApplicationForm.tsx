@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./ArtistOnboardingScene.module.css";
 import UploadIcon from "@/components/icons/UploadIcon";
-import AudioFileIcon from "@/components/icons/AudioFileIcon";
 
 type Application = { id: string; name: string; status: string };
 type ApplicationResponse = { applications?: Application[]; application?: Application; error?: string };
@@ -224,11 +223,10 @@ export default function ArtistApplicationForm() {
                   }}
                 >
                   <input type="file" aria-label="Choose audio files" accept="audio/*" multiple disabled={submitting || transitioning || files.length >= MAX_SAMPLE_FILES} onChange={event => { addFiles(event.target.files); event.target.value = ""; }} />
-                  <UploadIcon size={20} />
-                  <span>Drag and drop your music here</span>
-                  <small>or click to browse · Up to four tracks{validLink ? " · Optional" : ""}</small>
+                  <span>Add up to 4 files</span>
+                  <small>Drag and drop or click to browse{validLink ? " · Optional" : ""}</small>
                 </label>
-                {files.map((file, index) => <div className={styles.sampleRow} key={file.name + index}><div className={styles.sampleName}><AudioFileIcon size={14} /><span>{file.name}</span></div><button type="button" disabled={submitting || transitioning} onClick={() => setFiles(current => current.filter((_, i) => i !== index))}>Remove</button></div>)}
+                {files.map((file, index) => <div className={styles.sampleRow} key={file.name + index}><div className={styles.sampleName}><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v12.2a4.2 3.2 0 1 0 2 2.8V9l10-2v8.2a4.2 3.2 0 1 0 2 2.8V2L8 5Z" /></svg><span>{file.name}</span></div><button type="button" disabled={submitting || transitioning} onClick={() => setFiles(current => current.filter((_, i) => i !== index))}>Remove</button></div>)}
               </div>
             )}
             {step === 4 && <textarea ref={node => { inputRef.current = node; }} className={styles.fieldTextarea} aria-label="Additional information" placeholder="Additional information (optional)" rows={3} maxLength={2000} value={notes} onChange={event => setNotes(event.target.value)} disabled={submitting || transitioning} />}
