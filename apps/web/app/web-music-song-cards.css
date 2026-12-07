@@ -42,6 +42,8 @@
 
 :is(.audioflume-music-page, .audioflume-discover-music-rows) .filmwave-song-card.is-music-layout .filmwave-song-duration {
   color: light-dark(var(--text-primary), #fff);
+  font-size: .85rem;
+  -webkit-font-smoothing: antialiased;
 }
 
 :is(.audioflume-music-page, .audioflume-discover-music-rows) .filmwave-song-card.is-music-layout:has(.audioflume-music-add-actions:not(.is-modal-open):is(:hover, :has(:focus-visible))) {
