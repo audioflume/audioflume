@@ -12,6 +12,17 @@ import LoadingSpinner from "@/components/LoadingSpinner";
 import styles from "./SimilarSongsOverlay.module.css";
 import "@/app/web-music-song-cards.css";
 
+// Require meaningful genre agreement before considering other similarity signals.
+function hasCompatibleGenres(reference: Song, candidate: Song) {
+  const normalize = (values: string[] | undefined) =>
+    new Set((values ?? []).map(value => value.trim().toLowerCase()).filter(Boolean));
+  const referenceGenres = normalize(reference.genres);
+  const candidateGenres = normalize(candidate.genres);
+  if (!referenceGenres.size || !candidateGenres.size) return false;
+  const shared = [...referenceGenres].filter(genre => candidateGenres.has(genre)).length;
+  return shared / Math.max(referenceGenres.size, candidateGenres.size) >= .5;
+}
+
 function SimilarSongsSession({ reference, onClose }: {
   reference: Song;
   onClose: () => void;
@@ -20,9 +31,9 @@ function SimilarSongsSession({ reference, onClose }: {
   const playerVisible = useHasCurrentSong();
   const { setQueue } = usePlayer();
   const results = useMemo(() => songs
-    .filter(song => song.id !== reference.id && Boolean(song.audioUrl))
+    .filter(song => song.id !== reference.id && Boolean(song.audioUrl) && hasCompatibleGenres(reference, song))
     .map(song => ({ song, score: similarity(reference, song) }))
-    .filter(result => result.score > 0)
+    .filter(result => result.score >= .3)
     .sort((a, b) => b.score - a.score || a.song.id.localeCompare(b.song.id))
     .map(result => result.song), [songs, reference]);
   const dialog = useRef<HTMLElement>(null);
