@@ -1,5 +1,8 @@
 "use client";
 
+import PageLoading from "@/components/PageLoading";
+import LoadingSpinner from "@/components/LoadingSpinner";
+
 import { PremiumLabel } from "@filmwave/shared";
 import { useEffect, useMemo, useState } from "react";
 import type { Song } from "@/lib/types";
@@ -558,9 +561,7 @@ export default function AdminMusicReviewPage() {
           </button>
 
           {detailsLoading ? (
-            <div className="filmwave-backend-section flex min-h-[320px] items-center justify-center text-xs text-[var(--text-muted)]">
-              Loading submission...
-            </div>
+            <PageLoading size={28} stroke={7} />
           ) : song ? (
             <>
               <section className="filmwave-backend-section">
@@ -854,7 +855,7 @@ export default function AdminMusicReviewPage() {
               <div className="min-w-[1140px]">
                 {loading ? (
                   <div className="flex min-h-[180px] items-center justify-center px-5 text-xs text-[var(--text-muted)]">
-                    Loading submissions...
+                    <LoadingSpinner size={28} stroke={7} />
                   </div>
                 ) : error ? (
                   <div className="flex min-h-[180px] flex-col items-center justify-center gap-3 px-5 text-center text-xs text-[var(--text-secondary)]">
