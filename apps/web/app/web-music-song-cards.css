@@ -81,7 +81,7 @@
 
 @media (hover: hover) {
   @container (width > 720px) {
-    :is(.audioflume-music-page, .audioflume-discover-music-rows) .filmwave-song-card.is-music-layout:not(:hover):not(:has(:focus-visible)) .filmwave-song-actions .filmwave-song-action-button {
+    :is(.audioflume-music-page, .audioflume-discover-music-rows) .filmwave-song-card.is-music-layout:not(:hover):not(:has(:focus-visible)) .filmwave-song-actions .filmwave-song-action-button:not([aria-label="Remove song from favorites"]) {
       opacity: 0;
       pointer-events: none;
     }
