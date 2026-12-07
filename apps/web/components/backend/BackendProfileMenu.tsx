@@ -75,7 +75,7 @@ export default function BackendProfileMenu({ profiles, activeArtistId, activeArt
           <div className="backend-profile-caption">Artist profiles</div>
           {artists.map(profile => onArtistChange ? (
             <button key={profile.id} type="button" className="backend-profile-action" aria-current={activeArtistId === profile.id ? "true" : undefined} onClick={() => { onArtistChange(profile.id); close(); }}>
-              <Avatar name={profile.name} image={profile.profile_image_url} /><span className="backend-profile-text">{profile.name}</span>{activeArtistId === profile.id && <CheckIcon size={17} />}
+              <Avatar name={profile.name} image={profile.profile_image_url} /><span className="backend-profile-text">{profile.name}</span>{activeArtistId === profile.id && <CheckIcon size={16} strokeLinecap="square" className="backend-profile-check" />}
             </button>
           ) : <Link key={profile.id} className="backend-profile-action" href={`/artists/dashboard?artist=${encodeURIComponent(profile.id)}`} onClick={close}><Avatar name={profile.name} image={profile.profile_image_url} /><span className="backend-profile-text">{profile.name}</span></Link>)}
         </div>}
