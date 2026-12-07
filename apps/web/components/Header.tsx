@@ -1337,9 +1337,14 @@ export default function Header() {
             align-items: center;
             color: var(--filmwave-mobile-menu-link-color);
             font-size: 20px;
-            font-weight: 300;
+            font-weight: 400;
             text-decoration: none;
             transition: none;
+          }
+
+          .filmwave-mobile-nav-content > section:not(:first-child) .filmwave-mobile-nav-link {
+            -webkit-font-smoothing: antialiased;
+            letter-spacing: -.025em;
           }
 
           .filmwave-mobile-nav-signout {
@@ -1476,9 +1481,17 @@ export default function Header() {
             padding: 0;
             color: var(--filmwave-mobile-menu-link-color);
             font-size: 20px;
-            font-weight: 300;
+            font-weight: 400;
             line-height: normal;
             transition: none;
+          }
+
+          .filmwave-mobile-account-menu
+            .filmwave-web-user-menu
+            .filmwave-dropdown-item
+            :is(.filmwave-user-menu-action-label, .filmwave-user-menu-exit > span) {
+            -webkit-font-smoothing: antialiased;
+            letter-spacing: -.025em;
           }
 
           .filmwave-mobile-account-menu
