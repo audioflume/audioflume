@@ -748,7 +748,7 @@ export default function MusicPlayer() {
                 toggleFavorite(currentSong);
               }}
             >
-              <HeartIcon filled={favorited} strokeWidth={1.35} nonScalingStroke />
+              <HeartIcon filled={favorited} strokeWidth={1.275} nonScalingStroke />
               <span>{favorited ? "Remove from Favorites" : "Favorite Song"}</span>
             </button>
             <button type="button" onClick={() => { setActionsOpen(false); setAddToPlaylistOpen(true); }}>
@@ -758,7 +758,7 @@ export default function MusicPlayer() {
               <span>Add to Playlist</span>
             </button>
             <button type="button" onClick={() => { setActionsOpen(false); setAddToProjectOpen(true); }}>
-              <FolderIcon size={18} strokeWidth={1.8} />
+              <FolderIcon size={17} strokeWidth={1.8} />
               <span>Add to Project</span>
             </button>
           </DropdownShell>

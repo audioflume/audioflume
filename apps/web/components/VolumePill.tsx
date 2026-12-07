@@ -191,7 +191,7 @@ export default function VolumePill({ volume, onChange, open, onOpenChange }: Pro
           else onOpenChange(true);
         }}
       >
-        <VolumeIcon muted={displayVolume === 0} size={20} strokeWidth={1.35} className="[--filmwave-player-action-icon-color:currentColor]" />
+        <VolumeIcon muted={displayVolume === 0} size={19} strokeWidth={1.2825} className="[--filmwave-player-action-icon-color:currentColor]" />
       </SongActionButton>
     </div>
   );

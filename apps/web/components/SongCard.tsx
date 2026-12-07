@@ -329,7 +329,7 @@ export default function SongCard({
                   toggleFavorite(song);
                 }}
               >
-                <HeartIcon filled={favorited} strokeWidth={1.35} nonScalingStroke />
+                <HeartIcon filled={favorited} strokeWidth={1.275} nonScalingStroke />
               </SongActionButton>
               <div className={`audioflume-music-add-actions${playlistModalOpen || projectModalOpen ? " is-modal-open" : ""}`}>
               <SongActionButton label="Add to playlist" title="Add to playlist" onClick={(event) => { if (event.detail > 0) event.currentTarget.blur(); setPlaylistModalOpen(true); }}>
@@ -339,7 +339,7 @@ export default function SongCard({
               </SongActionButton>
                 <div className="audioflume-music-project-reveal">
                   <SongActionButton label="Add to project" title="Add to project" onClick={(event) => { if (event.detail > 0) event.currentTarget.blur(); setProjectModalOpen(true); }}>
-                    <FolderIcon size={18} strokeWidth={1.8} />
+                    <FolderIcon size={17} strokeWidth={1.8} />
                   </SongActionButton>
                 </div>
               </div>
