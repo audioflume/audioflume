@@ -48,7 +48,7 @@
 .artwork[hidden] { display: none; }
 .content {
   position: relative;
-  width: min(100%, 650px);
+  width: min(100%, 860px);
   text-align: center;
   font-family: var(--font-aktiv-grotesk), sans-serif;
 }
@@ -70,6 +70,36 @@
   position: relative;
   text-align: left;
 }
+.fieldInput,
+.fieldTextarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  border: 1.25px solid var(--border);
+  border-radius: var(--filmwave-backend-control-radius);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  outline: none;
+  transition: border-color 150ms ease, opacity 150ms ease;
+}
+.fieldInput {
+  height: 54px;
+  padding: 0 16px;
+}
+.fieldTextarea {
+  padding: 14px 16px;
+  resize: none;
+  overflow-y: auto;
+}
+.fieldInput::placeholder,
+.fieldTextarea::placeholder { color: var(--text-muted); }
+.fieldInput:focus,
+.fieldTextarea:focus { border-color: var(--text-muted); }
+.fieldInput:disabled,
+.fieldTextarea:disabled { cursor: not-allowed; opacity: .6; }
 @keyframes onboardingOrbit {
   from { rotate: -18deg; }
   to { rotate: 0deg; }

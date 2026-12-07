@@ -95,14 +95,14 @@ export default function ArtistClaimPanel() {
   }
 
   return (
-    <section className="artist-claim-panel-surface overflow-hidden px-[50px] pb-[50px] pt-6">
-      <p className="m-0 max-w-[560px] text-center text-[1rem] font-[400] antialiased leading-[1.35] tracking-normal text-[var(--text-primary)]">
+    <section className="artist-claim-panel-surface overflow-hidden px-0 pb-[50px] pt-6 sm:px-[50px]">
+      <p className="mx-auto my-0 max-w-[650px] text-center text-[1rem] font-[400] antialiased leading-[1.35] tracking-normal text-[var(--text-primary)]">
         Claiming connects this existing Audioflume artist profile to your account and gives you owner access to its catalogue, profile and artist tools.
       </p>
 
       <div className="mt-5">
         {error ? (
-          <div className="mb-5 rounded-[7px] border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] px-4 py-3 text-[12px] text-[var(--text-primary)]">
+          <div className="mb-5 rounded-[7px] border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] px-4 py-3 text-[14px] text-[var(--text-primary)]">
             {error}
           </div>
         ) : null}
@@ -113,15 +113,15 @@ export default function ArtistClaimPanel() {
           </div>
         ) : invitations.length === 0 ? (
           <div className="rounded-[7px] border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] px-5 py-6">
-            <div className="text-[12px] font-medium tracking-normal text-[var(--text-primary)]">
+            <div className="text-[14px] font-medium tracking-normal text-[var(--text-primary)]">
               No profile is waiting to be claimed.
             </div>
-            <p className="mt-2 text-[12px] font-normal leading-[1.5] tracking-normal text-[var(--text-secondary)]">
+            <p className="mt-2 text-[14px] font-normal leading-[1.5] tracking-normal text-[var(--text-secondary)]">
               Make sure you are signed in with the same verified email address that received the artist invitation.
             </p>
             <a
               href="/artists/dashboard"
-              className="mt-5 inline-flex h-10 items-center justify-center rounded-none border-[1.25px] border-[var(--border)] px-4 text-[12px] font-normal text-[var(--text-primary)] transition hover:border-[var(--text-muted)]"
+              className="mt-5 inline-flex h-[50px] items-center justify-center rounded-none border-[1.25px] border-[var(--border)] px-4 text-[14px] font-normal text-[var(--text-primary)] transition hover:border-[var(--text-muted)]"
             >
               Go to Artist Dashboard
             </a>
@@ -134,7 +134,7 @@ export default function ArtistClaimPanel() {
               return (
                 <div
                   key={invitation.id}
-                  className="flex items-center gap-4 rounded-[7px] border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] p-4"
+                  className="flex flex-wrap items-center gap-4 rounded-[7px] border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] p-4"
                 >
                   <div className="h-16 w-16 shrink-0 overflow-hidden rounded-[7px] bg-[var(--bg-tertiary)]">
                     {invitation.artist.profile_image_url ? (
@@ -147,10 +147,10 @@ export default function ArtistClaimPanel() {
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[15px] font-medium text-[var(--text-primary)]">
+                    <div className="truncate text-[17px] font-medium text-[var(--text-primary)]">
                       {invitation.artist.name}
                     </div>
-                    <div className="mt-1 truncate text-[12px] font-light text-[var(--text-muted)]">
+                    <div className="mt-1 truncate text-[14px] font-light text-[var(--text-muted)]">
                       /artists/{invitation.artist.slug}
                     </div>
                     <div className="mt-2 truncate text-[11px] font-light text-[var(--text-secondary)]">
@@ -164,7 +164,7 @@ export default function ArtistClaimPanel() {
                     type="button"
                     disabled={Boolean(claimingId)}
                     onClick={() => void claimArtist(invitation)}
-                    className="inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-none border-[1.25px] border-[var(--text-primary)] bg-[var(--text-primary)] px-4 text-[12px] font-normal text-[var(--bg-primary)] transition hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-45"
+                    className="inline-flex h-[50px] shrink-0 cursor-pointer items-center justify-center rounded-none border-[1.25px] border-[var(--text-primary)] bg-[var(--text-primary)] px-4 text-[14px] font-normal text-[var(--bg-primary)] transition hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-45"
                   >
                     {claiming
                       ? invitation.ownership_transfer

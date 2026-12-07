@@ -30,11 +30,12 @@ export default async function ArtistApplyPage() {
         }
 
         .artist-apply-page-root form > section > div:last-child .filmwave-backend-button {
-          height: 40px;
+          height: 50px;
+          min-width: 110px;
           border-radius: 0;
-          padding-right: 24px;
-          padding-left: 24px;
-          font-size: 12px;
+          padding-right: 28px;
+          padding-left: 28px;
+          font-size: 14px;
           font-weight: 400;
         }
 

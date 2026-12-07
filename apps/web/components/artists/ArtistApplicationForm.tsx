@@ -3,13 +3,13 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import exampleStyles from "./ArtistApplicationExample.module.css";
+import onboardingStyles from "./ArtistOnboardingScene.module.css";
 
 import {
   Button,
   Card,
   Feedback,
   Info,
-  Input,
 } from "@/components/account/AccountUI";
 import ChevronDownIcon from "@/components/icons/ChevronDownIcon";
 
@@ -163,7 +163,7 @@ function InstagramIcon() {
 
 function RequiredMark() {
   return (
-    <span className="text-[9px] font-normal text-[var(--text-muted)]">
+    <span className="text-[11px] font-normal text-[var(--text-muted)]">
       Required
     </span>
   );
@@ -625,7 +625,7 @@ export default function ArtistApplicationForm() {
 
   return (
     <form onSubmit={(event) => event.preventDefault()}>
-      <section className="artist-application-form-panel relative flex flex-col px-[50px] pb-[50px] pt-6">
+      <section className="artist-application-form-panel relative flex flex-col px-0 pb-4 pt-6 sm:px-[50px]">
         <div
           className="flex-1 pb-px"
           style={{
@@ -637,13 +637,13 @@ export default function ArtistApplicationForm() {
         >
           {step === 1 ? (
             <>
-              <p className="m-0 max-w-[560px] text-center text-[1rem] font-[400] antialiased leading-[1.35] tracking-normal text-[var(--text-primary)]">
+              <p className="mx-auto my-0 max-w-[650px] text-center text-[1rem] font-[400] antialiased leading-[1.35] tracking-normal text-[var(--text-primary)]">
                 Create your artist profile and submit it for review. Once approved, this profile will become the home for your catalogue, releases, playlists, and artist tools.
               </p>
 
-              <div className="mt-7 grid gap-4 sm:grid-cols-2">
+              <div className="mt-8 grid gap-x-5 gap-y-6 sm:grid-cols-2">
                 <label className="grid gap-1.5">
-                  <span className="flex items-baseline gap-1.5 text-[12px]">
+                  <span className="flex items-baseline gap-1.5 text-[14px]">
                     Artist Name
                     <RequiredMark />
                   </span>
@@ -657,22 +657,23 @@ export default function ArtistApplicationForm() {
                         name: event.target.value,
                       }))
                     }
-                    className="filmwave-backend-input"
+                    className={onboardingStyles.fieldInput}
                   />
                 </label>
-                <div className="text-[12px]">
-                  <Input
-                    label="Website"
+                <label className="grid gap-1.5">
+                  <span className="text-[14px]">Website</span>
+                  <input
                     type="url"
                     value={form.website_url}
                     placeholder="https://"
-                    onChange={(value) =>
-                      setForm((current) => ({ ...current, website_url: value }))
+                    onChange={(event) =>
+                      setForm((current) => ({ ...current, website_url: event.target.value }))
                     }
+                    className={onboardingStyles.fieldInput}
                   />
-                </div>
+                </label>
                 <label className="grid gap-1.5">
-                  <span className="flex items-center gap-1.5 text-[12px]">
+                  <span className="flex items-center gap-1.5 text-[14px]">
                     <SpotifyIcon />
                     Spotify
                   </span>
@@ -686,11 +687,11 @@ export default function ArtistApplicationForm() {
                         spotify_url: event.target.value,
                       }))
                     }
-                    className="filmwave-backend-input"
+                    className={onboardingStyles.fieldInput}
                   />
                 </label>
                 <label className="grid gap-1.5">
-                  <span className="flex items-center gap-1.5 text-[12px]">
+                  <span className="flex items-center gap-1.5 text-[14px]">
                     <InstagramIcon />
                     Instagram
                   </span>
@@ -704,7 +705,7 @@ export default function ArtistApplicationForm() {
                         instagram_url: event.target.value,
                       }))
                     }
-                    className="filmwave-backend-input"
+                    className={onboardingStyles.fieldInput}
                   />
                 </label>
               </div>
@@ -718,7 +719,7 @@ export default function ArtistApplicationForm() {
               </div>
 
               <div className="grid gap-1.5">
-                <span className="flex items-baseline justify-between gap-4 text-[12px]">
+                <span className="flex items-baseline justify-between gap-4 text-[14px]">
                   <span className="flex items-baseline gap-1.5">
                     <span>Designation</span>
                     <RequiredMark />
@@ -729,13 +730,13 @@ export default function ArtistApplicationForm() {
                 </span>
 
                 <div ref={designationFieldRef} className="relative">
-                  <div className="flex min-h-10 min-w-0 cursor-pointer flex-wrap items-center gap-1 rounded-[var(--filmwave-backend-control-radius)] border border-[var(--border)] bg-[var(--bg-primary)] p-1">
+                  <div className="flex min-h-[54px] min-w-0 cursor-pointer flex-wrap items-center gap-2 rounded-[var(--filmwave-backend-control-radius)] border border-[var(--border)] bg-[var(--bg-primary)] px-3 py-2">
                     {selectedDesignations.map((option) => (
                       <button
                         key={option}
                         type="button"
                         onClick={() => removeDesignation(option)}
-                        className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[5px] bg-[var(--bg-tertiary)] px-2.5 text-[11px] text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]"
+                        className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-[5px] bg-[var(--bg-tertiary)] px-2.5 text-[13px] text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]"
                       >
                         <span>{option}</span>
                         <span aria-hidden="true">×</span>
@@ -761,7 +762,7 @@ export default function ArtistApplicationForm() {
                             ? "Add another"
                             : "Search designations"
                       }
-                      className="h-7 min-w-[90px] flex-1 cursor-pointer bg-transparent px-1 py-0 text-xs text-[var(--text-secondary)] outline-none placeholder:text-[var(--text-muted)] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="h-8 min-w-[90px] flex-1 cursor-pointer bg-transparent px-1 py-0 text-base text-[var(--text-secondary)] outline-none placeholder:text-[var(--text-muted)] disabled:cursor-not-allowed disabled:opacity-50"
                     />
                     <button
                       type="button"
@@ -784,7 +785,7 @@ export default function ArtistApplicationForm() {
                           type="button"
                           onMouseDown={(event) => event.preventDefault()}
                           onClick={() => selectDesignation(option)}
-                          className="block w-full cursor-pointer px-3 py-2 text-left text-xs text-[var(--text-secondary)] transition hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+                          className="block w-full cursor-pointer px-4 py-3 text-left text-sm text-[var(--text-secondary)] transition hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
                         >
                           {option}
                         </button>
@@ -795,7 +796,7 @@ export default function ArtistApplicationForm() {
               </div>
 
               <div className="grid gap-1.5">
-                <span className="flex items-baseline justify-between gap-4 text-[12px]">
+                <span className="flex items-baseline justify-between gap-4 text-[14px]">
                   <span className="flex items-baseline gap-1.5">
                     <label htmlFor="artist-application-intro_text">Intro Text</label>
                     <RequiredMark />
@@ -817,8 +818,7 @@ export default function ArtistApplicationForm() {
                       intro_text: event.target.value,
                     }))
                   }
-                  className="filmwave-backend-textarea h-[80px] overflow-y-auto"
-                  style={{ resize: "none" }}
+                  className={`${onboardingStyles.fieldTextarea} h-[100px]`}
                 />
               </div>
             </div>
@@ -831,7 +831,7 @@ export default function ArtistApplicationForm() {
               </div>
 
               <div className="grid gap-1.5">
-                <span className="flex items-baseline justify-between gap-4 text-[12px]">
+                <span className="flex items-baseline justify-between gap-4 text-[14px]">
                   <span className="flex items-baseline gap-1.5">
                     <label htmlFor="artist-application-bio">Description</label>
                     <RequiredMark />
@@ -850,8 +850,7 @@ export default function ArtistApplicationForm() {
                   onChange={(event) =>
                     setForm((current) => ({ ...current, bio: event.target.value }))
                   }
-                  className="filmwave-backend-textarea h-[120px] overflow-y-auto"
-                  style={{ resize: "none" }}
+                  className={`${onboardingStyles.fieldTextarea} h-[160px]`}
                 />
               </div>
             </div>
@@ -879,7 +878,7 @@ export default function ArtistApplicationForm() {
                     }
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline gap-1.5 text-xs font-medium text-[var(--text-primary)]">
+                    <div className="flex items-baseline gap-1.5 text-[14px] font-medium text-[var(--text-primary)]">
                       <span>Artist Thumbnail</span>
                       <RequiredMark />
                     </div>
@@ -908,7 +907,7 @@ export default function ArtistApplicationForm() {
                     }
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline gap-1.5 text-xs font-medium text-[var(--text-primary)]">
+                    <div className="flex items-baseline gap-1.5 text-[14px] font-medium text-[var(--text-primary)]">
                       <span>Feature Image</span>
                       <RequiredMark />
                     </div>
@@ -988,8 +987,8 @@ export default function ArtistApplicationForm() {
           ) : null}
         </div>
 
-        <div className="mt-5 flex min-h-10 shrink-0 items-center justify-between gap-3">
-          <div className="absolute bottom-[50px] left-[50px] flex min-w-0 items-center gap-3">
+        <div className="mt-7 grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-5">
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
             {step > 1 ? (
               <Button
                 type="button"
@@ -1006,7 +1005,7 @@ export default function ArtistApplicationForm() {
           </div>
 
           <div
-            className="absolute bottom-[22px] left-1/2 flex -translate-x-1/2 items-center gap-1"
+            className="col-span-2 row-start-2 flex items-center justify-center gap-1.5"
             aria-label={`Step ${step} of ${TOTAL_STEPS}`}
           >
             {Array.from({ length: TOTAL_STEPS }, (_, index) => {
@@ -1029,12 +1028,12 @@ export default function ArtistApplicationForm() {
             })}
           </div>
 
-          <div className="absolute bottom-[50px] right-[50px] flex shrink-0 items-center gap-3">
+          <div className="col-start-2 row-start-1 flex shrink-0 flex-wrap items-center justify-end gap-3">
             {step === TOTAL_STEPS &&
             showSampleRequirementWarning &&
             !hasMusicLink &&
             sampleFiles.length === 0 ? (
-              <span className="text-[10px] font-normal text-[var(--status-error)]">
+              <span className="max-w-[160px] text-[11px] font-normal text-[var(--status-error)]">
                 Add a music link or at least one sample.
               </span>
             ) : null}
