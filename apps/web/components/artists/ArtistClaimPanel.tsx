@@ -108,8 +108,8 @@ export default function ArtistClaimPanel() {
         ) : null}
 
         {loading ? (
-          <div className="text-sm text-[var(--text-muted)]">
-            Loading artist invitation...
+          <div className="flex justify-center" role="status" aria-label="Loading artist invitation">
+            <span className="h-5 w-5 animate-spin rounded-full border border-[var(--border)] border-t-[var(--text-primary)] motion-reduce:animate-none" aria-hidden="true" />
           </div>
         ) : invitations.length === 0 ? (
           <div className="rounded-[7px] border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] px-5 py-6">
@@ -134,9 +134,9 @@ export default function ArtistClaimPanel() {
               return (
                 <div
                   key={invitation.id}
-                  className="flex flex-wrap items-center gap-4 rounded-[7px] border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] p-4"
+                  className="flex flex-wrap items-center gap-4 rounded-[15px] border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] p-4"
                 >
-                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-[7px] bg-[var(--bg-tertiary)]">
+                  <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full bg-[var(--bg-tertiary)]">
                     {invitation.artist.profile_image_url ? (
                       <img
                         src={invitation.artist.profile_image_url}
@@ -150,13 +150,8 @@ export default function ArtistClaimPanel() {
                     <div className="truncate text-[17px] font-medium text-[var(--text-primary)]">
                       {invitation.artist.name}
                     </div>
-                    <div className="mt-1 truncate text-[14px] font-light text-[var(--text-muted)]">
+                    <div className="truncate text-[14px] font-light text-[var(--text-muted)]">
                       /artists/{invitation.artist.slug}
-                    </div>
-                    <div className="mt-2 truncate text-[11px] font-light text-[var(--text-secondary)]">
-                      {invitation.ownership_transfer
-                        ? `Ownership transfer to ${invitation.email}`
-                        : `Invited as ${invitation.email}`}
                     </div>
                   </div>
 
