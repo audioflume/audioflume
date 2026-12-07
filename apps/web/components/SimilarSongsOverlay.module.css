@@ -48,5 +48,14 @@
 .resultsHeading h3 { margin: 0; font-size: 18px; font-weight: 400; }
 .resultsHeading span { color: var(--text-secondary); font-size: .75rem; }
 .list { container-type: inline-size; }
+.reference :global(.filmwave-song-card),
+.list :global(.filmwave-song-card) {
+  width: calc(
+    100% + var(--filmwave-song-card-padding-left) +
+      var(--filmwave-song-card-padding-right)
+  );
+  margin-right: calc(-1 * var(--filmwave-song-card-padding-right));
+  margin-left: calc(-1 * var(--filmwave-song-card-padding-left));
+}
 .status { min-height: 160px; display: grid; place-items: center; color: var(--text-secondary); font-size: .875rem; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .overlay, .backdrop { animation: none; } }
