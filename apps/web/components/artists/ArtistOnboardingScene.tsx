@@ -19,7 +19,7 @@ async function getArtwork() {
   }
 }
 
-export default async function ArtistOnboardingScene({ title, children }: { title?: string; children: ReactNode }) {
+export default async function ArtistOnboardingScene({ title, children, showMark = true }: { title?: string; children: ReactNode; showMark?: boolean }) {
   const artwork = await getArtwork();
 
   return (
@@ -53,7 +53,7 @@ export default async function ArtistOnboardingScene({ title, children }: { title
           })}
       </ArtistOnboardingOrbit>}
       <div className={styles.content}>
-        <AudioflumeMark className={styles.mark} />
+        {showMark && <AudioflumeMark className={styles.mark} />}
         {title && <h1 className={styles.title}>{title}</h1>}
         <div className={styles.form}>{children}</div>
       </div>

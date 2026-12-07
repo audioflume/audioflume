@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import styles from "./ArtistOnboardingScene.module.css";
+import { AudioflumeMark } from "@/components/LifetimeAccessCard";
 
 type ClaimArtist = {
   id: string;
@@ -101,6 +102,7 @@ export default function ArtistClaimPanel() {
 
   return (
     <>
+    <AudioflumeMark className={styles.mark} />
     <h1 className={styles.title}>Claim your artist profile</h1>
     <section className="artist-claim-panel-surface overflow-hidden px-0 pb-[50px] pt-6 sm:px-[50px]">
       <p className="mx-auto my-0 max-w-[650px] text-center text-[1rem] font-[400] antialiased leading-[1.35] tracking-normal text-[var(--text-primary)]">
