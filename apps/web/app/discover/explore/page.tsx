@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import GlobalSearchBar from "@/components/GlobalSearchBar";
 import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
 import { usePlayer, usePlayerProgress } from "@/context/PlayerContext";
@@ -11,7 +11,7 @@ import { useSongs } from "@/hooks/useSongs";
 import DiscoverModeNav from "../DiscoverModeNav";
 import styles from "../Explore.module.css";
 
-import { gridGeometry, MIN_ZOOM, MAX_ZOOM, DETAIL_ZOOM, makeNeighbourhoods, visibleTiles, zoomAt, extendTrail, collapseBranch, type Camera, type Point, type SpatialTile, type TrailTile } from "./spatialLayout";
+import { gridGeometry, MIN_ZOOM, MAX_ZOOM, DETAIL_ZOOM, makeNeighbourhoods, createTrailSimilarity, visibleTiles, zoomAt, extendTrail, collapseBranch, type Camera, type Point, type SpatialTile, type TrailTile } from "./spatialLayout";
 
 type ArtistPhoto = { id: string; hero_image_url?: string | null; profile_image_url?: string | null; hero_image_position_x?: number; hero_image_position_y?: number };
 
@@ -30,6 +30,47 @@ function TileWaveform({ song, active, onSeek }: { song: Song; active: boolean; o
   </div>;
 }
 
+type ExploreTileProps = {
+  tileKey: string; song: Song; x: number; y: number; tileSize: number;
+  backgroundTile: boolean; focused: boolean; hidden: boolean; closing: boolean;
+  branch: boolean; branchOpen: boolean; fromX: string; fromY: string;
+  image: string | null | undefined; photo: string | null | undefined; artist: ArtistPhoto | undefined;
+  active: boolean; isPlaying: boolean; hovered: boolean; clearing: boolean;
+  onHover: React.Dispatch<React.SetStateAction<string | null>>;
+  onPlay: (song: Song) => void;
+  onTrail: (tile: SpatialTile, branchOpen: boolean) => void;
+  onPlaylist: (song: Song) => void;
+  onSeek: (song: Song, progress: number, play: boolean) => void;
+};
+
+const ExploreTile = memo(function ExploreTile({
+  tileKey: key, song, x, y, tileSize, backgroundTile, focused, hidden, closing,
+  branch, branchOpen, fromX, fromY, image, photo, artist, active, isPlaying,
+  hovered, clearing, onHover, onPlay, onTrail, onPlaylist, onSeek,
+}: ExploreTileProps) {
+  return (
+    <article className={styles.tile} data-active={active} data-hidden={hidden} inert={(backgroundTile && focused) || hidden || closing || undefined} data-trail={!backgroundTile} data-branch={branch} data-branch-open={branchOpen} data-closing={closing} onPointerEnter={() => onHover(key)} onPointerLeave={() => onHover(prev => prev === key ? null : prev)} onFocusCapture={() => onHover(key)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) onHover(prev => prev === key ? null : prev); }} style={{ left: x, top: y, width: tileSize, height: tileSize, transform: "translate3d(0,0,0)", "--trail-from-x": fromX, "--trail-from-y": fromY } as CSSProperties}>
+      {image && <img src={image} alt="" draggable={false} loading="lazy" decoding="async" style={photo ? { objectPosition: `${artist?.hero_image_position_x ?? 50}% ${artist?.hero_image_position_y ?? 50}%` } : undefined} />}
+      <div className={styles.tileShade} />
+      <button className={styles.tilePlay} type="button" aria-label={`${active && isPlaying ? "Pause" : "Play"} ${song.title} by ${song.artist}`} onClick={() => onPlay(song)}>
+        <span className={styles.playGlyph}><PlaybackStateIcon playing={active && isPlaying} size={30} /></span>
+      </button>
+      <button type="button" data-tile-control className={`${styles.tileAction} ${styles.tileSimilar}`} aria-label={branchOpen ? `Close trail from ${song.title}` : `Find music similar to ${song.title}`} aria-expanded={branchOpen} title={branchOpen ? "Close trail" : "Find similar music"} disabled={clearing} onClick={() => onTrail({ key, song, x, y, size: tileSize }, branchOpen)}>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">{branchOpen ? <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth={1.46} strokeLinecap="round"/> : <><circle cx="8" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46}/><circle cx="16" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46}/></>}</svg>
+      </button>
+      <div className={styles.tileInfo}>
+        <div className={styles.tileInfoHeader}>
+          <div className={styles.tileText}><span>{song.title}</span><span>{song.artist}</span></div>
+          <button type="button" data-tile-control className={`${styles.tileAction} ${styles.tileAdd}`} aria-label={`Add ${song.title} to playlist`} onClick={() => onPlaylist(song)}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.46} strokeLinecap="round"/></svg>
+          </button>
+        </div>
+        {(!focused || !backgroundTile) && (hovered || active) && <TileWaveform song={song} active={active} onSeek={progress => onSeek(song, progress, active ? isPlaying : true)} />}
+      </div>
+    </article>
+  );
+});
+
 export default function ExplorePage() {
   const { songs, loading, error } = useSongs();
   const { currentSong, isPlaying, setQueue, togglePlayPause, seekTo } = usePlayer();
@@ -40,6 +81,10 @@ export default function ExplorePage() {
   const [camera, setCamera] = useState<Camera>({ x: 0, y: 0, zoom: 1 });
   const cameraRef = useRef<Camera>({ x: 0, y: 0, zoom: 1 });
   const cameraFrame = useRef<number | null>(null);
+  const worldRef = useRef<HTMLDivElement>(null);
+  const backgroundRef = useRef<HTMLDivElement>(null);
+  const viewGeometry = useRef({ width: 0, height: 0, pitch: 1 });
+  const visibleBounds = useRef("");
   const [trail, setTrail] = useState<TrailTile[]>([]);
   const [closingKeys, setClosingKeys] = useState<Set<string>>(new Set());
   const activeTrail = useMemo(() => trail.filter(node => !closingKeys.has(node.key)), [trail, closingKeys]);
@@ -53,43 +98,79 @@ export default function ExplorePage() {
   const suppressClick = useRef(false);
   const playable = useMemo(() => songs.filter(song => Boolean(song.audioUrl)), [songs]);
   const neighbourhoods = useMemo(() => makeNeighbourhoods(playable), [playable]);
+  const trailSimilarity = useMemo(() => createTrailSimilarity(playable), [playable]);
   const grid = useMemo(() => gridGeometry(size.width), [size.width]);
 
-  function updateCamera(next: Camera) {
-    cameraRef.current = next;
-    setCamera(next);
-  }
+  const paintCamera = useCallback((next: Camera) => {
+    const world = worldRef.current;
+    const background = backgroundRef.current;
+    const { width, height } = viewGeometry.current;
+    if (world) {
+      world.style.transform = `translate3d(${-next.x * next.zoom}px,${-next.y * next.zoom}px,0) scale(${next.zoom})`;
+      world.style.setProperty("--similar-control-scale", String(1 / Math.min(1, next.zoom)));
+    }
+    if (background) {
+      background.style.left = next.x + "px";
+      background.style.top = next.y + "px";
+      background.style.width = width / next.zoom + "px";
+      background.style.height = height / next.zoom + "px";
+    }
+  }, []);
 
-  function stopCameraAnimation() {
+  const updateCamera = useCallback((next: Camera, force = false) => {
+    cameraRef.current = next;
+    paintCamera(next);
+    const { width, height, pitch } = viewGeometry.current;
+    // Keep React updates tied to the same grid boundaries as visibleTiles.
+    const bounds = [
+      Math.floor(next.x / pitch), Math.ceil((next.x + width / next.zoom) / pitch),
+      ...[0, 1, 2].flatMap(col => [
+        Math.floor((next.y - col * pitch / 3) / pitch),
+        Math.ceil((next.y + height / next.zoom - col * pitch / 3) / pitch),
+      ]),
+      next.zoom <= MIN_ZOOM, next.zoom >= MAX_ZOOM,
+    ].join(":");
+    if (force || bounds !== visibleBounds.current) {
+      visibleBounds.current = bounds;
+      setCamera(next);
+    }
+  }, [paintCamera]);
+
+  useLayoutEffect(() => {
+    viewGeometry.current = { width: size.width, height: size.height, pitch: grid.pitch };
+    updateCamera(cameraRef.current, true);
+  }, [size.width, size.height, grid.pitch, updateCamera]);
+
+  const stopCameraAnimation = useCallback(() => {
     if (cameraFrame.current !== null) cancelAnimationFrame(cameraFrame.current);
     cameraFrame.current = null;
-  }
+  }, []);
 
-  function animateCamera(next: Camera) {
+  const animateCamera = useCallback((next: Camera) => {
     stopCameraAnimation();
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { updateCamera(next); return; }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { updateCamera(next, true); return; }
     const start = cameraRef.current;
     const started = performance.now();
     function frame(now: number) {
       const t = Math.min(1, (now - started) / 380);
       const progress = 1 - Math.pow(1 - t, 3);
-      updateCamera({ x: start.x + (next.x - start.x) * progress, y: start.y + (next.y - start.y) * progress, zoom: start.zoom + (next.zoom - start.zoom) * progress });
+      updateCamera({ x: start.x + (next.x - start.x) * progress, y: start.y + (next.y - start.y) * progress, zoom: start.zoom + (next.zoom - start.zoom) * progress }, t === 1);
       cameraFrame.current = t < 1 ? requestAnimationFrame(frame) : null;
     }
     cameraFrame.current = requestAnimationFrame(frame);
-  }
+  }, [stopCameraAnimation, updateCamera]);
 
-  function zoomBy(factor: number) {
+  const zoomBy = useCallback((factor: number) => {
     const el = viewportRef.current;
     if (!el) return;
     animateCamera(zoomAt(cameraRef.current, cameraRef.current.zoom * factor, { x: el.clientWidth / 2, y: el.clientHeight / 2 }));
-  }
+  }, [animateCamera]);
 
-  function focusPoint(point: Point, zoom: number) {
+  const focusPoint = useCallback((point: Point, zoom: number) => {
     const el = viewportRef.current;
     if (!el) return;
     animateCamera({ zoom, x: point.x - el.clientWidth / (2 * zoom), y: point.y - el.clientHeight / (2 * zoom) });
-  }
+  }, [animateCamera]);
 
   useEffect(() => () => {
     if (clearTimer.current) clearTimeout(clearTimer.current);
@@ -128,7 +209,7 @@ export default function ExplorePage() {
     };
     el.addEventListener("wheel", wheel, { passive: false });
     return () => { observer.disconnect(); el.removeEventListener("wheel", wheel); };
-  }, []);
+  }, [stopCameraAnimation, updateCamera]);
 
   const focused = activeTrail.length > 0;
   const tiles = useMemo(() => {
@@ -143,10 +224,10 @@ export default function ExplorePage() {
     ...trail.map(tile => ({ ...tile, trailNode: tile })),
   ];
 
-  function findSimilar(tile: SpatialTile) {
+  const findSimilar = useCallback((tile: SpatialTile) => {
     if (clearing) return;
     const source = trail.find(node => node.key === tile.key) ?? tile;
-    const next = extendTrail(trail, source, playable, Infinity);
+    const next = extendTrail(trail, source, playable, Infinity, trailSimilarity);
     if (next === trail) {
       setTrailMessage(trail.some(node => node.parentKey === source.key) ? "This song's trail is already open." : "No more matching tracks in this trail.");
       return;
@@ -166,9 +247,9 @@ export default function ExplorePage() {
       const zoom = Math.max(DETAIL_ZOOM + .05, Math.min(cameraRef.current.zoom, (el.clientWidth - 64) / (right - left), (el.clientHeight - (currentSong ? 148 : 100)) / (bottom - top)));
       focusPoint({ x: (left + right) / 2, y: (top + bottom) / 2 }, zoom);
     }
-  }
+  }, [clearing, trail, playable, trailSimilarity, currentSong, focusPoint]);
 
-  function closeTrails(next: TrailTile[]) {
+  const closeTrails = useCallback((next: TrailTile[]) => {
     if (clearing) return;
     if (!next.length) zoomBy(1 / cameraRef.current.zoom);
     const remaining = new Set(next.map(node => node.key));
@@ -179,7 +260,14 @@ export default function ExplorePage() {
       setClosingKeys(new Set());
       clearTimer.current = null;
     }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 560);
-  }
+  }, [clearing, trail, zoomBy]);
+
+  const onPlay = useCallback((song: Song) => { setQueue(playable); togglePlayPause(song); }, [setQueue, playable, togglePlayPause]);
+  const onSeek = useCallback((song: Song, progress: number, play: boolean) => { setQueue(playable); seekTo(song, progress, play); }, [setQueue, playable, seekTo]);
+  const onTrail = useCallback((tile: SpatialTile, branchOpen: boolean) => {
+    if (branchOpen) closeTrails(collapseBranch(trail, tile.key));
+    else findSimilar(tile);
+  }, [closeTrails, trail, findSimilar]);
 
   useEffect(() => {
     if (!focused || playlistSong || clearing) return;
@@ -192,7 +280,7 @@ export default function ExplorePage() {
     }
     window.addEventListener("keydown", dismiss);
     return () => window.removeEventListener("keydown", dismiss);
-  }, [focused, playlistSong, clearing, trail]);
+  }, [focused, playlistSong, clearing, closeTrails]);
 
   function pinchGeometry() {
     const points = [...touchPointers.current.values()];
@@ -274,8 +362,8 @@ export default function ExplorePage() {
         }}>
         {loading && !playable.length && <span className="sr-only" role="status">Loading music</span>}
         {!loading && !playable.length && <div className={styles.message} role="status">{error ? "Unable to load music." : "No music available yet."}</div>}
-        <div className={styles.world} data-focused={focused} style={{ transform: `translate3d(${-camera.x * camera.zoom}px,${-camera.y * camera.zoom}px,0) scale(${camera.zoom})`, "--similar-control-scale": 1 / Math.min(1, camera.zoom) } as CSSProperties}>
-        <div className={styles.worldBackground} aria-hidden="true" style={{ left: camera.x, top: camera.y, width: size.width / camera.zoom, height: size.height / camera.zoom }} />
+        <div ref={worldRef} className={styles.world} data-focused={focused}>
+        <div ref={backgroundRef} className={styles.worldBackground} aria-hidden="true" />
         {trail.length > 0 && <svg className={styles.trailLines} aria-hidden="true">
           {trail.map(node => {
             const parent = node.parentKey ? trailByKey.get(node.parentKey) : undefined;
@@ -293,27 +381,13 @@ export default function ExplorePage() {
           const image = photo || song.coverArt;
           const active = currentSong?.id === song.id;
           const branchOpen = Boolean(trailNode && trail.some(node => node.parentKey === key));
-          return (
-            <article className={styles.tile} key={key} data-active={active} data-hidden={hidden} inert={(backgroundTile && focused) || hidden || closingKeys.has(key) || undefined} data-trail={Boolean(trailNode)} data-branch={Boolean(parent)} data-branch-open={branchOpen} data-closing={closingKeys.has(key)} onPointerEnter={() => setHoveredTile(key)} onPointerLeave={() => setHoveredTile(prev => prev === key ? null : prev)} onFocusCapture={() => setHoveredTile(key)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setHoveredTile(prev => prev === key ? null : prev); }} style={tileStyle}>
-              {image && <img src={image} alt="" draggable={false} loading="lazy" decoding="async" style={photo ? { objectPosition: `${artist?.hero_image_position_x ?? 50}% ${artist?.hero_image_position_y ?? 50}%` } : undefined} />}
-              <div className={styles.tileShade} />
-              <button className={styles.tilePlay} type="button" aria-label={`${active && isPlaying ? "Pause" : "Play"} ${song.title} by ${song.artist}`} onClick={() => { setQueue(playable); togglePlayPause(song); }}>
-                <span className={styles.playGlyph}><PlaybackStateIcon playing={active && isPlaying} size={30} /></span>
-              </button>
-              <button type="button" data-tile-control className={`${styles.tileAction} ${styles.tileSimilar}`} aria-label={branchOpen ? `Close trail from ${song.title}` : `Find music similar to ${song.title}`} aria-expanded={branchOpen} title={branchOpen ? "Close trail" : "Find similar music"} disabled={clearing} onClick={() => branchOpen ? closeTrails(collapseBranch(trail, key)) : findSimilar({ key, song, x, y, size: tileSize })}>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">{branchOpen ? <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth={1.46} strokeLinecap="round"/> : <><circle cx="8" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46}/><circle cx="16" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46}/></>}</svg>
-              </button>
-              <div className={styles.tileInfo}>
-                <div className={styles.tileInfoHeader}>
-                  <div className={styles.tileText}><span>{song.title}</span><span>{song.artist}</span></div>
-                  <button type="button" data-tile-control className={`${styles.tileAction} ${styles.tileAdd}`} aria-label={`Add ${song.title} to playlist`} onClick={() => setPlaylistSong(song)}>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.46} strokeLinecap="round"/></svg>
-                  </button>
-                </div>
-                {(!focused || trailNode) && (hoveredTile === key || active) && <TileWaveform song={song} active={active} onSeek={progress => { setQueue(playable); seekTo(song, progress, active ? isPlaying : true); }} />}
-              </div>
-            </article>
-          );
+          return <ExploreTile key={key} tileKey={key} song={song} x={x} y={y} tileSize={tileSize}
+            backgroundTile={backgroundTile} focused={focused} hidden={hidden} closing={closingKeys.has(key)}
+            branch={Boolean(parent)} branchOpen={branchOpen}
+            fromX={String(tileStyle["--trail-from-x" as keyof CSSProperties])} fromY={String(tileStyle["--trail-from-y" as keyof CSSProperties])}
+            image={image} photo={photo} artist={artist} active={active} isPlaying={active && isPlaying}
+            hovered={hoveredTile === key} clearing={clearing} onHover={setHoveredTile}
+            onPlay={onPlay} onTrail={onTrail} onPlaylist={setPlaylistSong} onSeek={onSeek} />;
         })}
         </div>
         <div className={styles.spatialControls} data-tile-control>

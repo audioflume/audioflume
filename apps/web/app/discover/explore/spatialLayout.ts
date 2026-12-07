@@ -38,15 +38,37 @@ function overlap(a: Set<string>, b: Set<string>) {
   return count / Math.sqrt(a.size * b.size);
 }
 
-export function similarity(a: Song, b: Song) {
-  const genres = overlap(tags(a.genres), tags(b.genres));
-  const moods = overlap(tags(a.moods), tags(b.moods));
-  const instruments = overlap(tags(a.instruments), tags(b.instruments));
-  const builds = overlap(tags(a.builds), tags(b.builds));
+function songTags(song: Song) {
+  return { genres: tags(song.genres), moods: tags(song.moods), instruments: tags(song.instruments), builds: tags(song.builds) };
+}
+
+function scoreSimilarity(a: Song, b: Song, aTags: ReturnType<typeof songTags>, bTags: ReturnType<typeof songTags>) {
+  const genres = overlap(aTags.genres, bTags.genres);
+  const moods = overlap(aTags.moods, bTags.moods);
+  const instruments = overlap(aTags.instruments, bTags.instruments);
+  const builds = overlap(aTags.builds, bTags.builds);
   const evidence = genres + moods + instruments + builds;
   if (!evidence) return 0;
   const tempo = a.bpm > 0 && b.bpm > 0 ? Math.max(0, 1 - Math.abs(a.bpm - b.bpm) / 65) : 0;
   return .32 * genres + .34 * moods + .22 * instruments + .06 * builds + .04 * tempo + .02 * Number(a.instrumental === b.instrumental);
+}
+
+export function similarity(a: Song, b: Song) {
+  return scoreSimilarity(a, b, songTags(a), songTags(b));
+}
+
+export function createTrailSimilarity(songs: Song[]) {
+  const cache = new WeakMap<Song, ReturnType<typeof songTags>>();
+  for (const song of songs) cache.set(song, songTags(song));
+  function get(song: Song) {
+    let normalized = cache.get(song);
+    if (!normalized) {
+      normalized = songTags(song);
+      cache.set(song, normalized);
+    }
+    return normalized;
+  }
+  return (a: Song, b: Song) => scoreSimilarity(a, b, get(a), get(b));
 }
 
 export function makeNeighbourhoods(songs: Song[]): Neighbourhood[] {
@@ -141,7 +163,7 @@ export function zoomAt(camera: Camera, nextZoom: number, screen: Point): Camera 
   return { zoom, x: camera.x + screen.x / camera.zoom - screen.x / zoom, y: camera.y + screen.y / camera.zoom - screen.y / zoom };
 }
 
-export function extendTrail(existing: TrailTile[], source: SpatialTile, songs: Song[], limit = TRAIL_LIMIT): TrailTile[] {
+export function extendTrail(existing: TrailTile[], source: SpatialTile, songs: Song[], limit = TRAIL_LIMIT, scoreSong = similarity): TrailTile[] {
   if (!source.song || existing.length >= limit) return existing;
   const selectedSong = source.song;
   const oldRoot = existing.find(tile => tile.key === source.key);
@@ -150,7 +172,7 @@ export function extendTrail(existing: TrailTile[], source: SpatialTile, songs: S
   const occupied = oldRoot ? [...existing] : [...existing, root];
   const excluded = new Set(occupied.map(tile => tile.song.id));
   const candidates = songs.filter(song => !excluded.has(song.id))
-    .map(song => ({ song, score: similarity(selectedSong, song) }))
+    .map(song => ({ song, score: scoreSong(selectedSong, song) }))
     .filter(entry => entry.score > 0)
     .sort((a, b) => b.score - a.score || a.song.id.localeCompare(b.song.id))
     .slice(0, Math.min(6, limit - occupied.length));
