@@ -48,7 +48,6 @@
   font-family: var(--font-aktiv-grotesk), sans-serif;
   font-size: var(--filmwave-web-search-filter-font-size);
   font-weight: var(--filmwave-web-search-control-font-weight);
-  -webkit-font-smoothing: antialiased;
   letter-spacing: normal;
   text-decoration: none;
 }
@@ -187,7 +186,6 @@
   font-family: var(--font-aktiv-grotesk), sans-serif;
   font-size: var(--filmwave-web-search-action-font-size);
   font-weight: var(--filmwave-web-search-control-font-weight);
-  -webkit-font-smoothing: antialiased;
   letter-spacing: normal;
   cursor: pointer;
   white-space: nowrap;
