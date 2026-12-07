@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import styles from "./ArtistOnboardingScene.module.css";
 import { AudioflumeMark } from "@/components/LifetimeAccessCard";
+import LoadingSpinner from "@/components/LoadingSpinner";
 
 type ClaimArtist = {
   id: string;
@@ -117,8 +118,8 @@ export default function ArtistClaimPanel() {
         ) : null}
 
         {loading ? (
-          <div className="flex justify-center" role="status" aria-label="Loading artist invitation">
-            <span className="h-5 w-5 animate-spin rounded-full border border-[var(--border)] border-t-[var(--text-primary)] motion-reduce:animate-none" aria-hidden="true" />
+          <div className="flex justify-center">
+            <LoadingSpinner size={28} stroke={7} />
           </div>
         ) : (
           <div className="grid gap-3">
