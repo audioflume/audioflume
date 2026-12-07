@@ -3,7 +3,7 @@
 }
 
 :where(html.light, html[data-theme="light"]) :is(.audioflume-music-page, .audioflume-discover-music-rows) {
-  --filmwave-song-card-state-surface: #f7f7f7;
+  --filmwave-song-card-state-surface: var(--audioflume-music-card-light-surface, #f7f7f7);
   --audioflume-music-hover-background: #f7f7f5;
   --audioflume-music-song-action-color: var(--text-primary);
   --audioflume-music-song-action-hover-mix: 8%;
