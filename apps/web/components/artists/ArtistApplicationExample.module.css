@@ -23,7 +23,7 @@
   width: min(290px, calc(100vw - 24px));
   box-sizing: border-box;
   padding: 14px 16px;
-  background: var(--bg-primary);
+  background: light-dark(var(--bg-primary), var(--bg-tertiary));
   color: var(--text-primary);
   box-shadow: 0 6px 24px rgba(0,0,0,.14);
   font-family: var(--font-aktiv-grotesk), sans-serif;
