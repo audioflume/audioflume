@@ -158,6 +158,7 @@ export function normalizeSongRow(row: any): Song {
     instrumental: Boolean(row.instrumental),
     aiGenerated: Boolean(row.ai_generated),
     licenseType: row.license_type === "premium" ? "premium" : "standard",
+    premiumPriceCents: row.license_type === "premium" && typeof row.premium_price_cents === "number" && row.premium_price_cents > 0 ? row.premium_price_cents : null,
     editPoints: String(row.edit_points || emptyEditPoints()),
     downloadCount: Number(row.download_count || 0),
     sizeBytes,

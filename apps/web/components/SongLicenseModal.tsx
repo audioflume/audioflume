@@ -45,17 +45,7 @@ export default function SongLicenseModal({ song, onClose }: { song: Song; onClos
     };
   }, [useCaseOpen]);
   const premium = song.licenseType === "premium";
-  const [premiumPrice, setPremiumPrice] = useState<number | null>(null);
-  useEffect(() => {
-    setPremiumPrice(null);
-    if (!premium) return;
-    const controller = new AbortController();
-    fetch(`/api/songs/${encodeURIComponent(song.id)}/premium-price`, { cache: "no-store", signal: controller.signal })
-      .then(response => response.ok ? response.json() : null)
-      .then(data => { if (!controller.signal.aborted) setPremiumPrice(data?.premium_price_cents ?? null); })
-      .catch(() => {});
-    return () => controller.abort();
-  }, [premium, song.id]);
+  const premiumPrice = premium ? song.premiumPriceCents ?? null : null;
   const priceLabel = premiumPrice === null ? null : new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(premiumPrice / 100) + " USD";
   const custom = premium || usage === "custom";
   const { isLoaded, userId } = useAccountSession();
@@ -138,8 +128,9 @@ export default function SongLicenseModal({ song, onClose }: { song: Song; onClos
           <div className={styles.trackCopy}>
             <h3 className="filmwave-song-title" title={song.title}>{song.title}</h3>
             <p className="filmwave-song-artist">{song.artist}</p>
-            {premium ? <div className={styles.premiumBadge}><PremiumLabel />{priceLabel && <span className="ml-2 text-xs text-[var(--text-secondary)]">{priceLabel} · Online &amp; client projects</span>}</div> : null}
+            {premium ? <div className={styles.premiumBadge}><PremiumLabel /></div> : null}
           </div>
+          {priceLabel && <div className={styles.price}><div className={styles.priceAmount}>{priceLabel}</div><div className={styles.priceCaption}>Online &amp; client projects</div></div>}
         </div>
         {issued && review && !custom ? (
           <div className={styles.reviewDetails}>

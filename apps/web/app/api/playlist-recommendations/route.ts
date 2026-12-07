@@ -19,7 +19,7 @@ const UUID_PATTERN =
 const PROFILE_SONG_SELECT =
   "id, artist, bpm, genres, moods, regions, instruments, builds, vocals, instrumental";
 const SONG_SELECT =
-  "id, title, artist, audio_url, playback_url, hls_url, cover_url, stems, waveform_peaks, duration, key, bpm, genres, moods, regions, instruments, builds, vocals, instrumental, ai_generated, license_type, edit_points, download_count, size_bytes, created_at";
+  "id, title, artist, audio_url, playback_url, hls_url, cover_url, stems, waveform_peaks, duration, key, bpm, genres, moods, regions, instruments, builds, vocals, instrumental, ai_generated, license_type, premium_price_cents, edit_points, download_count, size_bytes, created_at";
 
 type SourceKind =
   | "playlist"

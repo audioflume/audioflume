@@ -34,6 +34,24 @@
   display: flex;
   margin-top: 6px;
 }
+.price {
+  margin-left: auto;
+  flex-shrink: 0;
+  text-align: right;
+}
+.priceAmount {
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: -.035em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.priceCaption {
+  margin-top: 5px;
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 300;
+}
 .heading {
   margin: 0 0 8px;
   font-size: 26px;
@@ -112,4 +130,9 @@
   .options { grid-template-columns: 1fr; }
   .option { min-height: 76px; padding: 14px; }
   .cover { width: 56px; height: 56px; flex-basis: 56px; }
+  .priceAmount { font-size: 22px; }
+}
+@media (max-width: 380px) {
+  .track:has(.price) { flex-wrap: wrap; }
+  .price { flex-basis: 100%; }
 }

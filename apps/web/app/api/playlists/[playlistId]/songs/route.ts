@@ -42,6 +42,7 @@ type SupabaseSongRow = {
   instrumental: boolean | null;
   ai_generated: boolean | null;
   license_type: "standard" | "premium" | null;
+  premium_price_cents: number | null;
   edit_points: string | null;
 };
 
@@ -56,7 +57,7 @@ type PlaylistSong = Song & {
 const PLAYLIST_SONG_SELECT =
   "id, playlist_id, song_id, position, created_at";
 const SONG_SELECT =
-  "id, title, artist, audio_url, cover_url, stems, waveform_peaks, duration, key, bpm, genres, moods, regions, download_count, instruments, builds, vocals, instrumental, ai_generated, license_type, edit_points";
+  "id, title, artist, audio_url, cover_url, stems, waveform_peaks, duration, key, bpm, genres, moods, regions, download_count, instruments, builds, vocals, instrumental, ai_generated, license_type, premium_price_cents, edit_points";
 
 async function verifyPlaylistOwner(playlistId: string, userId: string) {
   const { data, error } = await supabaseServer
@@ -144,6 +145,7 @@ function normalizeSongRow(row: SupabaseSongRow): Song {
     instrumental: Boolean(row.instrumental),
     aiGenerated: Boolean(row.ai_generated),
     licenseType: row.license_type === "premium" ? "premium" : "standard",
+    premiumPriceCents: row.license_type === "premium" && typeof row.premium_price_cents === "number" && row.premium_price_cents > 0 ? row.premium_price_cents : null,
     editPoints: String(row.edit_points || '{"markers":[],"ranges":[]}'),
   };
 }

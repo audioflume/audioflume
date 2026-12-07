@@ -50,6 +50,7 @@ export type FilmwaveSong = {
   instrumental: boolean;
   aiGenerated?: boolean;
   licenseType?: FilmwaveSongLicenseType;
+  premiumPriceCents?: number | null;
   editPoints: string;
   downloadCount: number;
   sizeBytes?: number;
