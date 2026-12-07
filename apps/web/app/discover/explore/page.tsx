@@ -305,7 +305,7 @@ export default function ExplorePage() {
               </button>
               <div className={styles.tileInfo}>
                 <div className={styles.tileInfoHeader}>
-                  <div className={styles.tileText}><span>{song.artist}</span><span>{song.title}</span></div>
+                  <div className={styles.tileText}><span>{song.title}</span><span>{song.artist}</span></div>
                   <button type="button" data-tile-control className={`${styles.tileAction} ${styles.tileAdd}`} aria-label={`Add ${song.title} to playlist`} onClick={() => setPlaylistSong(song)}>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.46} strokeLinecap="round"/></svg>
                   </button>
