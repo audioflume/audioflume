@@ -35,7 +35,7 @@ function isSpotifyArtistLink(url: URL | null) {
 }
 
 export default function ArtistApplicationForm() {
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(0);
   const [spotifyMode, setSpotifyMode] = useState(false);
   const [name, setName] = useState("");
   const [link, setLink] = useState("");
@@ -84,7 +84,7 @@ export default function ArtistApplicationForm() {
 
   const url = parseMusicLink(link);
   const validLink = Boolean(url && (!spotifyMode || isSpotifyArtistLink(url)));
-  const question = step === 1
+  const question = step === 0 ? "Join Audioflume as an artist." : step === 1
     ? spotifyMode ? "Share your Spotify artist profile." : "Let's start with your artist name."
     : step === 2
       ? spotifyMode ? "Confirm your artist name." : "Where can we listen to your music?"
@@ -169,7 +169,7 @@ export default function ArtistApplicationForm() {
 
   if (pending) return (
     <section className={styles.applicationPanel}>
-      <p className={styles.applicationIntro}>You're on our radar.</p>
+      <h1 className={styles.title}>You're on our radar.</h1>
       <p className={styles.confirmation}>We've received your application. Our team will listen to your music and be in touch after review.</p>
       <a className={styles.secondaryAction} href="/discover">Return to Audioflume</a>
     </section>
@@ -183,12 +183,13 @@ export default function ArtistApplicationForm() {
       event.preventDefault();
       if (disabled) return;
       if (step === TOTAL_STEPS) void submit();
-      else move(step + 1);
+      else move(step + 1, step === 0 ? false : spotifyMode);
     }} noValidate>
-      <section className={styles.applicationPanel}>
+      <section className={styles.applicationFlow}>
         <div className={styles.questionPanel} data-visible={visible}>
-          <p className={styles.applicationIntro}>{question}</p>
-          <div className={styles.questionField}>
+          <h1 className={styles.title}>{question}</h1>
+          <div className={styles.applicationPanel}>
+          {step > 0 && <div className={styles.questionField}>
             {isName && <input key="name" ref={node => { inputRef.current = node; }} className={styles.fieldInput} aria-label="Artist name" placeholder="Artist name" value={name} maxLength={160} onChange={event => setName(event.target.value)} disabled={submitting || transitioning} />}
             {isLink && <input key="link" ref={node => { inputRef.current = node; }} className={styles.fieldInput} type="url" aria-label={spotifyMode ? "Spotify artist link" : "Link to your music"} placeholder={spotifyMode ? "Paste your Spotify artist link" : "Paste a link to your music"} value={link} maxLength={500} onChange={event => setLink(event.target.value)} disabled={submitting || transitioning} />}
             {step === 3 && (
@@ -202,18 +203,18 @@ export default function ArtistApplicationForm() {
               </div>
             )}
             {step === 4 && <textarea ref={node => { inputRef.current = node; }} className={styles.fieldTextarea} aria-label="Additional information" placeholder="Additional information (optional)" rows={3} maxLength={2000} value={notes} onChange={event => setNotes(event.target.value)} disabled={submitting || transitioning} />}
-          </div>
+          </div>}
           {error && <p role="alert" className={styles.applicationError}>{error}</p>}
-          <button type="submit" className={styles.continueButton} disabled={disabled}>{submitting ? "Submitting..." : step === TOTAL_STEPS ? "Submit application" : "Continue"}</button>
-          {step === 1 && !spotifyMode && <button type="button" className={styles.secondaryAction} disabled={loading || loadFailed || transitioning} onClick={() => { setLink(""); move(1, true); }}><SpotifyIcon />Apply with Spotify</button>}
-          {step === 1 && spotifyMode && <button type="button" className={styles.secondaryAction} disabled={transitioning} onClick={() => { setLink(""); move(1, false); }}>Apply without Spotify</button>}
+          <button type="submit" className={styles.continueButton} disabled={disabled}>{submitting ? "Submitting..." : step === TOTAL_STEPS ? "Submit application" : step === 0 ? "Begin application" : "Continue"}</button>
+          {step === 0 && <button type="button" className={styles.spotifyAction} disabled={loading || loadFailed || transitioning} onClick={() => { setLink(""); move(1, true); }}><SpotifyIcon />Apply with Spotify</button>}
           {step === 2 && !spotifyMode && <button type="button" className={styles.secondaryAction} disabled={transitioning} onClick={() => { setLink(""); move(3); }}>Upload music instead</button>}
-          {step > 1 && <>
+          {step > 0 && <>
             <div className={styles.progressTrack} role="group" aria-label={`Step ${step} of ${TOTAL_STEPS}`}>
               {Array.from({ length: TOTAL_STEPS }, (_, index) => <span key={index} aria-hidden="true" data-current={index + 1 === step} />)}
             </div>
             <button type="button" className={styles.backAction} disabled={submitting || transitioning} onClick={() => move(step - 1)}>Back</button>
           </>}
+          </div>
         </div>
       </section>
     </form>

@@ -40,7 +40,7 @@ export default async function ArtistApplyPage() {
         }
 
       `}</style>
-      <ArtistOnboardingScene title="Join Audioflume as an artist.">
+      <ArtistOnboardingScene title={signedIn ? undefined : "Join Audioflume as an artist."}>
         {signedIn ? (
           <ArtistApplicationForm />
         ) : (
