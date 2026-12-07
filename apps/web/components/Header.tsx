@@ -1768,13 +1768,13 @@ export default function Header() {
             {isLoaded && (
               <div className="filmwave-header-right-actions">
                 <>
-                  <Link href="/pricing" className="filmwave-header-utility-link">
+                  <Link href="/pricing" className="filmwave-header-utility-link antialiased">
                     Pricing
                   </Link>
 
                   <a
                     href="mailto:hello@filmwave.io"
-                    className="filmwave-header-utility-link"
+                    className="filmwave-header-utility-link antialiased"
                   >
                     Enterprise
                   </a>
