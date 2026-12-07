@@ -114,13 +114,14 @@ function SimilarSongsSession({ reference, closing, onClose, onExited }: {
     <section ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} className={styles.overlay} onAnimationEnd={event => { if (closing && event.target === event.currentTarget) onExited(); }}>
       <header className={`${styles.header}${scrolledPastThreshold ? ` ${styles.headerScrolled}` : ""}`}>
         <h2 id={titleId}>Find similar</h2>
-        <div className={styles.supportingText}>
-          <span className={styles.supportingIcon} aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none">
-              <circle cx="8" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.8} style={{ strokeWidth: 1.8 }} />
-              <circle cx="16" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.8} style={{ strokeWidth: 1.8 }} />
-            </svg>
-          </span>
+        <div className={styles.supportingText}><svg width={18} height={18} viewBox="59.9 2.59 21.97 20.34" fill="currentColor" aria-hidden="true">
+                      <path d="M71.49,2.59h1.93v10.17h-1.93V2.59Z"/>
+                      <path d="M68.36,12.76h1.93v10.17h-1.93v-10.17Z"/>
+                      <path d="M65.22,6.61h1.93v6.15h-1.93v-6.15Z"/>
+                      <path d="M74.62,12.77h1.93v6.15h-1.93v-6.15Z"/>
+                      <path d="M77.75,9.37h1.93v3.39h-1.93v-3.39Z"/>
+                      <path d="M62.09,12.77h1.93v3.39h-1.93v-3.39Z"/>
+                    </svg>
           <span>Discover music with a similar sound</span>
         </div>
         <button ref={closeButton} type="button" className="filmwave-modal-close absolute right-5 top-5 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border-0 p-0 text-[var(--text-secondary)] transition-colors duration-150" onClick={onClose} aria-label="Close similar songs">
