@@ -1,6 +1,6 @@
 "use client";
 
-import LoadingSpinner from "@/components/LoadingSpinner";
+import PageLoading from "@/components/PageLoading";
 
 import type { Song } from "@/lib/types";
 import Link from "next/link";
@@ -472,9 +472,7 @@ function AdminDashboard({ user, clerkLoaded }: {
         contentAreaClassName="bg-[var(--backend-workspace-canvas)]"
         contentAreaBottomPadding={false}
       >
-        <section className="rounded-[10px] border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] p-5 text-xs text-[var(--text-secondary)] flex items-center justify-center">
-          <LoadingSpinner size={28} stroke={7} />
-        </section>
+        <PageLoading size={28} stroke={7} />
         <Footer className="!px-0" playerPadding={false} showTopBorder={false} pageGutter={false} />
       </AdminContentPage>
     );
