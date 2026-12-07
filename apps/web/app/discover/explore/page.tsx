@@ -50,7 +50,7 @@ const ExploreTile = memo(function ExploreTile({
 }: ExploreTileProps) {
   return (
     <article className={styles.tile} data-active={active} data-hidden={hidden} inert={(backgroundTile && focused) || hidden || closing || undefined} data-trail={!backgroundTile} data-branch={branch} data-branch-open={branchOpen} data-closing={closing} onPointerEnter={() => onHover(key)} onPointerLeave={() => onHover(prev => prev === key ? null : prev)} onFocusCapture={() => onHover(key)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) onHover(prev => prev === key ? null : prev); }} style={{ left: x, top: y, width: tileSize, height: tileSize, transform: "translate3d(0,0,0)", "--trail-from-x": fromX, "--trail-from-y": fromY } as CSSProperties}>
-      {image && <img src={image} alt="" draggable={false} loading="lazy" decoding="async" style={photo ? { objectPosition: `${artist?.hero_image_position_x ?? 50}% ${artist?.hero_image_position_y ?? 50}%` } : undefined} />}
+      {image && <img src={image} alt="" draggable={false} loading={backgroundTile ? "lazy" : "eager"} decoding="async" style={photo ? { objectPosition: `${artist?.hero_image_position_x ?? 50}% ${artist?.hero_image_position_y ?? 50}%` } : undefined} />}
       <div className={styles.tileShade} />
       <button className={styles.tilePlay} type="button" aria-label={`${active && isPlaying ? "Pause" : "Play"} ${song.title} by ${song.artist}`} onClick={() => onPlay(song)}>
         <span className={styles.playGlyph}><PlaybackStateIcon playing={active && isPlaying} size={30} /></span>
@@ -85,6 +85,8 @@ export default function ExplorePage() {
   const backgroundRef = useRef<HTMLDivElement>(null);
   const viewGeometry = useRef({ width: 0, height: 0, pitch: 1 });
   const visibleBounds = useRef("");
+  const warmedArtwork = useRef(new Map<string, HTMLImageElement>());
+  const initialWarmupDone = useRef(false);
   const [trail, setTrail] = useState<TrailTile[]>([]);
   const [closingKeys, setClosingKeys] = useState<Set<string>>(new Set());
   const activeTrail = useMemo(() => trail.filter(node => !closingKeys.has(node.key)), [trail, closingKeys]);
@@ -150,8 +152,9 @@ export default function ExplorePage() {
     stopCameraAnimation();
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { updateCamera(next, true); return; }
     const start = cameraRef.current;
-    const started = performance.now();
+    let started: number | undefined;
     function frame(now: number) {
+      started ??= now;
       const t = Math.min(1, (now - started) / 380);
       const progress = 1 - Math.pow(1 - t, 3);
       updateCamera({ x: start.x + (next.x - start.x) * progress, y: start.y + (next.y - start.y) * progress, zoom: start.zoom + (next.zoom - start.zoom) * progress }, t === 1);
@@ -224,6 +227,57 @@ export default function ExplorePage() {
     ...trail.map(tile => ({ ...tile, trailNode: tile })),
   ];
 
+  const warmTrailArtwork = useCallback((nodes: TrailTile[]) => {
+    const cache = warmedArtwork.current;
+    for (const node of nodes) {
+      const artist = node.song.artistId ? photos[node.song.artistId] : undefined;
+      const url = artist?.hero_image_url || artist?.profile_image_url || node.song.coverArt;
+      if (!url || cache.has(url)) continue;
+      // Keep the warm cache bounded; never preload the entire catalogue.
+      if (cache.size >= 24) cache.delete(cache.keys().next().value!);
+      const image = new Image();
+      image.decoding = "async";
+      image.fetchPriority = "low";
+      cache.set(url, image);
+      image.src = url;
+      void image.decode().catch(() => {
+        if (cache.get(url) === image) cache.delete(url);
+      });
+    }
+  }, [photos]);
+
+  useEffect(() => {
+    if (initialWarmupDone.current || !playable.length || !size.width || !size.height || !Object.keys(photos).length || focused) return;
+    // Predict a few initial branches only after the visible grid has painted.
+    const visible = visibleTiles(cameraRef.current, size.width, size.height, neighbourhoods, grid, 0);
+    const sources = visible.filter(tile => tile.song && tile.x + tile.size > cameraRef.current.x && tile.y + tile.size > cameraRef.current.y &&
+      tile.x < cameraRef.current.x + size.width / cameraRef.current.zoom && tile.y < cameraRef.current.y + size.height / cameraRef.current.zoom);
+    const chosen = sources.filter((tile, index) => sources.findIndex(other => other.song?.id === tile.song?.id) === index).slice(0, 3);
+    if (!chosen.length) return;
+    const warm = () => {
+      initialWarmupDone.current = true;
+      for (const source of chosen) warmTrailArtwork(extendTrail([], source, playable, Infinity, trailSimilarity).slice(1));
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(warm);
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = window.setTimeout(warm, 300);
+    return () => window.clearTimeout(id);
+  }, [playable, size.width, size.height, photos, focused, neighbourhoods, grid, trailSimilarity, warmTrailArtwork]);
+
+  useEffect(() => {
+    if (!hoveredTile || clearing) return;
+    const source = trailByKey.get(hoveredTile) ?? tiles.find(tile => tile.key === hoveredTile);
+    if (!source?.song || trail.some(node => node.parentKey === source.key)) return;
+    // A short dwell avoids fetching artwork for every tile crossed by the mouse.
+    const id = window.setTimeout(() => {
+      const next = extendTrail(trail, source, playable, Infinity, trailSimilarity);
+      if (next !== trail) warmTrailArtwork(next.slice(trail.length));
+    }, 80);
+    return () => window.clearTimeout(id);
+  }, [hoveredTile, clearing, trail, trailByKey, tiles, playable, trailSimilarity, warmTrailArtwork]);
+
   const findSimilar = useCallback((tile: SpatialTile) => {
     if (clearing) return;
     const source = trail.find(node => node.key === tile.key) ?? tile;
@@ -233,6 +287,7 @@ export default function ExplorePage() {
       return;
     }
     const retainedKeys = new Set(trail.map(node => node.key));
+    warmTrailArtwork(next.filter(node => !retainedKeys.has(node.key)));
     setTrailMessage("");
     setTrail(next);
     const el = viewportRef.current;
@@ -247,7 +302,7 @@ export default function ExplorePage() {
       const zoom = Math.max(DETAIL_ZOOM + .05, Math.min(cameraRef.current.zoom, (el.clientWidth - 64) / (right - left), (el.clientHeight - (currentSong ? 148 : 100)) / (bottom - top)));
       focusPoint({ x: (left + right) / 2, y: (top + bottom) / 2 }, zoom);
     }
-  }, [clearing, trail, playable, trailSimilarity, currentSong, focusPoint]);
+  }, [clearing, trail, playable, trailSimilarity, currentSong, focusPoint, warmTrailArtwork]);
 
   const closeTrails = useCallback((next: TrailTile[]) => {
     if (clearing) return;
