@@ -454,8 +454,16 @@ main:has(> aside[class*="admin-sidebar-width"])
 }
 
 /* Headerless admin and artist workspace shell. Account settings retain their existing sidebar. */
+:root {
+  --backend-workspace-invite-offset: 0px;
+}
+:root.filmwave-artist-invite-banner-active:has(.backend-workspace-page):not(:has(.audioflume-artist-cta-bar)) {
+  --backend-workspace-invite-offset: var(--filmwave-artist-invite-banner-height, 38px);
+}
 .backend-workspace-page {
   --backend-workspace-canvas: light-dark(#f7f7f7, var(--filmwave-admin-canvas));
+  margin-top: var(--backend-workspace-invite-offset);
+  min-height: calc(100dvh - var(--backend-workspace-invite-offset));
   background: var(--backend-workspace-canvas);
 }
 body:has(.backend-workspace-page) { background: light-dark(#f7f7f7, var(--filmwave-admin-canvas)); }
@@ -527,7 +535,7 @@ body:has(.backend-workspace-page) { background: light-dark(#f7f7f7, var(--filmwa
     --filmwave-backend-content-max-width: 100%;
   }
   .backend-floating-sidebar {
-    position: fixed; top: 10px; left: 10px;
+    position: fixed; top: calc(10px + var(--backend-workspace-invite-offset)); left: 10px;
     bottom: calc(10px + var(--backend-player-clearance, 0px));
     width: var(--admin-sidebar-width); z-index: 30;
     display: flex; flex-direction: column;
