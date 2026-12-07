@@ -18,6 +18,7 @@ const isPublicRoute = createRouteMatcher([
   "/music",
   "/sound-fx",
   "/discover",
+  "/discover/explore",
   "/curated-playlists(.*)",
   "/community-playlists(.*)",
 ]);
