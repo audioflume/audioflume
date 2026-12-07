@@ -182,7 +182,7 @@ export default function SimilarSongsOverlay() {
   useEffect(() => {
     if (!closing) return;
     // Fallback if an animation-end event is interrupted or unavailable.
-    const timer = window.setTimeout(() => { setSession(null); setClosing(false); }, 400);
+    const timer = window.setTimeout(() => { setSession(null); setClosing(false); }, 300);
     return () => window.clearTimeout(timer);
   }, [closing]);
 
