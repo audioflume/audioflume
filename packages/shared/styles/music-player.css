@@ -641,8 +641,8 @@
   color: var(--text-primary);
 }
 .filmwave-web-music-player .filmwave-player-actions .filmwave-song-action-button svg {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
 }
 .filmwave-web-music-player .filmwave-web-player-similar { cursor: default; }
 .audioflume-music-add-actions {
@@ -704,9 +704,9 @@
   gap: 10px;
 }
 .filmwave-web-player-actions-popover > button > svg {
-  width: 17px;
-  height: 17px;
-  flex: 0 0 17px;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
   color: light-dark(var(--text-primary), #fff);
 }
 .filmwave-web-player-volume-popover {

@@ -24,8 +24,8 @@
 }
 
 :is(.audioflume-music-page, .audioflume-discover-music-rows) .filmwave-song-card.is-music-layout .filmwave-song-actions .filmwave-song-action-button svg {
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
 }
 
 :is(.audioflume-music-page, .audioflume-discover-music-rows) .filmwave-song-card.is-music-layout .audioflume-music-song-similar svg {
