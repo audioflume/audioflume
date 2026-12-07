@@ -49,7 +49,7 @@ const ExploreTile = memo(function ExploreTile({
   hovered, clearing, onHover, onPlay, onTrail, onPlaylist, onSeek,
 }: ExploreTileProps) {
   return (
-    <article className={styles.tile} data-active={active} data-hidden={hidden} inert={(backgroundTile && focused) || hidden || closing || undefined} data-trail={!backgroundTile} data-branch={branch} data-branch-open={branchOpen} data-closing={closing} onPointerEnter={() => onHover(key)} onPointerLeave={() => onHover(prev => prev === key ? null : prev)} onFocusCapture={() => onHover(key)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) onHover(prev => prev === key ? null : prev); }} style={{ left: x, top: y, width: tileSize, height: tileSize, transform: "translate3d(0,0,0)", "--trail-from-x": fromX, "--trail-from-y": fromY } as CSSProperties}>
+    <article className={styles.tile} data-active={active} data-hidden={hidden} inert={(backgroundTile && focused) || hidden || closing || undefined} data-trail={!backgroundTile} data-branch={branch} data-branch-open={branchOpen} data-closing={closing} onPointerEnter={() => onHover(key)} onPointerLeave={() => onHover(prev => prev === key ? null : prev)} onFocusCapture={() => onHover(key)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) onHover(prev => prev === key ? null : prev); }} style={{ left: x, top: y, width: tileSize, height: tileSize, transform: backgroundTile ? undefined : "translate3d(0,0,0)", "--trail-from-x": fromX, "--trail-from-y": fromY } as CSSProperties}>
       {image && <img src={image} alt="" draggable={false} loading={backgroundTile ? "lazy" : "eager"} decoding="async" style={photo ? { objectPosition: `${artist?.hero_image_position_x ?? 50}% ${artist?.hero_image_position_y ?? 50}%` } : undefined} />}
       <div className={styles.tileShade} />
       <button className={styles.tilePlay} type="button" aria-label={`${active && isPlaying ? "Pause" : "Play"} ${song.title} by ${song.artist}`} onClick={() => onPlay(song)}>
@@ -82,7 +82,6 @@ export default function ExplorePage() {
   const cameraRef = useRef<Camera>({ x: 0, y: 0, zoom: 1 });
   const cameraFrame = useRef<number | null>(null);
   const worldRef = useRef<HTMLDivElement>(null);
-  const backgroundRef = useRef<HTMLDivElement>(null);
   const viewGeometry = useRef({ width: 0, height: 0, pitch: 1 });
   const visibleBounds = useRef("");
   const warmedArtwork = useRef(new Map<string, HTMLImageElement>());
@@ -105,17 +104,9 @@ export default function ExplorePage() {
 
   const paintCamera = useCallback((next: Camera) => {
     const world = worldRef.current;
-    const background = backgroundRef.current;
-    const { width, height } = viewGeometry.current;
     if (world) {
       world.style.transform = `translate3d(${-next.x * next.zoom}px,${-next.y * next.zoom}px,0) scale(${next.zoom})`;
       world.style.setProperty("--similar-control-scale", String(1 / Math.min(1, next.zoom)));
-    }
-    if (background) {
-      background.style.left = next.x + "px";
-      background.style.top = next.y + "px";
-      background.style.width = width / next.zoom + "px";
-      background.style.height = height / next.zoom + "px";
     }
   }, []);
 
@@ -222,10 +213,8 @@ export default function ExplorePage() {
 
   const trailByKey = useMemo(() => new Map(trail.map(tile => [tile.key, tile])), [trail]);
   const sourceKeys = new Set(activeTrail.map(tile => tile.sourceKey).filter(Boolean));
-  const renderedTiles = [
-    ...tiles.map(tile => ({ ...tile, trailNode: undefined as TrailTile | undefined })),
-    ...trail.map(tile => ({ ...tile, trailNode: tile })),
-  ];
+  const backgroundTiles = useMemo(() => tiles.map(tile => ({ ...tile, trailNode: undefined as TrailTile | undefined })), [tiles]);
+  const trailTiles = useMemo(() => trail.map(tile => ({ ...tile, trailNode: tile })), [trail]);
 
   const warmTrailArtwork = useCallback((nodes: TrailTile[]) => {
     const cache = warmedArtwork.current;
@@ -399,6 +388,26 @@ export default function ExplorePage() {
     if (dragRef.current?.id === event.pointerId) dragRef.current = null;
   }
 
+  const renderTile = ({ key, song, x, y, size: tileSize, trailNode }: SpatialTile & { trailNode?: TrailTile }) => {
+          const backgroundTile = !trailNode;
+          const hidden = backgroundTile && sourceKeys.has(key);
+          const parent = trailNode?.parentKey ? trailByKey.get(trailNode.parentKey) : undefined;
+          const tileStyle = { left: x, top: y, width: tileSize, height: tileSize, transform: backgroundTile ? undefined : "translate3d(0,0,0)", "--trail-from-x": parent ? `${parent.x + parent.size / 2 - x - tileSize / 2}px` : "0px", "--trail-from-y": parent ? `${parent.y + parent.size / 2 - y - tileSize / 2}px` : "0px" } as CSSProperties;
+          if (!song) return <div key={key} aria-hidden="true" className={`${styles.tile} ${styles.skeletonTile}`} style={tileStyle} />;
+          const artist = song.artistId ? photos[song.artistId] : undefined;
+          const photo = artist?.hero_image_url || artist?.profile_image_url;
+          const image = photo || song.coverArt;
+          const active = currentSong?.id === song.id;
+          const branchOpen = Boolean(trailNode && trail.some(node => node.parentKey === key));
+          return <ExploreTile key={key} tileKey={key} song={song} x={x} y={y} tileSize={tileSize}
+            backgroundTile={backgroundTile} focused={focused} hidden={hidden} closing={closingKeys.has(key)}
+            branch={Boolean(parent)} branchOpen={branchOpen}
+            fromX={String(tileStyle["--trail-from-x" as keyof CSSProperties])} fromY={String(tileStyle["--trail-from-y" as keyof CSSProperties])}
+            image={image} photo={photo} artist={artist} active={active} isPlaying={active && isPlaying}
+            hovered={hoveredTile === key} clearing={clearing} onHover={setHoveredTile}
+            onPlay={onPlay} onTrail={onTrail} onPlaylist={setPlaylistSong} onSeek={onSeek} />;
+  };
+
   return (
     <main className={styles.page}>
       <GlobalSearchBar position="flow" musicFieldStyle darkSimilarButton />
@@ -418,32 +427,16 @@ export default function ExplorePage() {
         {loading && !playable.length && <span className="sr-only" role="status">Loading music</span>}
         {!loading && !playable.length && <div className={styles.message} role="status">{error ? "Unable to load music." : "No music available yet."}</div>}
         <div ref={worldRef} className={styles.world} data-focused={focused}>
-        <div ref={backgroundRef} className={styles.worldBackground} aria-hidden="true" />
         {trail.length > 0 && <svg className={styles.trailLines} aria-hidden="true">
           {trail.map(node => {
             const parent = node.parentKey ? trailByKey.get(node.parentKey) : undefined;
             return parent ? <line key={node.key} data-closing={closingKeys.has(node.key)} x1={parent.x + parent.size / 2} y1={parent.y + parent.size / 2} x2={node.x + node.size / 2} y2={node.y + node.size / 2} vectorEffect="non-scaling-stroke" /> : null;
           })}
         </svg>}
-        {renderedTiles.map(({ key, song, x, y, size: tileSize, trailNode }) => {
-          const backgroundTile = !trailNode;
-          const hidden = backgroundTile && sourceKeys.has(key);
-          const parent = trailNode?.parentKey ? trailByKey.get(trailNode.parentKey) : undefined;
-          const tileStyle = { left: x, top: y, width: tileSize, height: tileSize, transform: "translate3d(0,0,0)", "--trail-from-x": parent ? `${parent.x + parent.size / 2 - x - tileSize / 2}px` : "0px", "--trail-from-y": parent ? `${parent.y + parent.size / 2 - y - tileSize / 2}px` : "0px" } as CSSProperties;
-          if (!song) return <div key={key} aria-hidden="true" className={`${styles.tile} ${styles.skeletonTile}`} style={tileStyle} />;
-          const artist = song.artistId ? photos[song.artistId] : undefined;
-          const photo = artist?.hero_image_url || artist?.profile_image_url;
-          const image = photo || song.coverArt;
-          const active = currentSong?.id === song.id;
-          const branchOpen = Boolean(trailNode && trail.some(node => node.parentKey === key));
-          return <ExploreTile key={key} tileKey={key} song={song} x={x} y={y} tileSize={tileSize}
-            backgroundTile={backgroundTile} focused={focused} hidden={hidden} closing={closingKeys.has(key)}
-            branch={Boolean(parent)} branchOpen={branchOpen}
-            fromX={String(tileStyle["--trail-from-x" as keyof CSSProperties])} fromY={String(tileStyle["--trail-from-y" as keyof CSSProperties])}
-            image={image} photo={photo} artist={artist} active={active} isPlaying={active && isPlaying}
-            hovered={hoveredTile === key} clearing={clearing} onHover={setHoveredTile}
-            onPlay={onPlay} onTrail={onTrail} onPlaylist={setPlaylistSong} onSeek={onSeek} />;
-        })}
+        <div className={styles.backgroundTiles} data-focused={focused}>
+          {backgroundTiles.map(renderTile)}
+        </div>
+        {trailTiles.map(renderTile)}
         </div>
         <div className={styles.spatialControls} data-tile-control>
           {trail.length > 0 && <button type="button" className={styles.closeAllTrails} onClick={() => closeTrails([])} disabled={clearing}>Close all trails</button>}

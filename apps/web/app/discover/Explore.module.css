@@ -165,17 +165,21 @@
   inset: 0;
   transform-origin: 0 0;
 }
-.worldBackground {
+.backgroundTiles {
   position: absolute;
-  z-index: -1;
-  background: light-dark(#fff, #111);
+  inset: 0;
+  z-index: 0;
+  opacity: 1;
+  transition: opacity 560ms ease;
+}
+.backgroundTiles[data-focused="true"] {
+  opacity: .1;
   pointer-events: none;
 }
 .world .tile {
   transition: opacity 560ms ease;
 }
 .world[data-focused="true"] .tile[data-trail="false"]:not([data-hidden="true"]) {
-  opacity: .1;
   pointer-events: none;
 }
 .world[data-focused="true"] .tile[data-trail="false"] :is(button, .tileInfo) {
@@ -304,7 +308,7 @@
 }
 .trailMessage button { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; height: 28px; padding: 2px 5px; }
 @media (prefers-reduced-motion: reduce) {
-  .world .tile, .trailLines { transition: none; }
+  .world .tile, .trailLines, .backgroundTiles { transition: none; }
   .world .tile[data-branch="true"], .world .tile[data-closing="true"], .trailLines, .trailLines line[data-closing="true"] { animation: none; }
   .trailLines line[data-closing="true"] { opacity: 0; }
 }
