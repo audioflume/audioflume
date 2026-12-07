@@ -45,6 +45,18 @@ export default function SongLicenseModal({ song, onClose }: { song: Song; onClos
     };
   }, [useCaseOpen]);
   const premium = song.licenseType === "premium";
+  const [premiumPrice, setPremiumPrice] = useState<number | null>(null);
+  useEffect(() => {
+    setPremiumPrice(null);
+    if (!premium) return;
+    const controller = new AbortController();
+    fetch(`/api/songs/${encodeURIComponent(song.id)}/premium-price`, { cache: "no-store", signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => { if (!controller.signal.aborted) setPremiumPrice(data?.premium_price_cents ?? null); })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [premium, song.id]);
+  const priceLabel = premiumPrice === null ? null : new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(premiumPrice / 100) + " USD";
   const custom = premium || usage === "custom";
   const { isLoaded, userId } = useAccountSession();
   const [membershipCheck, setMembershipCheck] = useState<{ userId: string; status: "active" | "inactive" | "error" } | null>(null);
@@ -109,6 +121,7 @@ export default function SongLicenseModal({ song, onClose }: { song: Song; onClos
     "Track: " + song.title,
     "Artist: " + song.artist,
     "Track ID: " + song.id,
+    ...(premium && usage === "standard" && priceLabel ? ["Listed price: " + priceLabel] : []),
     "Intended use: " + (selectedUsage?.title ?? ""),
     ...(usage === "custom" && extendedUse ? ["Use case: " + (extendedUse === "Custom" ? customUse.trim() : extendedUse)] : []),
     "",
@@ -125,7 +138,7 @@ export default function SongLicenseModal({ song, onClose }: { song: Song; onClos
           <div className={styles.trackCopy}>
             <h3 className="filmwave-song-title" title={song.title}>{song.title}</h3>
             <p className="filmwave-song-artist">{song.artist}</p>
-            {premium ? <div className={styles.premiumBadge}><PremiumLabel /></div> : null}
+            {premium ? <div className={styles.premiumBadge}><PremiumLabel />{priceLabel && <span className="ml-2 text-xs text-[var(--text-secondary)]">{priceLabel} · Online &amp; client projects</span>}</div> : null}
           </div>
         </div>
         {issued && review && !custom ? (

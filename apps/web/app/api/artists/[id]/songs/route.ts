@@ -1,3 +1,4 @@
+import { validPremiumPrice } from "@/lib/premiumPrice";
 import { NextResponse } from "next/server";
 
 import { cleanOptionalString } from "@/lib/account";
@@ -239,6 +240,8 @@ export async function POST(request: Request, context: RouteContext) {
     const duration = cleanDuration(formData.get("duration"));
     const releaseId = cleanOptionalString(formData.get("releaseId"), 80);
     const licenseType = cleanLicenseType(formData.get("licenseType"));
+    const premiumPrice = licenseType === "premium" ? Number(formData.get("premiumPriceCents")) : null;
+    if (licenseType === "premium" && !validPremiumPrice(premiumPrice)) return NextResponse.json({ error: "A positive premium license price is required" }, { status: 400 });
 
     if (!(file instanceof File)) {
       return NextResponse.json({ error: "Missing audio file" }, { status: 400 });
@@ -367,6 +370,7 @@ export async function POST(request: Request, context: RouteContext) {
         duration,
         size_bytes: file.size,
         license_type: licenseType,
+        premium_price_cents: premiumPrice,
         status: "draft",
       })
       .select("*")

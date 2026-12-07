@@ -1,3 +1,4 @@
+import { validPremiumPrice } from "@/lib/premiumPrice";
 import { NextResponse } from "next/server";
 
 import {
@@ -51,7 +52,7 @@ export async function GET(_request: Request, context: RouteContext) {
       await Promise.all([
         supabaseServer
           .from("songs")
-          .select("id, status, license_type")
+          .select("id, status, license_type, premium_price_cents")
           .eq("id", songId)
           .maybeSingle(),
         getSongPendingRevision(songId),
@@ -71,6 +72,7 @@ export async function GET(_request: Request, context: RouteContext) {
 
     return NextResponse.json({
       license_type: licenseType,
+      premium_price_cents: licenseType === "premium" ? (pendingRevision?.metadata && "premium_price_cents" in pendingRevision.metadata ? pendingRevision.metadata.premium_price_cents : song.premium_price_cents) : null,
       revision_pending: isLicenseType(pendingLicenseType),
       live_status: song.status,
     });
@@ -111,7 +113,7 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     const { data: song, error: songError } = await supabaseServer
       .from("songs")
-      .select("id, status, license_type")
+      .select("id, status, license_type, premium_price_cents")
       .eq("id", songId)
       .maybeSingle();
 
@@ -120,15 +122,19 @@ export async function PATCH(request: Request, context: RouteContext) {
       return NextResponse.json({ error: "Track not found" }, { status: 404 });
     }
 
+    const premiumPrice = licenseType === "premium" ? body.premium_price_cents : null;
+    if (licenseType === "premium" && !validPremiumPrice(premiumPrice)) return NextResponse.json({ error: "A positive premium license price is required" }, { status: 400 });
+
     if (songStatusUsesPendingRevision(song.status)) {
       const revision = await upsertSongFileMetadataRevision({
         songId,
         userId: access.userId,
-        metadataPatch: { license_type: licenseType },
+        metadataPatch: { license_type: licenseType, premium_price_cents: premiumPrice },
       });
 
       return NextResponse.json({
         license_type: licenseType,
+        premium_price_cents: premiumPrice,
         revision_pending: true,
         revision_status: revision.status,
         live_status: song.status,
@@ -144,15 +150,16 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     const { data: updatedSong, error: updateError } = await supabaseServer
       .from("songs")
-      .update({ license_type: licenseType })
+      .update({ license_type: licenseType, premium_price_cents: premiumPrice })
       .eq("id", songId)
-      .select("id, status, license_type")
+      .select("id, status, license_type, premium_price_cents")
       .single();
 
     if (updateError) throw updateError;
 
     return NextResponse.json({
       license_type: updatedSong.license_type,
+      premium_price_cents: updatedSong.premium_price_cents,
       revision_pending: false,
       live_status: updatedSong.status,
     });

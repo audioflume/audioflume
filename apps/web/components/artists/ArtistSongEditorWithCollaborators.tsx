@@ -7,6 +7,7 @@ import ArtistSongEditFiles, {
   type ArtistSongCurrentRelease,
 } from "@/components/artists/ArtistSongEditFiles";
 import ArtistSongEditor from "@/components/artists/ArtistSongEditor";
+import { parsePremiumPrice } from "@/lib/premiumPrice";
 import ArtistSongLicenseSelector, {
   type ArtistSongLicenseType,
 } from "@/components/artists/ArtistSongLicenseSelector";
@@ -38,6 +39,7 @@ type ArtistSongEditorWithCollaboratorsProps = {
 
 type LicenseResponse = {
   license_type?: ArtistSongLicenseType;
+  premium_price_cents?: number | null;
   revision_pending?: boolean;
   error?: string;
 };
@@ -105,6 +107,8 @@ export default function ArtistSongEditorWithCollaborators({
     useState<ArtistSongLicenseType>("premium");
   const [savedLicenseType, setSavedLicenseType] =
     useState<ArtistSongLicenseType>("premium");
+  const [premiumPrice, setPremiumPrice] = useState("");
+  const [savedPrice, setSavedPrice] = useState("");
   const [licenseLoading, setLicenseLoading] = useState(true);
   const [licenseSaving, setLicenseSaving] = useState(false);
   const [licenseError, setLicenseError] = useState("");
@@ -165,6 +169,9 @@ export default function ArtistSongEditorWithCollaborators({
         }
         if (!cancelled) {
           setLicenseType(body.license_type);
+          const price = body.premium_price_cents == null ? "" : (body.premium_price_cents / 100).toFixed(2);
+          setPremiumPrice(price);
+          setSavedPrice(price);
           setSavedLicenseType(body.license_type);
         }
       })
@@ -306,18 +313,22 @@ export default function ArtistSongEditorWithCollaborators({
 
   const handleSaved = useCallback(
     (savedSong: { id: string; title: string }, revisionPending = false) => {
-      if (!canEditLicense || licenseLoading || licenseType === savedLicenseType) {
+      if (!canEditLicense || licenseLoading || (licenseType === savedLicenseType && premiumPrice === savedPrice)) {
         onSaved(savedSong, revisionPending);
         return;
       }
 
+      if (licenseType === "premium" && parsePremiumPrice(premiumPrice) === null) {
+        setLicenseError("Enter a valid positive USD license price (up to two decimal places).");
+        return;
+      }
       setLicenseSaving(true);
       setLicenseError("");
 
       void fetch(`/api/artists/${artist.id}/songs/${song.id}/license`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ license_type: licenseType }),
+        body: JSON.stringify({ license_type: licenseType, premium_price_cents: licenseType === "premium" ? parsePremiumPrice(premiumPrice) : null }),
       })
         .then(async (response) => {
           const body = (await response.json().catch(() => ({}))) as LicenseResponse;
@@ -326,13 +337,13 @@ export default function ArtistSongEditorWithCollaborators({
           }
 
           setSavedLicenseType(body.license_type);
+          setSavedPrice(premiumPrice);
           onSaved(savedSong, revisionPending || Boolean(body.revision_pending));
         })
         .catch((error) => {
           setLicenseError(
             error instanceof Error ? error.message : "Failed to save track license",
           );
-          onSaved(savedSong, revisionPending);
         })
         .finally(() => setLicenseSaving(false));
     },
@@ -343,6 +354,8 @@ export default function ArtistSongEditorWithCollaborators({
       licenseType,
       onSaved,
       savedLicenseType,
+      premiumPrice,
+      savedPrice,
       song.id,
     ],
   );
@@ -485,6 +498,8 @@ export default function ArtistSongEditorWithCollaborators({
           <ArtistSongLicenseSelector
             value={licenseType}
             onChange={setLicenseType}
+            price={premiumPrice}
+            onPriceChange={setPremiumPrice}
             disabled={!canEditLicense || licenseLoading || licenseSaving}
             error={licenseError}
           />

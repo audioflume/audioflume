@@ -1,5 +1,6 @@
 "use client";
 
+import { BackendInput } from "@/components/backend/BackendControls";
 import { SongFormSection } from "@/components/backend/SongFormSection";
 
 export type ArtistSongLicenseType = "standard" | "premium";
@@ -26,11 +27,15 @@ const LICENSE_OPTIONS: Array<{
 export default function ArtistSongLicenseSelector({
   value,
   onChange,
+  price,
+  onPriceChange,
   disabled = false,
   error = "",
 }: {
   value: ArtistSongLicenseType;
   onChange: (value: ArtistSongLicenseType) => void;
+  price: string;
+  onPriceChange: (value: string) => void;
   disabled?: boolean;
   error?: string;
 }) {
@@ -80,6 +85,13 @@ export default function ArtistSongLicenseSelector({
         );
       })}
 
+      {value === "premium" && (
+        <label className="md:col-span-2 grid gap-2">
+          <span className="text-xs font-medium">License price (USD)</span>
+          <BackendInput type="text" inputMode="decimal" value={price} onChange={event => onPriceChange(event.target.value)} placeholder="0.00" disabled={disabled} />
+          <span className="text-[11px] text-[var(--text-muted)]">Online &amp; client projects. Extended or custom use is individually quoted.</span>
+        </label>
+      )}
       {error ? (
         <div className="md:col-span-2 text-[10px] leading-4 text-[var(--status-error,#dc584f)]">
           {error}

@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 
+import { parsePremiumPrice } from "@/lib/premiumPrice";
 import ArtistSongLicenseSelector, {
   type ArtistSongLicenseType,
 } from "@/components/artists/ArtistSongLicenseSelector";
@@ -273,6 +274,7 @@ export default function ArtistSongUploadForm({
   const [explicit, setExplicit] = useState(false);
   const [licenseType, setLicenseType] =
     useState<ArtistSongLicenseType>("standard");
+  const [premiumPrice, setPremiumPrice] = useState("");
   const [credits, setCredits] = useState<Credit[]>([]);
   const [masterOwner, setMasterOwner] = useState("");
   const [publishingOwner, setPublishingOwner] = useState("");
@@ -588,6 +590,7 @@ export default function ArtistSongUploadForm({
     setInstrumental(false);
     setExplicit(false);
     setLicenseType("standard");
+    setPremiumPrice("");
     setCredits([]);
     setMasterOwner("");
     setPublishingOwner("");
@@ -618,6 +621,10 @@ export default function ArtistSongUploadForm({
 
     if (!canUpload || !canEditMetadata || busy || creatingRelease) return;
 
+    if (licenseType === "premium" && parsePremiumPrice(premiumPrice) === null) {
+      setError("Enter a valid positive USD license price (up to two decimal places).");
+      return;
+    }
     if (createReleaseOpen) {
       setError("Create the release before uploading the song.");
       return;
@@ -688,6 +695,7 @@ export default function ArtistSongUploadForm({
       formData.append("waveformPeaks", waveformPeaks);
       formData.append("duration", String(duration));
       formData.append("licenseType", licenseType);
+      if (licenseType === "premium") formData.append("premiumPriceCents", String(parsePremiumPrice(premiumPrice)));
       if (selectedReleaseId) {
         formData.append("releaseId", selectedReleaseId);
         formData.append("useReleaseArtwork", "true");
@@ -943,6 +951,8 @@ export default function ArtistSongUploadForm({
           <ArtistSongLicenseSelector
             value={licenseType}
             onChange={setLicenseType}
+            price={premiumPrice}
+            onPriceChange={setPremiumPrice}
             disabled={!canEditMetadata || busy || uploadComplete}
           />
 
