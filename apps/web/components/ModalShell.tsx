@@ -147,7 +147,7 @@ export default function ModalShell({
         // Preserve any fade or mask already supplied by the individual modal.
         if (!faded.has(element) && computed.maskImage !== "none") continue;
         const remaining = element.scrollHeight - element.clientHeight - Math.max(0, element.scrollTop);
-        if (element.clientHeight > 32 && remaining > 1) {
+        if (element.clientHeight > 50 && remaining > 1) {
           nextFaded.add(element);
           if (!element.hasAttribute(fadeAttribute)) element.setAttribute(fadeAttribute, "");
         }
