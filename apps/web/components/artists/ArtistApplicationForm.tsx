@@ -637,7 +637,7 @@ export default function ArtistApplicationForm() {
         >
           {step === 1 ? (
             <>
-              <p className="m-0 max-w-[560px] text-center text-[1rem] font-[300] leading-[1.35] tracking-normal text-[var(--text-primary)]">
+              <p className="m-0 max-w-[560px] text-center text-[1rem] font-[400] antialiased leading-[1.35] tracking-normal text-[var(--text-primary)]">
                 Create your artist profile and submit it for review. Once approved, this profile will become the home for your catalogue, releases, playlists, and artist tools.
               </p>
 
@@ -713,7 +713,7 @@ export default function ArtistApplicationForm() {
 
           {step === 2 ? (
             <div className="grid gap-4 pb-2">
-              <div className="mb-2 text-center text-[1rem] font-[300] leading-[1.35] text-[var(--text-primary)]">
+              <div className="mb-2 text-center text-[1rem] font-[400] antialiased leading-[1.35] text-[var(--text-primary)]">
                 A short descriptive blurb used when featuring artists across Audioflume.
               </div>
 
@@ -826,7 +826,7 @@ export default function ArtistApplicationForm() {
 
           {step === 3 ? (
             <div className="grid gap-4 pb-2">
-              <div className="mb-2 text-center text-[1rem] font-[300] leading-[1.35] text-[var(--text-primary)]">
+              <div className="mb-2 text-center text-[1rem] font-[400] antialiased leading-[1.35] text-[var(--text-primary)]">
                 Description is the artist bio shown on your public artist page.
               </div>
 
@@ -860,7 +860,7 @@ export default function ArtistApplicationForm() {
           {step === 4 ? (
             <div className="grid gap-5">
               <div className="mb-2">
-                <div className="text-center text-[1rem] font-[300] leading-[1.35] text-[var(--text-primary)]">
+                <div className="text-center text-[1rem] font-[400] antialiased leading-[1.35] text-[var(--text-primary)]">
                   Add the images that will shape your artist profile.
                 </div>
                 <p className="mt-2 text-center text-xs leading-5 text-[var(--text-muted)]">
@@ -933,7 +933,7 @@ export default function ArtistApplicationForm() {
           {step === 5 ? (
             <div className="grid gap-4">
               <div className="mb-2">
-                <div className="text-center text-[1rem] font-[300] leading-[1.35] text-[var(--text-primary)]">
+                <div className="text-center text-[1rem] font-[400] antialiased leading-[1.35] text-[var(--text-primary)]">
                   Share a few samples of your music.
                 </div>
                 <p className="mt-2 text-center text-xs leading-5 text-[var(--text-muted)]">

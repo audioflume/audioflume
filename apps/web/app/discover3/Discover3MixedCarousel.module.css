@@ -125,7 +125,7 @@
 }
 .circlePreview + .circlePreview { margin-left: -9px; transition: margin-left 320ms cubic-bezier(.2,.7,.2,1); }
 .circles .extraCircle { opacity: 0; visibility: hidden; pointer-events: none; transform: translateX(-8px); transition: margin-left 320ms cubic-bezier(.2,.7,.2,1), opacity 240ms cubic-bezier(.2,.7,.2,1), transform 240ms cubic-bezier(.2,.7,.2,1), visibility 0ms linear 240ms; }
-.playlistLabel { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 300; }
+.playlistLabel { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 400; -webkit-font-smoothing: antialiased; }
 .playlistTitle { margin: 12px 0 10px; max-width: 100%; font-size: 21px; line-height: 1.08; letter-spacing: -.045em; }
 .songBackdrop { filter: blur(36px) brightness(.6); transform: scale(1.2); transition: transform 420ms cubic-bezier(.22,1,.36,1), filter 420ms cubic-bezier(.22,1,.36,1); }
 .songVisual { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 50%; display: flex; flex-direction: column; gap: 12px; }

@@ -44,7 +44,7 @@
 }
 .header.headerScrolled::after { opacity: 1; }
 .header h2 { font-size: 26px; font-weight: 400; margin: 0 48px 0 0; letter-spacing: -.035em; }
-.supportingText { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 300; height: 24px; }
+.supportingText { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 400; -webkit-font-smoothing: antialiased; height: 24px; }
 .supportingText svg { flex: 0 0 18px; }
 .reference { container-type: inline-size; margin-top: 22px; }
 .reference > :global(.fw-song-list) { margin-bottom: 0; }
