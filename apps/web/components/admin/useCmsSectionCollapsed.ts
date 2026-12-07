@@ -1,18 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 export function useCmsSectionCollapsed(section: string) {
   const storageKey = `audioflume:cms:collapsed:${section}`;
-  const [collapsed, setCollapsed] = useState(false);
-
-  useEffect(() => {
+  const [collapsed, setCollapsed] = useState(() => {
     try {
-      setCollapsed(window.localStorage.getItem(storageKey) === "true");
+      return window.localStorage.getItem(storageKey) === "true";
     } catch {
-      setCollapsed(false);
+      return false;
     }
-  }, [storageKey]);
+  });
 
   function toggleCollapsed() {
     const next = !collapsed;

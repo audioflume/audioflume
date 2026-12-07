@@ -28,7 +28,7 @@ export default function PlaylistManagerPage() {
   const tabParam = searchParams.get("tab");
   const queryTab: ManagerTab | null = isManagerTab(tabParam) ? tabParam : null;
 
-  const [activeTab, setActiveTab] = useState<ManagerTab | null>(queryTab);
+  const [activeTab, setActiveTab] = useState<ManagerTab | null>(null);
   const [playlists, setPlaylists] = useState<CuratedPlaylist[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
