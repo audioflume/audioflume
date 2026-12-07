@@ -63,6 +63,10 @@ export default function ArtistInviteBanner() {
           --filmwave-artist-invite-banner-height: 38px;
         }
 
+        :where(html:not(.light):not([data-theme="light"])) .audioflume-artist-invite-cta-bar {
+          border-bottom: var(--filmwave-border-width) solid var(--filmwave-border-color);
+        }
+
         html.${ROOT_CLASS}:not(:has(.audioflume-artist-cta-bar)) {
           --filmwave-header-height: calc(
             var(--filmwave-web-header-base-height) +
@@ -108,7 +112,7 @@ export default function ArtistInviteBanner() {
       `}</style>
 
       {visible ? (
-        <div className="fixed left-0 right-0 top-0 z-[130] h-[var(--filmwave-artist-invite-banner-height)] bg-[#111] text-white">
+        <div className="audioflume-artist-invite-cta-bar box-border fixed left-0 right-0 top-0 z-[130] h-[var(--filmwave-artist-invite-banner-height)] bg-[#111] text-white">
           <Link
             href="/artists/claim"
             className="flex h-full w-full items-center justify-center px-14 text-center font-[family-name:var(--font-aktiv-grotesk)] text-[11.5px] font-normal tracking-[0.005em] text-white no-underline"
