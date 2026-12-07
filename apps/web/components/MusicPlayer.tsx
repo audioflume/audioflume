@@ -725,7 +725,7 @@ export default function MusicPlayer() {
               </SongActionButton>
             )}
           >
-            <button type="button" disabled title="Find similar for Audioflume tracks is not yet available">
+            <button type="button" onClick={() => { setActionsOpen(false); window.dispatchEvent(new CustomEvent("audioflume:find-similar-song", { detail: currentSong })); }}>
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <circle cx="8" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46} />
                 <circle cx="16" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46} />
