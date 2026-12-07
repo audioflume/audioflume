@@ -1,137 +1,13 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import exampleStyles from "./ArtistApplicationExample.module.css";
-import onboardingStyles from "./ArtistOnboardingScene.module.css";
+import { useEffect, useRef, useState } from "react";
+import styles from "./ArtistOnboardingScene.module.css";
 
-import {
-  Button,
-  Card,
-  Feedback,
-  Info,
-} from "@/components/account/AccountUI";
-import ChevronDownIcon from "@/components/icons/ChevronDownIcon";
-
-type ArtistApplicationStatus =
-  | "pending"
-  | "approved"
-  | "rejected"
-  | "suspended";
-
-type ArtistApplication = {
-  id: string;
-  name: string;
-  slug: string;
-  status: ArtistApplicationStatus;
-  website_url: string | null;
-  spotify_url: string | null;
-  instagram_url: string | null;
-  designation: string | null;
-  intro_text: string | null;
-  bio: string | null;
-  profile_image_url: string | null;
-  hero_image_url: string | null;
-  created_at: string;
-};
-
-type ApplicationResponse = {
-  applications?: ArtistApplication[];
-  application?: ArtistApplication;
-  error?: string;
-};
-
-type ApplicationForm = {
-  name: string;
-  website_url: string;
-  spotify_url: string;
-  instagram_url: string;
-  designation: string;
-  intro_text: string;
-  bio: string;
-};
-
-type ImageUploadResponse = {
-  upload?: {
-    kind: "profile" | "hero";
-    key: string;
-    url: string;
-  };
-  error?: string;
-};
-
-type SampleUploadResponse = {
-  upload?: {
-    key: string;
-    url: string;
-    file_name: string;
-    size_bytes: number;
-  };
-  error?: string;
-};
-
-type UploadedSample = NonNullable<SampleUploadResponse["upload"]>;
-
-const TOTAL_STEPS = 5;
-const APPLICATION_STEPS = [
-  "Create your artist profile and submit it for review.",
-  "Choose up to three designations and introduce your sound.",
-  "Write a short biography for your public artist profile.",
-  "Add a thumbnail and feature image for your profile. Both are required.",
-  "Share up to four tracks, or link to your music on your website, Spotify or Instagram.",
-] as const;
-const INTRO_CHARACTER_LIMIT = 114;
-const DESCRIPTION_CHARACTER_LIMIT = 383;
+type Application = { id: string; name: string; status: string };
+type ApplicationResponse = { applications?: Application[]; application?: Application; error?: string };
+type SampleUploadResponse = { upload?: { key: string; url: string; file_name: string; size_bytes: number }; error?: string };
+const TOTAL_STEPS = 4;
 const MAX_SAMPLE_FILES = 4;
-const MAX_DESIGNATIONS = 3;
-const PANEL_FADE_OUT_MS = 140;
-const PANEL_FADE_IN_MS = 160;
-const ARTIST_DESIGNATION_OPTIONS = [
-  "Musician",
-  "Producer",
-  "Composer",
-  "Songwriter",
-  "Vocalist",
-  "Instrumentalist",
-  "Beatmaker",
-  "DJ",
-  "Sound Designer",
-  "Engineer",
-] as const;
-
-const EMPTY_FORM: ApplicationForm = {
-  name: "",
-  website_url: "",
-  spotify_url: "",
-  instagram_url: "",
-  designation: "",
-  intro_text: "",
-  bio: "",
-};
-
-function formatStatus(status: ArtistApplicationStatus) {
-  if (status === "approved") return "Approved";
-  if (status === "rejected") return "Changes needed";
-  if (status === "suspended") return "Suspended";
-  return "Pending review";
-}
-
-function formatDate(value: string) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "—";
-  return new Intl.DateTimeFormat("en", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  }).format(date);
-}
-
-function parseDesignationSelections(value: string) {
-  return value
-    .split(/\s*\/\s*|\s*,\s*/)
-    .map((item) => item.trim())
-    .filter(Boolean);
-}
 
 function SpotifyIcon() {
   return (
@@ -144,876 +20,200 @@ function SpotifyIcon() {
   );
 }
 
-function InstagramIcon() {
-  return (
-    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <rect
-        x="3"
-        y="3"
-        width="18"
-        height="18"
-        rx="5"
-        stroke="currentColor"
-        strokeWidth="1.7"
-      />
-      <circle
-        cx="12"
-        cy="12"
-        r="4.2"
-        stroke="currentColor"
-        strokeWidth="1.7"
-      />
-      <circle cx="17.4" cy="6.7" r="1" fill="currentColor" />
-    </svg>
-  );
-}
 
-function RequiredMark() {
-  return (
-    <span className="text-[11px] font-normal text-[var(--text-muted)]">
-      Required
-    </span>
-  );
-}
-
-function ExampleInfo({ label, example }: { label: string; example: string }) {
-  const id = useId();
-  const [position, setPosition] = useState<{ left: number; top: number; below: boolean } | null>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-
-  function show() {
-    const rect = triggerRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const width = Math.min(290, window.innerWidth - 24);
-    const below = rect.top < 210;
-    setPosition({
-      left: Math.max(12, Math.min(rect.left, window.innerWidth - width - 12)),
-      top: below ? rect.bottom + 8 : rect.top - 8,
-      below,
-    });
+function parseMusicLink(value: string) {
+  try {
+    const url = new URL(value.trim());
+    return url.protocol === "https:" || url.protocol === "http:" ? url : null;
+  } catch {
+    return null;
   }
+}
 
-  useEffect(() => {
-    if (!position) return;
-    const close = () => setPosition(null);
-    const escape = (event: KeyboardEvent) => { if (event.key === "Escape") close(); };
-    window.addEventListener("resize", close);
-    window.addEventListener("scroll", close, true);
-    window.addEventListener("keydown", escape);
-    return () => {
-      window.removeEventListener("resize", close);
-      window.removeEventListener("scroll", close, true);
-      window.removeEventListener("keydown", escape);
-    };
-  }, [position]);
-
-  return (
-    <>
-      <button
-        ref={triggerRef}
-        type="button"
-        className={exampleStyles.trigger}
-        aria-label={`Extra info: ${label} example`}
-        aria-describedby={position ? id : undefined}
-        onMouseEnter={show}
-        onMouseLeave={() => { if (document.activeElement !== triggerRef.current) setPosition(null); }}
-        onFocus={show}
-        onBlur={() => setPosition(null)}
-        onClick={show}
-      >i</button>
-      {position && createPortal(
-        <div id={id} role="tooltip" className={exampleStyles.popup}
-          style={{ left: position.left, top: position.top, transform: position.below ? "none" : undefined }}>
-          <span className={exampleStyles.heading}>Example {label.toLowerCase()}</span>
-          {example}
-        </div>,
-        document.body,
-      )}
-    </>
-  );
+function isSpotifyArtistLink(url: URL | null) {
+  return Boolean(url && url.hostname === "open.spotify.com" && /^\/(?:intl-[a-z-]+\/)?artist\/[a-zA-Z0-9]+\/?$/.test(url.pathname));
 }
 
 export default function ArtistApplicationForm() {
-  const [form, setForm] = useState<ApplicationForm>(EMPTY_FORM);
-  const [applications, setApplications] = useState<ArtistApplication[]>([]);
-  const [submittedApplication, setSubmittedApplication] =
-    useState<ArtistApplication | null>(null);
-  const [loadState, setLoadState] = useState<"loading" | "ready" | "error">(
-    "loading",
-  );
   const [step, setStep] = useState(1);
-  const [panelVisible, setPanelVisible] = useState(true);
-  const [transitioning, setTransitioning] = useState(false);
-  const [designationQuery, setDesignationQuery] = useState("");
-  const [designationDropdownOpen, setDesignationDropdownOpen] = useState(false);
-  const [profileImageFile, setProfileImageFile] = useState<File | null>(null);
-  const [heroImageFile, setHeroImageFile] = useState<File | null>(null);
-  const [sampleFiles, setSampleFiles] = useState<File[]>([]);
-  const [showSampleRequirementWarning, setShowSampleRequirementWarning] =
-    useState(false);
+  const [spotifyMode, setSpotifyMode] = useState(false);
+  const [name, setName] = useState("");
+  const [link, setLink] = useState("");
+  const [notes, setNotes] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  const [pending, setPending] = useState<Application | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [message, setMessage] = useState<{
-    tone: "success" | "error";
-    text: string;
-  } | null>(null);
-  const designationFieldRef = useRef<HTMLDivElement>(null);
-
-  const pendingApplication = useMemo(
-    () => applications.find((application) => application.status === "pending") ?? null,
-    [applications],
-  );
-  const hasMusicLink = Boolean(
-    form.website_url.trim() ||
-      form.spotify_url.trim() ||
-      form.instagram_url.trim(),
-  );
-  const selectedDesignations = parseDesignationSelections(form.designation).filter(
-    (item) =>
-      ARTIST_DESIGNATION_OPTIONS.includes(
-        item as (typeof ARTIST_DESIGNATION_OPTIONS)[number],
-      ),
-  );
-  const availableDesignations = ARTIST_DESIGNATION_OPTIONS.filter((option) => {
-    const query = designationQuery.trim().toLowerCase();
-    return (
-      !selectedDesignations.includes(option) &&
-      (!query || option.toLowerCase().includes(query))
-    );
-  });
-  const profileImagePreviewUrl = useMemo(
-    () => (profileImageFile ? URL.createObjectURL(profileImageFile) : null),
-    [profileImageFile],
-  );
-  const heroImagePreviewUrl = useMemo(
-    () => (heroImageFile ? URL.createObjectURL(heroImageFile) : null),
-    [heroImageFile],
-  );
-
-  useEffect(() => {
-    return () => {
-      if (profileImagePreviewUrl) URL.revokeObjectURL(profileImagePreviewUrl);
-    };
-  }, [profileImagePreviewUrl]);
-
-  useEffect(() => {
-    return () => {
-      if (heroImagePreviewUrl) URL.revokeObjectURL(heroImagePreviewUrl);
-    };
-  }, [heroImagePreviewUrl]);
-
-  useEffect(() => {
-    if (!designationDropdownOpen) return;
-
-    function handleOutsideClick(event: MouseEvent) {
-      if (designationFieldRef.current?.contains(event.target as Node)) return;
-      setDesignationDropdownOpen(false);
-      setDesignationQuery("");
-    }
-
-    document.addEventListener("mousedown", handleOutsideClick);
-    return () => document.removeEventListener("mousedown", handleOutsideClick);
-  }, [designationDropdownOpen]);
+  const [error, setError] = useState("");
+  const [visible, setVisible] = useState(true);
+  const [transitioning, setTransitioning] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  const busy = useRef(false);
+  const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-
-    async function loadApplications() {
-      try {
-        const response = await fetch("/api/artists/apply", { cache: "no-store" });
-        const body = (await response.json().catch(() => ({}))) as ApplicationResponse;
-
-        if (!response.ok) {
-          throw new Error(body.error || "Failed to load artist applications");
-        }
-
-        if (!cancelled) {
-          setApplications(Array.isArray(body.applications) ? body.applications : []);
-          setLoadState("ready");
-        }
-      } catch (error) {
-        if (!cancelled) {
-          setLoadState("error");
-          setMessage({
-            tone: "error",
-            text:
-              error instanceof Error
-                ? error.message
-                : "Failed to load artist applications",
-          });
-        }
-      }
-    }
-
-    void loadApplications();
-
-    return () => {
-      cancelled = true;
-    };
+    fetch("/api/artists/apply", { cache: "no-store" })
+      .then(async response => {
+        const body = await response.json() as ApplicationResponse;
+        if (!response.ok) throw new Error(body.error || "Could not load your application.");
+        if (!cancelled) setPending(body.applications?.find(item => item.status === "pending") ?? null);
+      })
+      .catch(err => { if (!cancelled) { setLoadFailed(true); setError(err instanceof Error ? err.message : "Could not load your application."); } })
+      .finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; window.clearTimeout(timer.current); };
   }, []);
 
-  async function uploadImage(file: File, kind: "profile" | "hero") {
-    const uploadData = new FormData();
-    uploadData.append("file", file);
-    uploadData.append("kind", kind);
-
-    const response = await fetch("/api/artists/apply/images", {
-      method: "POST",
-      body: uploadData,
-    });
-    const body = (await response.json().catch(() => ({}))) as ImageUploadResponse;
-
-    if (!response.ok || !body.upload) {
-      throw new Error(body.error || "Failed to upload artist image");
-    }
-
-    return body.upload;
+  function move(next: number, mode = spotifyMode) {
+    if (submitting || transitioning) return;
+    setError("");
+    setTransitioning(true);
+    setVisible(false);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    timer.current = window.setTimeout(() => {
+      setStep(next);
+      setSpotifyMode(mode);
+      setVisible(true);
+      timer.current = window.setTimeout(() => {
+        setTransitioning(false);
+        inputRef.current?.focus({ preventScroll: true });
+      }, reduced ? 0 : 160);
+    }, reduced ? 0 : 140);
   }
 
-  async function uploadSample(file: File) {
-    const uploadData = new FormData();
-    uploadData.append("file", file);
+  const url = parseMusicLink(link);
+  const validLink = Boolean(url && (!spotifyMode || isSpotifyArtistLink(url)));
+  const question = step === 1
+    ? spotifyMode ? "Share your Spotify artist profile." : "Let's start with your artist name."
+    : step === 2
+      ? spotifyMode ? "Confirm your artist name." : "Where can we listen to your music?"
+      : step === 3 ? "Share a few samples of your music." : "Anything else you'd like us to know?";
+  const disabled = loading || loadFailed || submitting || transitioning ||
+    (step === 1 && (spotifyMode ? !validLink : !name.trim())) ||
+    (step === 2 && (spotifyMode ? !name.trim() : !validLink)) ||
+    (step === 3 && !validLink && files.length === 0);
 
-    const response = await fetch("/api/artists/apply/samples", {
-      method: "POST",
-      body: uploadData,
-    });
-    const body = (await response.json().catch(() => ({}))) as SampleUploadResponse;
-
-    if (!response.ok || !body.upload) {
-      throw new Error(body.error || "Failed to upload sample song");
+  function addFiles(list: FileList | null) {
+    if (!list) return;
+    const next = Array.from(list);
+    if (next.some(file => !file.type.startsWith("audio/"))) {
+      setError("Choose audio files only.");
+      return;
     }
-
-    return body.upload;
+    if (files.length + next.length > MAX_SAMPLE_FILES) {
+      setError("Upload up to four tracks.");
+      return;
+    }
+    setError("");
+    setFiles(current => [...current, ...next]);
   }
 
-  async function cleanupUploads(imageKeys: string[], sampleKeys: string[]) {
-    try {
-      await Promise.all([
-        imageKeys.length > 0
-          ? fetch("/api/artists/apply/images", {
-              method: "DELETE",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ keys: imageKeys }),
-            })
-          : Promise.resolve(),
-        sampleKeys.length > 0
-          ? fetch("/api/artists/apply/samples", {
-              method: "DELETE",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ keys: sampleKeys }),
-            })
-          : Promise.resolve(),
-      ]);
-    } catch (cleanupError) {
-      console.error("Failed to clean up artist application uploads:", cleanupError);
-    }
-  }
-
-  async function submitApplication() {
-    if (submitting || step !== TOTAL_STEPS) return;
-
-    if (pendingApplication) {
-      setMessage({
-        tone: "error",
-        text: "You already have an artist application pending review.",
-      });
-      return;
-    }
-
-    if (
-      !form.name.trim() ||
-      !form.designation.trim() ||
-      !form.intro_text.trim() ||
-      !form.bio.trim() ||
-      form.intro_text.length > INTRO_CHARACTER_LIMIT ||
-      form.bio.length > DESCRIPTION_CHARACTER_LIMIT ||
-      !profileImageFile ||
-      !heroImageFile
-    ) {
-      setMessage({
-        tone: "error",
-        text: "Complete all required application fields before submitting.",
-      });
-      return;
-    }
-
-    if (!hasMusicLink && sampleFiles.length === 0) {
-      setShowSampleRequirementWarning(true);
-      return;
-    }
-
-    setShowSampleRequirementWarning(false);
+  async function submit() {
+    if (busy.current || submitting || !name.trim() || (!validLink && !files.length)) return;
+    busy.current = true;
     setSubmitting(true);
-    setMessage(null);
-    const imageKeys: string[] = [];
-    const sampleKeys: string[] = [];
-
+    setError("");
+    const keys: string[] = [];
+    let committed = false;
+    let submissionUncertain = false;
     try {
-      const profileUpload = await uploadImage(profileImageFile, "profile");
-      imageKeys.push(profileUpload.key);
-
-      const heroUpload = await uploadImage(heroImageFile, "hero");
-      imageKeys.push(heroUpload.key);
-
-      const uploadedSamples: UploadedSample[] = [];
-      for (const file of sampleFiles) {
-        const upload = await uploadSample(file);
-        sampleKeys.push(upload.key);
-        uploadedSamples.push(upload);
+      const samples: { file_name: string; audio_url: string; size_bytes: number }[] = [];
+      for (const file of files) {
+        const data = new FormData();
+        data.append("file", file);
+        const response = await fetch("/api/artists/apply/samples", { method: "POST", body: data });
+        const body = await response.json() as SampleUploadResponse;
+        if (!response.ok || !body.upload) throw new Error(body.error || "Could not upload your track.");
+        keys.push(body.upload.key);
+        samples.push({ file_name: body.upload.file_name, audio_url: body.upload.url, size_bytes: body.upload.size_bytes });
       }
-
+      const spotify = url?.hostname === "open.spotify.com";
+      const instagram = url?.hostname === "www.instagram.com" || url?.hostname === "instagram.com";
+      submissionUncertain = true;
       const response = await fetch("/api/artists/apply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...form,
-          profile_image_url: profileUpload.url,
-          hero_image_url: heroUpload.url,
-          samples: uploadedSamples.map((sample) => ({
-            file_name: sample.file_name,
-            audio_url: sample.url,
-            size_bytes: sample.size_bytes,
-          })),
+          name: name.trim(),
+          website_url: validLink && !spotify && !instagram ? url?.href : null,
+          spotify_url: validLink && spotify ? url?.href : null,
+          instagram_url: validLink && instagram ? url?.href : null,
+          application_notes: notes.trim(),
+          samples,
         }),
       });
-      const body = (await response.json().catch(() => ({}))) as ApplicationResponse;
-
+      const body = await response.json() as ApplicationResponse;
+      submissionUncertain = false;
       if (!response.ok) {
-        if (body.application) {
-          setApplications((current) => {
-            const withoutExisting = current.filter(
-              (application) => application.id !== body.application?.id,
-            );
-            return [body.application as ArtistApplication, ...withoutExisting];
-          });
-        }
-        throw new Error(body.error || "Failed to submit artist application");
+        if (response.status === 409 && body.application) setPending(body.application);
+        throw new Error(body.error || "Could not submit your application.");
       }
-
-      if (!body.application) {
-        throw new Error("Artist application was created without a response record");
+      committed = true;
+      if (!body.application) throw new Error("Application submitted, but confirmation was unavailable. Refresh to check its status.");
+      setPending(body.application);
+    } catch (err) {
+      if (!committed && !submissionUncertain && keys.length) {
+        await fetch("/api/artists/apply/samples", {
+          method: "DELETE", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ keys }),
+        }).catch(() => {});
       }
-
-      const application = body.application;
-      setApplications((current) => [application, ...current]);
-      setSubmittedApplication(application);
-      setForm(EMPTY_FORM);
-      setDesignationQuery("");
-      setDesignationDropdownOpen(false);
-      setProfileImageFile(null);
-      setHeroImageFile(null);
-      setSampleFiles([]);
-      setShowSampleRequirementWarning(false);
-      setStep(1);
-      setMessage({
-        tone: "success",
-        text: "Application submitted. Your artist profile is now pending review.",
-      });
-    } catch (error) {
-      await cleanupUploads(imageKeys, sampleKeys);
-      setMessage({
-        tone: "error",
-        text:
-          error instanceof Error
-            ? error.message
-            : "Failed to submit artist application",
-      });
+      setError(submissionUncertain ? "Submission status is uncertain. Refresh to check before trying again." : err instanceof Error ? err.message : "Could not submit your application.");
+      if (submissionUncertain || committed) setLoadFailed(true);
     } finally {
+      busy.current = false;
       setSubmitting(false);
     }
   }
 
-  function transitionToStep(nextStep: number) {
-    if (
-      submitting ||
-      transitioning ||
-      nextStep < 1 ||
-      nextStep > TOTAL_STEPS ||
-      nextStep === step
-    ) {
-      return;
-    }
-
-    setMessage(null);
-    setTransitioning(true);
-    setPanelVisible(false);
-
-    window.setTimeout(() => {
-      setStep(nextStep);
-      window.requestAnimationFrame(() => {
-        setPanelVisible(true);
-        window.setTimeout(() => setTransitioning(false), PANEL_FADE_IN_MS);
-      });
-    }, PANEL_FADE_OUT_MS);
-  }
-
-  function goBack() {
-    if (step <= 1) return;
-    if (step === TOTAL_STEPS) setShowSampleRequirementWarning(false);
-    transitionToStep(step - 1);
-  }
-
-  function goNext() {
-    if (step >= TOTAL_STEPS) return;
-    transitionToStep(step + 1);
-  }
-
-  function selectDesignation(value: string) {
-    if (selectedDesignations.length >= MAX_DESIGNATIONS) return;
-
-    setForm((current) => ({
-      ...current,
-      designation: [...selectedDesignations, value].join(" / "),
-    }));
-    setDesignationQuery("");
-    setDesignationDropdownOpen(selectedDesignations.length + 1 < MAX_DESIGNATIONS);
-  }
-
-  function removeDesignation(value: string) {
-    setForm((current) => ({
-      ...current,
-      designation: selectedDesignations
-        .filter((item) => item !== value)
-        .join(" / "),
-    }));
-  }
-
-  function addSampleFiles(files: FileList | null) {
-    if (!files) return;
-    const nextFiles = Array.from(files);
-
-    if (sampleFiles.length + nextFiles.length > MAX_SAMPLE_FILES) {
-      setMessage({
-        tone: "error",
-        text: `Upload no more than ${MAX_SAMPLE_FILES} sample songs.`,
-      });
-      return;
-    }
-
-    if (nextFiles.some((file) => !file.type.startsWith("audio/"))) {
-      setMessage({ tone: "error", text: "Sample files must be audio files." });
-      return;
-    }
-
-    setMessage(null);
-    setShowSampleRequirementWarning(false);
-    setSampleFiles((current) => [...current, ...nextFiles]);
-  }
-
-  const stepOneComplete = Boolean(form.name.trim());
-  const stepTwoComplete = Boolean(
-    form.designation.trim() &&
-      form.intro_text.trim() &&
-      form.intro_text.length <= INTRO_CHARACTER_LIMIT,
+  if (pending) return (
+    <section className={styles.applicationPanel}>
+      <p className={styles.applicationIntro}>You're on our radar.</p>
+      <p className={styles.confirmation}>We've received your application. Our team will listen to your music and be in touch after review.</p>
+      <a className={styles.secondaryAction} href="/discover">Return to Audioflume</a>
+    </section>
   );
-  const stepThreeComplete = Boolean(
-    form.bio.trim() && form.bio.length <= DESCRIPTION_CHARACTER_LIMIT,
-  );
-  const stepFourComplete = Boolean(profileImageFile && heroImageFile);
-  const nextDisabled =
-    loadState === "loading" ||
-    (step === 1 && !stepOneComplete) ||
-    (step === 2 && !stepTwoComplete) ||
-    (step === 3 && !stepThreeComplete) ||
-    (step === 4 && !stepFourComplete);
 
-  if (submittedApplication) {
-    return (
-      <Card>
-        <div className="grid gap-3 p-4">
-          <Info label="Artist" value={submittedApplication.name} />
-          <Info label="Status" value={formatStatus(submittedApplication.status)} />
-          <Info label="Submitted" value={formatDate(submittedApplication.created_at)} />
-          {message ? <Feedback tone={message.tone} message={message.text} /> : null}
-        </div>
-      </Card>
-    );
-  }
+  const isName = (step === 1 && !spotifyMode) || (step === 2 && spotifyMode);
+  const isLink = (step === 1 && spotifyMode) || (step === 2 && !spotifyMode);
 
   return (
-    <form onSubmit={(event) => event.preventDefault()}>
-      <section className={onboardingStyles.applicationPanel}>
-        <div
-          className="flex-1 pb-px"
-          style={{
-            opacity: panelVisible ? 1 : 0,
-            transition: `opacity ${
-              panelVisible ? PANEL_FADE_IN_MS : PANEL_FADE_OUT_MS
-            }ms ease`,
-          }}
-        >
-          <p className={onboardingStyles.applicationIntro}>{APPLICATION_STEPS[step - 1]}</p>
-          {step === 1 ? (
-            <>
-              <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
-                <label className="grid gap-1.5">
-                  <span className="flex items-baseline gap-1.5 text-[14px]">
-                    Artist Name
-                    <RequiredMark />
-                  </span>
-                  <input
-                    type="text"
-                    value={form.name}
-                    placeholder="Artist name"
-                    onChange={(event) =>
-                      setForm((current) => ({
-                        ...current,
-                        name: event.target.value,
-                      }))
-                    }
-                    className={onboardingStyles.fieldInput}
-                  />
+    <form onSubmit={event => {
+      event.preventDefault();
+      if (disabled) return;
+      if (step === TOTAL_STEPS) void submit();
+      else move(step + 1);
+    }} noValidate>
+      <section className={styles.applicationPanel}>
+        <div className={styles.questionPanel} data-visible={visible}>
+          <p className={styles.applicationIntro}>{question}</p>
+          <div className={styles.questionField}>
+            {isName && <input key="name" ref={node => { inputRef.current = node; }} className={styles.fieldInput} aria-label="Artist name" placeholder="Artist name" value={name} maxLength={160} onChange={event => setName(event.target.value)} disabled={submitting || transitioning} />}
+            {isLink && <input key="link" ref={node => { inputRef.current = node; }} className={styles.fieldInput} type="url" aria-label={spotifyMode ? "Spotify artist link" : "Link to your music"} placeholder={spotifyMode ? "Paste your Spotify artist link" : "Paste a link to your music"} value={link} maxLength={500} onChange={event => setLink(event.target.value)} disabled={submitting || transitioning} />}
+            {step === 3 && (
+              <div className={styles.sampleField}>
+                <label className={styles.uploadArea}>
+                  <input type="file" aria-label="Choose audio files" accept="audio/*" multiple disabled={submitting || transitioning || files.length >= MAX_SAMPLE_FILES} onChange={event => { addFiles(event.target.files); event.target.value = ""; }} />
+                  <span>Choose audio files</span>
+                  <small>Up to four tracks{validLink ? " · Optional" : ""}</small>
                 </label>
-                <label className="grid gap-1.5">
-                  <span className="text-[14px]">Website</span>
-                  <input
-                    type="url"
-                    value={form.website_url}
-                    placeholder="https://"
-                    onChange={(event) =>
-                      setForm((current) => ({ ...current, website_url: event.target.value }))
-                    }
-                    className={onboardingStyles.fieldInput}
-                  />
-                </label>
-                <label className="grid gap-1.5">
-                  <span className="flex items-center gap-1.5 text-[14px]">
-                    <SpotifyIcon />
-                    Spotify
-                  </span>
-                  <input
-                    type="url"
-                    value={form.spotify_url}
-                    placeholder="https://open.spotify.com/..."
-                    onChange={(event) =>
-                      setForm((current) => ({
-                        ...current,
-                        spotify_url: event.target.value,
-                      }))
-                    }
-                    className={onboardingStyles.fieldInput}
-                  />
-                </label>
-                <label className="grid gap-1.5">
-                  <span className="flex items-center gap-1.5 text-[14px]">
-                    <InstagramIcon />
-                    Instagram
-                  </span>
-                  <input
-                    type="url"
-                    value={form.instagram_url}
-                    placeholder="https://instagram.com/..."
-                    onChange={(event) =>
-                      setForm((current) => ({
-                        ...current,
-                        instagram_url: event.target.value,
-                      }))
-                    }
-                    className={onboardingStyles.fieldInput}
-                  />
-                </label>
+                {files.map((file, index) => <div className={styles.sampleRow} key={file.name + index}><span>{file.name}</span><button type="button" disabled={submitting || transitioning} onClick={() => setFiles(current => current.filter((_, i) => i !== index))}>Remove</button></div>)}
               </div>
-            </>
-          ) : null}
-
-          {step === 2 ? (
-            <div className="grid gap-4 pb-2">
-              <div className="grid gap-1.5">
-                <span className="flex items-baseline justify-between gap-4 text-[14px]">
-                  <span className="flex items-baseline gap-1.5">
-                    <span>Designation</span>
-                    <RequiredMark />
-                  </span>
-                  <span className="text-[10px] font-normal text-[var(--text-muted)]">
-                    {selectedDesignations.length} / {MAX_DESIGNATIONS}
-                  </span>
-                </span>
-
-                <div ref={designationFieldRef} className="relative">
-                  <div className="flex min-h-[54px] min-w-0 cursor-pointer flex-wrap items-center gap-2 rounded-[var(--filmwave-backend-control-radius)] border border-[var(--border)] bg-[var(--bg-primary)] px-3 py-2">
-                    {selectedDesignations.map((option) => (
-                      <button
-                        key={option}
-                        type="button"
-                        onClick={() => removeDesignation(option)}
-                        className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-[5px] bg-[var(--bg-tertiary)] px-2.5 text-[13px] text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]"
-                      >
-                        <span>{option}</span>
-                        <span aria-hidden="true">×</span>
-                      </button>
-                    ))}
-
-                    <input
-                      type="text"
-                      value={designationQuery}
-                      onChange={(event) => {
-                        setDesignationQuery(event.target.value);
-                        setDesignationDropdownOpen(true);
-                      }}
-                      onFocus={() => setDesignationDropdownOpen(true)}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter") event.preventDefault();
-                      }}
-                      disabled={selectedDesignations.length >= MAX_DESIGNATIONS}
-                      placeholder={
-                        selectedDesignations.length >= MAX_DESIGNATIONS
-                          ? ""
-                          : selectedDesignations.length > 0
-                            ? "Add another"
-                            : "Search designations"
-                      }
-                      className={`${onboardingStyles.designationInput} h-8 min-w-[90px] flex-1 cursor-pointer bg-transparent px-1 py-0 outline-none disabled:cursor-not-allowed disabled:opacity-50`}
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setDesignationDropdownOpen((current) => !current)
-                      }
-                      disabled={selectedDesignations.length >= MAX_DESIGNATIONS}
-                      className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center text-[var(--text-muted)] disabled:cursor-not-allowed disabled:opacity-40"
-                      aria-label="Show designation options"
-                    >
-                      <ChevronDownIcon size={14} />
-                    </button>
-                  </div>
-
-                  {designationDropdownOpen && availableDesignations.length > 0 ? (
-                    <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-[180px] overflow-y-auto overscroll-contain rounded-lg border border-[var(--border)] bg-[var(--bg-primary)] py-1 shadow-lg">
-                      {availableDesignations.map((option) => (
-                        <button
-                          key={option}
-                          type="button"
-                          onMouseDown={(event) => event.preventDefault()}
-                          onClick={() => selectDesignation(option)}
-                          className="block w-full cursor-pointer px-4 py-3 text-left text-sm text-[var(--text-secondary)] transition hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-                        >
-                          {option}
-                        </button>
-                      ))}
-                    </div>
-                  ) : null}
-                </div>
-              </div>
-
-              <div className="grid gap-1.5">
-                <span className="flex items-baseline justify-between gap-4 text-[14px]">
-                  <span className="flex items-baseline gap-1.5">
-                    <label htmlFor="artist-application-intro_text">Intro Text</label>
-                    <RequiredMark />
-                    <ExampleInfo label="Intro Text" example="A cinematic composer blending organic textures, intimate piano and atmospheric electronics." />
-                  </span>
-                  <span className="text-[10px] font-normal text-[var(--text-muted)]">
-                    {form.intro_text.length} / {INTRO_CHARACTER_LIMIT}
-                  </span>
-                </span>
-                <textarea
-                  id="artist-application-intro_text"
-                  value={form.intro_text}
-                  maxLength={INTRO_CHARACTER_LIMIT}
-                  rows={3}
-                  placeholder="A short introduction to the artist."
-                  onChange={(event) =>
-                    setForm((current) => ({
-                      ...current,
-                      intro_text: event.target.value,
-                    }))
-                  }
-                  className={`${onboardingStyles.fieldTextarea} h-[100px]`}
-                />
-              </div>
-            </div>
-          ) : null}
-
-          {step === 3 ? (
-            <div className="grid gap-4 pb-2">
-              <div className="grid gap-1.5">
-                <span className="flex items-baseline justify-between gap-4 text-[14px]">
-                  <span className="flex items-baseline gap-1.5">
-                    <label htmlFor="artist-application-bio">Description</label>
-                    <RequiredMark />
-                    <ExampleInfo label="Description" example="Alex Morgan is an independent composer and producer creating music for film and visual storytelling. Combining intimate piano, organic instrumentation and atmospheric electronics, Alex explores the space between minimalist composition and cinematic soundscapes. The work is shaped by a love of texture, emotion and the natural world." />
-                  </span>
-                  <span className="text-[10px] font-normal text-[var(--text-muted)]">
-                    {form.bio.length} / {DESCRIPTION_CHARACTER_LIMIT}
-                  </span>
-                </span>
-                <textarea
-                  id="artist-application-bio"
-                  value={form.bio}
-                  maxLength={DESCRIPTION_CHARACTER_LIMIT}
-                  rows={6}
-                  placeholder="Tell us about the artist and the music you make."
-                  onChange={(event) =>
-                    setForm((current) => ({ ...current, bio: event.target.value }))
-                  }
-                  className={`${onboardingStyles.fieldTextarea} h-[160px]`}
-                />
-              </div>
-            </div>
-          ) : null}
-
-          {step === 4 ? (
-            <div className="grid gap-5">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className={onboardingStyles.artworkField}>
-                  <div
-                    className={onboardingStyles.artworkPreview}
-                    style={
-                      profileImagePreviewUrl
-                        ? { backgroundImage: `url(${profileImagePreviewUrl})` }
-                        : undefined
-                    }
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline gap-1.5 text-[14px] font-medium text-[var(--text-primary)]">
-                      <span>Artist Thumbnail</span>
-                      <RequiredMark />
-                    </div>
-                    <label className="filmwave-backend-button filmwave-backend-button-compact filmwave-backend-button-secondary mt-3 inline-flex">
-                      Choose image
-                      <input
-                        type="file"
-                        accept="image/*"
-                        disabled={submitting}
-                        className="hidden"
-                        onChange={(event) =>
-                          setProfileImageFile(event.target.files?.[0] ?? null)
-                        }
-                      />
-                    </label>
-                  </div>
-                </div>
-
-                <div className={onboardingStyles.artworkField}>
-                  <div
-                    className={onboardingStyles.artworkPreview}
-                    style={
-                      heroImagePreviewUrl
-                        ? { backgroundImage: `url(${heroImagePreviewUrl})` }
-                        : undefined
-                    }
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline gap-1.5 text-[14px] font-medium text-[var(--text-primary)]">
-                      <span>Feature Image</span>
-                      <RequiredMark />
-                    </div>
-                    <label className="filmwave-backend-button filmwave-backend-button-compact filmwave-backend-button-secondary mt-3 inline-flex">
-                      Choose image
-                      <input
-                        type="file"
-                        accept="image/*"
-                        disabled={submitting}
-                        className="hidden"
-                        onChange={(event) =>
-                          setHeroImageFile(event.target.files?.[0] ?? null)
-                        }
-                      />
-                    </label>
-                  </div>
-                </div>
-              </div>
-            </div>
-          ) : null}
-
-          {step === 5 ? (
-            <div className="grid gap-4">
-              <div className="flex items-center gap-3">
-                <label className="filmwave-backend-button filmwave-backend-button-secondary inline-flex">
-                  Choose audio files
-                  <input
-                    type="file"
-                    accept="audio/*"
-                    multiple
-                    disabled={submitting || sampleFiles.length >= MAX_SAMPLE_FILES}
-                    className="hidden"
-                    onChange={(event) => addSampleFiles(event.target.files)}
-                  />
-                </label>
-                <span className="text-[10px] text-[var(--text-muted)]">
-                  {sampleFiles.length} / {MAX_SAMPLE_FILES} files
-                </span>
-              </div>
-
-              {sampleFiles.length > 0 ? (
-                <div className="grid gap-1.5">
-                  {sampleFiles.map((file, index) => (
-                    <div
-                      key={`${file.name}-${file.size}-${index}`}
-                      className="flex min-h-8 items-center justify-between gap-3 rounded-[7px] border border-[var(--border)] px-3 py-1.5"
-                    >
-                      <span className="min-w-0 truncate text-[11px] text-[var(--text-secondary)]">
-                        {file.name}
-                      </span>
-                      <button
-                        type="button"
-                        disabled={submitting}
-                        onClick={() =>
-                          setSampleFiles((current) =>
-                            current.filter((_, fileIndex) => fileIndex !== index),
-                          )
-                        }
-                        className="shrink-0 border-0 bg-transparent p-0 text-[10px] text-[var(--text-muted)] transition hover:text-[var(--text-primary)]"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-            </div>
-          ) : null}
-        </div>
-
-        <div className={onboardingStyles.stepFooter}>
-          <div className="flex min-w-0 flex-wrap items-center gap-3">
-            {step > 1 ? (
-              <Button
-                type="button"
-                subtle
-                disabled={submitting || transitioning}
-                onClick={goBack}
-              >
-                Back
-              </Button>
-            ) : null}
-            <div className="min-w-0 text-xs">
-              {message ? <Feedback tone={message.tone} message={message.text} /> : null}
-            </div>
-          </div>
-
-          <div className="flex shrink-0 flex-wrap items-center justify-end gap-3">
-            {step === TOTAL_STEPS &&
-            showSampleRequirementWarning &&
-            !hasMusicLink &&
-            sampleFiles.length === 0 ? (
-              <span className="max-w-[160px] text-[11px] font-normal text-[var(--status-error)]">
-                Add a music link or at least one sample.
-              </span>
-            ) : null}
-            {step < TOTAL_STEPS ? (
-              <Button
-                type="button"
-                disabled={submitting || transitioning || nextDisabled}
-                onClick={goNext}
-              >
-                Continue
-              </Button>
-            ) : (
-              <Button
-                type="button"
-                disabled={submitting || transitioning}
-                onClick={() => void submitApplication()}
-              >
-                {submitting ? "Submitting..." : "Submit application"}
-              </Button>
             )}
+            {step === 4 && <textarea ref={node => { inputRef.current = node; }} className={styles.fieldTextarea} aria-label="Additional information" placeholder="Additional information (optional)" rows={3} maxLength={2000} value={notes} onChange={event => setNotes(event.target.value)} disabled={submitting || transitioning} />}
           </div>
-        </div>
-        <div className={onboardingStyles.progressTrack} role="group" aria-label={`Step ${step} of ${TOTAL_STEPS}`}>
-          {APPLICATION_STEPS.map((_, index) => (
-            <span key={index} aria-hidden="true" data-current={index + 1 === step} />
-          ))}
+          {error && <p role="alert" className={styles.applicationError}>{error}</p>}
+          <button type="submit" className={styles.continueButton} disabled={disabled}>{submitting ? "Submitting..." : step === TOTAL_STEPS ? "Submit application" : "Continue"}</button>
+          {step === 1 && !spotifyMode && <button type="button" className={styles.secondaryAction} disabled={loading || loadFailed || transitioning} onClick={() => { setLink(""); move(1, true); }}><SpotifyIcon />Apply with Spotify</button>}
+          {step === 1 && spotifyMode && <button type="button" className={styles.secondaryAction} disabled={transitioning} onClick={() => { setLink(""); move(1, false); }}>Apply without Spotify</button>}
+          {step === 2 && !spotifyMode && <button type="button" className={styles.secondaryAction} disabled={transitioning} onClick={() => { setLink(""); move(3); }}>Upload music instead</button>}
+          {step > 1 && <>
+            <div className={styles.progressTrack} role="group" aria-label={`Step ${step} of ${TOTAL_STEPS}`}>
+              {Array.from({ length: TOTAL_STEPS }, (_, index) => <span key={index} aria-hidden="true" data-current={index + 1 === step} />)}
+            </div>
+            <button type="button" className={styles.backAction} disabled={submitting || transitioning} onClick={() => move(step - 1)}>Back</button>
+          </>}
         </div>
       </section>
     </form>

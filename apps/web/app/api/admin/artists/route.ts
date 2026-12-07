@@ -92,9 +92,10 @@ export async function GET() {
     const ownerMemberships: ArtistOwnerMembership[] = [];
     const claimInvitations: ArtistClaimInvitationRow[] = [];
     const applicationSamples: ArtistApplicationSampleRow[] = [];
+    const notesByArtist = new Map<string, string>();
 
     if (artistIds.length > 0) {
-      const [ownersResult, claimsResult, samplesResult] = await Promise.all([
+      const [ownersResult, claimsResult, samplesResult, notesResult] = await Promise.all([
         supabaseServer
           .from("artist_memberships")
           .select("artist_id, clerk_user_id")
@@ -114,11 +115,14 @@ export async function GET() {
           )
           .in("artist_id", artistIds)
           .order("position", { ascending: true }),
+        supabaseServer.from("artist_application_notes").select("artist_id, notes").in("artist_id", artistIds),
       ]);
 
       if (ownersResult.error) throw ownersResult.error;
       if (claimsResult.error) throw claimsResult.error;
       if (samplesResult.error) throw samplesResult.error;
+      if (notesResult.error) throw notesResult.error;
+      for (const row of notesResult.data ?? []) notesByArtist.set(row.artist_id, row.notes);
 
       ownerMemberships.push(
         ...((ownersResult.data ?? []) as ArtistOwnerMembership[]),
@@ -188,6 +192,7 @@ export async function GET() {
             : null,
           claim_invitation: latestClaimByArtist.get(artist.id) ?? null,
           application_samples: samplesByArtist.get(artist.id) ?? [],
+          application_notes: notesByArtist.get(artist.id) ?? null,
         };
       }),
     });

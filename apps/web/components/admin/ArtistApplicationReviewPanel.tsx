@@ -16,6 +16,7 @@ type ArtistApplicationReviewPanelProps = {
   profileImageUrl: string | null;
   heroImageUrl: string | null;
   samples: ArtistApplicationSample[];
+  applicationNotes?: string | null;
 };
 
 function ReviewLink({ href, children }: { href: string; children: string }) {
@@ -40,6 +41,7 @@ export default function ArtistApplicationReviewPanel({
   profileImageUrl,
   heroImageUrl,
   samples,
+  applicationNotes,
 }: ArtistApplicationReviewPanelProps) {
   return (
     <section className="col-span-6 grid cursor-auto gap-4 pt-4 lg:grid-cols-[210px_minmax(0,1fr)_minmax(280px,0.9fr)]">
@@ -75,6 +77,7 @@ export default function ArtistApplicationReviewPanel({
       </div>
 
       <div className="grid cursor-auto content-start gap-4">
+        {applicationNotes ? <div><div className="text-[11px] text-[var(--text-secondary)]">Application notes (private)</div><p className="mt-2 whitespace-pre-wrap break-words text-xs leading-5 text-[var(--text-primary)]">{applicationNotes}</p></div> : null}
         <div>
           <div className="text-[11px] text-[var(--text-secondary)]">
             Intro text

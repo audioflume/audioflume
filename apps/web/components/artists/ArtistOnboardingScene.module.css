@@ -125,65 +125,31 @@
   .artworkMask[data-ready="true"] .orbit { animation: none; rotate: 0deg; }
 }
 
-/* Centered artist application, without a surrounding panel. */
-.applicationPanel {
-  width: min(100%, 680px);
-  margin: 0 auto;
-  padding: 12px 0 28px;
-}
-.applicationIntro {
-  margin: 0 auto 36px;
-  max-width: 560px;
-  text-align: center;
-  font-size: 1rem;
-  line-height: 1.5;
-  color: var(--text-secondary);
-}
-.progressTrack {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 5px;
-  margin-top: 24px;
-}
-.progressTrack span {
-  width: 5px;
-  height: 5px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--text-primary) 16%, transparent);
-  transition: width 200ms ease, background 200ms ease;
-}
-.progressTrack span[data-current="true"] {
-  width: 24px;
-  background: color-mix(in srgb, var(--text-primary) 50%, transparent);
-}
-.artworkField {
-  display: grid;
-  min-width: 0;
-  gap: 14px;
-  align-content: start;
-}
-.artworkPreview {
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  border: 1px solid var(--border);
-  background: var(--bg-tertiary) center / cover no-repeat;
-}
-.stepFooter {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  margin-top: 24px;
-}
-.stepFooter > :last-child {
-  margin-left: auto;
-  max-width: 100%;
-}
-@media (max-width: 700px) {
-  .applicationIntro { margin-bottom: 26px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .progressTrack span { transition: none; }
-}
+/* Minimal, one-question artist application. */
+.applicationPanel { width: min(100%, 440px); margin: 0 auto; padding: 12px 0 24px; text-align: center; min-height: 350px; }
+.questionPanel { opacity: 1; transition: opacity 160ms ease; }
+.questionPanel[data-visible="false"] { opacity: 0; transition-duration: 140ms; }
+.applicationIntro { margin: 0 auto 30px; font-size: 1rem; line-height: 1.5; color: var(--text-secondary); }
+.questionField { text-align: left; }
+.continueButton { display: block; width: 100%; height: 50px; margin-top: 12px; border: 0; border-radius: 0; background: var(--text-primary); color: var(--bg-primary); font: inherit; font-size: 14px; font-weight: 400; cursor: pointer; transition: opacity 150ms ease; }
+.continueButton:disabled { opacity: .35; cursor: not-allowed; }
+.continueButton:not(:disabled):hover { opacity: .85; }
+.secondaryAction, .backAction { display: flex; align-items: center; justify-content: center; gap: 7px; width: fit-content; margin: 18px auto 0; padding: 0; border: 0; background: transparent; color: var(--text-secondary); font: inherit; font-size: 12px; text-decoration: none; cursor: pointer; }
+.secondaryAction:hover, .backAction:hover { color: var(--text-primary); }
+.secondaryAction:disabled, .backAction:disabled { opacity: .45; cursor: not-allowed; }
+.secondaryAction svg { flex-shrink: 0; }
+.backAction { margin-top: 14px; }
+.progressTrack { display: flex; justify-content: center; align-items: center; gap: 5px; margin-top: 22px; }
+.progressTrack span { width: 5px; height: 2px; border-radius: 999px; background: color-mix(in srgb, var(--text-primary) 16%, transparent); transition: width 200ms ease, background 200ms ease; }
+.progressTrack span[data-current="true"] { width: 22px; background: color-mix(in srgb, var(--text-primary) 50%, transparent); }
+.sampleField { display: grid; gap: 10px; }
+.uploadArea { position: relative; display: grid; place-content: center; gap: 7px; min-height: 100px; border: 1px dashed var(--border); text-align: center; font-size: 14px; cursor: pointer; }
+.uploadArea input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.uploadArea:focus-within { outline: 1px solid var(--text-primary); }
+.uploadArea small { font-size: 11px; color: var(--text-secondary); }
+.sampleRow { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
+.sampleRow span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sampleRow button { flex-shrink: 0; border: 0; background: transparent; color: var(--text-secondary); cursor: pointer; }
+.applicationError { font-size: 12px; color: var(--status-error); text-align: left; }
+.confirmation { font-size: 14px; line-height: 1.6; color: var(--text-secondary); }
+@media (prefers-reduced-motion: reduce) { .questionPanel, .progressTrack span { transition: none; } }

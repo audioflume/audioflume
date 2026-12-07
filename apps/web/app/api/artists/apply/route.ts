@@ -80,7 +80,7 @@ function cleanRequiredProfileText(
   wordLimit: number,
 ) {
   if (typeof value !== "string" || !value.trim()) {
-    return { value: null, error: `${fieldLabel} is required` };
+    return { value: null, error: null };
   }
 
   const cleaned = value.trim();
@@ -103,7 +103,7 @@ function cleanRequiredProfileText(
 
 function cleanDesignation(value: unknown) {
   const cleaned = cleanOptionalString(value, 160);
-  if (!cleaned) return { value: null, error: "Designation is required" };
+  if (!cleaned) return { value: null, error: null };
 
   const designations = cleaned
     .split(/\s*\/\s*|\s*,\s*/)
@@ -141,7 +141,7 @@ function cleanApplicationImageUrl(
   fieldLabel: string,
 ) {
   if (typeof value !== "string" || !value.trim()) {
-    return { value: null, error: `${fieldLabel} is required` };
+    return { value: null, error: null };
   }
 
   const publicBaseUrl = getImagePublicBaseUrl();
@@ -313,6 +313,10 @@ export async function POST(request: Request) {
     "Feature image",
   );
   const samples = cleanApplicationSamples(payload.samples, userId);
+  const applicationNotes = typeof payload.application_notes === "string" ? payload.application_notes.trim() : "";
+  if (applicationNotes.length > 2000) {
+    return NextResponse.json({ error: "Additional information must be 2000 characters or fewer" }, { status: 400 });
+  }
 
   if (!name) {
     return NextResponse.json({ error: "Artist name is required" }, { status: 400 });
@@ -433,6 +437,16 @@ export async function POST(request: Request) {
       if (samplesError) {
         await supabaseServer.from("artists").delete().eq("id", artist.id);
         throw samplesError;
+      }
+    }
+
+    if (applicationNotes) {
+      const { error: notesError } = await supabaseServer
+        .from("artist_application_notes")
+        .insert({ artist_id: artist.id, notes: applicationNotes });
+      if (notesError) {
+        await supabaseServer.from("artists").delete().eq("id", artist.id);
+        throw notesError;
       }
     }
 

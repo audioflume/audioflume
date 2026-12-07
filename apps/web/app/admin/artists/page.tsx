@@ -62,6 +62,7 @@ type AdminArtist = {
   owner: ArtistOwner | null;
   claim_invitation: ArtistClaimInvitation | null;
   application_samples: ArtistApplicationSample[];
+  application_notes?: string | null;
 };
 
 type ArtistsResponse = {
@@ -950,6 +951,7 @@ export default function AdminArtistsPage() {
                             profileImageUrl={artist.profile_image_url}
                             heroImageUrl={artist.hero_image_url}
                             samples={artist.application_samples}
+                            applicationNotes={artist.application_notes}
                           />
                         </div>
                       </div>
