@@ -72,7 +72,8 @@ export async function GET(_request: Request, context: RouteContext) {
 
     return NextResponse.json({
       license_type: licenseType,
-      premium_price_cents: licenseType === "premium" ? (pendingRevision?.metadata && "premium_price_cents" in pendingRevision.metadata ? pendingRevision.metadata.premium_price_cents : song.premium_price_cents) : null,
+      premium_price_cents: licenseType === "premium" ? (song.license_type !== "premium" && pendingRevision?.metadata && "premium_price_cents" in pendingRevision.metadata ? pendingRevision.metadata.premium_price_cents : song.premium_price_cents) : null,
+      live_license_type: song.license_type,
       revision_pending: isLicenseType(pendingLicenseType),
       live_status: song.status,
     });
@@ -124,6 +125,24 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     const premiumPrice = licenseType === "premium" ? body.premium_price_cents : null;
     if (licenseType === "premium" && !validPremiumPrice(premiumPrice)) return NextResponse.json({ error: "A positive premium license price is required" }, { status: 400 });
+
+    // Pricing an already-premium song does not require a catalogue revision.
+    if (songStatusUsesPendingRevision(song.status) && song.license_type === "premium" && licenseType === "premium") {
+      const { data: updated, error: priceError } = await supabaseServer
+        .from("songs")
+        .update({ premium_price_cents: premiumPrice })
+        .eq("id", songId)
+        .eq("license_type", "premium")
+        .select("premium_price_cents, status")
+        .single();
+      if (priceError) throw priceError;
+      return NextResponse.json({
+        license_type: "premium",
+        premium_price_cents: updated.premium_price_cents,
+        revision_pending: false,
+        live_status: updated.status,
+      });
+    }
 
     if (songStatusUsesPendingRevision(song.status)) {
       const revision = await upsertSongFileMetadataRevision({
