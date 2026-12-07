@@ -1,5 +1,8 @@
 "use client";
 
+import PageLoading from "@/components/PageLoading";
+import LoadingSpinner from "@/components/LoadingSpinner";
+
 import {
   useCallback,
   useEffect,
@@ -368,9 +371,7 @@ export default function ArtistPagePreview({
 
   if (loading) {
     return (
-      <div className="flex min-h-[320px] items-center justify-center text-xs text-[var(--text-muted)]">
-        Loading page preview...
-      </div>
+      <PageLoading size={28} stroke={7} />
     );
   }
 
@@ -398,8 +399,8 @@ export default function ArtistPagePreview({
     >
       {!layoutReady ? (
         <div className="absolute inset-0 flex items-center justify-center text-xs text-[var(--text-muted)]">
-          Loading page preview...
-        </div>
+                    <LoadingSpinner size={28} stroke={7} />
+                  </div>
       ) : null}
 
       {canEdit && layoutReady ? (
