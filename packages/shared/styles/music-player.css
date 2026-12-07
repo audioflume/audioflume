@@ -605,6 +605,8 @@
 
 /* Web player uses the Music card typography and compact collection actions. */
 :where(html.light, html[data-theme="light"]) .filmwave-web-music-player {
+  --filmwave-player-action-icon-color: var(--text-primary);
+  --audioflume-player-options-hover-bg: color-mix(in srgb, var(--text-primary) 8%, #f7f7f7);
   --audioflume-download-color: var(--text-primary);
   --audioflume-download-icon-color: var(--text-primary);
   --audioflume-download-hover-background: transparent;
@@ -634,6 +636,9 @@
   color: var(--filmwave-song-secondary, var(--text-secondary));
   font-size: .75rem;
   font-weight: 400;
+}
+:where(html.light, html[data-theme="light"]) .filmwave-web-music-player .filmwave-player-actions .filmwave-song-action-button {
+  color: var(--text-primary);
 }
 .filmwave-web-music-player .filmwave-player-actions .filmwave-song-action-button svg {
   width: 16px;
@@ -692,7 +697,7 @@
   transition: background 150ms ease, color 150ms ease;
 }
 .filmwave-web-music-player .filmwave-player-volume-button:is(:hover, :focus-visible, [aria-expanded="true"]) {
-  background: var(--filmwave-song-card-action-hover-bg, var(--bg-hover-strong));
+  background: var(--audioflume-player-options-hover-bg, var(--filmwave-song-card-action-hover-bg, var(--bg-hover-strong)));
   color: var(--filmwave-song-card-action-active-color, var(--text-primary));
 }
 .filmwave-web-player-actions-popover > button {
