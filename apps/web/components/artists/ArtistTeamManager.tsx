@@ -1,5 +1,7 @@
 "use client";
 
+import LoadingSpinner from "@/components/LoadingSpinner";
+
 import { FormEvent, useEffect, useState } from "react";
 
 import type { ArtistDashboardProfile } from "@/lib/artistDashboard";
@@ -339,8 +341,8 @@ export default function ArtistTeamManager({
 
         {loading ? (
           <div className="flex min-h-[144px] items-center justify-center px-5 text-center text-xs text-[var(--text-muted)]">
-            Loading team...
-          </div>
+                    <LoadingSpinner size={28} stroke={7} />
+                  </div>
         ) : members.length === 0 ? (
           <div className="flex min-h-[144px] items-center justify-center px-5 text-center text-xs text-[var(--text-muted)]">
             No team members found.
