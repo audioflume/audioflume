@@ -18,6 +18,7 @@ import { supabaseServer } from "@/lib/supabaseServer";
 import { verifiedSupabaseClaimEmails } from "@/lib/auth/verifiedSupabaseClaimEmails";
 import { selectAccountAuthProvider } from "@/lib/auth/selectAccountAuthProvider";
 import PlayerRenderer from "@/components/PlayerRenderer";
+import SimilarSongsOverlay from "@/components/SimilarSongsOverlay";
 import SidebarRenderer from "@/components/SidebarRenderer";
 import Header from "@/components/Header";
 import WebsiteAuthModal from "@/components/auth/WebsiteAuthModal";
@@ -221,6 +222,7 @@ export default async function RootLayout({
                         <SidebarRenderer initialCollapsed={initialSidebarCollapsed} />
                         {children}
                         <PlayerRenderer />
+                        <SimilarSongsOverlay />
                         <IconButtonTitleSync />
                         <MusicFilterToolbarBehavior />
                         <SideFilterPanelBehavior />
