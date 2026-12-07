@@ -172,7 +172,7 @@ export default function ModalShell({
           {headerContent || (
             <h2
               id={titleId}
-              className={`min-w-0 font-[family-name:var(--font-aktiv-grotesk)] text-[28px] font-light leading-none tracking-[-0.035em] text-[var(--text-primary)] ${
+              className={`min-w-0 font-[family-name:var(--font-aktiv-grotesk)] text-[1.5rem] font-light leading-none tracking-[-0.035em] text-[var(--text-primary)] ${
                 centerTitle
                   ? "absolute left-1/2 -translate-x-1/2 whitespace-nowrap"
                   : ""
