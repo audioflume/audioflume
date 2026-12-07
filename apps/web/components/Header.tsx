@@ -1843,7 +1843,7 @@ export default function Header() {
                   </>
                 ) : (
                   <>
-                    <Link href="/sign-in" className="filmwave-header-utility-link">
+                    <Link href="/sign-in" className="filmwave-header-utility-link antialiased">
                       Login
                     </Link>
                     <Link href="/sign-up" className="filmwave-header-create-account">
