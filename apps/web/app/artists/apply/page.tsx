@@ -29,7 +29,7 @@ export default async function ArtistApplyPage() {
           flex: 1 0 auto;
         }
 
-        .artist-apply-page-root form > section > div:last-child .filmwave-backend-button {
+        .artist-apply-page-root form .filmwave-backend-button:not(.filmwave-backend-button-compact) {
           height: 50px;
           min-width: 110px;
           border-radius: 0;
@@ -37,10 +37,6 @@ export default async function ArtistApplyPage() {
           padding-left: 28px;
           font-size: 14px;
           font-weight: 400;
-        }
-
-        html:not(.light):not([data-theme="light"]) .artist-application-form-panel {
-          box-shadow: none;
         }
 
       `}</style>

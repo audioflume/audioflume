@@ -73,6 +73,13 @@ type SampleUploadResponse = {
 type UploadedSample = NonNullable<SampleUploadResponse["upload"]>;
 
 const TOTAL_STEPS = 5;
+const APPLICATION_STEPS = [
+  { label: "Your profile", title: "Let's get to know you.", description: "Start with your artist name and links where we can discover your work." },
+  { label: "Artist identity", title: "Describe your sound.", description: "Choose up to three designations and write a short introduction for your artist features." },
+  { label: "Biography", title: "Tell us your story.", description: "Write a short biography for your public artist profile." },
+  { label: "Artwork", title: "Make it your own.", description: "Add a thumbnail and feature image to give your artist profile a visual identity." },
+  { label: "Your music", title: "Let's hear your music.", description: "Upload up to four sample tracks. If your music can be heard on your website, Spotify or Instagram, these uploads are optional." },
+] as const;
 const INTRO_CHARACTER_LIMIT = 114;
 const DESCRIPTION_CHARACTER_LIMIT = 383;
 const MAX_SAMPLE_FILES = 4;
@@ -625,7 +632,29 @@ export default function ArtistApplicationForm() {
 
   return (
     <form onSubmit={(event) => event.preventDefault()}>
-      <section className="artist-application-form-panel relative flex flex-col px-0 pb-4 pt-6 sm:px-[50px]">
+      <section className={onboardingStyles.applicationPanel}>
+        <p className={onboardingStyles.applicationIntro}>
+          Create your artist profile and submit it for review.
+        </p>
+        <div className={onboardingStyles.applicationLayout}>
+          <aside className={onboardingStyles.progress} aria-label="Application progress">
+            <div className={onboardingStyles.progressCaption}>Step {String(step).padStart(2, "0")} / {String(TOTAL_STEPS).padStart(2, "0")}</div>
+            <div className={onboardingStyles.progressTrack} aria-hidden="true">
+              {APPLICATION_STEPS.map((item, index) => (
+                <span key={item.label} data-complete={index < step} />
+              ))}
+            </div>
+            <ol className={onboardingStyles.progressSteps}>
+              {APPLICATION_STEPS.map((item, index) => (
+                <li key={item.label} aria-current={index + 1 === step ? "step" : undefined} data-complete={index + 1 < step}>
+                  <span>{String(index + 1).padStart(2, "0")}</span>
+                  {item.label}
+                </li>
+              ))}
+            </ol>
+            <p className={onboardingStyles.progressNote}>Once approved, your profile will be home to your catalogue, releases, playlists and artist tools.</p>
+          </aside>
+          <div className={onboardingStyles.stepColumn}>
         <div
           className="flex-1 pb-px"
           style={{
@@ -635,13 +664,13 @@ export default function ArtistApplicationForm() {
             }ms ease`,
           }}
         >
+          <div className={onboardingStyles.stepHeading}>
+            <h2>{APPLICATION_STEPS[step - 1].title}</h2>
+            <p>{APPLICATION_STEPS[step - 1].description}</p>
+          </div>
           {step === 1 ? (
             <>
-              <p className="mx-auto my-0 max-w-[650px] text-center text-[1rem] font-[400] antialiased leading-[1.35] tracking-normal text-[var(--text-primary)]">
-                Create your artist profile and submit it for review. Once approved, this profile will become the home for your catalogue, releases, playlists, and artist tools.
-              </p>
-
-              <div className="mt-8 grid gap-x-5 gap-y-6 sm:grid-cols-2">
+              <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
                 <label className="grid gap-1.5">
                   <span className="flex items-baseline gap-1.5 text-[14px]">
                     Artist Name
@@ -714,10 +743,6 @@ export default function ArtistApplicationForm() {
 
           {step === 2 ? (
             <div className="grid gap-4 pb-2">
-              <div className="mb-2 text-center text-[1rem] font-[400] antialiased leading-[1.35] text-[var(--text-primary)]">
-                A short descriptive blurb used when featuring artists across Audioflume.
-              </div>
-
               <div className="grid gap-1.5">
                 <span className="flex items-baseline justify-between gap-4 text-[14px]">
                   <span className="flex items-baseline gap-1.5">
@@ -826,10 +851,6 @@ export default function ArtistApplicationForm() {
 
           {step === 3 ? (
             <div className="grid gap-4 pb-2">
-              <div className="mb-2 text-center text-[1rem] font-[400] antialiased leading-[1.35] text-[var(--text-primary)]">
-                Description is the artist bio shown on your public artist page.
-              </div>
-
               <div className="grid gap-1.5">
                 <span className="flex items-baseline justify-between gap-4 text-[14px]">
                   <span className="flex items-baseline gap-1.5">
@@ -858,19 +879,12 @@ export default function ArtistApplicationForm() {
 
           {step === 4 ? (
             <div className="grid gap-5">
-              <div className="mb-2">
-                <div className="text-center text-[1rem] font-[400] antialiased leading-[1.35] text-[var(--text-primary)]">
-                  Add the images that will shape your artist profile.
-                </div>
-                <p className="mt-2 text-center text-xs leading-5 text-[var(--text-muted)]">
-                  Both images are required. Images are optimized automatically after upload.
-                </p>
-              </div>
+              <p className={onboardingStyles.fieldNote}>Both images are required. Images are optimized automatically after upload.</p>
 
               <div className="grid gap-4 sm:grid-cols-2">
-                <div className="flex min-w-0 items-center gap-4">
+                <div className={onboardingStyles.artworkField}>
                   <div
-                    className="h-14 w-14 shrink-0 overflow-hidden rounded-[7px] border border-[var(--border)] bg-[var(--bg-tertiary)] bg-cover bg-center"
+                    className={onboardingStyles.artworkPreview}
                     style={
                       profileImagePreviewUrl
                         ? { backgroundImage: `url(${profileImagePreviewUrl})` }
@@ -897,9 +911,9 @@ export default function ArtistApplicationForm() {
                   </div>
                 </div>
 
-                <div className="flex min-w-0 items-center gap-4">
+                <div className={onboardingStyles.artworkField}>
                   <div
-                    className="h-14 w-24 shrink-0 overflow-hidden rounded-[7px] border border-[var(--border)] bg-[var(--bg-tertiary)] bg-cover bg-center"
+                    className={onboardingStyles.artworkPreview}
                     style={
                       heroImagePreviewUrl
                         ? { backgroundImage: `url(${heroImagePreviewUrl})` }
@@ -931,15 +945,6 @@ export default function ArtistApplicationForm() {
 
           {step === 5 ? (
             <div className="grid gap-4">
-              <div className="mb-2">
-                <div className="text-center text-[1rem] font-[400] antialiased leading-[1.35] text-[var(--text-primary)]">
-                  Share a few samples of your music.
-                </div>
-                <p className="mt-2 text-center text-xs leading-5 text-[var(--text-muted)]">
-                  Upload up to four sample songs so our team can hear your music. If you have an active website, Spotify, or Instagram profile where your music can be heard, these uploads are optional.
-                </p>
-              </div>
-
               <div className="flex items-center gap-3">
                 <label className="filmwave-backend-button filmwave-backend-button-secondary inline-flex">
                   Choose audio files
@@ -987,7 +992,7 @@ export default function ArtistApplicationForm() {
           ) : null}
         </div>
 
-        <div className="mt-7 grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-5">
+        <div className={onboardingStyles.stepFooter}>
           <div className="flex min-w-0 flex-wrap items-center gap-3">
             {step > 1 ? (
               <Button
@@ -1004,31 +1009,7 @@ export default function ArtistApplicationForm() {
             </div>
           </div>
 
-          <div
-            className="col-span-2 row-start-2 flex items-center justify-center gap-1.5"
-            aria-label={`Step ${step} of ${TOTAL_STEPS}`}
-          >
-            {Array.from({ length: TOTAL_STEPS }, (_, index) => {
-              const indicatorStep = index + 1;
-              const active = indicatorStep === step;
-
-              return (
-                <span
-                  key={indicatorStep}
-                  aria-hidden="true"
-                  className={`h-1 rounded-full transition-all duration-300 ease-out ${
-                    active ? "w-6" : "w-1"
-                  }`}
-                  style={{
-                    backgroundColor:
-                      "color-mix(in srgb, var(--border) 75%, var(--text-muted))",
-                  }}
-                />
-              );
-            })}
-          </div>
-
-          <div className="col-start-2 row-start-1 flex shrink-0 flex-wrap items-center justify-end gap-3">
+          <div className="flex shrink-0 flex-wrap items-center justify-end gap-3">
             {step === TOTAL_STEPS &&
             showSampleRequirementWarning &&
             !hasMusicLink &&
@@ -1043,7 +1024,7 @@ export default function ArtistApplicationForm() {
                 disabled={submitting || transitioning || nextDisabled}
                 onClick={goNext}
               >
-                Next
+                Continue <span aria-hidden="true">→</span>
               </Button>
             ) : (
               <Button
@@ -1054,6 +1035,8 @@ export default function ArtistApplicationForm() {
                 {submitting ? "Submitting..." : "Submit application"}
               </Button>
             )}
+          </div>
+        </div>
           </div>
         </div>
       </section>
