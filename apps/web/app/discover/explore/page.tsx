@@ -318,7 +318,8 @@ export default function ExplorePage() {
         </div>
         <div className={styles.spatialControls} data-tile-control>
           {trail.length > 0 && <button type="button" className={styles.closeAllTrails} onClick={() => closeTrails([])} disabled={clearing}>Close all trails</button>}
-          <div className={styles.zoomControls} role="group" aria-label="Explore zoom">
+          <div className={styles.zoomControls} role="group" aria-label="Explore zoom: Command or Control plus scroll to zoom">
+            <span className={styles.zoomHint} aria-hidden="true">⌘ / Ctrl + scroll to zoom</span>
             <button type="button" aria-label="Zoom out" title="Zoom out" onClick={() => zoomBy(1 / 1.25)} disabled={camera.zoom <= MIN_ZOOM}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></button>
             <button type="button" aria-label="Zoom in" title="Zoom in" onClick={() => zoomBy(1.25)} disabled={camera.zoom >= MAX_ZOOM}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M12 5v14" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg></button>
           </div>
