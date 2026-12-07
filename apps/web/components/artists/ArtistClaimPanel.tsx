@@ -97,7 +97,7 @@ export default function ArtistClaimPanel() {
   return (
     <section className="artist-claim-panel-surface overflow-hidden px-[50px] pb-[50px] pt-6">
       <p className="m-0 max-w-[560px] text-center text-[1rem] font-[300] leading-[1.35] tracking-normal text-[var(--text-primary)]">
-        Claiming connects this existing Audioflume artist profile to your account and gives you Owner access to its catalogue, profile and artist tools.
+        Claiming connects this existing Audioflume artist profile to your account and gives you owner access to its catalogue, profile and artist tools.
       </p>
 
       <div className="mt-5">
