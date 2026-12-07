@@ -39,6 +39,7 @@ import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
 import PlayIconSmall from "@/components/icons/PlayIconSmall";
 import IconButton from "@/components/IconButton";
 import { squareButtonClass } from "@/components/uiClasses";
+import similarStyles from "./SimilarSongsOverlay.module.css";
 
 function AiGeneratedIcon() {
   return (
@@ -129,6 +130,7 @@ export default function SongCard({
   const [newPlaylistCoverPreview, setNewPlaylistCoverPreview] = useState<string | null>(null);
   const [isCreatingPlaylist, setIsCreatingPlaylist] = useState(false);
   const cardRef = useRef<HTMLElement | null>(null);
+  const similarAnchor = useRef<HTMLDivElement>(null);
 
   const displayIcon = showPlaybackStateIcon ? (
     <PlaybackStateIcon playing={actuallyPlaying} size={15} />
@@ -305,7 +307,7 @@ export default function SongCard({
           <>
             {musicLayout ? (
               <>
-              <SongActionButton label="Find similar" className="audioflume-music-song-similar" title="Find similar" onClick={() => window.dispatchEvent(new CustomEvent("audioflume:find-similar-song", { detail: song }))}>
+              <SongActionButton label="Find similar" className="audioflume-music-song-similar" title="Find similar" onClick={() => window.dispatchEvent(new CustomEvent("audioflume:find-similar-song", { detail: { song, anchor: similarAnchor.current } }))}>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <circle cx="8" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46} style={{ strokeWidth: 1.46 }} />
                   <circle cx="16" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46} style={{ strokeWidth: 1.46 }} />
@@ -397,6 +399,8 @@ export default function SongCard({
           </>
         }
       />}
+
+      {musicLayout && !playlistCompact && <div ref={similarAnchor} className={similarStyles.inlineAnchor} data-similar-song-anchor={song.id} />}
 
       {licenseOpen && <SongLicenseModal song={song} onClose={() => setLicenseOpen(false)} />}
 

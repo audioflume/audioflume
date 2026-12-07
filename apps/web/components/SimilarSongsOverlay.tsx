@@ -23,8 +23,9 @@ function hasCompatibleGenres(reference: Song, candidate: Song) {
   return shared / Math.max(referenceGenres.size, candidateGenres.size) >= .5;
 }
 
-function SimilarSongsSession({ reference, closing, onClose, onExited }: {
+function SimilarSongsSession({ reference, anchor, closing, onClose, onExited }: {
   reference: Song;
+  anchor: HTMLElement | null;
   closing: boolean;
   onClose: () => void;
   onExited: () => void;
@@ -46,6 +47,7 @@ function SimilarSongsSession({ reference, closing, onClose, onExited }: {
   const [scrolledPastThreshold, setScrolledPastThreshold] = useState(false);
 
   useEffect(() => {
+    if (anchor) return;
     const player = document.querySelector<HTMLElement>(".filmwave-web-music-player");
     const update = () => setPlayerSpace(playerVisible ? player?.getBoundingClientRect().height ?? 72 : 0);
     update();
@@ -53,7 +55,7 @@ function SimilarSongsSession({ reference, closing, onClose, onExited }: {
     if (player) observer.observe(player);
     window.addEventListener("resize", update);
     return () => { observer.disconnect(); window.removeEventListener("resize", update); };
-  }, [playerVisible]);
+  }, [playerVisible, anchor]);
 
   useEffect(() => {
     scrollArea.current?.scrollTo({ top: 0 });
@@ -61,6 +63,7 @@ function SimilarSongsSession({ reference, closing, onClose, onExited }: {
   }, [reference.id]);
 
   useEffect(() => {
+    if (anchor) return;
     const root = document.documentElement;
     const oldHtmlOverflow = root.style.overflow;
     const oldScrollbarGutter = root.style.scrollbarGutter;
@@ -85,9 +88,10 @@ function SimilarSongsSession({ reference, closing, onClose, onExited }: {
         window.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" });
       }
     };
-  }, []);
+  }, [anchor]);
 
   useEffect(() => {
+    if (anchor) return;
     function onKey(event: KeyboardEvent) {
       // Let a nested licensing, playlist or authentication modal handle its own keys.
       const focused = document.activeElement;
@@ -107,7 +111,35 @@ function SimilarSongsSession({ reference, closing, onClose, onExited }: {
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [onClose, anchor]);
+
+  const resultContent = (
+      <div ref={scrollArea} className={anchor ? styles.inlineResults : styles.results} onScroll={anchor ? undefined : event => setScrolledPastThreshold(event.currentTarget.scrollTop > 18)}>
+        <div className={styles.resultsHeading}>
+          {anchor && <button type="button" className={styles.inlineClose} onClick={onClose} aria-label="Close similar songs"><svg width="15" height="15" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="m2.25 2.25 7.5 7.5M9.75 2.25l-7.5 7.5" stroke="currentColor" strokeWidth="0.9" /></svg></button>}
+          <h3>{anchor && anchor.dataset.similarSongAnchor !== reference.id ? `Similar to ${reference.title}` : "Similar songs"}</h3>
+          {!loading && !error && <span>{results.length} {results.length === 1 ? "match" : "matches"}</span>}
+        </div>
+        {loading ? <div className={styles.status}><LoadingSpinner size={28} stroke={7} /></div> : error && !songs.length ? (
+          <div className={styles.status} role="alert">Unable to load similar songs. Close and try again.</div>
+        ) : results.length === 0 ? <div className={styles.status}>No matching tracks found.</div> : (
+          <div className={`${styles.list} audioflume-discover-music-rows`} onClickCapture={event => {
+            const target = event.target;
+            if (target instanceof Element && target.closest(".filmwave-song-cover, .filmwave-song-title, .filmwave-song-wave-wrap")) setQueue(results);
+          }}>
+            <div className="fw-song-list">
+              {results.map(song => <SongCard key={song.id} song={song} musicLayout showWideMusicMeta showDivider={false} />)}
+            </div>
+          </div>
+        )}
+      </div>
+  );
+
+  if (anchor) return createPortal(
+    <section className={`${styles.inlinePanel}${closing ? ` ${styles.inlineClosing}` : ""}`} data-similar-inline-panel aria-label="Similar songs" onAnimationEnd={event => { if (closing && event.target === event.currentTarget) onExited(); }}>
+      <div className={styles.inlineContent}>{resultContent}</div>
+    </section>, anchor,
+  );
 
   return createPortal(
     <div className={`${styles.backdrop}${closing ? ` ${styles.closing}` : ""}`} style={{ "--similar-player-space": `${playerSpace}px` } as CSSProperties} onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
@@ -138,24 +170,7 @@ function SimilarSongsSession({ reference, closing, onClose, onExited }: {
           </div>
         </div>
       </header>
-      <div ref={scrollArea} className={styles.results} onScroll={event => setScrolledPastThreshold(event.currentTarget.scrollTop > 18)}>
-        <div className={styles.resultsHeading}>
-          <h3>Similar songs</h3>
-          {!loading && !error && <span>{results.length} {results.length === 1 ? "match" : "matches"}</span>}
-        </div>
-        {loading ? <div className={styles.status}><LoadingSpinner size={28} stroke={7} /></div> : error && !songs.length ? (
-          <div className={styles.status} role="alert">Unable to load similar songs. Close and try again.</div>
-        ) : results.length === 0 ? <div className={styles.status}>No matching tracks found.</div> : (
-          <div className={`${styles.list} audioflume-discover-music-rows`} onClickCapture={event => {
-            const target = event.target;
-            if (target instanceof Element && target.closest(".filmwave-song-cover, .filmwave-song-title, .filmwave-song-wave-wrap")) setQueue(results);
-          }}>
-            <div className="fw-song-list">
-              {results.map(song => <SongCard key={song.id} song={song} musicLayout showWideMusicMeta showDivider={false} />)}
-            </div>
-          </div>
-        )}
-      </div>
+      {resultContent}
     </section>
     </div>,
     document.body,
@@ -164,20 +179,41 @@ function SimilarSongsSession({ reference, closing, onClose, onExited }: {
 
 export default function SimilarSongsOverlay() {
   const pathname = usePathname();
-  const [session, setSession] = useState<{ pathname: string; reference: Song } | null>(null);
+  const [session, setSession] = useState<{ pathname: string; reference: Song; anchor: HTMLElement | null } | null>(null);
   const [closing, setClosing] = useState(false);
   useEffect(() => {
     function open(event: Event) {
-      const song = (event as CustomEvent<Song>).detail;
+      const detail = (event as CustomEvent<Song | { song: Song; anchor: HTMLElement | null }>).detail;
+      const song = detail && "song" in detail ? detail.song : detail;
       if (!song?.id) return;
+      const explicitAnchor = detail && "song" in detail ? detail.anchor : null;
+      // Clicking a result changes the reference within its existing expansion.
+      const outerAnchor = explicitAnchor?.closest("[data-similar-inline-panel]")?.parentElement;
+      const anchor = outerAnchor ?? explicitAnchor ?? Array.from(document.querySelectorAll<HTMLElement>("[data-similar-song-anchor]")).find(el => el.dataset.similarSongAnchor === song.id && !el.closest('[data-similar-inline-panel], [role="dialog"]') && el.previousElementSibling?.getClientRects().length) ?? null;
+      if (anchor && !anchor.isConnected) return;
+      if (session?.anchor === anchor && anchor && session.reference.id === song.id && !closing) {
+        close();
+        return;
+      }
       setClosing(false);
-      setSession({ pathname, reference: song });
+      setSession({ pathname, reference: song, anchor });
+      if (anchor && !explicitAnchor) anchor.previousElementSibling?.scrollIntoView({ block: "nearest", behavior: "auto" });
     }
     window.addEventListener("audioflume:find-similar-song", open);
     return () => window.removeEventListener("audioflume:find-similar-song", open);
-  }, [pathname]);
+  }, [pathname, session, closing]);
 
   useEffect(() => { setSession(null); setClosing(false); }, [pathname]);
+
+  useEffect(() => {
+    if (!session?.anchor) return;
+    const anchor = session.anchor;
+    const observer = new MutationObserver(() => {
+      if (!anchor.isConnected) { setSession(null); setClosing(false); }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [session]);
 
   useEffect(() => {
     if (!closing) return;
@@ -196,5 +232,5 @@ export default function SimilarSongsOverlay() {
   }
 
   if (!session || session.pathname !== pathname) return null;
-  return <SimilarSongsSession reference={session.reference} closing={closing} onClose={close} onExited={() => { setSession(null); setClosing(false); }} />;
+  return <SimilarSongsSession reference={session.reference} anchor={session.anchor} closing={closing} onClose={close} onExited={() => { setSession(null); setClosing(false); }} />;
 }

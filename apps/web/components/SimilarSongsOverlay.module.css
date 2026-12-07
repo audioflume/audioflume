@@ -69,3 +69,48 @@
 }
 .status { min-height: 160px; display: grid; place-items: center; color: var(--text-secondary); font-size: .875rem; text-align: center; }
 @media (prefers-reduced-motion: reduce) { .overlay, .backdrop, .backdrop.closing, .backdrop.closing .overlay { animation: none; } }
+
+/* The insertion point does not participate in layout until results are open. */
+.inlineAnchor:empty { display: none; }
+.inlineAnchor { min-width: 0; }
+.inlinePanel {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: inlineExpand 260ms cubic-bezier(.22,1,.36,1);
+}
+.inlineClosing { animation: inlineCollapse 260ms ease both; }
+.inlineContent { min-height: 0; min-width: 0; }
+.inlineResults {
+  position: relative;
+  padding: 18px 20px 12px;
+  margin: 0 0 12px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+.inlineResults .resultsHeading { align-items: center; justify-content: flex-start; gap: 12px; padding-right: 36px; }
+.inlineResults .resultsHeading h3 { font-size: 16px; }
+.inlineResults .list > :global(.fw-song-list) { margin: 0; }
+.inlineClose {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.inlineClose:hover { background: var(--bg-hover); color: var(--text-primary); }
+@keyframes inlineExpand {
+  from { grid-template-rows: 0fr; opacity: 0; overflow: hidden; }
+  to { grid-template-rows: 1fr; opacity: 1; overflow: hidden; }
+}
+@keyframes inlineCollapse {
+  from { grid-template-rows: 1fr; opacity: 1; overflow: hidden; }
+  to { grid-template-rows: 0fr; opacity: 0; overflow: hidden; }
+}
+@media (prefers-reduced-motion: reduce) { .inlinePanel, .inlineClosing { animation: none; } }
