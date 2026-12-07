@@ -21,7 +21,7 @@ import FailedIcon from "@/components/icons/FailedIcon";
 import RefreshIcon from "@/components/icons/RefreshIcon";
 import UploadIcon from "@/components/icons/UploadIcon";
 import WarningIcon from "@/components/icons/WarningIcon";
-import LoadingSpinner from "@/components/LoadingSpinner";
+import PageLoading from "@/components/PageLoading";
 import Toast from "@/components/Toast";
 import {
   estimateBpmWithEssentia,
@@ -1558,9 +1558,7 @@ export default function AdminSongForm({ mode, songId, isAdmin }: AdminSongFormPr
         title={pageTitle}
         description={pageDescription}
       >
-        <div className="flex min-h-[240px] items-center justify-center">
-          <LoadingSpinner size={32} stroke={7} color="var(--text-primary)" />
-        </div>
+        <PageLoading size={32} stroke={7} color="var(--text-primary)" />
       </AdminContentPage>
     );
   }
