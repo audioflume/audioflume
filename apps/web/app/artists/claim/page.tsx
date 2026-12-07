@@ -41,7 +41,7 @@ export default async function ArtistClaimPage() {
           {signedIn ? (
             <ArtistClaimPanel />
           ) : (
-            <section className="artist-claim-panel-surface overflow-hidden p-[50px]">
+            <section className="artist-claim-panel-surface overflow-hidden px-[50px] pb-[50px] pt-6">
               <div className="flex w-full justify-center">
                 {provider === "clerk" ? (
                   <SignIn
