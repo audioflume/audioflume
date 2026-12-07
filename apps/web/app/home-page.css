@@ -6539,7 +6539,8 @@ body:has(.audioflume-home-experiment) .filmwave-web-header.is-home-scrolled {
   margin: clamp(20px, 2.5vw, 36px) 0 0;
   color: var(--text-secondary);
   font-size: clamp(13px, 1.1vw, 17px);
-  font-weight: 300;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
   line-height: 1.55;
 }
 
