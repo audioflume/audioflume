@@ -47,6 +47,7 @@
 .supportingText svg { flex: 0 0 18px; }
 .reference { container-type: inline-size; margin-top: 22px; }
 .reference > :global(.fw-song-list) { margin-bottom: 0; }
+.reference > :global(.fw-song-list) > :global(.filmwave-song-card) { background: var(--filmwave-song-card-hover-bg); }
 .results { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 24px clamp(20px,5vw,80px) 28px; background: light-dark(#f7f7f7, var(--bg-primary)); --audioflume-music-card-light-surface: #ededed; }
 .resultsHeading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
 .resultsHeading h3 { margin: 0; font-size: 18px; font-weight: 400; }
