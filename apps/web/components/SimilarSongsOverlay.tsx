@@ -61,16 +61,29 @@ function SimilarSongsSession({ reference, closing, onClose, onExited }: {
   }, [reference.id]);
 
   useEffect(() => {
-    const oldOverflow = document.body.style.overflow;
-    const oldHtmlOverflow = document.documentElement.style.overflow;
+    const root = document.documentElement;
+    const oldHtmlOverflow = root.style.overflow;
+    const oldScrollbarGutter = root.style.scrollbarGutter;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    document.body.style.overflow = "hidden";
-    document.documentElement.style.overflow = "hidden";
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const pathname = window.location.pathname;
+
+    // Keep the body's existing overflow-x: clip and sticky positioning intact.
+    if (window.innerWidth > root.clientWidth) root.style.scrollbarGutter = "stable";
+    root.style.overflow = "hidden";
     closeButton.current?.focus({ preventScroll: true });
+    if (window.scrollX !== scrollX || window.scrollY !== scrollY) {
+      window.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" });
+    }
+
     return () => {
-      document.body.style.overflow = oldOverflow;
-      document.documentElement.style.overflow = oldHtmlOverflow;
+      root.style.overflow = oldHtmlOverflow;
+      root.style.scrollbarGutter = oldScrollbarGutter;
       if (previous?.isConnected) previous.focus({ preventScroll: true });
+      if (window.location.pathname === pathname && (window.scrollX !== scrollX || window.scrollY !== scrollY)) {
+        window.scrollTo({ left: scrollX, top: scrollY, behavior: "instant" });
+      }
     };
   }, []);
 
