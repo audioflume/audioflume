@@ -111,7 +111,7 @@ export default function ArtistInviteBanner() {
         <div className="fixed left-0 right-0 top-0 z-[130] h-[var(--filmwave-artist-invite-banner-height)] bg-[#111] text-white">
           <Link
             href="/artists/claim"
-            className="flex h-full w-full items-center justify-center px-14 text-center font-[family-name:var(--font-aktiv-grotesk)] text-[11.5px] font-medium tracking-[0.005em] text-white no-underline"
+            className="flex h-full w-full items-center justify-center px-14 text-center font-[family-name:var(--font-aktiv-grotesk)] text-[11.5px] font-normal tracking-[0.005em] text-white no-underline"
           >
             <span>{message}</span>
             <span className="ml-2 text-white/60">Review now</span>
