@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import styles from "./ArtistOnboardingScene.module.css";
+import UploadIcon from "@/components/icons/UploadIcon";
 
 type Application = { id: string; name: string; status: string };
 type ApplicationResponse = { applications?: Application[]; application?: Application; error?: string };
@@ -91,12 +92,13 @@ export default function ArtistApplicationForm() {
       : step === 3 ? "Share a few samples of your music." : "Anything else you'd like us to know?";
   const disabled = loading || loadFailed || submitting || transitioning ||
     (step === 1 && (spotifyMode ? !validLink : !name.trim())) ||
-    (step === 2 && (spotifyMode ? !name.trim() : !validLink)) ||
+    (step === 2 && (spotifyMode ? !name.trim() : !validLink && files.length === 0)) ||
     (step === 3 && !validLink && files.length === 0);
 
-  function addFiles(list: FileList | null) {
+  function addFiles(list: FileList | null, advance = false) {
     if (!list) return;
     const next = Array.from(list);
+    if (!next.length) return;
     if (next.some(file => !file.type.startsWith("audio/"))) {
       setError("Choose audio files only.");
       return;
@@ -107,6 +109,7 @@ export default function ArtistApplicationForm() {
     }
     setError("");
     setFiles(current => [...current, ...next]);
+    if (advance) move(3);
   }
 
   async function submit() {
@@ -191,7 +194,13 @@ export default function ArtistApplicationForm() {
           <div className={styles.applicationPanel}>
           {step > 0 && <div className={styles.questionField}>
             {isName && <input key="name" ref={node => { inputRef.current = node; }} className={styles.fieldInput} aria-label="Artist name" placeholder="Artist name" value={name} maxLength={160} onChange={event => setName(event.target.value)} disabled={submitting || transitioning} />}
-            {isLink && <input key="link" ref={node => { inputRef.current = node; }} className={styles.fieldInput} type="url" aria-label={spotifyMode ? "Spotify artist link" : "Link to your music"} placeholder={spotifyMode ? "Paste your Spotify artist link" : "Paste a link to your music"} value={link} maxLength={500} onChange={event => setLink(event.target.value)} disabled={submitting || transitioning} />}
+            {isLink && <div className={spotifyMode ? undefined : styles.musicLinkField}>
+              <input key="link" ref={node => { inputRef.current = node; }} className={styles.fieldInput} type="url" aria-label={spotifyMode ? "Spotify artist link" : "Link to your music"} placeholder={spotifyMode ? "Paste your Spotify artist link" : "Paste a link or upload your music"} value={link} maxLength={500} onChange={event => setLink(event.target.value)} disabled={submitting || transitioning} />
+              {!spotifyMode && <label className={styles.musicLinkUpload} title="Upload music">
+                <UploadIcon size={18} />
+                <input type="file" aria-label="Upload music" accept="audio/*" multiple disabled={submitting || transitioning || files.length >= MAX_SAMPLE_FILES} onChange={event => { addFiles(event.target.files, true); event.target.value = ""; }} />
+              </label>}
+            </div>}
             {step === 3 && (
               <div className={styles.sampleField}>
                 <label className={styles.uploadArea}>
@@ -207,7 +216,6 @@ export default function ArtistApplicationForm() {
           {error && <p role="alert" className={styles.applicationError}>{error}</p>}
           <button type="submit" className={styles.continueButton} disabled={disabled}>{submitting ? "Submitting..." : step === TOTAL_STEPS ? "Submit application" : step === 0 ? "Begin application" : "Continue"}</button>
           {step === 0 && <button type="button" className={styles.spotifyAction} disabled={loading || loadFailed || transitioning} onClick={() => { setLink(""); move(1, true); }}><SpotifyIcon />Apply with Spotify</button>}
-          {step === 2 && !spotifyMode && <button type="button" className={styles.secondaryAction} disabled={transitioning} onClick={() => { setLink(""); move(3); }}>Upload music instead</button>}
           {step > 0 && <>
             <div className={styles.progressTrack} role="group" aria-label={`Step ${step} of ${TOTAL_STEPS}`}>
               {Array.from({ length: TOTAL_STEPS }, (_, index) => <span key={index} aria-hidden="true" data-current={index + 1 === step} />)}
