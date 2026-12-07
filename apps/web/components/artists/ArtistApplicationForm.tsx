@@ -74,11 +74,11 @@ type UploadedSample = NonNullable<SampleUploadResponse["upload"]>;
 
 const TOTAL_STEPS = 5;
 const APPLICATION_STEPS = [
-  { label: "Your profile", title: "Let's get to know you.", description: "Start with your artist name and links where we can discover your work." },
-  { label: "Artist identity", title: "Describe your sound.", description: "Choose up to three designations and write a short introduction for your artist features." },
-  { label: "Biography", title: "Tell us your story.", description: "Write a short biography for your public artist profile." },
-  { label: "Artwork", title: "Make it your own.", description: "Add a thumbnail and feature image to give your artist profile a visual identity." },
-  { label: "Your music", title: "Let's hear your music.", description: "Upload up to four sample tracks. If your music can be heard on your website, Spotify or Instagram, these uploads are optional." },
+  "Create your artist profile and submit it for review.",
+  "Choose up to three designations and introduce your sound.",
+  "Write a short biography for your public artist profile.",
+  "Add a thumbnail and feature image for your profile. Both are required.",
+  "Share up to four tracks, or link to your music on your website, Spotify or Instagram.",
 ] as const;
 const INTRO_CHARACTER_LIMIT = 114;
 const DESCRIPTION_CHARACTER_LIMIT = 383;
@@ -633,28 +633,6 @@ export default function ArtistApplicationForm() {
   return (
     <form onSubmit={(event) => event.preventDefault()}>
       <section className={onboardingStyles.applicationPanel}>
-        <p className={onboardingStyles.applicationIntro}>
-          Create your artist profile and submit it for review.
-        </p>
-        <div className={onboardingStyles.applicationLayout}>
-          <aside className={onboardingStyles.progress} aria-label="Application progress">
-            <div className={onboardingStyles.progressCaption}>Step {String(step).padStart(2, "0")} / {String(TOTAL_STEPS).padStart(2, "0")}</div>
-            <div className={onboardingStyles.progressTrack} aria-hidden="true">
-              {APPLICATION_STEPS.map((item, index) => (
-                <span key={item.label} data-complete={index < step} />
-              ))}
-            </div>
-            <ol className={onboardingStyles.progressSteps}>
-              {APPLICATION_STEPS.map((item, index) => (
-                <li key={item.label} aria-current={index + 1 === step ? "step" : undefined} data-complete={index + 1 < step}>
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  {item.label}
-                </li>
-              ))}
-            </ol>
-            <p className={onboardingStyles.progressNote}>Once approved, your profile will be home to your catalogue, releases, playlists and artist tools.</p>
-          </aside>
-          <div className={onboardingStyles.stepColumn}>
         <div
           className="flex-1 pb-px"
           style={{
@@ -664,10 +642,7 @@ export default function ArtistApplicationForm() {
             }ms ease`,
           }}
         >
-          <div className={onboardingStyles.stepHeading}>
-            <h2>{APPLICATION_STEPS[step - 1].title}</h2>
-            <p>{APPLICATION_STEPS[step - 1].description}</p>
-          </div>
+          <p className={onboardingStyles.applicationIntro}>{APPLICATION_STEPS[step - 1]}</p>
           {step === 1 ? (
             <>
               <div className="grid gap-x-5 gap-y-6 sm:grid-cols-2">
@@ -879,8 +854,6 @@ export default function ArtistApplicationForm() {
 
           {step === 4 ? (
             <div className="grid gap-5">
-              <p className={onboardingStyles.fieldNote}>Both images are required. Images are optimized automatically after upload.</p>
-
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className={onboardingStyles.artworkField}>
                   <div
@@ -1024,7 +997,7 @@ export default function ArtistApplicationForm() {
                 disabled={submitting || transitioning || nextDisabled}
                 onClick={goNext}
               >
-                Continue <span aria-hidden="true">→</span>
+                Continue
               </Button>
             ) : (
               <Button
@@ -1037,7 +1010,10 @@ export default function ArtistApplicationForm() {
             )}
           </div>
         </div>
-          </div>
+        <div className={onboardingStyles.progressTrack} role="group" aria-label={`Step ${step} of ${TOTAL_STEPS}`}>
+          {APPLICATION_STEPS.map((_, index) => (
+            <span key={index} aria-hidden="true" data-current={index + 1 === step} />
+          ))}
         </div>
       </section>
     </form>
