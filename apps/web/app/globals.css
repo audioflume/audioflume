@@ -59,7 +59,7 @@
   --filmwave-web-search-input-font-weight: 300;
   --filmwave-web-search-filter-font-size: .875rem;
   --filmwave-web-search-action-font-size: .875rem;
-  --filmwave-web-search-control-font-weight: 400;
+  --filmwave-web-search-control-font-weight: 500;
   --filmwave-web-pill-background: light-dark(#f3f3f3, var(--bg-hover));
   --filmwave-web-pill-color: light-dark(rgba(0,0,0,.55), rgba(255,255,255,.4));
 }
