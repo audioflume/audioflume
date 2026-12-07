@@ -5,12 +5,13 @@
   overflow: hidden;
   display: flex;
   align-items: flex-end;
+  justify-content: center;
   background: rgba(0,0,0,.78);
   animation: backdropIn 240ms ease both;
 }
 .overlay {
   position: relative;
-  width: 100%;
+  width: 95%;
   height: calc(100% - clamp(44px,6vh,72px));
   display: flex;
   flex-direction: column;
@@ -39,10 +40,8 @@
   height: 1.25px;
   background-color: var(--border);
   pointer-events: none;
-  opacity: 0;
-  transition: opacity 180ms ease;
+  opacity: 1;
 }
-.header.headerScrolled::after { opacity: 1; }
 .header h2 { font-size: 26px; font-weight: 400; margin: 0 48px 0 0; letter-spacing: -.035em; }
 .supportingText { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 400; -webkit-font-smoothing: antialiased; height: 24px; }
 .supportingText svg { flex: 0 0 18px; }
