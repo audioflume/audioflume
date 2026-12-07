@@ -95,7 +95,7 @@ export default function UserMenu({
       </div>
 
       {pendingInviteCount > 0 ? (
-        <UserMenuActions className="filmwave-web-user-menu-invite-section">
+        <UserMenuActions className={`filmwave-web-user-menu-invite-section${mobile ? "" : ` ${styles.inviteDivider}`}`}>
           <Link
             href="/artists/claim"
             className="filmwave-dropdown-item filmwave-user-menu-action"

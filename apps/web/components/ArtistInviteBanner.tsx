@@ -124,7 +124,7 @@ export default function ArtistInviteBanner() {
           <button
             type="button"
             onClick={() => setDismissed(true)}
-            className="absolute right-4 top-1/2 z-10 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center border-0 bg-transparent p-0 text-white/60 transition-colors duration-150 hover:text-white"
+            className="absolute right-4 top-1/2 z-10 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center border-0 bg-transparent p-0 text-[var(--filmwave-web-search-muted,#444444)] transition-colors duration-150 hover:text-white"
             aria-label="Dismiss artist invitation notification"
           >
             <svg width="15" height="15" viewBox="0 0 12 12" fill="none" aria-hidden="true">

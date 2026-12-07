@@ -79,3 +79,7 @@
 :global(.filmwave-mobile-account-menu) .appearanceOptions {
   --web-appearance-height: 44px;
 }
+
+.inviteDivider {
+  border-bottom: 1.25px solid var(--filmwave-menu-sep);
+}
