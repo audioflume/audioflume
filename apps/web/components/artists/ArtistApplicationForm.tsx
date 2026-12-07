@@ -762,7 +762,7 @@ export default function ArtistApplicationForm() {
                             ? "Add another"
                             : "Search designations"
                       }
-                      className="h-8 min-w-[90px] flex-1 cursor-pointer bg-transparent px-1 py-0 text-base text-[var(--text-secondary)] outline-none placeholder:text-[var(--text-muted)] disabled:cursor-not-allowed disabled:opacity-50"
+                      className={`${onboardingStyles.designationInput} h-8 min-w-[90px] flex-1 cursor-pointer bg-transparent px-1 py-0 outline-none disabled:cursor-not-allowed disabled:opacity-50`}
                     />
                     <button
                       type="button"

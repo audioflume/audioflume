@@ -78,9 +78,6 @@
   border: 1.25px solid var(--border);
   border-radius: var(--filmwave-backend-control-radius);
   background: var(--bg-primary);
-  color: var(--text-primary);
-  font-family: inherit;
-  font-size: 1rem;
   line-height: 1.5;
   outline: none;
   transition: border-color 150ms ease, opacity 150ms ease;
@@ -94,8 +91,22 @@
   resize: none;
   overflow-y: auto;
 }
+.fieldInput,
+.fieldTextarea,
+.designationInput {
+  color: var(--text-primary);
+  font-family: var(--font-aktiv-grotesk), sans-serif;
+  font-size: var(--filmwave-web-search-input-font-size);
+  font-weight: var(--filmwave-web-search-input-font-weight);
+  font-style: normal;
+  letter-spacing: normal;
+}
 .fieldInput::placeholder,
-.fieldTextarea::placeholder { color: var(--text-muted); }
+.fieldTextarea::placeholder,
+.designationInput::placeholder {
+  color: light-dark(#aaa, var(--filmwave-web-search-muted, #444444));
+  opacity: 1;
+}
 .fieldInput:focus,
 .fieldTextarea:focus { border-color: var(--text-muted); }
 .fieldInput:disabled,
