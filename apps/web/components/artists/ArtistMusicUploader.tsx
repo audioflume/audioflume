@@ -1,6 +1,7 @@
 "use client";
 
 import LoadingSpinner from "@/components/LoadingSpinner";
+import PageLoading from "@/components/PageLoading";
 
 import { useEffect, useMemo, useState } from "react";
 import { PremiumLabel } from "@filmwave/shared";
@@ -421,6 +422,9 @@ export default function ArtistMusicUploader({
         </div>
       ) : null}
 
+      {loadState === "loading" && songs.length === 0 ? (
+        <PageLoading size={28} stroke={7} />
+      ) : (
       <section className="filmwave-backend-section">
         <div className="filmwave-backend-section-header-bordered">
           <h2 className="filmwave-backend-section-title">Recent uploads</h2>
@@ -633,6 +637,7 @@ export default function ArtistMusicUploader({
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 }
