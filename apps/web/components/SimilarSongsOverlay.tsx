@@ -41,6 +41,7 @@ function SimilarSongsSession({ reference, onClose }: {
   const scrollArea = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const [playerSpace, setPlayerSpace] = useState(0);
+  const [scrolledPastThreshold, setScrolledPastThreshold] = useState(false);
 
   useEffect(() => {
     const player = document.querySelector<HTMLElement>(".filmwave-web-music-player");
@@ -54,6 +55,7 @@ function SimilarSongsSession({ reference, onClose }: {
 
   useEffect(() => {
     scrollArea.current?.scrollTo({ top: 0 });
+    setScrolledPastThreshold(false);
   }, [reference.id]);
 
   useEffect(() => {
@@ -95,7 +97,7 @@ function SimilarSongsSession({ reference, onClose }: {
   return createPortal(
     <div className={styles.backdrop} style={{ "--similar-player-space": `${playerSpace}px` } as CSSProperties} onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
     <section ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} className={styles.overlay}>
-      <header className={styles.header}>
+      <header className={`${styles.header}${scrolledPastThreshold ? ` ${styles.headerScrolled}` : ""}`}>
         <h2 id={titleId}>Find similar</h2>
         <div className={styles.supportingText}><svg width={18} height={18} viewBox="59.9 2.59 21.97 20.34" fill="currentColor" aria-hidden="true">
                       <path d="M71.49,2.59h1.93v10.17h-1.93V2.59Z"/>
@@ -121,7 +123,7 @@ function SimilarSongsSession({ reference, onClose }: {
           </div>
         </div>
       </header>
-      <div ref={scrollArea} className={styles.results}>
+      <div ref={scrollArea} className={styles.results} onScroll={event => setScrolledPastThreshold(event.currentTarget.scrollTop > 18)}>
         <div className={styles.resultsHeading}>
           <h3>Similar songs</h3>
           {!loading && !error && <span>{results.length} {results.length === 1 ? "match" : "matches"}</span>}
