@@ -128,7 +128,7 @@ export default function ArtistClaimPanel() {
               return (
                 <div
                   key={invitation.id}
-                  className="flex flex-wrap items-center gap-4 rounded-[15px] border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] p-4"
+                  className="flex flex-wrap items-center gap-4 rounded-none border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] p-4"
                 >
                   <div className="h-16 w-16 shrink-0 overflow-hidden rounded-full bg-[var(--bg-tertiary)]">
                     {invitation.artist.profile_image_url ? (
@@ -153,7 +153,7 @@ export default function ArtistClaimPanel() {
                     type="button"
                     disabled={Boolean(claimingId)}
                     onClick={() => void claimArtist(invitation)}
-                    className="inline-flex h-[50px] shrink-0 cursor-pointer items-center justify-center rounded-none border-[1.25px] border-[var(--text-primary)] bg-[var(--text-primary)] px-4 text-[14px] font-normal text-[var(--bg-primary)] transition hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-45"
+                    className="mr-[5px] inline-flex h-[50px] shrink-0 cursor-pointer items-center justify-center rounded-none border-[1.25px] border-[var(--text-primary)] bg-[var(--text-primary)] px-[60px] text-[14px] font-normal text-[var(--bg-primary)] transition hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-45"
                   >
                     {claiming
                       ? invitation.ownership_transfer
