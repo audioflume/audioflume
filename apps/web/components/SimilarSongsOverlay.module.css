@@ -1,7 +1,8 @@
 .backdrop {
   position: fixed;
   inset: 0 0 var(--similar-player-space, 0px);
-  z-index: 190;
+  z-index: var(--filmwave-z-header, 120);
+  overflow: hidden;
   display: flex;
   align-items: flex-end;
   background: rgba(0,0,0,.78);
@@ -43,8 +44,9 @@
 }
 .header.headerScrolled::after { opacity: 1; }
 .header h2 { font-size: 26px; font-weight: 400; margin: 0 48px 0 0; letter-spacing: -.035em; }
-.supportingText { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 300; height: 24px; }
-.supportingText svg { flex: 0 0 18px; }
+.supportingText { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 300; height: 28px; }
+.supportingIcon { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; flex: 0 0 28px; border-radius: 999px; background: light-dark(var(--text-primary), var(--bg-hover-strong)); color: #fff; }
+.supportingIcon svg { width: 18px; height: 18px; flex: 0 0 18px; transform: rotate(45deg); }
 .reference { container-type: inline-size; margin-top: 22px; }
 .reference > :global(.fw-song-list) { margin-bottom: 0; }
 .results { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 24px clamp(20px,5vw,80px) 28px; }
