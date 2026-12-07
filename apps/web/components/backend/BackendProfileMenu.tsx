@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useAccountSession } from "@/context/AccountSessionContext";
 import { useTheme } from "@/context/ThemeContext";
 import BackendSidebarGlyph from "./BackendSidebarGlyph";
+import CheckIcon from "@/components/icons/CheckIcon";
 import { getLastFrontendPage } from "@/components/LastFrontendPage";
 
 type Profile = { id: string; name: string; profile_image_url?: string | null };
@@ -74,7 +75,7 @@ export default function BackendProfileMenu({ profiles, activeArtistId, activeArt
           <div className="backend-profile-caption">Artist profiles</div>
           {artists.map(profile => onArtistChange ? (
             <button key={profile.id} type="button" className="backend-profile-action" aria-current={activeArtistId === profile.id ? "true" : undefined} onClick={() => { onArtistChange(profile.id); close(); }}>
-              <Avatar name={profile.name} image={profile.profile_image_url} /><span className="backend-profile-text">{profile.name}</span>{activeArtistId === profile.id && <span aria-hidden="true">✓</span>}
+              <Avatar name={profile.name} image={profile.profile_image_url} /><span className="backend-profile-text">{profile.name}</span>{activeArtistId === profile.id && <CheckIcon size={17} />}
             </button>
           ) : <Link key={profile.id} className="backend-profile-action" href={`/artists/dashboard?artist=${encodeURIComponent(profile.id)}`} onClick={close}><Avatar name={profile.name} image={profile.profile_image_url} /><span className="backend-profile-text">{profile.name}</span></Link>)}
         </div>}
