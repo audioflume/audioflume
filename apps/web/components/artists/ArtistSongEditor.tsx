@@ -1,5 +1,7 @@
 "use client";
 
+import PageLoading from "@/components/PageLoading";
+
 import {
   type FormEvent,
   type ReactNode,
@@ -505,9 +507,7 @@ export default function ArtistSongEditor({
 
   if (loadState === "loading") {
     return (
-      <section className="filmwave-backend-section px-5 py-6 text-xs text-[var(--text-muted)]">
-        Loading track details...
-      </section>
+      <PageLoading size={28} stroke={7} />
     );
   }
 
