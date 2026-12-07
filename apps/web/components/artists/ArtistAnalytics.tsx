@@ -1,5 +1,7 @@
 "use client";
 
+import PageLoading from "@/components/PageLoading";
+
 import { useEffect, useState } from "react";
 
 type ArtistAnalyticsTotals = {
@@ -239,9 +241,7 @@ export default function ArtistAnalytics({ artistId }: { artistId: string }) {
 
   if (loading && !data) {
     return (
-      <div className="filmwave-backend-section flex min-h-[320px] items-center justify-center text-xs text-[var(--text-muted)]">
-        Loading analytics...
-      </div>
+      <PageLoading size={28} stroke={7} />
     );
   }
 
