@@ -32,6 +32,10 @@
   transform: rotate(45deg);
 }
 
+:is(.audioflume-music-page, .audioflume-discover-music-rows) .filmwave-song-card.is-music-layout .filmwave-song-title {
+  font-size: .925rem;
+}
+
 :is(.audioflume-music-page, .audioflume-discover-music-rows) .filmwave-song-card.is-music-layout .filmwave-song-genre {
   font-size: .6825rem;
 }
