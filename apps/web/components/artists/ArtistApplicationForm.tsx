@@ -625,7 +625,7 @@ export default function ArtistApplicationForm() {
 
   return (
     <form onSubmit={(event) => event.preventDefault()}>
-      <section className="artist-application-form-panel relative flex h-[420px] flex-col overflow-hidden px-[50px] pb-[50px] pt-6">
+      <section className="artist-application-form-panel relative flex h-[394px] flex-col overflow-hidden px-[50px] pb-[50px] pt-6">
         <div
           className="flex-1 pb-px"
           style={{
