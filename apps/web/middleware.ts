@@ -10,6 +10,7 @@ const isPublicRoute = createRouteMatcher([
   "/sign-in(.*)",
   "/sign-up(.*)",
   "/artists/claim(.*)",
+  "/artists/apply",
   "/artists/earnings",
   "/artists/licensing",
   "/pricing",
@@ -150,7 +151,7 @@ export default function middleware(
     return refreshSupabaseAccountSession(request);
   }
 
-  if (pathname === "/artists/claim") {
+  if (pathname === "/artists/claim" || pathname === "/artists/apply") {
     return refreshSupabaseAccountSession(request);
   }
 

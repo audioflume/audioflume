@@ -1,8 +1,20 @@
+import { SignIn } from "@clerk/nextjs";
+import { currentUser } from "@clerk/nextjs/server";
+import { resolveAccountOwner } from "@/lib/auth/resolveAccountOwner";
+import { selectAccountAuthProvider } from "@/lib/auth/selectAccountAuthProvider";
+
 import Footer from "@/components/Footer";
 import ArtistOnboardingScene from "@/components/artists/ArtistOnboardingScene";
 import ArtistApplicationForm from "@/components/artists/ArtistApplicationForm";
 
-export default function ArtistApplyPage() {
+export const dynamic = "force-dynamic";
+
+export default async function ArtistApplyPage() {
+  const provider = selectAccountAuthProvider(process.env.AUDIOFLUME_ACCOUNT_AUTH_PROVIDER);
+  const signedIn = provider === "clerk"
+    ? Boolean((await currentUser())?.id)
+    : Boolean((await resolveAccountOwner()).userId);
+
   return (
     <main className="artist-apply-page-root flex min-h-screen flex-col bg-[var(--bg-primary)] text-[var(--text-primary)]">
       <style>{`
@@ -32,7 +44,30 @@ export default function ArtistApplyPage() {
 
       `}</style>
       <ArtistOnboardingScene title="Join Audioflume as an artist.">
-        <ArtistApplicationForm />
+        {signedIn ? (
+          <ArtistApplicationForm />
+        ) : (
+          <div className="artist-claim-panel-shell relative z-10">
+            <section className="artist-claim-panel-surface overflow-hidden p-[50px]">
+              <div className="flex w-full justify-center">
+                {provider === "clerk" ? (
+                  <SignIn
+                    routing="hash"
+                    forceRedirectUrl="/artists/apply"
+                    signUpForceRedirectUrl="/artists/apply"
+                  />
+                ) : (
+                  <a
+                    href="/sign-in?redirect_url=%2Fartists%2Fapply"
+                    className="inline-flex h-10 items-center justify-center rounded-none border-[1.25px] border-[var(--text-primary)] bg-[var(--text-primary)] px-4 text-[12px] font-normal text-[var(--bg-primary)]"
+                  >
+                    Sign in to apply as an artist
+                  </a>
+                )}
+              </div>
+            </section>
+          </div>
+        )}
       </ArtistOnboardingScene>
 
       <section className="mt-auto">
