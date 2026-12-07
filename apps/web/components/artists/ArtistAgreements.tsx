@@ -1,5 +1,7 @@
 "use client";
 
+import PageLoading from "@/components/PageLoading";
+
 import { useEffect, useState } from "react";
 import { BackendCheckbox } from "@/components/backend/BackendControls";
 
@@ -146,9 +148,7 @@ export default function ArtistAgreements({ artistId }: { artistId: string }) {
 
   if (loading && documents.length === 0) {
     return (
-      <div className="filmwave-backend-section flex min-h-[280px] items-center justify-center text-xs text-[var(--text-muted)]">
-        Loading agreements...
-      </div>
+      <PageLoading size={28} stroke={7} />
     );
   }
 
