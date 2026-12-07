@@ -1,5 +1,7 @@
 "use client";
 
+import LoadingSpinner from "@/components/LoadingSpinner";
+
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import ArrowUpRightIcon from "@/components/icons/ArrowUpRightIcon";
@@ -17,11 +19,11 @@ import {
 } from "../AccountUI";
 import { useMembershipData } from "../hooks/useMembershipData";
 
-function PlanDetail({ label, value }: { label: string; value: string }) {
+function PlanDetail({ label, value, loading = false }: { label: string; value: string; loading?: boolean }) {
   return (
     <div>
       <div className="text-xs font-medium text-[var(--text-muted)]">{label}</div>
-      <div className="mt-1 text-sm font-medium leading-5 text-[var(--text-primary)]">{value}</div>
+      <div className="mt-1 text-sm font-medium leading-5 text-[var(--text-primary)]">{loading ? <LoadingSpinner size={16} stroke={7} /> : value}</div>
     </div>
   );
 }
@@ -148,8 +150,8 @@ export default function MembershipSection() {
           </div>
 
           <div className="grid gap-4 border-t-[1.25px] border-[var(--border)] p-4 sm:grid-cols-2">
-            <PlanDetail label="Renewal" value={display?.renewal_label || "Loading"} />
-            <PlanDetail label="Downloads" value={display?.downloads_label || "Loading"} />
+            <PlanDetail label="Renewal" value={display?.renewal_label || "—"} loading={loadState === "idle" || loadState === "loading"} />
+            <PlanDetail label="Downloads" value={display?.downloads_label || "—"} loading={loadState === "idle" || loadState === "loading"} />
           </div>
         </Card>
 
