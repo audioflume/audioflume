@@ -275,7 +275,7 @@ export default function ArtistNotifications({
       ) : null}
 
       {loading ? (
-        <div className="filmwave-backend-section flex min-h-[144px] items-center justify-center px-5 text-xs text-[var(--text-muted)]">
+        <div className="flex min-h-[144px] items-center justify-center px-5 text-xs text-[var(--text-muted)]">
           <LoadingSpinner size={28} stroke={7} />
         </div>
       ) : notifications.length === 0 ? (
