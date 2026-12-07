@@ -40,8 +40,8 @@
   font-size: .6825rem;
 }
 
-:where(html.light, html[data-theme="light"]) :is(.audioflume-music-page, .audioflume-discover-music-rows) .filmwave-song-card.is-music-layout .filmwave-song-duration {
-  color: var(--text-primary);
+:is(.audioflume-music-page, .audioflume-discover-music-rows) .filmwave-song-card.is-music-layout .filmwave-song-duration {
+  color: light-dark(var(--text-primary), #fff);
 }
 
 :is(.audioflume-music-page, .audioflume-discover-music-rows) .filmwave-song-card.is-music-layout:has(.audioflume-music-add-actions:not(.is-modal-open):is(:hover, :has(:focus-visible))) {
