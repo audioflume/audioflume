@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useMemo } from "react";
 import GlobalSearchBar from "@/components/GlobalSearchBar";
 import DiscoverModeNav from "./DiscoverModeNav";
+import ExploreExperience from "./explore/ExploreExperience";
 import Footer from "@/components/Footer";
 import SongCard from "@/components/SongCard";
 import ArrowUpRightIcon from "@/components/icons/ArrowUpRightIcon";
@@ -133,6 +134,7 @@ export default function Discover3Page() {
           </Link>
         </h2>
       </section>
+      <ExploreExperience embedded />
       <div className={styles.footer}>
         <Footer pageGutter={false} showTopBorder={false} />
       </div>
