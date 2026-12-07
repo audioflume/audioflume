@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useEffect, useId, useRef, useState } from "react";
+import { ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePlayer } from "@/context/PlayerContext";
 import styles from "./ModalShell.module.css";
@@ -52,6 +52,7 @@ export default function ModalShell({
   const playerVisible = !!currentSong;
   const [mounted, setMounted] = useState(false);
   const dialogRef = useRef<HTMLDivElement | null>(null);
+  const bodyRef = useRef<HTMLDivElement | null>(null);
   const onCloseRef = useRef(onClose);
   const titleId = useId();
 
@@ -118,6 +119,84 @@ export default function ModalShell({
       window.cancelAnimationFrame(focusFrame);
       document.removeEventListener("keydown", handleKeyDown);
       if (previouslyFocused?.isConnected) previouslyFocused.focus();
+    };
+  }, [isOpen, mounted]);
+
+  useLayoutEffect(() => {
+    if (!isOpen || !mounted) return;
+    const body = bodyRef.current;
+    if (!body) return;
+
+    const fadeAttribute = "data-modal-bottom-fade";
+    const observed = new Set<Element>();
+    const faded = new Set<HTMLElement>();
+    let frame = 0;
+
+    function update() {
+      if (!body) return;
+      const nextObserved = new Set<Element>([body]);
+      const nextFaded = new Set<HTMLElement>();
+      const candidates = [body, ...Array.from(body.querySelectorAll<HTMLElement>("div, section, ul, ol, article, main"))];
+
+      for (const element of candidates) {
+        const computed = getComputedStyle(element);
+        if (!["auto", "scroll", "overlay"].includes(computed.overflowY)) continue;
+        nextObserved.add(element);
+        for (const child of element.children) nextObserved.add(child);
+
+        // Preserve any fade or mask already supplied by the individual modal.
+        if (!faded.has(element) && computed.maskImage !== "none") continue;
+        const remaining = element.scrollHeight - element.clientHeight - Math.max(0, element.scrollTop);
+        if (element.clientHeight > 32 && remaining > 1) {
+          nextFaded.add(element);
+          if (!element.hasAttribute(fadeAttribute)) element.setAttribute(fadeAttribute, "");
+        }
+      }
+
+      for (const element of faded) {
+        if (!nextFaded.has(element)) element.removeAttribute(fadeAttribute);
+      }
+      faded.clear();
+      for (const element of nextFaded) faded.add(element);
+      for (const element of observed) {
+        if (!nextObserved.has(element)) {
+          resize.unobserve(element);
+          observed.delete(element);
+        }
+      }
+      for (const element of nextObserved) {
+        if (!observed.has(element)) {
+          resize.observe(element);
+          observed.add(element);
+        }
+      }
+    }
+
+    function schedule() {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        update();
+      });
+    }
+
+    const resize = new ResizeObserver(schedule);
+    const mutations = new MutationObserver(schedule);
+    mutations.observe(body, {
+      subtree: true, childList: true, characterData: true,
+      attributes: true, attributeFilter: ["class", "style", "hidden"],
+    });
+    body.addEventListener("scroll", schedule, true);
+    body.addEventListener("load", schedule, true);
+    update();
+
+    return () => {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      mutations.disconnect();
+      body.removeEventListener("scroll", schedule, true);
+      body.removeEventListener("load", schedule, true);
+      for (const element of faded) element.removeAttribute(fadeAttribute);
     };
   }, [isOpen, mounted]);
 
@@ -199,7 +278,8 @@ export default function ModalShell({
         </button>
 
         <div
-          className={`min-h-0 flex-1 ${bodyClassName ?? defaultBodyClassName} ${
+          ref={bodyRef}
+          className={`${styles.scrollBody} min-h-0 flex-1 ${bodyClassName ?? defaultBodyClassName} ${
             bodyScroll
               ? "overflow-y-auto"
               : bodyOverflow === "visible"

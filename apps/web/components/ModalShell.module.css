@@ -19,3 +19,23 @@
   from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+/* Eased bottom mask, using the same smoothstep opacity curve as the Music fade. */
+.scrollBody[data-modal-bottom-fade],
+.scrollBody [data-modal-bottom-fade] {
+  mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 calc(100% - 32px),
+    rgb(0 0 0 / .972) calc(100% - 28.8px),
+    rgb(0 0 0 / .896) calc(100% - 25.6px),
+    rgb(0 0 0 / .784) calc(100% - 22.4px),
+    rgb(0 0 0 / .648) calc(100% - 19.2px),
+    rgb(0 0 0 / .5) calc(100% - 16px),
+    rgb(0 0 0 / .352) calc(100% - 12.8px),
+    rgb(0 0 0 / .216) calc(100% - 9.6px),
+    rgb(0 0 0 / .104) calc(100% - 6.4px),
+    rgb(0 0 0 / .028) calc(100% - 3.2px),
+    transparent 100%
+  );
+}
