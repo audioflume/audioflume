@@ -1,5 +1,6 @@
 "use client";
 
+import { useCmsSectionCollapsed } from "./useCmsSectionCollapsed";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import AdminArtistShelfPickerModal from "@/components/admin/AdminArtistShelfPickerModal";
@@ -23,7 +24,7 @@ export default function AdminArtistDirectoryFeatureView() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, toggleCollapsed] = useCmsSectionCollapsed("artists:featured-artists");
   const [toast, setToast] = useState("");
 
   async function refresh() {
@@ -73,7 +74,7 @@ export default function AdminArtistDirectoryFeatureView() {
         title="Featured Artists"
         subtitle={artist ? "1 artist" : "0 artists"}
         collapsed={collapsed}
-        onToggle={() => setCollapsed(value => !value)}
+        onToggle={toggleCollapsed}
         wrapHeader
         wrapActions
         actions={

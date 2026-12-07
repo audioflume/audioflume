@@ -1,5 +1,6 @@
 "use client";
 
+import { useCmsSectionCollapsed } from "./useCmsSectionCollapsed";
 import { useEffect, useState } from "react";
 import {
   DndContext, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent,
@@ -106,7 +107,7 @@ export default function AdminDiscoverFeaturedSongsView() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, toggleCollapsed] = useCmsSectionCollapsed("discover:featured-songs");
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
 
   async function refresh() {
@@ -202,7 +203,7 @@ export default function AdminDiscoverFeaturedSongsView() {
       title="Featured Songs"
       subtitle={`${items.length} song${items.length === 1 ? "" : "s"}`}
       collapsed={collapsed}
-      onToggle={() => setCollapsed((current) => !current)}
+      onToggle={toggleCollapsed}
       wrapHeader
       wrapActions
       actions={

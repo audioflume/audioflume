@@ -1,5 +1,6 @@
 "use client";
 
+import { useCmsSectionCollapsed } from "./useCmsSectionCollapsed";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import AdminArtistShelfPickerModal from "@/components/admin/AdminArtistShelfPickerModal";
 import { PlaylistManagerCollapsibleSection } from "@/components/admin/AdminPlaylistManagerShared";
@@ -31,7 +32,7 @@ export default function AdminMusicFeaturedArtistsView() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [error, setError] = useState("");
   const [toast, setToast] = useState("");
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, toggleCollapsed] = useCmsSectionCollapsed("music:featured-artists");
   const [drafts, setDrafts] = useState<Record<string, { x: number; y: number }>>({});
   const [overlayDrafts, setOverlayDrafts] = useState<Record<string, number>>({});
   const [cropEditingId, setCropEditingId] = useState<string | null>(null);
@@ -196,7 +197,7 @@ export default function AdminMusicFeaturedArtistsView() {
       title="Featured Artists"
       subtitle={`${items.length} of 4 artists · Music banner`}
       collapsed={collapsed}
-      onToggle={() => setCollapsed(value => !value)}
+      onToggle={toggleCollapsed}
       wrapHeader
       wrapActions
       actions={<BackendButton type="button" onClick={() => setPickerOpen(true)} disabled={saving || items.length >= 4}><PlusIcon size={12} /><span>Add</span></BackendButton>}

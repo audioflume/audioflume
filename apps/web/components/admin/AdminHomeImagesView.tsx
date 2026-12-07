@@ -1,5 +1,6 @@
 "use client";
 
+import { useCmsSectionCollapsed } from "./useCmsSectionCollapsed";
 import { useEffect, useState } from "react";
 import AdminImageUpload from "@/components/admin/AdminImageUpload";
 import { PlaylistManagerCollapsibleSection } from "@/components/admin/AdminPlaylistManagerShared";
@@ -9,7 +10,7 @@ type Images = { hero: string; lowerBanner: string };
 
 export default function AdminHomeImagesView() {
   const [images, setImages] = useState<Images | null>(null);
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, toggleCollapsed] = useCmsSectionCollapsed("home:images");
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState("");
 
@@ -48,7 +49,7 @@ export default function AdminHomeImagesView() {
         title="Homepage Images"
         subtitle=""
         collapsed={collapsed}
-        onToggle={() => setCollapsed((value) => !value)}
+        onToggle={toggleCollapsed}
         wrapHeader
       >
         {images ? (

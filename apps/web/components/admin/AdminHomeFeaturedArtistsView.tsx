@@ -1,4 +1,5 @@
 "use client";
+import { useCmsSectionCollapsed } from "./useCmsSectionCollapsed";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { DndContext, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
@@ -99,7 +100,7 @@ export default function AdminHomeFeaturedArtistsView() {
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, toggleCollapsed] = useCmsSectionCollapsed("home:featured-artists");
   const [toast, setToast] = useState("");
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
   async function refresh() {
@@ -162,7 +163,7 @@ export default function AdminHomeFeaturedArtistsView() {
   if (error) return <div className="py-10 text-sm text-[var(--danger)]">{error}</div>;
   return <>
     <PlaylistManagerCollapsibleSection title="Featured Artists" subtitle={`${items.length} artists`}
-      collapsed={collapsed} onToggle={() => setCollapsed(value => !value)} wrapHeader wrapActions
+      collapsed={collapsed} onToggle={toggleCollapsed} wrapHeader wrapActions
       actions={<BackendButton type="button" onClick={() => setPickerOpen(true)} disabled={saving}><PlusIcon size={12} /><span>Add</span></BackendButton>}>
       {items.length === 0
         ? <div className="flex min-h-[120px] items-center justify-center border border-dashed border-[var(--border)] text-xs text-[var(--text-secondary)]">Add artists to the homepage sliding carousel.</div>

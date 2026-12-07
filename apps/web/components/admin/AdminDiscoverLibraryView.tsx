@@ -1,5 +1,6 @@
 "use client";
 
+import { useCmsSectionCollapsed } from "./useCmsSectionCollapsed";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -173,8 +174,8 @@ export default function AdminDiscoverLibraryView({
   const [savingSection, setSavingSection] = useState(false);
   const [savingFeatured, setSavingFeatured] = useState(false);
   const [toastMessage, setToastMessage] = useState("");
-  const [featuredCollapsed, setFeaturedCollapsed] = useState(false);
-  const [featuredPlaylistsCollapsed, setFeaturedPlaylistsCollapsed] = useState(false);
+  const [featuredCollapsed, toggleFeaturedCollapsed] = useCmsSectionCollapsed("discover:featured-artists");
+  const [featuredPlaylistsCollapsed, toggleFeaturedPlaylistsCollapsed] = useCmsSectionCollapsed("discover:featured-playlists");
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -513,7 +514,7 @@ export default function AdminDiscoverLibraryView({
           title="Featured Artists"
           subtitle={`${featuredArtists.length} artist${featuredArtists.length === 1 ? "" : "s"}`}
           collapsed={featuredCollapsed}
-          onToggle={() => setFeaturedCollapsed((current) => !current)}
+          onToggle={toggleFeaturedCollapsed}
           wrapHeader
           wrapActions
           actions={
@@ -569,7 +570,7 @@ export default function AdminDiscoverLibraryView({
               title={sectionLabel}
               subtitle={`${sectionPlaylists.length} playlist${sectionPlaylists.length === 1 ? "" : "s"}`}
               collapsed={sectionCollapsed}
-              onToggle={() => setFeaturedPlaylistsCollapsed((current) => !current)}
+              onToggle={toggleFeaturedPlaylistsCollapsed}
               wrapHeader
               wrapActions
               actions={
