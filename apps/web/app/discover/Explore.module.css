@@ -276,7 +276,7 @@
   font-weight: 500;
   cursor: default;
 }
-.trailMessage button { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 2px 5px; }
+.trailMessage button { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; height: 28px; padding: 2px 5px; }
 @media (prefers-reduced-motion: reduce) {
   .world .tile, .trailLines { transition: none; }
   .world .tile[data-branch="true"], .world .tile[data-closing="true"], .trailLines, .trailLines line[data-closing="true"] { animation: none; }
