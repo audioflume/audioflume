@@ -20,11 +20,11 @@
   font-family: var(--font-aktiv-grotesk), sans-serif;
   animation: enter 360ms cubic-bezier(.22,1,.36,1) both;
 }
-@keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes backdropIn { from { background-color: rgba(0,0,0,0); } to { background-color: rgba(0,0,0,.78); } }
 @keyframes enter { from { transform: translateY(100%); } to { transform: translateY(0); } }
 .backdrop.closing { animation: backdropOut 240ms ease-in both; animation-delay: 120ms; }
 .backdrop.closing .overlay { animation: exit 360ms cubic-bezier(.64,0,.78,0) both; }
-@keyframes backdropOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes backdropOut { from { background-color: rgba(0,0,0,.78); } to { background-color: rgba(0,0,0,0); } }
 @keyframes exit { from { transform: translateY(0); } to { transform: translateY(100%); } }
 .header {
   flex: 0 0 auto;
