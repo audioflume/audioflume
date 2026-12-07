@@ -61,7 +61,7 @@
   --filmwave-web-search-action-font-size: .875rem;
   --filmwave-web-search-control-font-weight: 400;
   --filmwave-web-pill-background: light-dark(#f3f3f3, var(--bg-hover));
-  --filmwave-web-pill-color: light-dark(rgba(0,0,0,.55), var(--filmwave-web-search-muted, #444444));
+  --filmwave-web-pill-color: light-dark(rgba(0,0,0,.55), rgba(255,255,255,.4));
 }
 
 :root:where(.light, [data-theme="light"]) {
