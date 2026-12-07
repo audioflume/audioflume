@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { useHasCurrentSong, usePlayer } from "@/context/PlayerContext";
@@ -12,13 +12,10 @@ import LoadingSpinner from "@/components/LoadingSpinner";
 import styles from "./SimilarSongsOverlay.module.css";
 import "@/app/web-music-song-cards.css";
 
-function SimilarSongsSession({ history, activeIndex, onSelect, onClose }: {
-  history: Song[];
-  activeIndex: number;
-  onSelect: (index: number) => void;
+function SimilarSongsSession({ reference, onClose }: {
+  reference: Song;
   onClose: () => void;
 }) {
-  const reference = history[activeIndex];
   const { songs, loading, error } = useSongs();
   const playerVisible = useHasCurrentSong();
   const { setQueue } = usePlayer();
@@ -31,7 +28,6 @@ function SimilarSongsSession({ history, activeIndex, onSelect, onClose }: {
   const dialog = useRef<HTMLElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const scrollArea = useRef<HTMLDivElement>(null);
-  const activeHistory = useRef<HTMLButtonElement>(null);
   const titleId = useId();
   const [playerSpace, setPlayerSpace] = useState(0);
 
@@ -47,8 +43,7 @@ function SimilarSongsSession({ history, activeIndex, onSelect, onClose }: {
 
   useEffect(() => {
     scrollArea.current?.scrollTo({ top: 0 });
-    activeHistory.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }, [activeIndex, history.length]);
+  }, [reference.id]);
 
   useEffect(() => {
     const oldOverflow = document.body.style.overflow;
@@ -87,25 +82,23 @@ function SimilarSongsSession({ history, activeIndex, onSelect, onClose }: {
   }, [onClose]);
 
   return createPortal(
-    <section ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} className={styles.overlay} style={{ "--similar-player-space": `${playerSpace}px` } as CSSProperties}>
+    <div className={styles.backdrop} style={{ "--similar-player-space": `${playerSpace}px` } as CSSProperties} onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
+    <section ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} className={styles.overlay}>
       <header className={styles.header}>
-        <div className={styles.headingRow}>
-          <h2 id={titleId}>Find similar</h2>
-          <button ref={closeButton} type="button" className={styles.close} onClick={onClose} aria-label="Close similar songs">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" strokeWidth="1.5" /></svg>
-          </button>
+        <h2 id={titleId}>Find similar</h2>
+        <button ref={closeButton} type="button" className="filmwave-modal-close absolute right-5 top-5 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border-0 p-0 text-[var(--text-secondary)] transition-colors duration-150" onClick={onClose} aria-label="Close similar songs">
+          <svg width="15" height="15" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="m2.25 2.25 7.5 7.5M9.75 2.25l-7.5 7.5" stroke="currentColor" strokeWidth="0.9" />
+          </svg>
+        </button>
+        <div className={`${styles.reference} audioflume-discover-music-rows`}>
+          <div className="fw-song-list" onClickCapture={event => {
+            const target = event.target;
+            if (target instanceof Element && target.closest(".filmwave-song-cover, .filmwave-song-title, .filmwave-song-wave-wrap")) setQueue([reference, ...results]);
+          }}>
+            <SongCard song={reference} musicLayout showWideMusicMeta showDivider={false} />
+          </div>
         </div>
-        <nav className={styles.history} aria-label="Reference song history">
-          {history.map((song, index) => (
-            <Fragment key={`${song.id}:${index}`}>
-              {index > 0 && <span className={styles.connector} aria-hidden="true" />}
-              <button ref={index === activeIndex ? activeHistory : undefined} type="button" className={styles.historyItem} aria-current={index === activeIndex ? "true" : undefined} aria-label={`Reference: ${song.title} by ${song.artist}`} onClick={() => onSelect(index)}>
-                {song.coverArt ? <img src={song.coverArt} alt="" className={styles.historyArt} /> : <span className={styles.historyArt} />}
-                <span className={styles.historyCopy}><strong>{song.title}</strong><small>{song.artist}</small></span>
-              </button>
-            </Fragment>
-          ))}
-        </nav>
       </header>
       <div ref={scrollArea} className={styles.results}>
         <div className={styles.resultsHeading}>
@@ -125,24 +118,20 @@ function SimilarSongsSession({ history, activeIndex, onSelect, onClose }: {
           </div>
         )}
       </div>
-    </section>,
+    </section>
+    </div>,
     document.body,
   );
 }
 
 export default function SimilarSongsOverlay() {
   const pathname = usePathname();
-  const [session, setSession] = useState<{ pathname: string; history: Song[]; activeIndex: number } | null>(null);
+  const [session, setSession] = useState<{ pathname: string; reference: Song } | null>(null);
   useEffect(() => {
     function open(event: Event) {
       const song = (event as CustomEvent<Song>).detail;
       if (!song?.id) return;
-      setSession(current => {
-        if (!current || current.pathname !== pathname) return { pathname, history: [song], activeIndex: 0 };
-        if (current.history[current.activeIndex].id === song.id) return current;
-        const history = [...current.history.slice(0, current.activeIndex + 1), song];
-        return { pathname, history, activeIndex: history.length - 1 };
-      });
+      setSession({ pathname, reference: song });
     }
     window.addEventListener("audioflume:find-similar-song", open);
     return () => window.removeEventListener("audioflume:find-similar-song", open);
@@ -150,5 +139,5 @@ export default function SimilarSongsOverlay() {
 
   useEffect(() => { setSession(null); }, [pathname]);
   if (!session || session.pathname !== pathname) return null;
-  return <SimilarSongsSession history={session.history} activeIndex={session.activeIndex} onSelect={index => setSession(current => current ? { ...current, activeIndex: index } : current)} onClose={() => setSession(null)} />;
+  return <SimilarSongsSession reference={session.reference} onClose={() => setSession(null)} />;
 }
