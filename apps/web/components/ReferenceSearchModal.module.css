@@ -82,8 +82,7 @@
   cursor: pointer;
   transition:
     background-color 160ms ease,
-    color 160ms ease,
-    transform 160ms ease;
+    color 160ms ease;
 }
 
 .close svg {
@@ -96,13 +95,11 @@
   background: rgba(17, 17, 17, 0.72);
   color: #ffffff;
   outline: none;
-  transform: scale(1.03);
 }
 
 .close:disabled {
   cursor: default;
   opacity: 0.45;
-  transform: none;
 }
 
 .content {
