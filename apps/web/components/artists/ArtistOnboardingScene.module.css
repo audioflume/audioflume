@@ -7,7 +7,7 @@
   box-sizing: border-box;
   overflow: hidden;
   padding: calc(var(--filmwave-header-height, 99px) + 32px) var(--filmwave-page-gutter) 32px;
-  background: var(--bg-primary);
+  background: light-dark(#f7f7f7, var(--bg-primary));
   color: var(--text-primary);
 }
 .artworkMask {
