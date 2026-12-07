@@ -10,6 +10,8 @@ type Images = { hero: string; lowerBanner: string };
 
 export default function AdminHomeImagesView() {
   const [images, setImages] = useState<Images | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [collapsed, toggleCollapsed] = useCmsSectionCollapsed("home:images");
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState("");
@@ -21,7 +23,12 @@ export default function AdminHomeImagesView() {
         if (!response.ok) throw new Error(body.error || "Could not load homepage images");
         setImages(body as Images);
       })
-      .catch((error) => setToast(error instanceof Error ? error.message : "Unable to load images"));
+      .catch((error) => {
+        const message = error instanceof Error ? error.message : "Unable to load images";
+        setLoadError(message);
+        setToast(message);
+      })
+      .finally(() => setLoading(false));
   }, []);
 
   async function save(key: keyof Images, url: string) {
@@ -52,7 +59,7 @@ export default function AdminHomeImagesView() {
         onToggle={toggleCollapsed}
         wrapHeader
       >
-        {images ? (
+        {loading ? <div className="min-h-[120px] animate-pulse bg-[var(--bg-tertiary)]" /> : loadError ? <p className="py-4 text-xs text-[var(--danger)]">{loadError}</p> : images ? (
           <div className="inline-flex max-w-full flex-wrap items-start gap-8">
             <div className="w-[112px] shrink-0">
               <AdminImageUpload
@@ -70,7 +77,7 @@ export default function AdminHomeImagesView() {
               />
             </div>
           </div>
-        ) : <div className="h-28 animate-pulse bg-[var(--bg-tertiary)]" />}
+        ) : null}
         {saving && <p className="mt-3 text-xs text-[var(--text-muted)]">Saving image…</p>}
       </PlaylistManagerCollapsibleSection>
       <Toast message={toast} bottomOffset="24px" />

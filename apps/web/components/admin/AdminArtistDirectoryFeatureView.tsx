@@ -72,7 +72,7 @@ export default function AdminArtistDirectoryFeatureView() {
     <>
       <PlaylistManagerCollapsibleSection
         title="Featured Artists"
-        subtitle={artist ? "1 artist" : "0 artists"}
+        subtitle={loading ? "Loading..." : artist ? "1 artist" : "0 artists"}
         collapsed={collapsed}
         onToggle={toggleCollapsed}
         wrapHeader
@@ -89,7 +89,7 @@ export default function AdminArtistDirectoryFeatureView() {
         }
       >
         {loading ? (
-          <div className="h-32 animate-pulse bg-[var(--bg-tertiary)]" />
+          <div className="min-h-[120px] animate-pulse bg-[var(--bg-tertiary)]" />
         ) : artist ? (
           <div className={PLAYLIST_MANAGER_GRID_CLASS}>
             <article className="admin-cover-hover group relative min-w-0">

@@ -201,7 +201,7 @@ export default function AdminDiscoverFeaturedSongsView() {
   return (
     <PlaylistManagerCollapsibleSection
       title="Featured Songs"
-      subtitle={`${items.length} song${items.length === 1 ? "" : "s"}`}
+      subtitle={loading ? "Loading..." : `${items.length} song${items.length === 1 ? "" : "s"}`}
       collapsed={collapsed}
       onToggle={toggleCollapsed}
       wrapHeader

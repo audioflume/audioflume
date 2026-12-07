@@ -478,41 +478,12 @@ export default function AdminDiscoverLibraryView({
     }
   }
 
-  const combinedError = error || featuredError || sectionError;
-  const combinedLoading = loading || featuredLoading || sectionsLoading;
-
-  if (combinedLoading) {
-    return (
-      <div className="grid gap-12">
-        {Array.from({ length: 2 }).map(
-          (_, sectionIndex) => (
-            <div key={sectionIndex} className="animate-pulse">
-              <div className="mb-4 h-5 w-44 bg-[var(--bg-tertiary)]" />
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-                {Array.from({ length: 5 }).map((_, index) => (
-                  <div
-                    key={index}
-                    className="aspect-[16/9] bg-[var(--bg-tertiary)]"
-                  />
-                ))}
-              </div>
-            </div>
-          ),
-        )}
-      </div>
-    );
-  }
-
-  if (combinedError) {
-    return <div className="py-10 text-sm text-[var(--danger)]">{combinedError}</div>;
-  }
-
   return (
     <>
       <div className="grid gap-3">
         <PlaylistManagerCollapsibleSection
           title="Featured Artists"
-          subtitle={`${featuredArtists.length} artist${featuredArtists.length === 1 ? "" : "s"}`}
+          subtitle={featuredLoading ? "Loading..." : featuredError ? "Unable to load" : `${featuredArtists.length} artist${featuredArtists.length === 1 ? "" : "s"}`}
           collapsed={featuredCollapsed}
           onToggle={toggleFeaturedCollapsed}
           wrapHeader
@@ -521,14 +492,18 @@ export default function AdminDiscoverLibraryView({
             <BackendButton
               type="button"
               onClick={() => setArtistPickerOpen(true)}
-              disabled={savingFeatured}
+              disabled={savingFeatured || featuredLoading || Boolean(featuredError)}
             >
               <PlusIcon size={12} />
               <span>Add</span>
             </BackendButton>
           }
         >
-          {featuredArtists.length === 0 ? (
+          {featuredLoading ? (
+            <div className="min-h-[120px] animate-pulse bg-[var(--bg-tertiary)]" />
+          ) : featuredError ? (
+            <p className="py-4 text-xs text-[var(--danger)]">{featuredError}</p>
+          ) : featuredArtists.length === 0 ? (
             <div className="flex min-h-[120px] items-center justify-center border-[1.25px] border-dashed border-[var(--border)] px-6 text-center text-xs text-[var(--text-secondary)]">
               Add artists to the Discover featured artist shelf.
             </div>
@@ -568,7 +543,7 @@ export default function AdminDiscoverLibraryView({
             <PlaylistManagerCollapsibleSection
               key={sectionKey}
               title={sectionLabel}
-              subtitle={`${sectionPlaylists.length} playlist${sectionPlaylists.length === 1 ? "" : "s"}`}
+              subtitle={loading || sectionsLoading ? "Loading..." : error || sectionError ? "Unable to load" : `${sectionPlaylists.length} playlist${sectionPlaylists.length === 1 ? "" : "s"}`}
               collapsed={sectionCollapsed}
               onToggle={toggleFeaturedPlaylistsCollapsed}
               wrapHeader
@@ -577,14 +552,18 @@ export default function AdminDiscoverLibraryView({
                 <BackendButton
                   type="button"
                   onClick={() => setPickerSection(sectionKey)}
-                  disabled={savingSection}
+                  disabled={savingSection || loading || sectionsLoading || Boolean(error || sectionError)}
                 >
                   <PlusIcon size={12} />
                   <span>Add</span>
                 </BackendButton>
               }
             >
-              {sectionPlaylists.length === 0 ? (
+              {loading || sectionsLoading ? (
+                <div className="min-h-[120px] animate-pulse bg-[var(--bg-tertiary)]" />
+              ) : error || sectionError ? (
+                <p className="py-4 text-xs text-[var(--danger)]">{error || sectionError}</p>
+              ) : sectionPlaylists.length === 0 ? (
                 <div className="flex min-h-[120px] items-center justify-center border-[1.25px] border-dashed border-[var(--border)] px-6 text-center text-xs text-[var(--text-secondary)]">
                   Add a playlist to this section.
                 </div>

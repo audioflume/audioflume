@@ -159,13 +159,11 @@ export default function AdminHomeFeaturedArtistsView() {
     catch (e) { setItems(before); setToast(e instanceof Error ? e.message : "Unable to reorder artists"); }
     finally { setSaving(false); }
   }
-  if (loading) return <div className="h-48 animate-pulse bg-[var(--bg-tertiary)]" />;
-  if (error) return <div className="py-10 text-sm text-[var(--danger)]">{error}</div>;
   return <>
-    <PlaylistManagerCollapsibleSection title="Featured Artists" subtitle={`${items.length} artists`}
+    <PlaylistManagerCollapsibleSection title="Featured Artists" subtitle={loading ? "Loading..." : error ? "Unable to load" : `${items.length} artists`}
       collapsed={collapsed} onToggle={toggleCollapsed} wrapHeader wrapActions
-      actions={<BackendButton type="button" onClick={() => setPickerOpen(true)} disabled={saving}><PlusIcon size={12} /><span>Add</span></BackendButton>}>
-      {items.length === 0
+      actions={<BackendButton type="button" onClick={() => setPickerOpen(true)} disabled={saving || loading || Boolean(error)}><PlusIcon size={12} /><span>Add</span></BackendButton>}>
+      {loading ? <div className="min-h-[120px] animate-pulse bg-[var(--bg-tertiary)]" /> : error ? <p className="py-4 text-xs text-[var(--danger)]">{error}</p> : items.length === 0
         ? <div className="flex min-h-[120px] items-center justify-center border border-dashed border-[var(--border)] text-xs text-[var(--text-secondary)]">Add artists to the homepage sliding carousel.</div>
         : <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={event => void reorder(event)}>
             <SortableContext items={items.map(item => item.artist_id)} strategy={rectSortingStrategy}>

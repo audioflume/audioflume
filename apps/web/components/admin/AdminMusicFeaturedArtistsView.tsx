@@ -189,20 +189,18 @@ export default function AdminMusicFeaturedArtistsView() {
     finally { setSaving(false); }
   }
 
-  if (loading) return <section className="h-48 animate-pulse bg-[var(--bg-tertiary)]" />;
-  if (error) return <section className="p-5 text-sm text-[var(--danger)]">{error}</section>;
 
   return <>
     <PlaylistManagerCollapsibleSection
       title="Featured Artists"
-      subtitle={`${items.length} of 4 artists · Music banner`}
+      subtitle={loading ? "Loading..." : error ? "Unable to load" : `${items.length} of 4 artists · Music banner`}
       collapsed={collapsed}
       onToggle={toggleCollapsed}
       wrapHeader
       wrapActions
-      actions={<BackendButton type="button" onClick={() => setPickerOpen(true)} disabled={saving || items.length >= 4}><PlusIcon size={12} /><span>Add</span></BackendButton>}
+      actions={<BackendButton type="button" onClick={() => setPickerOpen(true)} disabled={saving || loading || Boolean(error) || items.length >= 4}><PlusIcon size={12} /><span>Add</span></BackendButton>}
     >
-      <div className="grid gap-4">
+      {loading ? <div className="min-h-[120px] animate-pulse bg-[var(--bg-tertiary)]" /> : error ? <p className="py-4 text-xs text-[var(--danger)]">{error}</p> : <div className="grid gap-4">
         {items.map((item, index) => {
           const point = drafts[item.artist_id] ?? { x: Number(item.focal_x), y: Number(item.focal_y) };
           const overlay = overlayDrafts[item.artist_id] ?? Number(item.overlay_opacity);
@@ -288,7 +286,7 @@ export default function AdminMusicFeaturedArtistsView() {
           </article>;
         })}
         {!items.length && <p className="py-8 text-center text-xs text-[var(--text-muted)]">No Music featured artists. Add an approved artist with a banner image.</p>}
-      </div>
+      </div>}
     </PlaylistManagerCollapsibleSection>
     {pickerOpen && <AdminArtistShelfPickerModal
       isOpen
