@@ -17,7 +17,7 @@ const USAGES = [
 const EXTENDED_USES = ["Television", "Cinema", "Broadcast advertising", "Large commercial campaign", "Custom"] as const;
 
 export default function SongLicenseModal({ song, onClose }: { song: Song; onClose: () => void }) {
-  const [usage, setUsage] = useState<string>("");
+  const [usage, setUsage] = useState<string>("standard");
   const [review, setReview] = useState(false);
   const [extendedUse, setExtendedUse] = useState("");
   const [customUse, setCustomUse] = useState("");
@@ -130,7 +130,7 @@ export default function SongLicenseModal({ song, onClose }: { song: Song; onClos
             <p className="filmwave-song-artist">{song.artist}</p>
             {premium ? <div className={styles.premiumBadge}><PremiumLabel /></div> : null}
           </div>
-          {priceLabel && <div className={styles.price}><div className={styles.priceAmount}>{priceLabel}</div><div className={styles.priceCaption}>Online &amp; client projects</div></div>}
+          {(usage === "custom" || (premium && priceLabel)) && <div className={styles.price}><div className={usage === "custom" ? styles.priceEnquiry : styles.priceAmount}>{usage === "custom" ? "Contact for pricing" : priceLabel}</div><div className={styles.priceCaption}>{usage === "custom" ? "Extended or custom use" : "Online & client projects"}</div></div>}
         </div>
         {issued && review && !custom ? (
           <div className={styles.reviewDetails}>
