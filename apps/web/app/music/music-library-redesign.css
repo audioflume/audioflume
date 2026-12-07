@@ -1046,7 +1046,6 @@ main
   height: calc(50px - 1.25px) !important;
   min-height: calc(50px - 1.25px) !important;
   font-weight: 400;
-  -webkit-font-smoothing: antialiased;
 }
 
 .audioflume-music-page

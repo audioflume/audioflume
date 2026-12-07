@@ -158,7 +158,6 @@ main > section:has(.fw-music-content-column .fw-filter-panel-wrap)
   font-family: inherit;
   font-size: .875rem;
   font-weight: 400;
-  -webkit-font-smoothing: antialiased;
   text-align: left;
   cursor: pointer;
 }
