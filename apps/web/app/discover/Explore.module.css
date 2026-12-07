@@ -271,12 +271,12 @@
   align-items: center;
   gap: 12px;
   max-width: calc(100% - 2 * var(--filmwave-page-gutter));
-  padding: 9px 14px;
+  padding: 9px 14px 9px 20px;
   font-size: .75rem;
   font-weight: 500;
   cursor: default;
 }
-.trailMessage button { font-size: 1rem; padding: 2px 5px; }
+.trailMessage button { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 2px 5px; }
 @media (prefers-reduced-motion: reduce) {
   .world .tile, .trailLines { transition: none; }
   .world .tile[data-branch="true"], .world .tile[data-closing="true"], .trailLines, .trailLines line[data-closing="true"] { animation: none; }
