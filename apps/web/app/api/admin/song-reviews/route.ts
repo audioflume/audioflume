@@ -51,7 +51,7 @@ export async function GET() {
       supabaseServer
         .from("songs")
         .select(
-          "id, title, artist, status, duration, key, bpm, cover_url, audio_url, playback_url, hls_url, waveform_peaks, license_type, created_at, submitted_at",
+          "id, title, artist, status, duration, key, bpm, cover_url, audio_url, playback_url, hls_url, waveform_peaks, license_type, premium_price_cents, created_at, submitted_at",
         )
         .in("id", songIds)
         .in("status", [...REVIEW_STATUSES]),
@@ -132,6 +132,8 @@ export async function GET() {
                 typeof metadata.cover_url === "string" || metadata.cover_url === null
                   ? metadata.cover_url
                   : song.cover_url,
+              license_type: metadata.license_type === "premium" || metadata.license_type === "standard" ? metadata.license_type : song.license_type,
+              premium_price_cents: "premium_price_cents" in metadata ? metadata.premium_price_cents : song.premium_price_cents,
               status: revision.status,
               revision_pending: true,
               live_status: song.status,

@@ -48,6 +48,7 @@ type SubmissionSummary = {
   hls_url: string | null;
   waveform_peaks: string | null;
   license_type?: "standard" | "premium" | null;
+  premium_price_cents?: number | null;
   created_at: string;
   artist_profile: ArtistProfileSummary | null;
   revision_pending?: boolean;
@@ -573,6 +574,7 @@ export default function AdminMusicReviewPage() {
                     <h2 className="filmwave-backend-section-title mt-1 flex items-center gap-1.5">
                       <span>{song.title}</span>
                       {selectedSummary?.license_type === "premium" ? <PremiumLabel /> : null}
+                      {selectedSummary?.license_type === "premium" && typeof selectedSummary.premium_price_cents === "number" ? <span className="text-xs font-normal text-[var(--text-secondary)]">{new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(selectedSummary.premium_price_cents / 100)} USD</span> : null}
                     </h2>
                   </div>
                   <StatusBadge status={song.status} />

@@ -366,6 +366,12 @@ export default function ArtistSongEditorWithCollaborators({
       songId={song.id}
       onClose={onClose}
       onSaved={handleSaved}
+      validateBeforeSave={() => {
+        if (!canEditLicense) return null;
+        if (licenseLoading || licenseSaving) return "Wait for licensing details to finish loading or saving.";
+        if (licenseType === savedLicenseType && premiumPrice === savedPrice) return null;
+        return licenseType === "premium" && parsePremiumPrice(premiumPrice) === null ? "Enter a valid positive USD license price (up to two decimal places)." : null;
+      }}
       beforeContent={
         <ArtistSongEditFiles
           key={`${song.id}-${releaseRefreshKey}`}

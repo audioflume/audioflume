@@ -92,6 +92,7 @@ type ArtistSongEditorProps = {
   songInfoExtra?: ReactNode;
   afterSongInfoContent?: ReactNode;
   afterContent?: ReactNode;
+  validateBeforeSave?: () => string | null;
 };
 
 const KEY_OPTIONS = [
@@ -236,6 +237,7 @@ export default function ArtistSongEditor({
   songInfoExtra,
   afterSongInfoContent,
   afterContent,
+  validateBeforeSave,
 }: ArtistSongEditorProps) {
   const canEditMetadata = artist.permissions.includes("catalog:edit");
   const canEditRights = artist.permissions.includes("rights:edit");
@@ -430,6 +432,8 @@ export default function ArtistSongEditor({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!canEditMetadata || saving || loadState !== "ready") return;
+    const validationError = validateBeforeSave?.();
+    if (validationError) { setError(validationError); return; }
 
     try {
       setSaving(true);
