@@ -585,7 +585,6 @@ export default function Header() {
           font-family: var(--font-aktiv-grotesk), sans-serif !important;
           font-size: var(--audioflume-reference-nav-font-size, .875rem) !important;
           font-weight: var(--audioflume-reference-nav-font-weight, 400) !important;
-          -webkit-font-smoothing: antialiased;
           text-transform: none !important;
           transition: opacity 150ms ease !important;
         }
@@ -1768,13 +1767,13 @@ export default function Header() {
             {isLoaded && (
               <div className="filmwave-header-right-actions">
                 <>
-                  <Link href="/pricing" className="filmwave-header-utility-link antialiased">
+                  <Link href="/pricing" className="filmwave-header-utility-link">
                     Pricing
                   </Link>
 
                   <a
                     href="mailto:hello@filmwave.io"
-                    className="filmwave-header-utility-link antialiased"
+                    className="filmwave-header-utility-link"
                   >
                     Enterprise
                   </a>
@@ -1843,7 +1842,7 @@ export default function Header() {
                   </>
                 ) : (
                   <>
-                    <Link href="/sign-in" className="filmwave-header-utility-link antialiased">
+                    <Link href="/sign-in" className="filmwave-header-utility-link">
                       Login
                     </Link>
                     <Link href="/sign-up" className="filmwave-header-create-account">
