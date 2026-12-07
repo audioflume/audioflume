@@ -35,9 +35,11 @@
 }
 
 :root.filmwave-artist-invite-banner-active:has(.audioflume-artist-cta-bar) {
-  --audioflume-cta-top: var(--filmwave-artist-invite-banner-height, 38px);
-  --filmwave-web-header-base-height: var(--audioflume-web-header-row-height);
-  --audioflume-web-header-total-height: calc(var(--audioflume-web-header-stack-height) + var(--audioflume-cta-top));
+  --filmwave-artist-invite-banner-height: var(--audioflume-cta-bar-height);
+}
+
+:root.filmwave-artist-invite-banner-active .audioflume-artist-cta-bar {
+  visibility: hidden;
 }
 
 :root {
@@ -408,6 +410,16 @@ body.sidebar-collapsed .desktop-app-sidebar-inner::before,
 }
 .filmwave-web-discovery-pill:is(:hover, :focus-visible) {
   color: light-dark(#111, #fff);
+}
+
+.filmwave-song-form-tag-pill[aria-pressed="true"] {
+  background: var(--text-primary);
+  color: var(--bg-primary);
+}
+
+.filmwave-song-form-tag-pill:disabled {
+  cursor: not-allowed;
+  opacity: .5;
 }
 
 /* Website profile menu secondary action text. */

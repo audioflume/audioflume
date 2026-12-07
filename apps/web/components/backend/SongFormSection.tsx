@@ -1,7 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { BackendChoiceButton } from "@/components/backend/BackendControls";
 
 function joinClasses(...values: Array<string | false | null | undefined>) {
   return values.filter(Boolean).join(" ");
@@ -73,17 +72,18 @@ export function SongFormTagSection({
     <SongFormSection
       title={title}
       className={className}
-      bodyClassName="flex flex-wrap gap-1.5"
+      bodyClassName="flex flex-wrap gap-2"
     >
       {options.map((option) => {
         const active = selected.includes(option);
 
         return (
-          <BackendChoiceButton
+          <button
             key={option}
             type="button"
+            className="filmwave-web-discovery-pill filmwave-song-form-tag-pill"
             disabled={disabled}
-            active={active}
+            aria-pressed={active}
             onClick={() =>
               onChange(
                 active
@@ -93,7 +93,7 @@ export function SongFormTagSection({
             }
           >
             {option}
-          </BackendChoiceButton>
+          </button>
         );
       })}
     </SongFormSection>
