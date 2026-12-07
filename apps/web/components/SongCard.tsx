@@ -307,8 +307,8 @@ export default function SongCard({
               <>
               <SongActionButton label="Find similar" className="audioflume-music-song-similar" title="Find similar" onClick={() => window.dispatchEvent(new CustomEvent("audioflume:find-similar-song", { detail: song }))}>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <circle cx="8" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46} style={{ strokeWidth: 1.46 }} />
-                  <circle cx="16" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46} style={{ strokeWidth: 1.46 }} />
+                  <circle cx="8" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.8} style={{ strokeWidth: 1.8 }} />
+                  <circle cx="16" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.8} style={{ strokeWidth: 1.8 }} />
                 </svg>
               </SongActionButton>
               <SongActionButton
@@ -329,17 +329,17 @@ export default function SongCard({
                   toggleFavorite(song);
                 }}
               >
-                <HeartIcon filled={favorited} strokeWidth={0.975} nonScalingStroke />
+                <HeartIcon filled={favorited} strokeWidth={1.5} nonScalingStroke />
               </SongActionButton>
               <div className={`audioflume-music-add-actions${playlistModalOpen || projectModalOpen ? " is-modal-open" : ""}`}>
               <SongActionButton label="Add to playlist" title="Add to playlist" onClick={(event) => { if (event.detail > 0) event.currentTarget.blur(); setPlaylistModalOpen(true); }}>
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                  <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.46} style={{ strokeWidth: 1.46 }} strokeLinecap="round" />
+                  <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.8} style={{ strokeWidth: 1.8 }} strokeLinecap="round" />
                 </svg>
               </SongActionButton>
                 <div className="audioflume-music-project-reveal">
                   <SongActionButton label="Add to project" title="Add to project" onClick={(event) => { if (event.detail > 0) event.currentTarget.blur(); setProjectModalOpen(true); }}>
-                    <FolderIcon size={16} strokeWidth={1.46} />
+                    <FolderIcon size={20} strokeWidth={1.8} />
                   </SongActionButton>
                 </div>
               </div>

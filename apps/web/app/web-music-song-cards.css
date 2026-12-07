@@ -5,6 +5,7 @@
 :where(html.light, html[data-theme="light"]) :is(.audioflume-music-page, .audioflume-discover-music-rows) {
   --filmwave-song-card-state-surface: #f7f7f7;
   --audioflume-music-hover-background: #f7f7f5;
+  --audioflume-music-song-action-color: var(--text-primary);
   --audioflume-download-color: var(--text-primary);
   --audioflume-download-icon-color: var(--text-primary);
   --audioflume-download-hover-background: transparent;
@@ -22,8 +23,24 @@
 }
 
 :is(.audioflume-music-page, .audioflume-discover-music-rows) .filmwave-song-card.is-music-layout .filmwave-song-actions .filmwave-song-action-button svg {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
+}
+
+:is(.audioflume-music-page, .audioflume-discover-music-rows) .filmwave-song-card.is-music-layout .audioflume-music-song-similar svg {
+  transform: rotate(45deg);
+}
+
+:is(.audioflume-music-page, .audioflume-discover-music-rows) .filmwave-song-card.is-music-layout .filmwave-song-title {
+  font-size: .925rem;
+}
+
+:is(.audioflume-music-page, .audioflume-discover-music-rows) .filmwave-song-card.is-music-layout .filmwave-song-genre {
+  font-size: .6825rem;
+}
+
+:where(html.light, html[data-theme="light"]) :is(.audioflume-music-page, .audioflume-discover-music-rows) .filmwave-song-card.is-music-layout .filmwave-song-duration {
+  color: var(--text-primary);
 }
 
 :is(.audioflume-music-page, .audioflume-discover-music-rows) .filmwave-song-card.is-music-layout:has(.audioflume-music-add-actions:not(.is-modal-open):is(:hover, :has(:focus-visible))) {
@@ -137,8 +154,8 @@
 .audioflume-discover-music-rows .fw-song-list {
   --playlist-track-list-gap: 0px;
   --playlist-track-min-height: 82px;
-  --filmwave-song-artist-font-size: .8rem;
-  --filmwave-song-artist-font-weight: 400;
+  --filmwave-song-artist-font-size: .75rem;
+  --filmwave-song-artist-font-weight: 600;
   --filmwave-song-title-font-weight: 500;
   --filmwave-song-genre-font-weight: 400;
   --filmwave-song-genre-justify: flex-start;
