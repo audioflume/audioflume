@@ -36,7 +36,7 @@ export default async function ArtistClaimPage() {
 
       `}</style>
 
-      <ArtistOnboardingScene title="Claim your artist profile">
+      <ArtistOnboardingScene title={signedIn ? undefined : "Claim your artist profile"}>
         <div className="artist-claim-panel-shell relative z-10">
           {signedIn ? (
             <ArtistClaimPanel />

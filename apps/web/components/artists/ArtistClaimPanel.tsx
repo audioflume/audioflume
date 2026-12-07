@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import styles from "./ArtistOnboardingScene.module.css";
 
 type ClaimArtist = {
   id: string;
@@ -94,7 +95,13 @@ export default function ArtistClaimPanel() {
     }
   }
 
+  if (!loading && !error && invitations.length === 0) {
+    return <h1 className={styles.title}>No profiles waiting to be claimed.</h1>;
+  }
+
   return (
+    <>
+    <h1 className={styles.title}>Claim your artist profile</h1>
     <section className="artist-claim-panel-surface overflow-hidden px-0 pb-[50px] pt-6 sm:px-[50px]">
       <p className="mx-auto my-0 max-w-[650px] text-center text-[1rem] font-[400] antialiased leading-[1.35] tracking-normal text-[var(--text-primary)]">
         Claiming connects this existing Audioflume artist profile to your account and gives you owner access to its catalogue, profile and artist tools.
@@ -110,21 +117,6 @@ export default function ArtistClaimPanel() {
         {loading ? (
           <div className="flex justify-center" role="status" aria-label="Loading artist invitation">
             <span className="h-5 w-5 animate-spin rounded-full border border-[var(--border)] border-t-[var(--text-primary)] motion-reduce:animate-none" aria-hidden="true" />
-          </div>
-        ) : invitations.length === 0 ? (
-          <div className="rounded-[7px] border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] px-5 py-6">
-            <div className="text-[14px] font-medium tracking-normal text-[var(--text-primary)]">
-              No profile is waiting to be claimed.
-            </div>
-            <p className="mt-2 text-[14px] font-normal leading-[1.5] tracking-normal text-[var(--text-secondary)]">
-              Make sure you are signed in with the same verified email address that received the artist invitation.
-            </p>
-            <a
-              href="/artists/dashboard"
-              className="mt-5 inline-flex h-[50px] items-center justify-center rounded-none border-[1.25px] border-[var(--border)] px-4 text-[14px] font-normal text-[var(--text-primary)] transition hover:border-[var(--text-muted)]"
-            >
-              Go to Artist Dashboard
-            </a>
           </div>
         ) : (
           <div className="grid gap-3">
@@ -176,5 +168,6 @@ export default function ArtistClaimPanel() {
         )}
       </div>
     </section>
+    </>
   );
 }
