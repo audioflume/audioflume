@@ -726,9 +726,9 @@ export default function MusicPlayer() {
             )}
           >
             <button type="button" onClick={() => { setActionsOpen(false); window.dispatchEvent(new CustomEvent("audioflume:find-similar-song", { detail: currentSong })); }}>
-              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="8" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46} />
-                <circle cx="16" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46} />
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" style={{ transform: "rotate(45deg)" }}>
+                <circle cx="8" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.8} style={{ strokeWidth: 1.8 }} />
+                <circle cx="16" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.8} style={{ strokeWidth: 1.8 }} />
               </svg>
               <span>Find Similar</span>
             </button>
@@ -748,17 +748,17 @@ export default function MusicPlayer() {
                 toggleFavorite(currentSong);
               }}
             >
-              <HeartIcon filled={favorited} strokeWidth={0.975} nonScalingStroke />
+              <HeartIcon filled={favorited} strokeWidth={1.35} nonScalingStroke />
               <span>{favorited ? "Remove from Favorites" : "Favorite Song"}</span>
             </button>
             <button type="button" onClick={() => { setActionsOpen(false); setAddToPlaylistOpen(true); }}>
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.46} strokeLinecap="round" />
+                <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.8} style={{ strokeWidth: 1.8 }} strokeLinecap="round" />
               </svg>
               <span>Add to Playlist</span>
             </button>
             <button type="button" onClick={() => { setActionsOpen(false); setAddToProjectOpen(true); }}>
-              <FolderIcon size={16} strokeWidth={1.46} />
+              <FolderIcon size={18} strokeWidth={1.8} />
               <span>Add to Project</span>
             </button>
           </DropdownShell>

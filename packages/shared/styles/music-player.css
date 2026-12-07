@@ -694,9 +694,10 @@
   gap: 10px;
 }
 .filmwave-web-player-actions-popover > button > svg {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 16px;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  color: light-dark(var(--text-primary), #fff);
 }
 .filmwave-web-player-volume-popover {
   --filmwave-player-volume-popover-width: 142px;
