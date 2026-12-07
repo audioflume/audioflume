@@ -24,12 +24,12 @@
 @keyframes enter { from { transform: translateY(100%); } to { transform: translateY(0); } }
 .header {
   flex: 0 0 auto;
-  padding: clamp(28px,5vh,60px) clamp(20px,5vw,80px) 8px;
+  padding: clamp(28px,5vh,60px) clamp(20px,5vw,80px) 12px;
 }
 .header h2 { font-size: 26px; font-weight: 400; margin: 0 48px 0 0; letter-spacing: -.035em; }
 .supportingText { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 300; height: 24px; }
 .supportingText svg { flex: 0 0 18px; }
-.reference { container-type: inline-size; margin-top: 16px; }
+.reference { container-type: inline-size; margin-top: 12px; }
 .results { flex: 1 1 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 24px clamp(20px,5vw,80px) 28px; }
 .resultsHeading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
 .resultsHeading h3 { margin: 0; font-size: 18px; font-weight: 400; }
