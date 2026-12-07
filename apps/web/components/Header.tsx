@@ -1344,7 +1344,7 @@ export default function Header() {
 
           .filmwave-mobile-nav-content > section:not(:first-child) .filmwave-mobile-nav-link {
             -webkit-font-smoothing: antialiased;
-            letter-spacing: -.025rem;
+            letter-spacing: -.015rem;
           }
 
           .filmwave-mobile-nav-signout {
@@ -1491,7 +1491,7 @@ export default function Header() {
             .filmwave-dropdown-item
             :is(.filmwave-user-menu-action-label, .filmwave-user-menu-exit > span) {
             -webkit-font-smoothing: antialiased;
-            letter-spacing: -.025rem;
+            letter-spacing: -.015rem;
           }
 
           .filmwave-mobile-account-menu
