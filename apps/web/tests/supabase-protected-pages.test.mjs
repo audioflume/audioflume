@@ -72,15 +72,22 @@ test("gated pages only fetch personal data through server-owner-verified routes"
   assert.match(owner, /\.eq\("supabase_user_id", supabaseUserId\)/);
 });
 
-test("artist invitation refresh cannot mix an old Clerk session with a Supabase account", async () => {
+test("artist invitation refresh supports both providers without mixing accounts", async () => {
   const layout = await read("app/layout.tsx");
   const invites = await read("context/ArtistInvitesContext.tsx");
+  const claim = await read("app/api/artists/claim/route.ts");
   assert.match(layout, /if \(accountProvider === "clerk"\)/);
   assert.match(layout, /initialPendingArtistInviteCount = await getPendingArtistInviteCount\(user\)/);
-  assert.match(invites, /const \{ provider, isLoaded: isAuthLoaded, isSignedIn \} = useAccountSession\(\)/);
-  assert.match(invites, /if \(provider === "supabase"\)/);
-  assert.match(invites, /setPendingInviteCount\(0\)/);
+  assert.match(layout, /verifiedSupabaseClaimEmails\(initialSupabaseAccountUser.id, data.user\)/);
+  assert.doesNotMatch(invites, /if \(provider === "supabase"\)/);
+  assert.match(invites, /if \(!isAuthLoaded\) return/);
+  assert.match(invites, /if \(!isSignedIn\)/);
+  assert.match(invites, /previousAccountKey.current !== accountKey/);
+  assert.match(invites, /controller.signal.aborted \|\| activeRequest.current !== controller/);
   assert.match(invites, /fetch\("\/api\/artists\/claim"/);
+  assert.match(claim, /selectAccountAuthProvider\(process.env.AUDIOFLUME_ACCOUNT_AUTH_PROVIDER\)/);
+  assert.match(claim, /await resolveAccountOwner\(\)/);
+  assert.match(claim, /verifiedSupabaseClaimEmails\(owner.supabaseUserId, data.user\)/);
 });
 
 test("account page shells keep Supabase account identity scoped to converted sections", async () => {

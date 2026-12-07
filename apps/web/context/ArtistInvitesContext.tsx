@@ -7,6 +7,8 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
+  useLayoutEffect,
   useState,
   type ReactNode,
 } from "react";
@@ -25,29 +27,45 @@ export function ArtistInvitesProvider({
   initialPendingCount: number;
   children: ReactNode;
 }) {
-  const { provider, isLoaded: isAuthLoaded, isSignedIn } = useAccountSession();
+  const { provider, userId, isLoaded: isAuthLoaded, isSignedIn } = useAccountSession();
   const [pendingInviteCount, setPendingInviteCount] = useState(initialPendingCount);
+  const accountKey = isAuthLoaded ? `${provider}:${userId ?? "signed-out"}` : null;
+  const previousAccountKey = useRef(accountKey);
+  const activeRequest = useRef<AbortController | null>(null);
+
+  useLayoutEffect(() => {
+    if (!accountKey) return;
+    if (!isSignedIn || (previousAccountKey.current && previousAccountKey.current !== accountKey)) {
+      setPendingInviteCount(0);
+    }
+    previousAccountKey.current = accountKey;
+    return () => {
+      activeRequest.current?.abort();
+      activeRequest.current = null;
+    };
+  }, [accountKey, isSignedIn]);
 
   const refreshPendingInvites = useCallback(async () => {
-    // Artist invite endpoints remain Clerk-only. Never read invitations
-    // belonging to a separate, concurrently signed-in Clerk account.
-    if (provider === "supabase") {
-      setPendingInviteCount(0);
-      return;
-    }
+    // The claim endpoint verifies the account using the server-selected provider.
+    // Never supply a browser-controlled identity or reuse a stale request.
     if (!isAuthLoaded) return;
+    activeRequest.current?.abort();
+    activeRequest.current = null;
 
     if (!isSignedIn) {
       setPendingInviteCount(0);
       return;
     }
 
+    const controller = new AbortController();
+    activeRequest.current = controller;
     try {
-      const response = await fetch("/api/artists/claim", { cache: "no-store" });
+      const response = await fetch("/api/artists/claim", { cache: "no-store", signal: controller.signal });
       const body = (await response.json().catch(() => ({}))) as {
         invitations?: unknown[];
       };
 
+      if (controller.signal.aborted || activeRequest.current !== controller) return;
       if (response.ok) {
         setPendingInviteCount(
           Array.isArray(body.invitations) ? body.invitations.length : 0,
@@ -57,12 +75,14 @@ export function ArtistInvitesProvider({
       }
     } catch {
       // Keep the last known count if a background refresh fails.
+    } finally {
+      if (activeRequest.current === controller) activeRequest.current = null;
     }
-  }, [isAuthLoaded, isSignedIn, provider]);
+  }, [isAuthLoaded, isSignedIn, accountKey]);
 
   useEffect(() => {
-    if (provider === "supabase") setPendingInviteCount(0);
-  }, [provider]);
+    void refreshPendingInvites();
+  }, [refreshPendingInvites]);
 
   useEffect(() => {
     window.addEventListener("focus", refreshPendingInvites);
