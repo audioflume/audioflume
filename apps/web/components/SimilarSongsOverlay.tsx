@@ -23,9 +23,11 @@ function hasCompatibleGenres(reference: Song, candidate: Song) {
   return shared / Math.max(referenceGenres.size, candidateGenres.size) >= .5;
 }
 
-function SimilarSongsSession({ reference, onClose }: {
+function SimilarSongsSession({ reference, closing, onClose, onExited }: {
   reference: Song;
+  closing: boolean;
   onClose: () => void;
+  onExited: () => void;
 }) {
   const { songs, loading, error } = useSongs();
   const playerVisible = useHasCurrentSong();
@@ -95,8 +97,8 @@ function SimilarSongsSession({ reference, onClose }: {
   }, [onClose]);
 
   return createPortal(
-    <div className={styles.backdrop} style={{ "--similar-player-space": `${playerSpace}px` } as CSSProperties} onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <section ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} className={styles.overlay}>
+    <div className={`${styles.backdrop}${closing ? ` ${styles.closing}` : ""}`} style={{ "--similar-player-space": `${playerSpace}px` } as CSSProperties} onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
+    <section ref={dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} className={styles.overlay} onAnimationEnd={event => { if (closing && event.target === event.currentTarget) onExited(); }}>
       <header className={`${styles.header}${scrolledPastThreshold ? ` ${styles.headerScrolled}` : ""}`}>
         <h2 id={titleId}>Find similar</h2>
         <div className={styles.supportingText}><svg width={18} height={18} viewBox="59.9 2.59 21.97 20.34" fill="currentColor" aria-hidden="true">
@@ -150,17 +152,36 @@ function SimilarSongsSession({ reference, onClose }: {
 export default function SimilarSongsOverlay() {
   const pathname = usePathname();
   const [session, setSession] = useState<{ pathname: string; reference: Song } | null>(null);
+  const [closing, setClosing] = useState(false);
   useEffect(() => {
     function open(event: Event) {
       const song = (event as CustomEvent<Song>).detail;
       if (!song?.id) return;
+      setClosing(false);
       setSession({ pathname, reference: song });
     }
     window.addEventListener("audioflume:find-similar-song", open);
     return () => window.removeEventListener("audioflume:find-similar-song", open);
   }, [pathname]);
 
-  useEffect(() => { setSession(null); }, [pathname]);
+  useEffect(() => { setSession(null); setClosing(false); }, [pathname]);
+
+  useEffect(() => {
+    if (!closing) return;
+    // Fallback if an animation-end event is interrupted or unavailable.
+    const timer = window.setTimeout(() => { setSession(null); setClosing(false); }, 400);
+    return () => window.clearTimeout(timer);
+  }, [closing]);
+
+  function close() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setSession(null);
+      setClosing(false);
+    } else {
+      setClosing(true);
+    }
+  }
+
   if (!session || session.pathname !== pathname) return null;
-  return <SimilarSongsSession reference={session.reference} onClose={() => setSession(null)} />;
+  return <SimilarSongsSession reference={session.reference} closing={closing} onClose={close} onExited={() => { setSession(null); setClosing(false); }} />;
 }

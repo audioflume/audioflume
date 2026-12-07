@@ -22,6 +22,10 @@
 }
 @keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
 @keyframes enter { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.backdrop.closing { animation: backdropOut 240ms ease-in both; animation-delay: 120ms; }
+.backdrop.closing .overlay { animation: exit 360ms cubic-bezier(.64,0,.78,0) both; }
+@keyframes backdropOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes exit { from { transform: translateY(0); } to { transform: translateY(100%); } }
 .header {
   flex: 0 0 auto;
   padding: clamp(28px,5vh,60px) clamp(20px,5vw,80px) 30px;
@@ -58,4 +62,4 @@
   margin-left: calc(-1 * var(--filmwave-song-card-padding-left));
 }
 .status { min-height: 160px; display: grid; place-items: center; color: var(--text-secondary); font-size: .875rem; text-align: center; }
-@media (prefers-reduced-motion: reduce) { .overlay, .backdrop { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .overlay, .backdrop, .backdrop.closing, .backdrop.closing .overlay { animation: none; } }
