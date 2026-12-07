@@ -1,6 +1,6 @@
 "use client";
 
-import LoadingSpinner from "@/components/LoadingSpinner";
+import PageLoading from "@/components/PageLoading";
 
 import { useEffect, useState } from "react";
 
@@ -275,9 +275,7 @@ export default function ArtistNotifications({
       ) : null}
 
       {loading ? (
-        <div className="flex min-h-[144px] items-center justify-center px-5 text-xs text-[var(--text-muted)]">
-          <LoadingSpinner size={28} stroke={7} />
-        </div>
+        <PageLoading size={28} stroke={7} />
       ) : notifications.length === 0 ? (
         <div className="filmwave-backend-section flex min-h-[180px] items-center justify-center px-6 text-center">
           <div>
