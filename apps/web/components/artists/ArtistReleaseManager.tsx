@@ -1,5 +1,8 @@
 "use client";
 
+import PageLoading from "@/components/PageLoading";
+import LoadingSpinner from "@/components/LoadingSpinner";
+
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import {
   DndContext,
@@ -374,7 +377,9 @@ export default function ArtistReleaseManager({
         ) : null}
       </div>
 
-      {viewMode === "grid" ? (
+      {loadState === "loading" && releases.length === 0 ? (
+        <PageLoading size={28} stroke={7} />
+      ) : viewMode === "grid" ? (
         <div>
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="filmwave-backend-section-title">Releases</h2>
@@ -386,8 +391,8 @@ export default function ArtistReleaseManager({
 
           {loadState === "loading" ? (
             <div className="flex min-h-[144px] items-center justify-center text-xs text-[var(--text-muted)]">
-              Loading releases...
-            </div>
+                    <LoadingSpinner size={28} stroke={7} />
+                  </div>
           ) : null}
           {loadState === "error" ? (
             <div className="flex min-h-[144px] items-center justify-center text-center text-xs text-[var(--danger)]">
@@ -458,7 +463,7 @@ export default function ArtistReleaseManager({
               <div className="divide-y divide-[var(--border-subtle)]">
                 {loadState === "loading" ? (
                   <div className="flex min-h-[144px] items-center justify-center px-5 text-xs text-[var(--text-muted)]">
-                    Loading releases...
+                    <LoadingSpinner size={28} stroke={7} />
                   </div>
                 ) : null}
                 {loadState === "error" ? (
