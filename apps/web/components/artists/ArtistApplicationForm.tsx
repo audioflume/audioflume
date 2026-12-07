@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import styles from "./ArtistOnboardingScene.module.css";
 import UploadIcon from "@/components/icons/UploadIcon";
+import AudioFileIcon from "@/components/icons/AudioFileIcon";
 
 type Application = { id: string; name: string; status: string };
 type ApplicationResponse = { applications?: Application[]; application?: Application; error?: string };
@@ -42,6 +43,7 @@ export default function ArtistApplicationForm() {
   const [link, setLink] = useState("");
   const [notes, setNotes] = useState("");
   const [files, setFiles] = useState<File[]>([]);
+  const [dragging, setDragging] = useState(false);
   const [pending, setPending] = useState<Application | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -203,12 +205,30 @@ export default function ArtistApplicationForm() {
             </div>}
             {step === 3 && (
               <div className={styles.sampleField}>
-                <label className={styles.uploadArea}>
+                <label
+                  className={styles.uploadArea}
+                  data-dragging={dragging}
+                  onDragOver={event => {
+                    event.preventDefault();
+                    const allowed = !submitting && !transitioning && files.length < MAX_SAMPLE_FILES && event.dataTransfer.types.includes("Files");
+                    event.dataTransfer.dropEffect = allowed ? "copy" : "none";
+                    setDragging(allowed);
+                  }}
+                  onDragLeave={event => {
+                    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
+                  }}
+                  onDrop={event => {
+                    event.preventDefault();
+                    setDragging(false);
+                    if (!submitting && !transitioning) addFiles(event.dataTransfer.files);
+                  }}
+                >
                   <input type="file" aria-label="Choose audio files" accept="audio/*" multiple disabled={submitting || transitioning || files.length >= MAX_SAMPLE_FILES} onChange={event => { addFiles(event.target.files); event.target.value = ""; }} />
-                  <span>Choose audio files</span>
-                  <small>Up to four tracks{validLink ? " · Optional" : ""}</small>
+                  <UploadIcon size={20} />
+                  <span>Drag and drop your music here</span>
+                  <small>or click to browse · Up to four tracks{validLink ? " · Optional" : ""}</small>
                 </label>
-                {files.map((file, index) => <div className={styles.sampleRow} key={file.name + index}><span>{file.name}</span><button type="button" disabled={submitting || transitioning} onClick={() => setFiles(current => current.filter((_, i) => i !== index))}>Remove</button></div>)}
+                {files.map((file, index) => <div className={styles.sampleRow} key={file.name + index}><div className={styles.sampleName}><AudioFileIcon size={14} /><span>{file.name}</span></div><button type="button" disabled={submitting || transitioning} onClick={() => setFiles(current => current.filter((_, i) => i !== index))}>Remove</button></div>)}
               </div>
             )}
             {step === 4 && <textarea ref={node => { inputRef.current = node; }} className={styles.fieldTextarea} aria-label="Additional information" placeholder="Additional information (optional)" rows={3} maxLength={2000} value={notes} onChange={event => setNotes(event.target.value)} disabled={submitting || transitioning} />}
