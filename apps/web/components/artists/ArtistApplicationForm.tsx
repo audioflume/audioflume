@@ -48,6 +48,10 @@ function isSpotifyArtistLink(url: URL | null) {
 export default function ArtistApplicationForm() {
   const [step, setStep] = useState(0);
   const [spotifyMode, setSpotifyMode] = useState(false);
+  const [spotifyProfile, setSpotifyProfile] = useState<{ name: string; imageUrl: string | null; url: string } | null>(null);
+  const [lookingUp, setLookingUp] = useState(false);
+  const [lookupFailed, setLookupFailed] = useState(false);
+  const lookupBusy = useRef(false);
   const [name, setName] = useState("");
   const [link, setLink] = useState("");
   const [notes, setNotes] = useState("");
@@ -87,24 +91,57 @@ export default function ArtistApplicationForm() {
     timer.current = window.setTimeout(() => {
       setStep(next);
       setSpotifyMode(mode);
-      setVisible(true);
+      // Mount the new step while fully transparent, then fade it in.
       timer.current = window.setTimeout(() => {
-        setTransitioning(false);
-        inputRef.current?.focus({ preventScroll: true });
-      }, reduced ? 0 : 160);
+        setVisible(true);
+        timer.current = window.setTimeout(() => {
+          setTransitioning(false);
+        }, reduced ? 0 : 160);
+      }, reduced ? 0 : 32);
     }, reduced ? 0 : 140);
   }
 
+  useEffect(() => {
+    if (!transitioning && step > 0) inputRef.current?.focus({ preventScroll: true });
+  }, [step, transitioning]);
+
   const url = parseMusicLink(link);
+  const progressSteps = spotifyMode ? [1, 2, 4, 5] : [1, 2, 3, 4, 5];
+  const progressIndex = progressSteps.indexOf(step);
+  async function lookupSpotify() {
+    if (!url || lookupBusy.current) return;
+    lookupBusy.current = true;
+    setLookingUp(true);
+    setLookupFailed(false);
+    setSpotifyProfile(null);
+    setName("");
+    setError("");
+    try {
+      const response = await fetch("/api/artists/apply/spotify-profile", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url: url.href }),
+      });
+      const body = await response.json();
+      if (!response.ok || !body.profile?.name) throw new Error("Profile unavailable");
+      setSpotifyProfile(body.profile);
+      setName(body.profile.name);
+    } catch {
+      setLookupFailed(true);
+    } finally {
+      lookupBusy.current = false;
+      setLookingUp(false);
+    }
+    move(2, true);
+  }
   const validLink = Boolean(url && (!spotifyMode || isSpotifyArtistLink(url)));
   const instagramUrl = parseMusicLink(instagramLink);
   const validInstagram = !instagramLink.trim() || Boolean(instagramUrl && ["instagram.com", "www.instagram.com"].includes(instagramUrl.hostname));
   const question = step === 0 ? "Join Audioflume as an artist." : step === 1
     ? spotifyMode ? "Share your Spotify artist profile." : "Let's start with your artist name."
     : step === 2
-      ? spotifyMode ? "Confirm your artist name." : "Where can we listen to your music?"
+      ? spotifyMode ? "Is this your artist profile?" : "Where can we listen to your music?"
       : step === 3 ? "Share a few samples of your music." : step === 4 ? "Share your Instagram profile." : "Anything else you'd like us to know?";
-  const disabled = loading || loadFailed || submitting || transitioning ||
+  const disabled = loading || loadFailed || submitting || transitioning || lookingUp ||
     (step === 1 && (spotifyMode ? !validLink : !name.trim())) ||
     (step === 2 && (spotifyMode ? !name.trim() : !validLink && files.length === 0)) ||
     (step === 3 && !validLink && files.length === 0) ||
@@ -137,7 +174,7 @@ export default function ArtistApplicationForm() {
     let submissionUncertain = false;
     try {
       const samples: { file_name: string; audio_url: string; size_bytes: number }[] = [];
-      for (const file of files) {
+      for (const file of spotifyMode ? [] : files) {
         const data = new FormData();
         data.append("file", file);
         const response = await fetch("/api/artists/apply/samples", { method: "POST", body: data });
@@ -193,7 +230,7 @@ export default function ArtistApplicationForm() {
     </section>
   );
 
-  const isName = (step === 1 && !spotifyMode) || (step === 2 && spotifyMode);
+  const isName = (step === 1 && !spotifyMode) || (step === 2 && spotifyMode && !spotifyProfile);
   const isLink = (step === 1 && spotifyMode) || (step === 2 && !spotifyMode);
 
   return (
@@ -201,6 +238,8 @@ export default function ArtistApplicationForm() {
       event.preventDefault();
       if (disabled) return;
       if (step === TOTAL_STEPS) void submit();
+      else if (spotifyMode && step === 1) void lookupSpotify();
+      else if (spotifyMode && step === 2) move(4);
       else move(step + 1, step === 0 ? false : spotifyMode);
     }} noValidate>
       <section className={styles.applicationFlow}>
@@ -208,16 +247,24 @@ export default function ArtistApplicationForm() {
           <h1 className={styles.title}>{question}</h1>
           <div className={styles.applicationPanel}>
           {step > 0 && <div className={styles.questionField}>
+            {step === 2 && spotifyMode && spotifyProfile && <div className={styles.spotifyPreview}>
+              <a href={spotifyProfile.url} target="_blank" rel="noreferrer" className={styles.spotifyProfileLink}>
+                {spotifyProfile.imageUrl && <img src={spotifyProfile.imageUrl} alt="" referrerPolicy="no-referrer" />}
+                <span>{spotifyProfile.name}</span>
+                <small><SpotifyIcon /> View on Spotify</small>
+              </a>
+            </div>}
+            {step === 2 && spotifyMode && lookupFailed && <p className={styles.confirmation}>Spotify couldn’t return your profile. Enter your artist name to continue.</p>}
             {isName && <input key="name" ref={node => { inputRef.current = node; }} className={styles.fieldInput} aria-label="Artist name" placeholder="Artist name" value={name} maxLength={160} onChange={event => setName(event.target.value)} disabled={submitting || transitioning} />}
             {isLink && <div className={spotifyMode ? styles.socialLinkField : styles.musicLinkField}>
               {spotifyMode && <span className={styles.socialLinkIcon}><SpotifyIcon size={18} /></span>}
-              <input key="link" ref={node => { inputRef.current = node; }} className={styles.fieldInput} type="url" aria-label={spotifyMode ? "Spotify artist link" : "Link to your music"} placeholder={spotifyMode ? "Paste your Spotify artist link" : "Paste a link or upload your music"} value={link} maxLength={500} onChange={event => setLink(event.target.value)} disabled={submitting || transitioning} />
+              <input key="link" ref={node => { inputRef.current = node; }} className={styles.fieldInput} type="url" aria-label={spotifyMode ? "Spotify artist link" : "Link to your music"} placeholder={spotifyMode ? "Paste your Spotify artist link" : "Paste a link or upload your music"} value={link} maxLength={500} onChange={event => setLink(event.target.value)} disabled={submitting || transitioning || lookingUp} />
               {!spotifyMode && <label className={styles.musicLinkUpload} title="Upload music">
                 <UploadIcon size={18} />
                 <input type="file" aria-label="Upload music" accept="audio/*" multiple disabled={submitting || transitioning || files.length >= MAX_SAMPLE_FILES} onChange={event => { addFiles(event.target.files, true); event.target.value = ""; }} />
               </label>}
             </div>}
-            {step === 3 && (
+            {step === 3 && !spotifyMode && (
               <div className={styles.sampleField}>
                 <label
                   className={styles.uploadArea}
@@ -251,13 +298,13 @@ export default function ArtistApplicationForm() {
             {step === 5 && <textarea ref={node => { inputRef.current = node; }} className={styles.fieldTextarea} aria-label="Additional information" placeholder="Additional information (optional)" rows={3} maxLength={2000} value={notes} onChange={event => setNotes(event.target.value)} disabled={submitting || transitioning} />}
           </div>}
           {error && <p role="alert" className={styles.applicationError}>{error}</p>}
-          <button type="submit" className={styles.continueButton} disabled={disabled}>{submitting ? "Submitting..." : step === TOTAL_STEPS ? "Submit application" : step === 0 ? "Begin application" : "Continue"}</button>
-          {step === 0 && <button type="button" className={styles.spotifyAction} disabled={loading || loadFailed || transitioning} onClick={() => { setLink(""); move(1, true); }}><SpotifyIcon />Apply with Spotify</button>}
+          <button type="submit" className={styles.continueButton} disabled={disabled}>{submitting ? "Submitting..." : lookingUp ? "Finding your profile..." : step === TOTAL_STEPS ? "Submit application" : step === 0 ? "Begin application" : spotifyMode && step === 2 && spotifyProfile ? "Yes, this is me" : "Continue"}</button>
+          {step === 0 && <button type="button" className={styles.spotifyAction} disabled={loading || loadFailed || transitioning} onClick={() => { setLink(""); setName(""); setSpotifyProfile(null); setLookupFailed(false); move(1, true); }}><SpotifyIcon />Apply with Spotify</button>}
           {step > 0 && <>
-            <div className={styles.progressTrack} role="group" aria-label={`Step ${step} of ${TOTAL_STEPS}`}>
-              {Array.from({ length: TOTAL_STEPS }, (_, index) => <span key={index} aria-hidden="true" data-current={index + 1 === step} />)}
+            <div className={styles.progressTrack} role="group" aria-label={`Step ${progressIndex + 1} of ${progressSteps.length}`}>
+              {progressSteps.map(item => <span key={item} aria-hidden="true" data-current={item === step} />)}
             </div>
-            <button type="button" className={styles.backAction} disabled={submitting || transitioning} onClick={() => move(step - 1)}>Back</button>
+            <button type="button" className={styles.backAction} disabled={submitting || transitioning || lookingUp} onClick={() => move(spotifyMode && step === 4 ? 2 : step - 1)}>Back</button>
           </>}
           </div>
         </div>

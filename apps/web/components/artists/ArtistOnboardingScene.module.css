@@ -134,7 +134,11 @@
 .questionField { text-align: left; }
 .musicLinkField, .socialLinkField { position: relative; }
 .socialLinkField .fieldInput { padding-left: 44px; }
-.socialLinkIcon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); display: flex; align-items: center; color: var(--text-primary); pointer-events: none; }
+.socialLinkIcon { position: absolute; left: 16px; top: 0; bottom: 0; display: flex; align-items: center; color: var(--text-primary); pointer-events: none; }
+.spotifyPreview { text-align: center; }
+.spotifyProfileLink { display: inline-flex; flex-direction: column; align-items: center; gap: 12px; color: var(--text-primary); text-decoration: none; font-size: 20px; }
+.spotifyProfileLink img { display: block; width: 112px; height: 112px; object-fit: contain; }
+.spotifyProfileLink small { display: flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 12px; }
 .musicLinkField .fieldInput { padding-right: 54px; }
 .musicLinkUpload { position: absolute; top: 0; right: 0; bottom: 0; width: 54px; display: flex; align-items: center; justify-content: center; color: var(--text-primary); cursor: pointer; }
 .musicLinkUpload input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
