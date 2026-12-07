@@ -585,6 +585,7 @@ export default function Header() {
           font-family: var(--font-aktiv-grotesk), sans-serif !important;
           font-size: var(--audioflume-reference-nav-font-size, .875rem) !important;
           font-weight: var(--audioflume-reference-nav-font-weight, 400) !important;
+          -webkit-font-smoothing: antialiased;
           text-transform: none !important;
           transition: opacity 150ms ease !important;
         }
