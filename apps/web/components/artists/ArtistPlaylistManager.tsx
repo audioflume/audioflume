@@ -1,6 +1,7 @@
 "use client";
 
 import LoadingSpinner from "@/components/LoadingSpinner";
+import PageLoading from "@/components/PageLoading";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import {
@@ -311,7 +312,9 @@ export default function ArtistPlaylistManager({
         ) : null}
       </div>
 
-      {viewMode === "grid" ? (
+      {loadState === "loading" && playlists.length === 0 ? (
+        <PageLoading size={28} stroke={7} />
+      ) : viewMode === "grid" ? (
         <div>
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="filmwave-backend-section-title">Playlists</h2>
