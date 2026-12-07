@@ -129,7 +129,7 @@ function SimilarSongsSession({ reference, closing, onClose, onExited }: {
             <path d="m2.25 2.25 7.5 7.5M9.75 2.25l-7.5 7.5" stroke="currentColor" strokeWidth="0.9" />
           </svg>
         </button>
-        <div className={`${styles.reference} audioflume-discover-music-rows`}>
+        <div className={`${styles.reference} audioflume-discover-music-rows audioflume-similar-reference`}>
           <div className="fw-song-list" onClickCapture={event => {
             const target = event.target;
             if (target instanceof Element && target.closest(".filmwave-song-cover, .filmwave-song-title, .filmwave-song-wave-wrap")) setQueue([reference, ...results]);

@@ -81,7 +81,7 @@
 
 @media (hover: hover) {
   @container (width > 720px) {
-    :is(.audioflume-music-page, .audioflume-discover-music-rows) .filmwave-song-card.is-music-layout:not(:hover):not(:has(:focus-visible)) .filmwave-song-actions .filmwave-song-action-button:not([aria-label="Remove song from favorites"]) {
+    :is(.audioflume-music-page, .audioflume-discover-music-rows):not(.audioflume-similar-reference) .filmwave-song-card.is-music-layout:not(:hover):not(:has(:focus-visible)) .filmwave-song-actions .filmwave-song-action-button:not([aria-label="Remove song from favorites"]) {
       opacity: 0;
       pointer-events: none;
     }
@@ -131,7 +131,7 @@
 }
 
 /* Show the hover highlight on only the hovered row, not a different active song. */
-:is(.audioflume-music-page, .audioflume-discover-music-rows) .fw-song-list:has(.filmwave-song-card:hover)
+:is(.audioflume-music-page, .audioflume-discover-music-rows):not(.audioflume-similar-reference) .fw-song-list:has(.filmwave-song-card:hover)
   .filmwave-song-card.is-current:not(:hover) {
   background: transparent;
 }
