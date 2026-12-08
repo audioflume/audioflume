@@ -335,7 +335,7 @@ export default function ArtistDashboardShell({ profiles }: ArtistDashboardShellP
     <main
       className={`backend-workspace-page min-h-screen text-[var(--text-primary)] pt-0 ${sectionReady ? "" : "invisible"}`}
     >
-      <BackendSidebarShell workspace bottom={playerVisible ? "64px" : "0px"} footer={<BackendProfileMenu profiles={dashboardProfiles} activeArtistId={activeArtist.id} onArtistChange={handleArtistChange} activeArtistDetail={`${formatStatus(activeArtist.status)} · ${formatRole(activeArtist.role)}`} />}>
+      <BackendSidebarShell workspace bottom={playerVisible ? "var(--filmwave-player-height, 72px)" : "0px"} footer={<BackendProfileMenu profiles={dashboardProfiles} activeArtistId={activeArtist.id} onArtistChange={handleArtistChange} activeArtistDetail={`${formatStatus(activeArtist.status)} · ${formatRole(activeArtist.role)}`} />}>
         <BackendSidebarScrollArea>
           <div>
             <BackendSidebarHeading>Artist</BackendSidebarHeading>

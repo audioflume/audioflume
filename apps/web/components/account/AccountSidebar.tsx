@@ -104,7 +104,7 @@ export default function AccountSidebar() {
   }, [pathname, user?.id]);
 
   return (
-    <BackendSidebarShell workspace bottom={currentSong ? "64px" : "0px"} footer={<BackendProfileMenu />}>
+    <BackendSidebarShell workspace bottom={currentSong ? "var(--filmwave-player-height, 72px)" : "0px"} footer={<BackendProfileMenu />}>
       <BackendSidebarScrollArea>
         <div className="pb-8">
           <BackendSidebarHeading>Account</BackendSidebarHeading>

@@ -216,7 +216,7 @@ export default function AdminSidebar() {
   }, []);
 
   return (
-    <BackendSidebarShell workspace bottom={playerVisible ? "64px" : "0px"} footer={<BackendProfileMenu />}>
+    <BackendSidebarShell workspace bottom={playerVisible ? "var(--filmwave-player-height, 72px)" : "0px"} footer={<BackendProfileMenu />}>
       <BackendSidebarScrollArea>
         <div>
           <BackendSidebarHeading>Admin</BackendSidebarHeading>
