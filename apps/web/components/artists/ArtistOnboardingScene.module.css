@@ -3,7 +3,7 @@
   isolation: isolate;
   display: grid;
   place-items: center;
-  min-height: 100dvh;
+  min-height: calc(100dvh - var(--filmwave-sidebar-bottom-offset, 0px));
   box-sizing: border-box;
   overflow: hidden;
   padding: calc(var(--filmwave-header-height, 99px) + 32px) var(--filmwave-page-gutter) 32px;
