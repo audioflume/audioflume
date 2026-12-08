@@ -61,7 +61,7 @@ main > section:has(.fw-music-content-column .fw-filter-panel-wrap)
   display: none !important;
 }
 
-main > section:has(.fw-filter-panel-wrap) .fw-filter-rail .fw-filter-rail-item:hover {
+main > section:has(.fw-filter-panel-wrap) .fw-filter-rail .fw-filter-rail-item:not(:where(.audioflume-music-page .fw-filter-rail.is-accordion *)):hover {
   background: var(--bg-hover) !important;
   background-color: var(--bg-hover) !important;
 }
@@ -163,7 +163,7 @@ main > section:has(.fw-music-content-column .fw-filter-panel-wrap)
 }
 
 main > section:has(.fw-music-content-column .fw-filter-panel-wrap)
-  .fw-filter-advanced-trigger:hover {
+  .fw-filter-advanced-trigger:not(:where(.audioflume-music-page .fw-filter-rail.is-accordion *)):hover {
   background: var(--bg-hover);
 }
 

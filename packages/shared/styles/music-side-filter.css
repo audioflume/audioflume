@@ -232,7 +232,7 @@ main > section:has(.fw-filter-panel-wrap) .fw-filter-rail-item.is-active {
 
 main > section:has(.fw-filter-panel-wrap)
   .fw-filter-panel-wrap.has-selected-filter-section
-  .fw-filter-rail-item.is-active {
+  .fw-filter-rail-item.is-active:not(:where(.audioflume-music-page .fw-filter-rail.is-accordion *)) {
   background: var(--bg-hover-strong) !important;
   color: var(--text-primary) !important;
 }
@@ -242,8 +242,8 @@ main > section:has(.fw-filter-panel-wrap) .fw-filter-rail-chevron {
   transition: opacity 160ms ease, color 160ms ease !important;
 }
 
-main > section:has(.fw-filter-panel-wrap) .fw-filter-rail-item:hover,
-main > section:has(.fw-filter-panel-wrap):not(:has(.fw-filter-panel-wrap.has-selected-filter-section)) .fw-filter-rail-item.is-active:hover {
+main > section:has(.fw-filter-panel-wrap) .fw-filter-rail-item:not(:where(.audioflume-music-page .fw-filter-rail.is-accordion *)):hover,
+main > section:has(.fw-filter-panel-wrap):not(:has(.fw-filter-panel-wrap.has-selected-filter-section)) .fw-filter-rail-item.is-active:not(:where(.audioflume-music-page .fw-filter-rail.is-accordion *)):hover {
   background: var(--bg-hover) !important;
   color: var(--text-primary) !important;
 }
@@ -444,8 +444,8 @@ main > section:has(.fw-music-content-column .fw-filter-panel-wrap) .fw-filter-ra
   transition: opacity 160ms ease, color 160ms ease !important;
 }
 
-main > section:has(.fw-music-content-column .fw-filter-panel-wrap) .fw-filter-rail-item:hover,
-main > section:has(.fw-music-content-column .fw-filter-panel-wrap) .fw-filter-rail-item:focus-visible,
+main > section:has(.fw-music-content-column .fw-filter-panel-wrap) .fw-filter-rail-item:not(:where(.audioflume-music-page .fw-filter-rail.is-accordion *)):hover,
+main > section:has(.fw-music-content-column .fw-filter-panel-wrap) .fw-filter-rail-item:not(:where(.audioflume-music-page .fw-filter-rail.is-accordion *)):focus-visible,
 .community-categories .fw-filter-rail-item:hover,
 .community-categories .fw-filter-rail-item:focus-visible {
   background: var(--bg-hover) !important;
