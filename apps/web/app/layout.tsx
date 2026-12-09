@@ -88,6 +88,7 @@ export default async function RootLayout({
       initialSupabaseAccountUser = {
         id: owner.supabaseUserId,
         ...owner.profileIdentity,
+        fallbackImageUrl: owner.profileIdentity.imageUrl,
         imageUrl:
           (typeof data?.avatar_url === "string" && data.avatar_url.trim())
             ? data.avatar_url

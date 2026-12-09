@@ -6,7 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { supabaseAccountBrowser } from "@/lib/auth/supabaseAccountBrowser";
 
 type AccountProvider = "clerk" | "supabase";
-type AccountDisplayUser = VerifiedAccountProfileIdentity & { id: string };
+type AccountDisplayUser = VerifiedAccountProfileIdentity & { id: string; fallbackImageUrl?: string | null };
 
 type AccountSession = {
   isLoaded: boolean;
@@ -39,6 +39,49 @@ export function AccountSessionProvider({
     : <ClerkAccountSessionProvider>{children}</ClerkAccountSessionProvider>;
 }
 
+// Presentation only: load the saved avatar for the current authenticated account.
+function useAccountDisplayAvatar(user: AccountDisplayUser | null) {
+  const userId = user?.id;
+  const [avatar, setAvatar] = useState<{ id: string; saved: string | null; fallback: string | null } | null>(null);
+
+  useEffect(() => {
+    if (!userId) return;
+    let controller: AbortController | undefined;
+
+    function refresh() {
+      controller?.abort();
+      const request = new AbortController();
+      controller = request;
+      void fetch("/api/account/profile", { cache: "no-store", signal: request.signal })
+        .then(response => response.ok ? response.json() : null)
+        .then(payload => {
+          if (request.signal.aborted || !payload?.profile) return;
+          const saved = payload.profile.avatar_url;
+          const fallback = payload.identity?.image_url;
+          setAvatar({
+            id: userId!,
+            saved: typeof saved === "string" ? saved.trim() || null : null,
+            fallback: typeof fallback === "string" ? fallback.trim() || null : null,
+          });
+        })
+        .catch(() => {});
+    }
+
+    refresh();
+    window.addEventListener("focus", refresh);
+    window.addEventListener("filmwave-profile-image-change", refresh);
+    return () => {
+      controller?.abort();
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("filmwave-profile-image-change", refresh);
+    };
+  }, [userId]);
+
+  if (!user) return null;
+  if (avatar?.id !== user.id) return user;
+  return { ...user, imageUrl: avatar.saved || avatar.fallback, fallbackImageUrl: avatar.fallback };
+}
+
 function ClerkAccountSessionProvider({ children }: { children: ReactNode }) {
   const { user: clerkUser, isLoaded: clerkLoaded } = useUser();
   const { signOut: clerkSignOut } = useClerk();
@@ -56,13 +99,14 @@ function ClerkAccountSessionProvider({ children }: { children: ReactNode }) {
       },
     };
   }, [clerkUser]);
+  const displayUser = useAccountDisplayAvatar(user);
   const signOut = useCallback(async () => {
     await clerkSignOut();
   }, [clerkSignOut]);
   const value = useMemo<AccountSession>(() => {
     const userId = user?.id ?? null;
-    return { provider: "clerk", isLoaded: clerkLoaded, userId, isSignedIn: clerkLoaded && Boolean(userId), user, signOut };
-  }, [clerkLoaded, user, signOut]);
+    return { provider: "clerk", isLoaded: clerkLoaded, userId, isSignedIn: clerkLoaded && Boolean(userId), user: displayUser, signOut };
+  }, [clerkLoaded, user, displayUser, signOut]);
 
   return <AccountSessionContext.Provider value={value}>{children}</AccountSessionContext.Provider>;
 }
@@ -90,6 +134,7 @@ function SupabaseAccountSessionProvider({
         return {
           id: data.user.id,
           ...profile,
+          fallbackImageUrl: profile.imageUrl,
           imageUrl: current?.id === data.user.id
             ? current.imageUrl || profile.imageUrl
             : profile.imageUrl,
@@ -113,6 +158,7 @@ function SupabaseAccountSessionProvider({
           return {
             id: session.user.id,
             ...profile,
+            fallbackImageUrl: profile.imageUrl,
             imageUrl: current?.id === session.user.id
               ? current.imageUrl || profile.imageUrl
               : profile.imageUrl,
@@ -128,31 +174,7 @@ function SupabaseAccountSessionProvider({
     };
   }, []);
 
-  // Use the existing Audioflume profile avatar for Supabase accounts.
-  useEffect(() => {
-    if (!supabaseUser?.id) return;
-
-    let active = true;
-    const expectedUserId = supabaseUser.id;
-
-    void fetch("/api/account/profile", { cache: "no-store" })
-      .then(async (response) => response.ok ? response.json() : null)
-      .then((payload) => {
-        const savedAvatar = payload?.profile?.avatar_url;
-        if (!active || typeof savedAvatar !== "string" || !savedAvatar.trim()) return;
-
-        setSupabaseUser((current) =>
-          current?.id === expectedUserId && current.imageUrl !== savedAvatar
-            ? { ...current, imageUrl: savedAvatar }
-            : current
-        );
-      })
-      .catch(() => {});
-
-    return () => {
-      active = false;
-    };
-  }, [supabaseUser?.id]);
+  const displayUser = useAccountDisplayAvatar(supabaseUser);
 
   const signOut = useCallback(async () => {
     const { error } = await supabaseAccountBrowser.auth.signOut();
@@ -160,8 +182,8 @@ function SupabaseAccountSessionProvider({
   }, []);
   const value = useMemo<AccountSession>(() => {
     const userId = supabaseUser?.id ?? null;
-    return { provider: "supabase", isLoaded: supabaseLoaded, userId, isSignedIn: supabaseLoaded && Boolean(userId), user: supabaseUser, signOut };
-  }, [supabaseLoaded, supabaseUser, signOut]);
+    return { provider: "supabase", isLoaded: supabaseLoaded, userId, isSignedIn: supabaseLoaded && Boolean(userId), user: displayUser, signOut };
+  }, [supabaseLoaded, supabaseUser, displayUser, signOut]);
 
   return <AccountSessionContext.Provider value={value}>{children}</AccountSessionContext.Provider>;
 }

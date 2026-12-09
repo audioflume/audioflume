@@ -1,6 +1,7 @@
 "use client";
 
 import type React from "react";
+import AccountAvatar from "@/components/AccountAvatar";
 import type { HeroConfig } from "./accountTypes";
 import { supportImages } from "./accountData";
 
@@ -238,23 +239,18 @@ export function ProfileImageUploader({ initials, value, onChange, fallbackSrc }:
     reader.onload = () => {
       const image = typeof reader.result === "string" ? reader.result : "";
       onChange(image);
-      localStorage.setItem("filmwave-profile-image", image);
-      window.dispatchEvent(new Event("filmwave-profile-image-change"));
     };
     reader.readAsDataURL(file);
   }
 
   function removeImage() {
     onChange("");
-    localStorage.removeItem("filmwave-profile-image");
-    window.dispatchEvent(new Event("filmwave-profile-image-change"));
   }
 
   return (
     <div className="flex flex-col items-start gap-2">
       <label className="group relative flex h-16 w-16 cursor-pointer items-center justify-center overflow-visible rounded-[10px] border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] text-sm font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-hover)]">
-        <span className="absolute inset-0 overflow-hidden rounded-[10px]">{value ? <img src={value} alt="Profile" className="h-full w-full object-cover" onError={(event) => { if (fallbackSrc && event.currentTarget.src !== fallbackSrc) { event.currentTarget.src = fallbackSrc; } else { event.currentTarget.hidden = true; } }} /> : null}</span>
-        {!value ? <span>{initials || "A"}</span> : null}
+        <AccountAvatar className="absolute inset-0 overflow-hidden rounded-[10px]" image={value} fallback={fallbackSrc} initials={initials} />
         <span className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] text-[var(--text-secondary)] opacity-0 shadow-sm transition group-hover:opacity-100 group-hover:text-[var(--text-primary)]"><PencilIcon /></span>
         <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
       </label>

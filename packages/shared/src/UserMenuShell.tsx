@@ -125,19 +125,23 @@ export function UserMenuHeader({
   title,
   detail,
   imageSrc,
+  avatar,
 }: {
   title: ReactNode;
   detail: ReactNode;
   imageSrc?: string | null;
+  avatar?: ReactNode;
 }) {
   const initial =
     typeof title === "string" ? title.charAt(0).toUpperCase() : "A";
 
   return (
     <div className="filmwave-user-menu-profile">
-      <span className="filmwave-user-menu-avatar" aria-hidden="true">
-        {imageSrc ? <img src={imageSrc} alt="" /> : initial}
-      </span>
+      {avatar ?? (
+        <span className="filmwave-user-menu-avatar" aria-hidden="true">
+          {imageSrc ? <img src={imageSrc} alt="" /> : initial}
+        </span>
+      )}
       <span className="filmwave-user-menu-identity">
         <span className="filmwave-user-menu-name">{title}</span>
         <span className="filmwave-user-menu-email">{detail}</span>

@@ -9,6 +9,7 @@ import CuratedPlaylistPlayButton from "@/components/curated/CuratedPlaylistPlayB
 import CuratedPlaylistBookmarkButton from "@/components/curated/CuratedPlaylistBookmarkButton";
 import cardStyles from "@/components/curated/CuratedPlaylistCard.module.css";
 import UserMenu from "@/components/UserMenu";
+import AccountAvatar, { accountInitials } from "@/components/AccountAvatar";
 
 
 type CuratedPlaylistPreview = {
@@ -101,7 +102,7 @@ function HeaderCircleMark() {
 }
 
 export default function Header() {
-  const { user, isLoaded, provider, signOut } = useAccountSession();
+  const { user, isLoaded, signOut } = useAccountSession();
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -112,8 +113,6 @@ export default function Header() {
   const playlistsMenuOpenFrameRef = useRef<number | null>(null);
   const playlistsTriggerRef = useRef<HTMLAnchorElement>(null);
   const playlistsMenuEscapeDismissedRef = useRef(false);
-  const [profileImage, setProfileImage] = useState<string | null>(null);
-  const [avatarImageFailed, setAvatarImageFailed] = useState(false);
   const [scrolledPastThreshold, setScrolledPastThreshold] = useState(false);
   const [curatedPreview, setCuratedPreview] = useState<
     CuratedPlaylistPreview[]
@@ -275,38 +274,6 @@ export default function Header() {
       cancelled = true;
     };
   }, []);
-
-  useEffect(() => {
-    function syncProfileImage() {
-      setProfileImage(localStorage.getItem("filmwave-profile-image"));
-    }
-
-    syncProfileImage();
-
-    window.addEventListener("storage", syncProfileImage);
-    window.addEventListener("filmwave-profile-image-change", syncProfileImage);
-    window.addEventListener("focus", syncProfileImage);
-
-    return () => {
-      window.removeEventListener("storage", syncProfileImage);
-      window.removeEventListener(
-        "filmwave-profile-image-change",
-        syncProfileImage,
-      );
-      window.removeEventListener("focus", syncProfileImage);
-    };
-  }, []);
-
-  const initials = user
-    ? `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase()
-    : "";
-  const avatarImage = provider === "supabase"
-    ? (user?.imageUrl || profileImage || null)
-    : (profileImage || user?.imageUrl || null);
-
-  useEffect(() => {
-    setAvatarImageFailed(false);
-  }, [avatarImage]);
 
   useLayoutEffect(() => {
     const headerElement = document.querySelector<HTMLElement>(".filmwave-web-header");
@@ -1806,31 +1773,7 @@ export default function Header() {
                         aria-haspopup="menu"
                         aria-expanded={menuOpen || (mobileNavOpen && mobileAccountOpen)}
                       >
-                        <span
-                          className="filmwave-header-avatar"
-                          style={{
-                            backgroundColor:
-                              avatarImage && !avatarImageFailed
-                                ? "transparent"
-                                : "var(--audioflume-reference-avatar-background, #808080)",
-                          }}
-                        >
-                          {avatarImage && !avatarImageFailed ? (
-                            <img
-                              src={avatarImage}
-                              alt="Profile"
-                              onError={(event) => {
-                                if (user?.imageUrl && event.currentTarget.src !== user.imageUrl) {
-                                  event.currentTarget.src = user.imageUrl;
-                                } else {
-                                  setAvatarImageFailed(true);
-                                }
-                              }}
-                            />
-                          ) : (
-                            initials
-                          )}
-                        </span>
+                        <AccountAvatar className="filmwave-header-avatar" image={user?.imageUrl} fallback={user?.fallbackImageUrl} initials={accountInitials(user)} />
                       </button>
 
                       {menuOpen && (

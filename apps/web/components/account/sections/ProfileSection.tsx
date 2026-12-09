@@ -1,6 +1,7 @@
 "use client";
 
 import { useAccountSession } from "@/context/AccountSessionContext";
+import { accountInitials } from "@/components/AccountAvatar";
 import { Button, Feedback, Input, ProfileImageUploader } from "../AccountUI";
 import { useAccountProfile } from "../hooks/useAccountProfile";
 import { formatDate } from "../accountUtils";
@@ -22,12 +23,7 @@ export default function ProfileSection() {
 
   const fullName = form.display_name || user?.fullName || "Audioflume Member";
   const email = identityEmail || user?.primaryEmailAddress?.emailAddress || "No email on file";
-  const initials = fullName
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
+  const initials = accountInitials({ fullName: form.display_name || user?.fullName, firstName: form.first_name || user?.firstName, lastName: form.last_name || user?.lastName });
 
   return (
     <div className="max-w-[860px]">
@@ -35,7 +31,7 @@ export default function ProfileSection() {
         <ProfileImageUploader
           initials={initials}
           value={form.avatar_url}
-          fallbackSrc={user?.imageUrl}
+          fallbackSrc={user?.fallbackImageUrl ?? user?.imageUrl}
           onChange={(value) =>
             setForm((current) => ({ ...current, avatar_url: value }))
           }

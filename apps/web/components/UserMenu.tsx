@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import styles from "./UserMenu.module.css";
+import AccountAvatar, { accountInitials } from "@/components/AccountAvatar";
 import LightMode from "@/components/icons/LightMode";
 import DarkMode from "@/components/icons/DarkMode";
 import PlusIcon from "@/components/icons/PlusIcon";
@@ -77,7 +78,7 @@ export default function UserMenu({
         <UserMenuHeader
           title={displayName}
           detail="My Account"
-          imageSrc={user?.imageUrl}
+          avatar={<AccountAvatar className="filmwave-user-menu-avatar" image={user?.imageUrl} fallback={user?.fallbackImageUrl} initials={accountInitials(user)} />}
         />
       </Link>
 

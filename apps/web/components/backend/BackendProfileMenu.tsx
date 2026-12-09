@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useAccountSession } from "@/context/AccountSessionContext";
+import AccountAvatar, { accountInitials } from "@/components/AccountAvatar";
 import { useTheme } from "@/context/ThemeContext";
 import BackendSidebarGlyph from "./BackendSidebarGlyph";
 import CheckIcon from "@/components/icons/CheckIcon";
@@ -93,7 +94,7 @@ export default function BackendProfileMenu({ profiles, activeArtistId, activeArt
         </div>
       </div>}
       <button ref={trigger} type="button" className="backend-profile-trigger" aria-label="Profile options" aria-expanded={open} onClick={() => setOpen(value => !value)}>
-        <Avatar name={name} image={user?.imageUrl} />
+        <AccountAvatar className="backend-profile-avatar" image={user?.imageUrl} fallback={user?.fallbackImageUrl} initials={accountInitials(user)} />
         <span className="backend-profile-text"><span>{name}</span>{active && <span className="backend-profile-detail">{active.name}{activeArtistDetail ? ` · ${activeArtistDetail}` : ""}</span>}</span>
         <svg className="backend-profile-more" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="8" cy="3" r="1.25"/><circle cx="8" cy="8" r="1.25"/><circle cx="8" cy="13" r="1.25"/></svg>
       </button>
