@@ -3,7 +3,7 @@
 import { useAccountSession } from "@/context/AccountSessionContext";
 import { requireSongActionAccount } from "@/lib/auth/requireSongActionAccount";
 
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import XIcon from "@/components/icons/XIcon";
 import PlayIconSmall from "@/components/icons/PlayIconSmall";
 import PauseIcon from "@/components/icons/PauseIcon";
@@ -60,8 +60,7 @@ export default function CardMiniPlayer({
   const listProgress = listSong && currentSongId === listSong.id && duration > 0
     ? Math.min(100, Math.max(0, (currentTime / duration) * 100))
     : 0;
-  const listElapsed = listSong && currentSongId === listSong.id ? currentTime : 0;
-  const listDuration = listSong && currentSongId === listSong.id && duration > 0 ? duration : listSong?.duration;
+
 
   return (
     <div className={styles.miniPlayerContainer}>
@@ -79,33 +78,13 @@ export default function CardMiniPlayer({
           <XIcon size={18} strokeWidth={1.4} />
         </button>
       ) : null}
-      <div className={styles.miniPlayerArt}>
-        {listSong?.coverArt ? <img src={listSong.coverArt} alt="" draggable={false} /> : null}
-      </div>
-      <div className={styles.miniPlayerSongInfo}>
-        <span className={styles.miniPlayerSongTitle}>{listSong?.title ?? "No preview available"}</span>
-        <span className={styles.miniPlayerSongArtist}>{listSong?.artist || artistName}</span>
-      </div>
-      <div className={styles.miniPlayerScrubber}>
-        <input
-          type="range"
-          className={styles.miniPlayerListProgress}
-          min={0}
-          max={100}
-          step={0.1}
-          value={listProgress}
-          style={{ "--mini-player-progress": `${listProgress}%` } as CSSProperties}
-          disabled={!listSong}
-          aria-label={listSong ? `Seek within ${listSong.title}` : "No song to seek"}
-          onClick={(event) => event.stopPropagation()}
-          onChange={(event) => {
-            event.stopPropagation();
-            if (listSong) onSeek?.(listSong, Number(event.target.value) / 100);
-          }}
-        />
-        <div className={styles.miniPlayerTimes}>
-          <span>{formatPreviewDuration(listElapsed) === "—" ? "0:00" : formatPreviewDuration(listElapsed)}</span>
-          <span>{formatPreviewDuration(listDuration)}</span>
+      <div className={styles.miniPlayerUpper}>
+        <div className={styles.miniPlayerArt}>
+          {listSong?.coverArt ? <img src={listSong.coverArt} alt="" draggable={false} /> : null}
+        </div>
+        <div className={styles.miniPlayerSongInfo}>
+          <span className={styles.miniPlayerSongTitle}>{listSong?.title ?? "No preview available"}</span>
+          {listSong ? <span className={styles.miniPlayerSongDuration}>{formatPreviewDuration(listSong.duration)}</span> : null}
         </div>
       </div>
       <div className={styles.miniPlayerCompactSongs} aria-label={`Songs by ${artistName}`} tabIndex={0}>
@@ -129,7 +108,6 @@ export default function CardMiniPlayer({
                   <button
                     type="button"
                     className={styles.miniPlayerCompactPlayTarget}
-                    aria-current={active ? "true" : undefined}
                     aria-label={`${active && isPlaying ? "Pause" : "Play"} ${previewSong.title}`}
                     onClick={(event) => {
                       event.stopPropagation();
@@ -223,6 +201,21 @@ export default function CardMiniPlayer({
             <DownloadIcon size={14.5} />
           </button>
         </div>
+        <input
+          type="range"
+          className={styles.miniPlayerListProgress}
+          min={0}
+          max={100}
+          step={0.1}
+          value={listProgress}
+          disabled={!listSong}
+          aria-label={listSong ? `Seek within ${listSong.title}` : "No song to seek"}
+          onClick={(event) => event.stopPropagation()}
+          onChange={(event) => {
+            event.stopPropagation();
+            if (listSong) onSeek?.(listSong, Number(event.target.value) / 100);
+          }}
+        />
         <span className={styles.miniPlayerListCount}>{trackCount} {trackCount === 1 ? "song" : "songs"}</span>
       </div>
     </div>
