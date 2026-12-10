@@ -8,16 +8,17 @@ import type { CuratedPlaylist } from "@/lib/curatedPlaylists";
 import type { DiscoverSectionShelfState } from "@/lib/discoverSections";
 import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
 import { usePlayer, usePlayerProgress } from "@/context/PlayerContext";
-import { SharedWaveformCanvas } from "@filmwave/shared";
+import { SharedWaveformCanvas, buildWaveformBars, parseWaveformPeaks } from "@filmwave/shared";
 import AddToPlaylistModal from "@/components/AddToPlaylistModal";
 import type { Song } from "@/lib/types";
 import { useSongs } from "@/hooks/useSongs";
 import DiscoverModeNav from "../DiscoverModeNav";
 import styles from "../Explore.module.css";
+import carouselStyles from "../../discover3/Discover3MixedCarousel.module.css";
 
 import { gridGeometry, MIN_ZOOM, MAX_ZOOM, DETAIL_ZOOM, makeNeighbourhoods, createTrailSimilarity, visibleTiles, zoomAt, extendTrail, collapseBranch, type Camera, type Point, type SpatialTile, type TrailTile } from "./spatialLayout";
 
-type ArtistPhoto = { id: string; name: string; slug: string; hero_image_url?: string | null; profile_image_url?: string | null; hero_image_position_x?: number; hero_image_position_y?: number };
+type ArtistPhoto = { id: string; name: string; slug: string; designation?: string | null; track_count?: number; hero_image_url?: string | null; profile_image_url?: string | null; hero_image_position_x?: number; hero_image_position_y?: number };
 
 type DiscoveryContent = {
   title: string;
@@ -26,6 +27,8 @@ type DiscoveryContent = {
   image: string | null;
   imagePosition?: string;
   subtitle?: string;
+  founding?: boolean;
+  playlistId?: number;
 };
 
 // Reserve one in five world-coordinate cells for editorial content.
@@ -59,7 +62,6 @@ type ExploreTileProps = {
   tileKey: string; song: Song; x: number; y: number; tileSize: number;
   backgroundTile: boolean; focused: boolean; hidden: boolean; closing: boolean;
   branch: boolean; branchOpen: boolean; fromX: string; fromY: string;
-  image: string | null | undefined; photo: string | null | undefined; artist: ArtistPhoto | undefined;
   active: boolean; isPlaying: boolean; hovered: boolean; clearing: boolean;
   onHover: React.Dispatch<React.SetStateAction<string | null>>;
   onPlay: (song: Song) => void;
@@ -70,31 +72,143 @@ type ExploreTileProps = {
 
 const ExploreTile = memo(function ExploreTile({
   tileKey: key, song, x, y, tileSize, backgroundTile, focused, hidden, closing,
-  branch, branchOpen, fromX, fromY, image, photo, artist, active, isPlaying,
+  branch, branchOpen, fromX, fromY, active, isPlaying,
   hovered, clearing, onHover, onPlay, onTrail, onPlaylist, onSeek,
 }: ExploreTileProps) {
+  const waveformBars = useMemo(() => buildWaveformBars(parseWaveformPeaks(song.waveformPeaks), 160, { barWidth: 1, barGap: 0.6, minBarHeight: 1, maxBarHeight: 24 }), [song.waveformPeaks]);
   return (
-    <article className={styles.tile} data-active={active} data-hidden={hidden} inert={(backgroundTile && focused) || hidden || closing || undefined} data-trail={!backgroundTile} data-branch={branch} data-branch-open={branchOpen} data-closing={closing} onPointerEnter={() => onHover(key)} onPointerLeave={() => onHover(prev => prev === key ? null : prev)} onFocusCapture={() => onHover(key)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) onHover(prev => prev === key ? null : prev); }} style={{ left: x, top: y, width: tileSize, height: tileSize, transform: backgroundTile ? undefined : "translate3d(0,0,0)", "--trail-from-x": fromX, "--trail-from-y": fromY } as CSSProperties}>
-      {image && <img src={image} alt="" draggable={false} loading={backgroundTile ? "lazy" : "eager"} decoding="async" style={photo ? { objectPosition: `${artist?.hero_image_position_x ?? 50}% ${artist?.hero_image_position_y ?? 50}%` } : undefined} />}
-      <div className={styles.tileShade} />
-      <button className={styles.tilePlay} type="button" aria-label={`${active && isPlaying ? "Pause" : "Play"} ${song.title} by ${song.artist}`} onClick={() => onPlay(song)}>
-        <span className={styles.playGlyph}><PlaybackStateIcon playing={active && isPlaying} size={30} /></span>
-      </button>
-      <button type="button" data-tile-control className={`${styles.tileAction} ${styles.tileSimilar}`} aria-label={branchOpen ? `Close trail from ${song.title}` : `Find music similar to ${song.title}`} aria-expanded={branchOpen} title={branchOpen ? "Close trail" : "Find similar music"} disabled={clearing} onClick={() => onTrail({ key, song, x, y, size: tileSize }, branchOpen)}>
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">{branchOpen ? <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth={1.46} strokeLinecap="round"/> : <><circle cx="8" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46}/><circle cx="16" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46}/></>}</svg>
-      </button>
-      <div className={styles.tileInfo}>
-        <div className={styles.tileInfoHeader}>
-          <div className={styles.tileText}><span>{song.title}</span><span>{song.artist}</span></div>
+    <article className={`${styles.tile} ${styles.carouselTile}`} data-active={active} data-hidden={hidden} inert={(backgroundTile && focused) || hidden || closing || undefined} data-trail={!backgroundTile} data-branch={branch} data-branch-open={branchOpen} data-closing={closing} onPointerEnter={() => onHover(key)} onPointerLeave={() => onHover(prev => prev === key ? null : prev)} onFocusCapture={() => onHover(key)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) onHover(prev => prev === key ? null : prev); }} style={{ left: x, top: y, width: tileSize, height: tileSize, transform: backgroundTile ? undefined : "translate3d(0,0,0)", "--trail-from-x": fromX, "--trail-from-y": fromY } as CSSProperties}>
+      <div className={carouselStyles.item}>
+        <div className={carouselStyles.card}>
+          <button className={carouselStyles.songCardTarget} type="button" tabIndex={-1} aria-label={`${isPlaying ? "Pause" : "Play"} ${song.title}`} onClick={() => onPlay(song)} />
+          {song.coverArt && <img className={carouselStyles.songBackdrop} src={song.coverArt} alt="" draggable={false} loading={backgroundTile ? "lazy" : "eager"} decoding="async" />}
+          <div className={`${carouselStyles.songVisual} ${styles.songTileVisual}`}>
+            <div className={carouselStyles.songArtFrame}>
+              {song.coverArt && <img className={carouselStyles.songArt} src={song.coverArt} alt="" draggable={false} loading={backgroundTile ? "lazy" : "eager"} decoding="async" />}
+            </div>
+            {(!focused || !backgroundTile) && (hovered || active) ? (
+              <TileWaveform song={song} active={active} onSeek={progress => onSeek(song, progress, active ? isPlaying : true)} />
+            ) : waveformBars.length > 0 ? (
+              <svg className={carouselStyles.songWaveform} viewBox="0 0 160 24" preserveAspectRatio="none" aria-hidden="true" fill="currentColor">
+                {waveformBars.map((height, barIndex) => <rect key={barIndex} x={barIndex * 1.6} y={(24 - height) / 2} width={1} height={height} />)}
+              </svg>
+            ) : null}
+          </div>
+          <div className={carouselStyles.songInfo}>
+            <button className={carouselStyles.play} type="button" data-tile-control aria-label={`${isPlaying ? "Pause" : "Play"} ${song.title}`} onClick={() => onPlay(song)}><PlaybackStateIcon playing={isPlaying} size={17} /></button>
+            <span className={carouselStyles.songCopy}><span>{song.title}</span><span>{song.artist}</span></span>
           <button type="button" data-tile-control className={`${styles.tileAction} ${styles.tileAdd}`} aria-label={`Add ${song.title} to playlist`} onClick={() => onPlaylist(song)}>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.46} strokeLinecap="round"/></svg>
           </button>
+          </div>
+      <button type="button" data-tile-control className={`${styles.tileAction} ${styles.tileSimilar}`} aria-label={branchOpen ? `Close trail from ${song.title}` : `Find music similar to ${song.title}`} aria-expanded={branchOpen} title={branchOpen ? "Close trail" : "Find similar music"} disabled={clearing} onClick={() => onTrail({ key, song, x, y, size: tileSize }, branchOpen)}>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">{branchOpen ? <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth={1.46} strokeLinecap="round"/> : <><circle cx="8" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46}/><circle cx="16" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46}/></>}</svg>
+      </button>
         </div>
-        {(!focused || !backgroundTile) && (hovered || active) && <TileWaveform song={song} active={active} onSeek={progress => onSeek(song, progress, active ? isPlaying : true)} />}
       </div>
     </article>
   );
 });
+
+
+function ExploreContentTile({ content, tileStyle, focused, playableById, playlistRequests, currentSongId, isPlaying, onPlaylistPreview }: {
+  content: DiscoveryContent;
+  tileStyle: CSSProperties;
+  focused: boolean;
+  playableById: ReadonlyMap<string, Song>;
+  playlistRequests: Map<number, Promise<string[]>>;
+  currentSongId?: string;
+  isPlaying: boolean;
+  onPlaylistPreview: (song: Song, queue: Song[]) => void;
+}) {
+  const ref = useRef<HTMLElement>(null);
+  const [songIds, setSongIds] = useState<string[]>([]);
+  const playlistId = content.playlistId;
+  useEffect(() => {
+    if (playlistId === undefined || !ref.current) return;
+    let cancelled = false;
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      let request = playlistRequests.get(playlistId);
+      if (!request) {
+        request = fetch(`/api/curated-playlists/${encodeURIComponent(String(playlistId))}/songs`)
+          .then(response => {
+            if (!response.ok) throw new Error("Unable to load playlist previews");
+            return response.json();
+          })
+          .then(data => Array.isArray(data) ? data.flatMap((song: { id?: string }) => typeof song.id === "string" ? [song.id] : []) : []);
+        playlistRequests.set(playlistId, request);
+        void request.catch(() => { if (playlistRequests.get(playlistId) === request) playlistRequests.delete(playlistId); });
+      }
+      void request.then(ids => { if (!cancelled) setSongIds(ids); }).catch(() => {});
+    });
+    observer.observe(ref.current);
+    return () => { cancelled = true; observer.disconnect(); };
+  }, [playlistId, playlistRequests]);
+  const queue = useMemo(() => songIds.flatMap(id => {
+    const song = playableById.get(id);
+    return song ? [song] : [];
+  }), [songIds, playableById]);
+  const circles = queue.filter(song => song.coverArt).slice(0, 8);
+  const arrow = <span className={carouselStyles.arrow}><ArrowUpRightIcon size={30} strokeWidth={1.5} /></span>;
+  const label = `Explore ${content.kind.toLowerCase()}: ${content.title}`;
+  return (
+    <article ref={ref} className={`${styles.tile} ${styles.carouselTile}`} data-trail="false" inert={focused || undefined} style={tileStyle}>
+      <div className={carouselStyles.item}>
+        {playlistId !== undefined ? (
+          <div className={`${carouselStyles.card} ${carouselStyles.playlistCard}`}>
+            <Link className={carouselStyles.playlistCardLink} href={content.href} prefetch={false} draggable={false} aria-label={label} />
+            <span className={carouselStyles.playlistTop}>{content.kind === "Mood collection" ? "Mood collections" : "Playlists"}</span>
+            <div className={carouselStyles.playlistBottom}>
+              <div className={carouselStyles.circles}>
+                {circles.map((song, index) => {
+                  const extra = index >= 3;
+                  const playing = currentSongId === song.id && isPlaying;
+                  return (
+                    <button key={index} type="button" data-tile-control
+                      className={`${carouselStyles.circlePreview}${extra ? ` ${carouselStyles.extraCircle}` : ""}`}
+                      style={extra ? { "--circle-enter-delay": `${65 + (index - 3) * 45}ms` } as CSSProperties : undefined}
+                      aria-label={`${playing ? "Pause" : "Play"} ${song.title}`}
+                      data-playing={playing ? "true" : undefined}
+                      disabled={!song.audioUrl}
+                      onClick={() => onPlaylistPreview(song, queue)}>
+                      <img src={song.coverArt || ""} alt="" draggable={false} loading="lazy" />
+                      <span className={carouselStyles.circlePlayIcon} aria-hidden="true"><PlaybackStateIcon playing={playing} size={17} /></span>
+                    </button>
+                  );
+                })}
+              </div>
+              <span className={carouselStyles.playlistLabel}><svg width={18} height={18} viewBox="59.9 2.59 21.97 20.34" fill="currentColor" aria-hidden="true">
+                <path d="M71.49,2.59h1.93v10.17h-1.93V2.59Z"/>
+                <path d="M68.36,12.76h1.93v10.17h-1.93v-10.17Z"/>
+                <path d="M65.22,6.61h1.93v6.15h-1.93v-6.15Z"/>
+                <path d="M74.62,12.77h1.93v6.15h-1.93v-6.15Z"/>
+                <path d="M77.75,9.37h1.93v3.39h-1.93v-3.39Z"/>
+                <path d="M62.09,12.77h1.93v3.39h-1.93v-3.39Z"/>
+              </svg> Discover</span>
+              <div className={carouselStyles.playlistTitle}>{content.title}</div>
+              <span className={carouselStyles.pill}>{content.subtitle ?? `${queue.length} songs`}</span>
+            </div>
+            {arrow}
+          </div>
+        ) : (
+          <Link className={carouselStyles.card} href={content.href} prefetch={false} draggable={false} aria-label={label}>
+            {content.image && <img className={carouselStyles.artistImage} src={content.image} alt="" draggable={false} loading="lazy" decoding="async" style={{ objectPosition: content.imagePosition }} />}
+            <span className={carouselStyles.artistShade} />
+            {content.founding && <img className={carouselStyles.mark} src="/founding-artist-mark.svg" alt="Founding Artist" draggable={false} />}
+            {content.kind === "Album" && <span className={carouselStyles.playlistTop}>Album</span>}
+            <div className={carouselStyles.playlistBottom}>
+              <div className={carouselStyles.playlistTitle}>{content.title}</div>
+              {content.subtitle && <span className={carouselStyles.pill}>{content.subtitle}</span>}
+            </div>
+            {arrow}
+          </Link>
+        )}
+      </div>
+    </article>
+  );
+}
 
 export default function ExplorePage() {
   const { songs, loading, error } = useSongs();
@@ -103,6 +217,7 @@ export default function ExplorePage() {
   const [hoveredTile, setHoveredTile] = useState<string | null>(null);
   const [photos, setPhotos] = useState<Record<string, ArtistPhoto>>({});
   const [collections, setCollections] = useState<DiscoveryContent[]>([]);
+  const playlistRequests = useRef(new Map<number, Promise<string[]>>());
   const [albums, setAlbums] = useState<DiscoveryContent[]>([]);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [camera, setCamera] = useState<Camera>({ x: 0, y: 0, zoom: 1 });
@@ -125,6 +240,7 @@ export default function ExplorePage() {
   const dragRef = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
   const playable = useMemo(() => songs.filter(song => Boolean(song.audioUrl)), [songs]);
+  const playableById = useMemo(() => new Map(playable.map(song => [song.id, song])), [playable]);
   const neighbourhoods = useMemo(() => makeNeighbourhoods(playable), [playable]);
   const trailSimilarity = useMemo(() => createTrailSimilarity(playable), [playable]);
   const grid = useMemo(() => gridGeometry(size.width), [size.width]);
@@ -138,6 +254,8 @@ export default function ExplorePage() {
         href: `/artists/${encodeURIComponent(artist.slug)}`,
         image: artist.hero_image_url || artist.profile_image_url || null,
         imagePosition: `${artist.hero_image_position_x ?? 50}% ${artist.hero_image_position_y ?? 50}%`,
+        subtitle: typeof artist.track_count === "number" ? `${artist.track_count} ${artist.track_count === 1 ? "song" : "songs"}` : undefined,
+        founding: artist.name.trim().toLowerCase() === "judah earl" || /founding/i.test(artist.designation || ""),
       }));
     return [
       artists,
@@ -249,7 +367,8 @@ export default function ExplorePage() {
           title: playlist.name,
           href: `/curated-playlists/${encodeURIComponent(String(playlist.id))}`,
           image: playlist.cover_image_url || playlist.feature_cover_image_url || null,
-          subtitle: typeof playlist.song_count === "number" ? `${playlist.song_count} ${playlist.song_count === 1 ? "track" : "tracks"}` : undefined,
+          subtitle: typeof playlist.song_count === "number" ? `${playlist.song_count} songs` : undefined,
+          playlistId: playlist.id,
         })));
     }).catch(() => {});
     void get("/api/explore/albums").then(data => {
@@ -381,6 +500,7 @@ export default function ExplorePage() {
   }, [clearing, trail, zoomBy]);
 
   const onPlay = useCallback((song: Song) => { setQueue(playable); togglePlayPause(song); }, [setQueue, playable, togglePlayPause]);
+  const onPlaylistPreview = useCallback((song: Song, queue: Song[]) => { setQueue(queue); togglePlayPause(song); }, [setQueue, togglePlayPause]);
   const onSeek = useCallback((song: Song, progress: number, play: boolean) => { setQueue(playable); seekTo(song, progress, play); }, [setQueue, playable, seekTo]);
   const onTrail = useCallback((tile: SpatialTile, branchOpen: boolean) => {
     if (branchOpen) closeTrails(collapseBranch(trail, tile.key));
@@ -469,31 +589,16 @@ export default function ExplorePage() {
           const tileStyle = { left: x, top: y, width: tileSize, height: tileSize, transform: backgroundTile ? undefined : "translate3d(0,0,0)", "--trail-from-x": parent ? `${parent.x + parent.size / 2 - x - tileSize / 2}px` : "0px", "--trail-from-y": parent ? `${parent.y + parent.size / 2 - y - tileSize / 2}px` : "0px" } as CSSProperties;
           if (!song) return <div key={key} aria-hidden="true" className={`${styles.tile} ${styles.skeletonTile}`} style={tileStyle} />;
           const content = backgroundTile && !hidden ? discoveryContentAt(key, discoveryGroups) : undefined;
-          if (content) return (
-            <Link key={key} href={content.href} prefetch={false} draggable={false}
-              className={`${styles.tile} ${styles.discoveryContentTile}`} data-trail="false"
-              inert={focused || undefined} style={tileStyle}
-              aria-label={`Explore ${content.kind.toLowerCase()}: ${content.title}`}>
-              {content.image && <img src={content.image} alt="" draggable={false} loading="lazy" decoding="async" style={{ objectPosition: content.imagePosition }} />}
-              <div className={styles.discoveryContentShade} />
-              <div className={styles.discoveryContentCopy}>
-                <span className={styles.discoveryContentKind}>{content.kind}</span>
-                <span className={styles.discoveryContentTitle}>{content.title}</span>
-                {content.subtitle && <span className={styles.discoveryContentSubtitle}>{content.subtitle}</span>}
-              </div>
-              <span className={styles.discoveryContentArrow} aria-hidden="true"><ArrowUpRightIcon size={20} strokeWidth={1.5} /></span>
-            </Link>
-          );
-          const artist = song.artistId ? photos[song.artistId] : undefined;
-          const photo = artist?.hero_image_url || artist?.profile_image_url;
-          const image = photo || song.coverArt;
+          if (content) return <ExploreContentTile key={`${key}:${content.href}`} content={content} tileStyle={tileStyle} focused={focused}
+            playableById={playableById} playlistRequests={playlistRequests.current} currentSongId={currentSong?.id} isPlaying={isPlaying}
+            onPlaylistPreview={onPlaylistPreview} />;
           const active = currentSong?.id === song.id;
           const branchOpen = Boolean(trailNode && trail.some(node => node.parentKey === key));
           return <ExploreTile key={key} tileKey={key} song={song} x={x} y={y} tileSize={tileSize}
             backgroundTile={backgroundTile} focused={focused} hidden={hidden} closing={closingKeys.has(key)}
             branch={Boolean(parent)} branchOpen={branchOpen}
             fromX={String(tileStyle["--trail-from-x" as keyof CSSProperties])} fromY={String(tileStyle["--trail-from-y" as keyof CSSProperties])}
-            image={image} photo={photo} artist={artist} active={active} isPlaying={active && isPlaying}
+            active={active} isPlaying={active && isPlaying}
             hovered={hoveredTile === key} clearing={clearing} onHover={setHoveredTile}
             onPlay={onPlay} onTrail={onTrail} onPlaylist={setPlaylistSong} onSeek={onSeek} />;
   };
