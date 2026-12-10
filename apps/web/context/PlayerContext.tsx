@@ -86,8 +86,6 @@ const PlaybackStoreContext = createContext<PlaybackStore | null>(null);
 const PLAYER_STORAGE_KEY = "filmwave-player-state";
 const VOLUME_STORAGE_KEY = "filmwave-player-volume";
 const WEBSITE_VOLUME_SCALE = 1;
-const VOLUME_RAMP_MS = 60;
-const VOLUME_RAMP_INTERVAL_MS = 5;
 const CLOSE_PLAYER_EVENT = "filmwave:close-player";
 const PLAYER_BROADCAST_CHANNEL = "filmwave-player";
 const STORAGE_WRITE_INTERVAL_MS = 5000;
@@ -259,8 +257,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const durationRef = useRef(0);
   const isPlayingRef = useRef(false);
   const volumeRef = useRef(1);
-  const volumeRampTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const volumeRampRef = useRef<{ audio: HTMLAudioElement; from: number; target: number; startedAt: number } | null>(null);
 
   const progressSnapshotRef = useRef<PlayerProgressSnapshot>({
     currentTime: 0,
@@ -394,44 +390,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [emitProgressUpdate],
   );
 
-  const cancelVolumeRamp = useCallback(() => {
-    if (volumeRampTimerRef.current !== null) clearInterval(volumeRampTimerRef.current);
-    volumeRampTimerRef.current = null;
-    volumeRampRef.current = null;
-  }, []);
-
-  const applyAudioVolume = useCallback((value: number) => {
-    const audio = audioRef.current;
-    if (!audio) { cancelVolumeRamp(); return; }
-    const target = value * WEBSITE_VOLUME_SCALE;
-    if (audio.paused || document.visibilityState !== "visible" || audio.volume === target) {
-      cancelVolumeRamp();
-      audio.volume = target;
-      return;
-    }
-    const ramp = volumeRampRef.current;
-    if (ramp?.audio === audio && ramp.target === target) return;
-    volumeRampRef.current = { audio, from: audio.volume, target, startedAt: performance.now() };
-    if (volumeRampTimerRef.current !== null) return;
-    volumeRampTimerRef.current = setInterval(() => {
-      const current = volumeRampRef.current;
-      if (!current || audioRef.current !== current.audio) { cancelVolumeRamp(); return; }
-      const progress = current.audio.paused || document.visibilityState !== "visible"
-        ? 1
-        : Math.min(1, (performance.now() - current.startedAt) / VOLUME_RAMP_MS);
-      current.audio.volume = progress >= 1
-        ? current.target
-        : current.from + (current.target - current.from) * progress;
-      if (progress >= 1) cancelVolumeRamp();
-    }, VOLUME_RAMP_INTERVAL_MS);
-  }, [cancelVolumeRamp]);
-
   const setVolume = useCallback((value: number, previewOnly = false) => {
     const nextVolume = Number.isFinite(value)
       ? Math.max(0, Math.min(1, value))
       : 1;
     volumeRef.current = nextVolume;
-    applyAudioVolume(nextVolume);
+    if (audioRef.current) {
+      audioRef.current.volume = nextVolume * WEBSITE_VOLUME_SCALE;
+    }
     if (previewOnly) return;
     setVolumeState(nextVolume);
     try {
@@ -439,7 +405,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     } catch {
       // Ignore storage failures
     }
-  }, [applyAudioVolume]);
+  }, []);
 
   const destroyHls = useCallback(() => {
     pendingPlayAfterManifestRef.current = false;
@@ -669,7 +635,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   function getAudio(prepared?: HTMLAudioElement): HTMLAudioElement {
     if (prepared || !audioRef.current) {
-      cancelVolumeRamp();
       audioListenersRef.current?.abort();
       const listeners = new AbortController();
       audioListenersRef.current = listeners;
@@ -1068,7 +1033,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       const nextVolume = Math.max(0, Math.min(1, parsedVolume));
       volumeRef.current = nextVolume;
       setVolumeState(nextVolume);
-      applyAudioVolume(nextVolume);
+      if (audioRef.current) {
+        audioRef.current.volume = nextVolume * WEBSITE_VOLUME_SCALE;
+      }
     };
 
     try {
@@ -1084,7 +1051,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
     window.addEventListener("storage", handleVolumeStorage);
     return () => window.removeEventListener("storage", handleVolumeStorage);
-  }, [applyAudioVolume]);
+  }, []);
 
   useEffect(() => {
     if (typeof BroadcastChannel === "undefined") return;
@@ -1257,7 +1224,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       if (document.visibilityState !== "visible") {
         clearHoverPreload();
         clearPreparedAudio();
-        if (volumeRampRef.current) applyAudioVolume(volumeRef.current);
       }
     };
     document.addEventListener("visibilitychange", handlePreloadVisibility);
@@ -1266,9 +1232,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       clearHoverPreload();
       clearPreparedAudio();
       destroyHls();
-      cancelVolumeRamp();
     };
-  }, [clearHoverPreload, clearPreparedAudio, destroyHls, applyAudioVolume, cancelVolumeRamp]);
+  }, [clearHoverPreload, clearPreparedAudio, destroyHls]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
