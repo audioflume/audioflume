@@ -15,7 +15,7 @@ import DiscoverModeNav from "../DiscoverModeNav";
 import styles from "../Explore.module.css";
 import carouselStyles from "../../discover3/Discover3MixedCarousel.module.css";
 
-import { gridGeometry, MIN_ZOOM, MAX_ZOOM, DETAIL_ZOOM, makeNeighbourhoods, createTrailSimilarity, visibleTiles, zoomAt, extendTrail, collapseBranch, type Camera, type Point, type SpatialTile, type TrailTile } from "./spatialLayout";
+import { gridGeometry, MIN_ZOOM, MAX_ZOOM, DETAIL_ZOOM, makeNeighbourhoods, createTrailSimilarity, visibleMasonryTiles, zoomAt, extendTrail, collapseBranch, type Camera, type Point, type SpatialTile, type TrailTile } from "./spatialLayout";
 
 type ArtistPhoto = { id: string; name: string; slug: string; designation?: string | null; track_count?: number; hero_image_url?: string | null; profile_image_url?: string | null; hero_image_position_x?: number; hero_image_position_y?: number };
 
@@ -71,7 +71,7 @@ const ExploreTile = memo(function ExploreTile({
                 <button className={`${carouselStyles.play} ${styles.songArtworkPlay}`} type="button" data-tile-control aria-label={`${isPlaying ? "Pause" : "Play"} ${song.title}`} onClick={() => onPlay(song)}><PlaybackStateIcon playing={isPlaying} size={17} /></button>
               </div>
             </div>
-            <span className={`${carouselStyles.songCopy} ${styles.centeredTileCopy}`}><span>{song.title}</span><span>{song.artist}</span></span>
+            <span className={`${carouselStyles.songCopy} ${styles.centeredTileCopy} ${styles.songCenteredCopy}`}><span>{song.title}</span><span>{song.artist}</span></span>
           </div>
           <div className={styles.songTileActions}>
           <button type="button" data-tile-control className={`${styles.tileAction} ${styles.tileAdd}`} aria-label={`Add ${song.title} to playlist`} onClick={() => onPlaylist(song)}>
@@ -132,9 +132,9 @@ function ExploreContentTile({ content, tileStyle, focused, playableById, playlis
   const label = `Explore ${content.kind.toLowerCase()}: ${content.title}`;
   return (
     <article ref={ref} className={`${styles.tile} ${styles.carouselTile}${content.kind === "Album" ? ` ${styles.albumCarouselTile}` : ""}`} data-trail="false" inert={focused || undefined} style={tileStyle}>
-      <div className={carouselStyles.item}>
+      <div className={`${carouselStyles.item} ${styles.masonryCard}`}>
         {playlistId !== undefined ? (
-          <div className={`${carouselStyles.card} ${carouselStyles.playlistCard}`}>
+          <div className={`${carouselStyles.card} ${carouselStyles.playlistCard} ${styles.masonryCard}`}>
             <Link className={carouselStyles.playlistCardLink} href={content.href} prefetch={false} draggable={false} aria-label={label} />
             <span className={carouselStyles.playlistTop}>{content.kind === "Mood collection" ? "Mood collections" : "Playlists"}</span>
             <div className={carouselStyles.playlistBottom}>
@@ -170,7 +170,7 @@ function ExploreContentTile({ content, tileStyle, focused, playableById, playlis
             {arrow}
           </div>
         ) : (
-          <Link className={carouselStyles.card} href={content.href} prefetch={false} draggable={false} aria-label={label}>
+          <Link className={`${carouselStyles.card} ${styles.masonryCard}`} href={content.href} prefetch={false} draggable={false} aria-label={label}>
             {content.kind === "Album" ? (
               <div className={styles.albumTileVisual}>
                 <div className={styles.albumRecordVisual} aria-hidden="true">
@@ -258,6 +258,7 @@ export default function ExplorePage() {
       collections.filter(item => item.kind === "Mood collection"),
     ];
   }, [photos, collections, albums]);
+  const hasDiscoveryContent = useCallback((key: string) => Boolean(discoveryContentAt(key, discoveryGroups)), [discoveryGroups]);
 
   const paintCamera = useCallback((next: Camera) => {
     const world = worldRef.current;
@@ -271,7 +272,7 @@ export default function ExplorePage() {
     cameraRef.current = next;
     paintCamera(next);
     const { width, height, pitch } = viewGeometry.current;
-    // Keep React updates tied to the same grid boundaries as visibleTiles.
+    // Base-pitch camera updates are conservative; masonry tiles have two pitches of overscan.
     const bounds = [
       Math.floor(next.x / pitch), Math.ceil((next.x + width / next.zoom) / pitch),
       ...[0, 1, 2].flatMap(col => [
@@ -395,8 +396,8 @@ export default function ExplorePage() {
   const focused = activeTrail.length > 0;
   const tiles = useMemo(() => {
     if ((!playable.length && !loading) || !size.width || !size.height) return [];
-    return visibleTiles(camera, size.width, size.height, neighbourhoods, grid, 2);
-  }, [camera, size, neighbourhoods, playable.length, loading, grid]);
+    return visibleMasonryTiles(camera, size.width, size.height, neighbourhoods, grid, hasDiscoveryContent, 2);
+  }, [camera, size, neighbourhoods, playable.length, loading, grid, hasDiscoveryContent]);
 
   const trailByKey = useMemo(() => new Map(trail.map(tile => [tile.key, tile])), [trail]);
   const sourceKeys = new Set(activeTrail.map(tile => tile.sourceKey).filter(Boolean));
@@ -425,8 +426,8 @@ export default function ExplorePage() {
   useEffect(() => {
     if (initialWarmupDone.current || !playable.length || !size.width || !size.height || !Object.keys(photos).length || focused) return;
     // Predict a few initial branches only after the visible grid has painted.
-    const visible = visibleTiles(cameraRef.current, size.width, size.height, neighbourhoods, grid, 0);
-    const sources = visible.filter(tile => tile.song && tile.x + tile.size > cameraRef.current.x && tile.y + tile.size > cameraRef.current.y &&
+    const visible = visibleMasonryTiles(cameraRef.current, size.width, size.height, neighbourhoods, grid, hasDiscoveryContent, 0);
+    const sources = visible.filter(tile => tile.song && !hasDiscoveryContent(tile.key) && tile.x + tile.size > cameraRef.current.x && tile.y + tile.size > cameraRef.current.y &&
       tile.x < cameraRef.current.x + size.width / cameraRef.current.zoom && tile.y < cameraRef.current.y + size.height / cameraRef.current.zoom);
     const chosen = sources.filter((tile, index) => sources.findIndex(other => other.song?.id === tile.song?.id) === index).slice(0, 3);
     if (!chosen.length) return;
@@ -440,7 +441,7 @@ export default function ExplorePage() {
     }
     const id = window.setTimeout(warm, 300);
     return () => window.clearTimeout(id);
-  }, [playable, size.width, size.height, photos, focused, neighbourhoods, grid, trailSimilarity, warmTrailArtwork]);
+  }, [playable, size.width, size.height, photos, focused, neighbourhoods, grid, hasDiscoveryContent, trailSimilarity, warmTrailArtwork]);
 
   useEffect(() => {
     if (!hoveredTile || clearing) return;
@@ -575,11 +576,11 @@ export default function ExplorePage() {
     if (dragRef.current?.id === event.pointerId) dragRef.current = null;
   }
 
-  const renderTile = ({ key, song, x, y, size: tileSize, trailNode }: SpatialTile & { trailNode?: TrailTile }) => {
+  const renderTile = ({ key, song, x, y, size: tileSize, height: tileHeight = tileSize, trailNode }: SpatialTile & { height?: number; trailNode?: TrailTile }) => {
           const backgroundTile = !trailNode;
           const hidden = backgroundTile && sourceKeys.has(key);
           const parent = trailNode?.parentKey ? trailByKey.get(trailNode.parentKey) : undefined;
-          const tileStyle = { left: x, top: y, width: tileSize, height: tileSize, "--explore-tile-size": `${tileSize}px`, transform: backgroundTile ? undefined : "translate3d(0,0,0)", "--trail-from-x": parent ? `${parent.x + parent.size / 2 - x - tileSize / 2}px` : "0px", "--trail-from-y": parent ? `${parent.y + parent.size / 2 - y - tileSize / 2}px` : "0px" } as CSSProperties;
+          const tileStyle = { left: x, top: y, width: tileSize, height: tileHeight, "--explore-tile-size": `${tileSize}px`, transform: backgroundTile ? undefined : "translate3d(0,0,0)", "--trail-from-x": parent ? `${parent.x + parent.size / 2 - x - tileSize / 2}px` : "0px", "--trail-from-y": parent ? `${parent.y + parent.size / 2 - y - tileSize / 2}px` : "0px" } as CSSProperties;
           if (!song) return <div key={key} aria-hidden="true" className={`${styles.tile} ${styles.skeletonTile}`} style={tileStyle} />;
           const content = backgroundTile && !hidden ? discoveryContentAt(key, discoveryGroups) : undefined;
           if (content) return <ExploreContentTile key={`${key}:${content.href}`} content={content} tileStyle={tileStyle} focused={focused}
