@@ -464,6 +464,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       let entry = pool.get(source);
       if (!entry) {
         const audio = new Audio();
+        audio.muted = true;
         audio.preload = "metadata";
         entry = { audio, stopWarmup: () => {}, warmed: false, warming: false };
         pool.set(source, entry);
@@ -641,6 +642,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       audioRef.current = audio;
       audio.preload = "auto";
       audio.volume = volumeRef.current * WEBSITE_VOLUME_SCALE;
+      if (prepared) audio.muted = false;
 
       audio.addEventListener("play", () => {
         takingPlaybackOwnershipRef.current = false;
