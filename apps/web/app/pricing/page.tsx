@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 const DEFAULT_PRICING_HERO_IMAGE =
-  "https://images.filmwave.io/images/home/kyle-loftus-FtQE89f3EXA-unsplash.jpg";
+  "https://images.audioflume.com/images/home/kyle-loftus-FtQE89f3EXA-unsplash.jpg";
 const PRICING_IMAGE_EXTENSIONS = /\.(avif|jpe?g|png|webp)$/i;
 
 
@@ -259,7 +259,7 @@ export default async function PricingPage() {
               : `Choose ${plan.name}`;
             const planImage =
               plan.name === "Enterprise"
-                ? "https://images.filmwave.io/images/home/thomas-kinto-qYqbehR-wSI-unsplash.jpg"
+                ? "https://images.audioflume.com/images/home/thomas-kinto-qYqbehR-wSI-unsplash.jpg"
                 : pricingPlanImages[index] ??
                   pricingPlanImages[0] ??
                   DEFAULT_PRICING_HERO_IMAGE;
