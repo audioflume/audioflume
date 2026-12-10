@@ -124,14 +124,16 @@
   cursor: pointer;
   flex: 0 0 auto;
 }
-.tileAdd { width: 24px; height: 24px; }
+.tileAdd { width: 24px; height: 24px; margin-left: auto; opacity: 0; pointer-events: none; }
+.tile:is(:hover,:focus-within,[data-active="true"]) .tileAdd { opacity: 1; pointer-events: auto; }
+@media (hover: none) { .tileAdd { opacity: 1; pointer-events: auto; } }
 .tileSimilar svg { width: 18px; height: 18px; }
 .tileAdd svg { width: 15px; height: 15px; }
-.tileSimilar { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; transform: scale(var(--similar-control-scale, 1)); transform-origin: top right; opacity: 0; pointer-events: none; transition: opacity 180ms ease; }
+.tileSimilar { position: absolute; z-index: 4; top: 8px; right: 8px; width: 32px; height: 32px; transform: scale(var(--similar-control-scale, 1)); transform-origin: top right; opacity: 0; pointer-events: none; transition: opacity 180ms ease; }
 .tileAction[aria-disabled="true"] { cursor: default; }
 .tile:is(:hover,:focus-within,[data-active="true"]) .tileSimilar { opacity: 1; pointer-events: auto; }
 .tile:is(:hover,:focus-within,[data-active="true"]) .tileInfo { pointer-events: auto; }
-.tileWaveform { margin-top: 6px; height: 14px; --waveform-progress: #fff; --waveform-color: rgba(255,255,255,.58); }
+.tileWaveform { height: 15px; pointer-events: auto; --waveform-progress: #fff; --waveform-color: rgba(255,255,255,.5); }
 .tileWaveformTrack { width: 100%; height: 100%; cursor: pointer; }
 .tileWaveformCanvas { width: 100%; height: 100%; }
 .tileWaveform input { width: 100%; accent-color: #fff; }
@@ -313,58 +315,12 @@
   .trailLines line[data-closing="true"] { opacity: 0; }
 }
 
-/* Editorial destinations share the existing world geometry, not song controls. */
-.discoveryContentTile {
-  display: block;
-  background: #303030;
-  color: #fff;
-  text-decoration: none;
+/* Use the Discover carousel card styles inside each fixed world tile. */
+.carouselTile {
+  --inset: 22px;
+  --lift: 0px;
 }
-.discoveryContentShade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(0,0,0,.82), rgba(0,0,0,.18) 55%, transparent 80%);
+.songTileVisual {
+  z-index: 3;
   pointer-events: none;
 }
-.discoveryContentCopy {
-  position: absolute;
-  inset: auto 14px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  padding-right: 24px;
-  min-width: 0;
-  pointer-events: none;
-}
-.discoveryContentKind {
-  font-size: .6875rem;
-  font-weight: 400;
-  color: rgba(255,255,255,.8);
-}
-.discoveryContentTitle {
-  font-size: 1.125rem;
-  font-weight: 500;
-  line-height: 1.12;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.discoveryContentSubtitle {
-  font-size: .6875rem;
-  font-weight: 300;
-  color: rgba(255,255,255,.85);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.discoveryContentArrow {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
-  display: grid;
-  place-items: center;
-  opacity: .8;
-  pointer-events: none;
-}
-.discoveryContentTile:is(:hover,:focus-visible) .discoveryContentArrow { opacity: 1; }
-.discoveryContentTile:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
