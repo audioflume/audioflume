@@ -175,6 +175,48 @@ export function visibleTiles(camera: Camera, width: number, height: number, grou
   return tiles;
 }
 
+// The content selector repeats its card categories every 20 logical rows.
+// Resolve a full column period so any world row can be located directly,
+// including negative rows, without accumulating positions from the origin.
+const MASONRY_PERIOD = 20;
+export type MasonryTile = SpatialTile & { height: number };
+
+export function visibleMasonryTiles(camera: Camera, width: number, height: number, groups: Neighbourhood[], grid: GridGeometry, hasContent: (key: string) => boolean, margin = 1): MasonryTile[] {
+  const tiles: MasonryTile[] = [];
+  if (!width || !height) return tiles;
+  const { size, gap, pitch } = grid;
+  const firstCol = Math.floor(camera.x / pitch) - margin;
+  const lastCol = Math.ceil((camera.x + width / camera.zoom) / pitch) + margin;
+  const top = camera.y - margin * pitch;
+  const bottom = camera.y + height / camera.zoom + margin * pitch;
+  for (let col = firstCol; col <= lastCol; col++) {
+    const stagger = mod(col, 3) * pitch / 3;
+    const offsets: number[] = [];
+    const heights: number[] = [];
+    let periodHeight = 0;
+    for (let row = 0; row < MASONRY_PERIOD; row++) {
+      offsets.push(periodHeight);
+      const tileHeight = hasContent(`base:${col}:${row}`) ? size * 1.5 : size;
+      heights.push(tileHeight);
+      periodHeight += tileHeight + gap;
+    }
+    const firstCycle = Math.floor((top - stagger) / periodHeight);
+    const lastCycle = Math.floor((bottom - stagger) / periodHeight);
+    for (let cycle = firstCycle; cycle <= lastCycle; cycle++) {
+      for (let slot = 0; slot < MASONRY_PERIOD; slot++) {
+        const row = cycle * MASONRY_PERIOD + slot;
+        const y = stagger + cycle * periodHeight + offsets[slot];
+        const tileHeight = heights[slot];
+        if (y + tileHeight < top || y > bottom) continue;
+        for (const tile of baseTile(col, row, groups, grid)) {
+          tiles.push({ ...tile, y, height: tileHeight });
+        }
+      }
+    }
+  }
+  return tiles;
+}
+
 export function zoomAt(camera: Camera, nextZoom: number, screen: Point): Camera {
   const zoom = clamp(nextZoom, MIN_ZOOM, MAX_ZOOM);
   return { zoom, x: camera.x + screen.x / camera.zoom - screen.x / zoom, y: camera.y + screen.y / camera.zoom - screen.y / zoom };
