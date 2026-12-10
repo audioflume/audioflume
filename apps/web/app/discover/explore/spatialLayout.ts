@@ -8,7 +8,8 @@ export type Camera = Point & { zoom: number };
 
 export type GridGeometry = { size: number; gap: number; pitch: number };
 export function gridGeometry(width: number): GridGeometry {
-  const columns = Math.max(2, Math.round(width / 320));
+  const baseColumns = Math.max(2, Math.round(width / 320));
+  const columns = baseColumns >= 5 ? baseColumns + 1 : baseColumns;
   const gap = width < 650 ? 12 : 24;
   const size = Math.max(100, (width - (columns + 1) * gap) / columns);
   return { size, gap, pitch: size + gap };
