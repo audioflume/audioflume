@@ -313,14 +313,21 @@ export function trailDisplacements(trail: TrailTile[], groups: Neighbourhood[], 
 }
 
 export function collapseBranch(trail: TrailTile[], key: string): TrailTile[] {
-  const removed = new Set<string>();
   const root = trail.find(node => node.key === key);
   if (!root) return trail;
+  const expanded = new Set(trail.flatMap(node => node.parentKey ? [node.parentKey] : []));
+  const removed = new Set<string>();
+  const promoted = new Set<string>();
   if (!root.parentKey) removed.add(key);
+  // A child with its own open trail is an independent exploration to keep.
+  // Detach that child from the closing branch without moving its tiles.
   for (const node of trail) {
-    if (node.parentKey === key || (node.parentKey && removed.has(node.parentKey))) removed.add(node.key);
+    if (node.parentKey !== key) continue;
+    if (expanded.has(node.key)) promoted.add(node.key);
+    else removed.add(node.key);
   }
-  return trail.filter(node => !removed.has(node.key));
+  return trail.filter(node => !removed.has(node.key))
+    .map(node => promoted.has(node.key) ? { ...node, parentKey: undefined } : node);
 }
 
 // Choose the oldest independently collapsible branch, protecting the selected
