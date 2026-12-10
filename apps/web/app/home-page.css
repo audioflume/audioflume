@@ -3413,7 +3413,7 @@ body:has(.audioflume-home-landing)
 
 .audioflume-home-mockup-editorial-card.is-subscription {
   background:
-    url("https://images.filmwave.io/images/home/Home%20Plan%20Blocks%201.jpg")
+    url("https://images.audioflume.com/images/home/Home%20Plan%20Blocks%201.jpg")
       center / cover no-repeat;
 }
 
@@ -3425,7 +3425,7 @@ body:has(.audioflume-home-landing)
 
 .audioflume-home-mockup-editorial-card.is-artists {
   background:
-    url("https://images.filmwave.io/images/home/Home%20Plan%20Blocks%202.jpg")
+    url("https://images.audioflume.com/images/home/Home%20Plan%20Blocks%202.jpg")
       center / cover no-repeat;
   color: #ffffff;
 }
@@ -3438,7 +3438,7 @@ body:has(.audioflume-home-landing)
 .audioflume-home-mockup-editorial-card.is-enterprise::before {
   display: block;
   background:
-    url("https://images.filmwave.io/images/home/thomas-kinto-qYqbehR-wSI-unsplash.jpg")
+    url("https://images.audioflume.com/images/home/thomas-kinto-qYqbehR-wSI-unsplash.jpg")
       center / cover no-repeat;
 }
 
@@ -5495,7 +5495,7 @@ body:has(.audioflume-home-landing)
   position: absolute;
   inset: 0;
   z-index: -2;
-  background: url("https://images.filmwave.io/images/founding-artists/lucas-clarysse-rGdvyrAeOHE-unsplash-web.jpg") center / cover no-repeat;
+  background: url("https://images.audioflume.com/images/founding-artists/lucas-clarysse-rGdvyrAeOHE-unsplash-web.jpg") center / cover no-repeat;
   transform: scale(1.06);
   opacity: 0;
 }
@@ -6035,7 +6035,7 @@ body:has(:is(.audioflume-home-experiment, .audioflume-home-mockup.is-discover-pa
   padding: clamp(28px, 4vw, 64px) clamp(28px, 5vw, 88px);
   overflow: hidden;
   border-radius: 12px;
-  background: #101615 url("https://images.filmwave.io/images/founding-artists/lucas-clarysse-rGdvyrAeOHE-unsplash-web.jpg") center / cover no-repeat;
+  background: #101615 url("https://images.audioflume.com/images/founding-artists/lucas-clarysse-rGdvyrAeOHE-unsplash-web.jpg") center / cover no-repeat;
   color: #e5e5df;
 }
 
@@ -6196,11 +6196,11 @@ body:has(:is(.audioflume-home-experiment, .audioflume-home-mockup.is-discover-pa
 }
 
 :is(.audioflume-home-experiment, .audioflume-experiment-promos) .audioflume-experiment-lifetime {
-  background: #111 url("https://images.filmwave.io/images/home/Lifetime-Access-Home.png") var(--audioflume-lifetime-image-position, center) / cover no-repeat;
+  background: #111 url("https://images.audioflume.com/images/home/Lifetime-Access-Home.png") var(--audioflume-lifetime-image-position, center) / cover no-repeat;
 }
 
 .audioflume-home-mockup.is-discover-page .audioflume-experiment-lifetime {
-  background: #111 url("https://images.filmwave.io/images/discover/jose-p-ortiz-4Wtqx2q14Lw-unsplash.jpg") var(--audioflume-lifetime-image-position, center) / cover no-repeat;
+  background: #111 url("https://images.audioflume.com/images/discover/jose-p-ortiz-4Wtqx2q14Lw-unsplash.jpg") var(--audioflume-lifetime-image-position, center) / cover no-repeat;
 }
 
 .audioflume-experiment-lifetime > h2 {
