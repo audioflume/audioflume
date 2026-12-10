@@ -133,10 +133,30 @@
 .tileAction[aria-disabled="true"] { cursor: default; }
 .tile:is(:hover,:focus-within,[data-active="true"]) .tileSimilar { opacity: 1; pointer-events: auto; }
 .tile:is(:hover,:focus-within,[data-active="true"]) .tileInfo { pointer-events: auto; }
-.tileWaveform { height: 15px; pointer-events: auto; --waveform-progress: #fff; --waveform-color: rgba(255,255,255,.5); }
-.tileWaveformTrack { width: 100%; height: 100%; cursor: pointer; }
-.tileWaveformCanvas { width: 100%; height: 100%; }
-.tileWaveform input { width: 100%; accent-color: #fff; }
+.tileWaveform {
+  position: relative;
+  width: 100%;
+  height: 15px;
+  flex: 0 0 15px;
+  pointer-events: auto;
+  --waveform-progress: #fff;
+  --waveform-color: rgba(255,255,255,.5);
+}
+.tileWaveformSvg { display: block; width: 100%; height: 100%; pointer-events: none; }
+.tileWaveformSeek {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  appearance: none;
+  touch-action: none;
+}
+.tileWaveformSeek::-webkit-slider-thumb { appearance: none; width: 1px; height: 15px; }
+.tileWaveformSeek::-moz-range-thumb { width: 1px; height: 15px; border: 0; }
+.tileWaveform:has(.tileWaveformSeek:focus-visible) { outline: 1px solid rgba(255,255,255,.8); outline-offset: 3px; }
 @media (hover: none) {
   .tileSimilar { opacity: 1; pointer-events: auto; }
   .tileInfo { pointer-events: auto; }
@@ -320,7 +340,72 @@
   --inset: 22px;
   --lift: 0px;
 }
+.songCarouselTile {
+  --inset: clamp(6px, calc(var(--explore-tile-size) * .06), 22px);
+  --lift: 0px;
+  --song-footer-gap: clamp(8px, calc(var(--explore-tile-size) * .045), 16px);
+  --song-art-gap: clamp(6px, calc(var(--explore-tile-size) * .035), 12px);
+}
 .songTileVisual {
+  position: absolute;
+  inset: var(--inset) 0 calc(var(--inset) + 33px + var(--song-footer-gap));
+  display: flex;
+  align-items: center;
+  justify-content: center;
   z-index: 3;
   pointer-events: none;
 }
+.songTileArtwork {
+  display: flex;
+  flex-direction: column;
+  gap: var(--song-art-gap);
+  width: min(50%, max(0px, calc(var(--explore-tile-size) - var(--inset) - var(--inset) - 33px - var(--song-footer-gap) - var(--song-art-gap) - 15px)));
+}
+.albumRecordVisual {
+  position: absolute;
+  top: 42%;
+  left: 50%;
+  width: 72%;
+  aspect-ratio: 100 / 68;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.albumRecordDisc,
+.albumRecordSleeve {
+  position: absolute;
+  top: 0;
+  width: 68%;
+  aspect-ratio: 1;
+}
+.albumRecordDisc {
+  right: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, #202020 0px, #202020 2px, #343434 3px, #191919 4px);
+  box-shadow: 0 3px 10px rgba(0,0,0,.45);
+}
+.albumRecordLabel {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 35%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #777;
+}
+.albumRecordLabel::after {
+  content: "";
+  position: absolute;
+  width: 7%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #131313;
+}
+.albumRecordSleeve {
+  left: 0;
+  background: #252525;
+  box-shadow: 3px 3px 14px rgba(0,0,0,.5);
+}
+.albumRecordVisual img { display: block; width: 100%; height: 100%; object-fit: cover; }
