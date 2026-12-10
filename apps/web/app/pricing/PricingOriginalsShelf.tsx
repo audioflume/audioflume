@@ -32,6 +32,7 @@ function PricingOriginalSongCard({
 
   return (
     <article
+      data-audio-preload-source={song.playbackUrl || undefined}
       className={`audioflume-pricing-originals-card${playing ? " is-playing" : ""}`}
     >
       <button
