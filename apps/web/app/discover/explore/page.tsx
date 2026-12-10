@@ -75,7 +75,7 @@ const ExploreTile = memo(function ExploreTile({
       {song.coverArt && <img src={song.coverArt} alt="" draggable={false} loading={backgroundTile ? "lazy" : "eager"} decoding="async" />}
       <div className={styles.tileShade} />
       <button className={styles.tilePlay} type="button" tabIndex={-1} aria-label={`${isPlaying ? "Pause" : "Play"} ${song.title}`} onClick={() => onPlay(song)} />
-      <button className={styles.songArtworkPlay} type="button" data-tile-control aria-label={`${isPlaying ? "Pause" : "Play"} ${song.title}`} onClick={() => onPlay(song)}><PlaybackStateIcon playing={isPlaying} size={24} /></button>
+      <button className={styles.songArtworkPlay} type="button" data-tile-control aria-label={`${isPlaying ? "Pause" : "Play"} ${song.title}`} onClick={() => onPlay(song)}><PlaybackStateIcon playing={isPlaying} size={17} /></button>
       <button type="button" data-tile-control className={`${styles.tileAction} ${styles.tileSimilar}`} aria-label={branchOpen ? `Close trail from ${song.title}` : `Find music similar to ${song.title}`} aria-expanded={branchOpen} title={branchOpen ? "Close trail" : "Find similar music"} disabled={clearing} onClick={() => onTrail({ key, song, x, y, size: tileSize }, branchOpen)}>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">{branchOpen ? <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth={1.46} strokeLinecap="round"/> : <><circle cx="8" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46}/><circle cx="16" cy="12" r="6.75" stroke="currentColor" strokeWidth={1.46}/></>}</svg>
       </button>
