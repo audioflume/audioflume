@@ -21,7 +21,7 @@ type ArtistPhoto = { id: string; name: string; slug: string; designation?: strin
 
 type DiscoveryContent = {
   title: string;
-  kind: "Artist" | "Album" | "Curated playlist" | "Mood collection";
+  kind: "Artist" | "Curated playlist" | "Mood collection";
   href: string;
   image: string | null;
   imagePosition?: string;
@@ -37,7 +37,8 @@ let exploreSession: {
   camera: Camera;
   photos: Record<string, ArtistPhoto>;
   collections: DiscoveryContent[];
-  albums: DiscoveryContent[];
+  photosLoaded: boolean;
+  collectionsLoaded: boolean;
 } | null = null;
 
 // Reserve one in five world-coordinate cells for editorial content.
@@ -186,7 +187,6 @@ function ExploreContentTile({ content, tileStyle, focused, playableById, playlis
             {content.image && <img className={carouselStyles.artistImage} src={content.image} alt="" draggable={false} loading="lazy" decoding="async" style={{ objectPosition: content.imagePosition }} />}
             <span className={carouselStyles.artistShade} />
             {content.founding && <img className={carouselStyles.mark} src="/founding-artist-mark.svg" alt="Founding Artist" draggable={false} />}
-            {content.kind === "Album" && <span className={carouselStyles.playlistTop}>Album</span>}
             <div className={carouselStyles.playlistBottom}>
               <div className={carouselStyles.playlistTitle}>{content.title}</div>
               {content.subtitle && <span className={carouselStyles.pill}>{content.subtitle}</span>}
@@ -207,7 +207,6 @@ export default function ExplorePage() {
   const [photos, setPhotos] = useState<Record<string, ArtistPhoto>>({});
   const [collections, setCollections] = useState<DiscoveryContent[]>([]);
   const playlistRequests = useRef(new Map<number, Promise<string[]>>());
-  const [albums, setAlbums] = useState<DiscoveryContent[]>([]);
   const [sessionSeed, setSessionSeed] = useState<number | null>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [camera, setCamera] = useState<Camera>({ x: 0, y: 0, zoom: 1 });
@@ -250,10 +249,9 @@ export default function ExplorePage() {
     return [
       artists,
       collections.filter(item => item.kind === "Curated playlist"),
-      albums,
       collections.filter(item => item.kind === "Mood collection"),
     ];
-  }, [photos, collections, albums]);
+  }, [photos, collections]);
   const hasDiscoveryContent = useCallback((key: string) => Boolean(discoveryContentAt(key, discoveryGroups, sessionSeed ?? 0)), [discoveryGroups, sessionSeed]);
   const tileHeightRatio = useCallback((key: string) => {
     const content = discoveryContentAt(key, discoveryGroups, sessionSeed ?? 0);
@@ -296,14 +294,14 @@ export default function ExplorePage() {
       camera: { x: 0, y: 0, zoom: 1 },
       photos: {},
       collections: [],
-      albums: [],
+      photosLoaded: false,
+      collectionsLoaded: false,
     };
     cameraRef.current = session.camera;
     setCamera(session.camera);
     setSessionSeed(session.seed);
     setPhotos(session.photos);
     setCollections(session.collections);
-    setAlbums(session.albums);
   }, []);
 
   useLayoutEffect(() => {
@@ -349,13 +347,17 @@ export default function ExplorePage() {
   }, []);
 
   useEffect(() => {
+    if (exploreSession?.photosLoaded) return;
     const controller = new AbortController();
     fetch("/api/artists/directory", { signal: controller.signal })
       .then(response => response.ok ? response.json() : null)
       .then(data => {
         if (!controller.signal.aborted && Array.isArray(data?.artists)) {
           const nextPhotos = Object.fromEntries((data.artists as ArtistPhoto[]).map(artist => [artist.id, artist]));
-          if (exploreSession) exploreSession.photos = nextPhotos;
+          if (exploreSession) {
+            exploreSession.photos = nextPhotos;
+            exploreSession.photosLoaded = true;
+          }
           setPhotos(nextPhotos);
         }
       })
@@ -364,6 +366,7 @@ export default function ExplorePage() {
   }, []);
 
   useEffect(() => {
+    if (exploreSession?.collectionsLoaded) return;
     const controller = new AbortController();
     const get = async (url: string) => {
       const response = await fetch(url, { signal: controller.signal });
@@ -386,14 +389,11 @@ export default function ExplorePage() {
           subtitle: typeof playlist.song_count === "number" ? `${playlist.song_count} songs` : undefined,
           playlistId: playlist.id,
         }));
-      if (exploreSession) exploreSession.collections = nextCollections;
-      setCollections(nextCollections);
-    }).catch(() => {});
-    void get("/api/explore/albums").then(data => {
-      if (!controller.signal.aborted && Array.isArray(data)) {
-        if (exploreSession) exploreSession.albums = data;
-        setAlbums(data);
+      if (exploreSession) {
+        exploreSession.collections = nextCollections;
+        exploreSession.collectionsLoaded = true;
       }
+      setCollections(nextCollections);
     }).catch(() => {});
     return () => controller.abort();
   }, []);
@@ -628,7 +628,7 @@ export default function ExplorePage() {
       <GlobalSearchBar position="flow" musicFieldStyle darkSimilarButton />
       <div className={styles.gridShell}>
       <DiscoverModeNav active="explore" />
-      <div ref={viewportRef} className={styles.viewport} tabIndex={0} role="region" aria-label="Explore songs, artists, albums and collections. Drag or scroll to move; pinch, Control-scroll or plus and minus to zoom."
+      <div ref={viewportRef} className={styles.viewport} tabIndex={0} role="region" aria-label="Explore songs, artists and collections. Drag or scroll to move; pinch, Control-scroll or plus and minus to zoom."
         onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag} onPointerLeave={event => { if (!dragRef.current?.moved && !pinchRef.current) endDrag(event); }}
         onClickCapture={event => { if (suppressClick.current && event.detail !== 0) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false; } }}
         onClick={event => { if (focused && !clearing && event.target instanceof Element && !event.target.closest(`[data-tile-control], [data-trail="true"]`)) { closeTrails([]); viewportRef.current?.focus({ preventScroll: true }); } }}
