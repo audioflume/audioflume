@@ -162,7 +162,7 @@ export default function PlaylistSimilarSounds({ exploreHref }: { exploreHref?: s
                 const songIsPlaying = currentSong?.id === song.id && isPlaying;
 
                 return (
-                  <div key={song.id} className={styles.card}>
+                  <div key={song.id} className={styles.card} data-audio-preload-source={song.playbackUrl || undefined}>
                     <article>
                       <div className={styles.art} data-playlist-similar-image>
                         {song.coverArt ? (
