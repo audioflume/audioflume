@@ -108,6 +108,10 @@
 .tileText span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .6875rem; line-height: 1.3; }
 .tileText span:first-child { font-weight: 500; }
 .tileText span:last-child { font-weight: 300; color: rgba(255,255,255,.85); }
+.tileWaveform { margin-top: 6px; height: 14px; --waveform-progress: #fff; --waveform-color: rgba(255,255,255,.58); pointer-events: auto; }
+.tileWaveformTrack { width: 100%; height: 100%; cursor: pointer; }
+.tileWaveformCanvas { width: 100%; height: 100%; }
+.tileWaveform input { width: 100%; accent-color: #fff; }
 .tileAction {
   display: grid;
   place-items: center;
