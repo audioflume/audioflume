@@ -217,6 +217,7 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
                             aria-label={`${playing ? "Pause" : "Play"} ${song.title}`}
                             data-playing={playing ? "true" : undefined}
                             disabled={!song.audioUrl}
+                            data-audio-preload-source={song.playbackUrl || undefined}
                             onClick={() => { setQueue(queue); togglePlayPause(song); }}
                           >
                             <img src={song.coverArt || ""} alt="" />
@@ -258,7 +259,7 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
           const song = item.data;
           const playing = currentSong?.id === song.id && isPlaying;
           return (
-            <article className={carouselStyles.item} key={"song-" + song.id + "-" + index}>
+            <article className={carouselStyles.item} key={"song-" + song.id + "-" + index} data-audio-preload-source={song.playbackUrl || undefined}>
               <div className={carouselStyles.card}>
                 {variant === "discover3" && <button className={discover3Styles.songCardTarget} type="button" tabIndex={-1} aria-label={(playing ? "Pause " : "Play ") + song.title} onClick={() => { setQueue(playable); togglePlayPause(song); }} />}
                 <img className={carouselStyles.songBackdrop} src={song.coverArt || ""} alt="" />
