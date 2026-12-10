@@ -6,6 +6,8 @@ import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
 import { usePlayer, usePlayerProgress } from "@/context/PlayerContext";
 import { SharedWaveformCanvas } from "@filmwave/shared";
 import AddToPlaylistModal from "@/components/AddToPlaylistModal";
+import AddToProjectModal from "@/components/AddToProjectModal";
+import FolderIcon from "@/components/icons/FolderIcon";
 import type { Song } from "@/lib/types";
 import { useSongs } from "@/hooks/useSongs";
 import DiscoverModeNav from "../DiscoverModeNav";
@@ -41,18 +43,19 @@ type ExploreTileProps = {
   tileKey: string; song: Song; x: number; y: number; tileSize: number;
   backgroundTile: boolean; focused: boolean; hidden: boolean; closing: boolean;
   branch: boolean; branchOpen: boolean; fromX: string; fromY: string;
-  active: boolean; isPlaying: boolean; hovered: boolean; clearing: boolean;
+  active: boolean; isPlaying: boolean; hovered: boolean; clearing: boolean; addModalOpen: boolean;
   onHover: React.Dispatch<React.SetStateAction<string | null>>;
   onPlay: (song: Song) => void;
   onTrail: (tile: SpatialTile, branchOpen: boolean) => void;
   onPlaylist: (song: Song) => void;
+  onProject: (song: Song) => void;
   onSeek: (song: Song, progress: number, play: boolean) => void;
 };
 
 const ExploreTile = memo(function ExploreTile({
   tileKey: key, song, x, y, tileSize, backgroundTile, focused, hidden, closing,
   branch, branchOpen, fromX, fromY, active, isPlaying,
-  hovered, clearing, onHover, onPlay, onTrail, onPlaylist, onSeek,
+  hovered, clearing, addModalOpen, onHover, onPlay, onTrail, onPlaylist, onProject, onSeek,
 }: ExploreTileProps) {
   return (
     <article className={`${styles.tile} ${styles.songCarouselTile}`} data-audio-preload-source={song.playbackUrl || undefined} data-active={active} data-hidden={hidden} inert={(backgroundTile && focused) || hidden || closing || undefined} data-trail={!backgroundTile} data-branch={branch} data-branch-open={branchOpen} data-closing={closing} onPointerEnter={() => onHover(key)} onPointerLeave={() => onHover(prev => prev === key ? null : prev)} onFocusCapture={() => onHover(key)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) onHover(prev => prev === key ? null : prev); }} style={{ left: x, top: y, width: tileSize, height: tileSize, transform: backgroundTile ? undefined : "translate3d(0,0,0)", "--explore-tile-size": `${tileSize}px`, "--trail-from-x": fromX, "--trail-from-y": fromY } as CSSProperties}>
@@ -66,9 +69,16 @@ const ExploreTile = memo(function ExploreTile({
       <div className={styles.tileInfo}>
         <div className={styles.tileInfoHeader}>
           <div className={styles.tileText}><span>{song.title}</span><span>{song.artist}</span></div>
-          <button type="button" data-tile-control className={`${styles.tileAction} ${styles.tileAdd}`} aria-label={`Add ${song.title} to playlist`} onClick={() => onPlaylist(song)}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.46} strokeLinecap="round"/></svg>
-          </button>
+          <div className={styles.tileAddActions} data-tile-control data-modal-open={addModalOpen}>
+            <button type="button" data-tile-control className={`${styles.tileAction} ${styles.tileAdd}`} aria-label={`Add ${song.title} to playlist`} title="Add to playlist" onClick={(event) => { if (event.detail > 0) event.currentTarget.blur(); onPlaylist(song); }}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.46} strokeLinecap="round"/></svg>
+            </button>
+            <div className={styles.tileProjectReveal}>
+              <button type="button" data-tile-control className={`${styles.tileAction} ${styles.tileProject}`} aria-label={`Add ${song.title} to project`} title="Add to project" onClick={(event) => { if (event.detail > 0) event.currentTarget.blur(); onProject(song); }}>
+                <FolderIcon size={18} strokeWidth={1.8} />
+              </button>
+            </div>
+          </div>
         </div>
         {(!focused || !backgroundTile) && (hovered || active) && <TileWaveform song={song} active={active} onSeek={progress => onSeek(song, progress, active ? isPlaying : true)} />}
       </div>
@@ -81,6 +91,7 @@ export default function ExplorePage() {
   const { songs, loading, error } = useSongs();
   const { currentSong, isPlaying, setQueue, togglePlayPause, seekTo } = usePlayer();
   const [playlistSong, setPlaylistSong] = useState<Song | null>(null);
+  const [projectSong, setProjectSong] = useState<Song | null>(null);
   const [hoveredTile, setHoveredTile] = useState<string | null>(null);
   const [sessionSeed, setSessionSeed] = useState<number | null>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -316,7 +327,7 @@ export default function ExplorePage() {
   }, [closeTrails, trail, findSimilar]);
 
   useEffect(() => {
-    if (!focused || playlistSong || clearing) return;
+    if (!focused || playlistSong || projectSong || clearing) return;
     function dismiss(event: KeyboardEvent) {
       if (event.key !== "Escape" || event.defaultPrevented) return;
       if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable="true"], [role="dialog"]')) return;
@@ -326,7 +337,7 @@ export default function ExplorePage() {
     }
     window.addEventListener("keydown", dismiss);
     return () => window.removeEventListener("keydown", dismiss);
-  }, [focused, playlistSong, clearing, closeTrails]);
+  }, [focused, playlistSong, projectSong, clearing, closeTrails]);
 
   function pinchGeometry() {
     const points = [...touchPointers.current.values()];
@@ -403,8 +414,8 @@ export default function ExplorePage() {
             branch={Boolean(parent)} branchOpen={branchOpen}
             fromX={String(tileStyle["--trail-from-x" as keyof CSSProperties])} fromY={String(tileStyle["--trail-from-y" as keyof CSSProperties])}
             active={active} isPlaying={active && isPlaying} hovered={hoveredTile === key}
-            clearing={clearing} onHover={setHoveredTile}
-            onPlay={onPlay} onTrail={onTrail} onPlaylist={setPlaylistSong} onSeek={onSeek} />;
+            clearing={clearing} addModalOpen={playlistSong?.id === song.id || projectSong?.id === song.id} onHover={setHoveredTile}
+            onPlay={onPlay} onTrail={onTrail} onPlaylist={setPlaylistSong} onProject={setProjectSong} onSeek={onSeek} />;
   };
 
   return (
@@ -449,6 +460,7 @@ export default function ExplorePage() {
       </div>
       </div>
       {playlistSong && <AddToPlaylistModal isOpen song={playlistSong} onClose={() => setPlaylistSong(null)} />}
+      {projectSong && <AddToProjectModal isOpen song={projectSong} onClose={() => setProjectSong(null)} />}
     </main>
   );
 }
