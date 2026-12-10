@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SongActionButton } from "@filmwave/shared";
 import VolumeIcon from "@/components/icons/VolumeIcon";
 import styles from "./VolumePill.module.css";
@@ -11,6 +11,8 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 };
+
+const VOLUME_PREVIEW_INTERVAL_MS = 50;
 
 function clampVolume(value: number) {
   return Math.max(0, Math.min(1, value));
@@ -24,6 +26,28 @@ export default function VolumePill({ volume, onChange, open, onOpenChange }: Pro
   const drag = useRef<number | null>(null);
   const dirty = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const previewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastPreviewAt = useRef(-Infinity);
+
+  const previewVolume = useCallback(() => {
+    // Keep the UI immediate, but coalesce native audio volume updates.
+    const flush = () => {
+      previewTimer.current = null;
+      lastPreviewAt.current = performance.now();
+      onChange(currentVolume.current, true);
+    };
+    if (previewTimer.current !== null) return;
+    const remaining = VOLUME_PREVIEW_INTERVAL_MS - (performance.now() - lastPreviewAt.current);
+    if (remaining <= 0) flush();
+    else previewTimer.current = setTimeout(flush, remaining);
+  }, [onChange]);
+
+  const commitVolume = useCallback(() => {
+    if (previewTimer.current !== null) clearTimeout(previewTimer.current);
+    previewTimer.current = null;
+    lastPreviewAt.current = -Infinity;
+    onChange(currentVolume.current);
+  }, [onChange]);
 
   useEffect(() => {
     if (dirty.current) return;
@@ -45,7 +69,7 @@ export default function VolumePill({ volume, onChange, open, onOpenChange }: Pro
       currentVolume.current = next;
       dirty.current = true;
       setDisplayVolume(next);
-      onChange(next, true);
+      previewVolume();
     };
 
     const finish = () => {
@@ -57,7 +81,7 @@ export default function VolumePill({ volume, onChange, open, onOpenChange }: Pro
       }
       if (dirty.current) {
         dirty.current = false;
-        onChange(currentVolume.current);
+        commitVolume();
       }
     };
 
@@ -81,7 +105,7 @@ export default function VolumePill({ volume, onChange, open, onOpenChange }: Pro
       root.removeEventListener("pointerdown", finish);
       root.removeEventListener("keydown", finish);
     };
-  }, [onChange, onOpenChange]);
+  }, [previewVolume, commitVolume, onOpenChange]);
 
   useEffect(() => {
     if (!open) return;
@@ -106,7 +130,7 @@ export default function VolumePill({ volume, onChange, open, onOpenChange }: Pro
     currentVolume.current = next;
     dirty.current = true;
     setDisplayVolume(next);
-    onChange(next, true);
+    previewVolume();
   }
 
   function finishDrag() {
@@ -114,7 +138,7 @@ export default function VolumePill({ volume, onChange, open, onOpenChange }: Pro
     if (rootRef.current && window.matchMedia("(hover: hover)").matches && !rootRef.current.matches(":hover")) onOpenChange(false);
     if (dirty.current) {
       dirty.current = false;
-      onChange(currentVolume.current);
+      commitVolume();
     }
   }
 
@@ -177,7 +201,7 @@ export default function VolumePill({ volume, onChange, open, onOpenChange }: Pro
           next = clampVolume(next);
           currentVolume.current = next;
           setDisplayVolume(next);
-          onChange(next);
+          commitVolume();
         }}
       >
         <div ref={trackRef} className={styles.track}>
