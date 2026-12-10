@@ -11,10 +11,6 @@ import {
   type SharedWaveformCanvasHandle,
 } from "@filmwave/shared";
 
-function getSongSource(song: Song) {
-  return song.hlsUrl || song.playbackUrl || song.audioUrl;
-}
-
 function parseWaveformPeaks(value: string) {
   try {
     const parsed = JSON.parse(value);
@@ -37,8 +33,6 @@ export default function Waveform({
 }) {
   const waveformRef = useRef<SharedWaveformCanvasHandle | null>(null);
   const progressRef = useRef(0);
-  const preloadedAudioRef = useRef<HTMLAudioElement | null>(null);
-  const preloadedSourceRef = useRef("");
 
   const { showEditPointMarkers: globalShowEditPointMarkers } = useUserPreferences();
   const shouldShowEditPointMarkers =
@@ -48,6 +42,8 @@ export default function Waveform({
     registerWaveform,
     unregisterWaveform,
     seekTo: contextSeekTo,
+    beginSongPreload,
+    endSongPreload,
     isPlaying,
     currentSong,
   } = usePlayer();
@@ -65,19 +61,7 @@ export default function Waveform({
     [song.editPoints],
   );
 
-  const preloadSongSource = () => {
-    const source = getSongSource(song);
-
-    if (!source || preloadedSourceRef.current === source) return;
-
-    const audio = new Audio();
-    audio.preload = "auto";
-    audio.src = source;
-    audio.load();
-
-    preloadedAudioRef.current = audio;
-    preloadedSourceRef.current = source;
-  };
+  useEffect(() => () => endSongPreload(song), [song, endSongPreload]);
 
   useEffect(() => {
     isPlayingRef.current = isPlaying;
@@ -127,7 +111,10 @@ export default function Waveform({
       compact={compact}
       ariaLabel={`Seek ${song.title}`}
       onSeek={seekToProgress}
-      onPointerEnter={preloadSongSource}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") beginSongPreload(song);
+      }}
+      onPointerLeave={() => endSongPreload(song)}
     />
   );
 }
