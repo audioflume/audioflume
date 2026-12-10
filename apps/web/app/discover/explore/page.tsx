@@ -131,7 +131,7 @@ function ExploreContentTile({ content, tileStyle, focused, playableById, playlis
   const arrow = <span className={carouselStyles.arrow}><ArrowUpRightIcon size={30} strokeWidth={1.5} /></span>;
   const label = `Explore ${content.kind.toLowerCase()}: ${content.title}`;
   return (
-    <article ref={ref} className={`${styles.tile} ${styles.carouselTile}${content.kind === "Album" ? ` ${styles.albumCarouselTile}` : ""}`} data-trail="false" inert={focused || undefined} style={tileStyle}>
+    <article ref={ref} className={`${styles.tile} ${styles.carouselTile}`} data-trail="false" inert={focused || undefined} style={tileStyle}>
       <div className={`${carouselStyles.item} ${styles.masonryCard}`}>
         {playlistId !== undefined ? (
           <div className={`${carouselStyles.card} ${carouselStyles.playlistCard} ${styles.masonryCard}`}>
@@ -172,32 +172,15 @@ function ExploreContentTile({ content, tileStyle, focused, playableById, playlis
           </div>
         ) : (
           <Link className={`${carouselStyles.card} ${styles.masonryCard}`} href={content.href} prefetch={false} draggable={false} aria-label={label}>
-            {content.kind === "Album" ? (
-              <div className={styles.albumTileVisual}>
-                <div className={styles.albumRecordVisual} aria-hidden="true">
-                  <span className={styles.albumRecordDisc}>
-                    <span className={styles.albumRecordLabel}>{content.image && <img src={content.image} alt="" draggable={false} loading="lazy" decoding="async" />}</span>
-                  </span>
-                  <span className={styles.albumRecordSleeve}>{content.image && <img src={content.image} alt="" draggable={false} loading="lazy" decoding="async" />}</span>
-                </div>
-                <span className={`${carouselStyles.songCopy} ${styles.centeredTileCopy}`}><span>{content.title}</span><span>{content.subtitle ?? ""}</span></span>
-              </div>
-            ) : (
-              <>
-                {content.image && <img className={carouselStyles.artistImage} src={content.image} alt="" draggable={false} loading="lazy" decoding="async" style={{ objectPosition: content.imagePosition }} />}
-                <span className={carouselStyles.artistShade} />
-              </>
-            )}
-            {content.kind !== "Album" && (
-              <>
-                {content.founding && <img className={carouselStyles.mark} src="/founding-artist-mark.svg" alt="Founding Artist" draggable={false} />}
-                <div className={carouselStyles.playlistBottom}>
-                  <div className={carouselStyles.playlistTitle}>{content.title}</div>
-                  {content.subtitle && <span className={carouselStyles.pill}>{content.subtitle}</span>}
-                </div>
-                {arrow}
-              </>
-            )}
+            {content.image && <img className={carouselStyles.artistImage} src={content.image} alt="" draggable={false} loading="lazy" decoding="async" style={{ objectPosition: content.imagePosition }} />}
+            <span className={carouselStyles.artistShade} />
+            {content.founding && <img className={carouselStyles.mark} src="/founding-artist-mark.svg" alt="Founding Artist" draggable={false} />}
+            {content.kind === "Album" && <span className={carouselStyles.playlistTop}>Album</span>}
+            <div className={carouselStyles.playlistBottom}>
+              <div className={carouselStyles.playlistTitle}>{content.title}</div>
+              {content.subtitle && <span className={carouselStyles.pill}>{content.subtitle}</span>}
+            </div>
+            {arrow}
           </Link>
         )}
       </div>
@@ -260,6 +243,12 @@ export default function ExplorePage() {
     ];
   }, [photos, collections, albums]);
   const hasDiscoveryContent = useCallback((key: string) => Boolean(discoveryContentAt(key, discoveryGroups)), [discoveryGroups]);
+  const tileHeightRatio = useCallback((key: string) => {
+    const content = discoveryContentAt(key, discoveryGroups);
+    if (content?.kind === "Artist") return 1.5;
+    if (content?.kind === "Curated playlist" || content?.kind === "Mood collection") return 1.25;
+    return 1;
+  }, [discoveryGroups]);
 
   const paintCamera = useCallback((next: Camera) => {
     const world = worldRef.current;
@@ -397,8 +386,8 @@ export default function ExplorePage() {
   const focused = activeTrail.length > 0;
   const tiles = useMemo(() => {
     if ((!playable.length && !loading) || !size.width || !size.height) return [];
-    return visibleMasonryTiles(camera, size.width, size.height, neighbourhoods, grid, hasDiscoveryContent, 2);
-  }, [camera, size, neighbourhoods, playable.length, loading, grid, hasDiscoveryContent]);
+    return visibleMasonryTiles(camera, size.width, size.height, neighbourhoods, grid, tileHeightRatio, 2);
+  }, [camera, size, neighbourhoods, playable.length, loading, grid, tileHeightRatio]);
 
   const trailByKey = useMemo(() => new Map(trail.map(tile => [tile.key, tile])), [trail]);
   const sourceKeys = new Set(activeTrail.map(tile => tile.sourceKey).filter(Boolean));
@@ -427,7 +416,7 @@ export default function ExplorePage() {
   useEffect(() => {
     if (initialWarmupDone.current || !playable.length || !size.width || !size.height || !Object.keys(photos).length || focused) return;
     // Predict a few initial branches only after the visible grid has painted.
-    const visible = visibleMasonryTiles(cameraRef.current, size.width, size.height, neighbourhoods, grid, hasDiscoveryContent, 0);
+    const visible = visibleMasonryTiles(cameraRef.current, size.width, size.height, neighbourhoods, grid, tileHeightRatio, 0);
     const sources = visible.filter(tile => tile.song && !hasDiscoveryContent(tile.key) && tile.x + tile.size > cameraRef.current.x && tile.y + tile.size > cameraRef.current.y &&
       tile.x < cameraRef.current.x + size.width / cameraRef.current.zoom && tile.y < cameraRef.current.y + size.height / cameraRef.current.zoom);
     const chosen = sources.filter((tile, index) => sources.findIndex(other => other.song?.id === tile.song?.id) === index).slice(0, 3);
@@ -442,7 +431,7 @@ export default function ExplorePage() {
     }
     const id = window.setTimeout(warm, 300);
     return () => window.clearTimeout(id);
-  }, [playable, size.width, size.height, photos, focused, neighbourhoods, grid, hasDiscoveryContent, trailSimilarity, warmTrailArtwork]);
+  }, [playable, size.width, size.height, photos, focused, neighbourhoods, grid, hasDiscoveryContent, tileHeightRatio, trailSimilarity, warmTrailArtwork]);
 
   useEffect(() => {
     if (!hoveredTile || clearing) return;
