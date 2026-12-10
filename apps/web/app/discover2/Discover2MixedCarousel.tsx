@@ -66,6 +66,7 @@ function SeekableCarouselWaveform({ song, bars, active, onSeek }: { song: Song; 
         onSeek(Math.min(1, Math.max(0, next)));
       }}
     >
+      <rect width={160} height={24} fill="transparent" pointerEvents="all" />
       {rectangles}
       {active && (
         <>
