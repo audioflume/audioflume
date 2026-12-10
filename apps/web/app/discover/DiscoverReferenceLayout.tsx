@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import AudioflumeOutroSection from "@/components/AudioflumeOutroSection";
 
 const ORANGE_IMAGE =
-  "https://images.filmwave.io/images/discover/3a193bec-27ca-455c-902d-f653897eb37e.png";
+  "https://images.audioflume.com/images/discover/3a193bec-27ca-455c-902d-f653897eb37e.png";
 
 function CrosshairGraphic() {
   return (
