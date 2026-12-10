@@ -141,7 +141,7 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
       // Preserve native trackpad momentum; normalize only after scrolling settles.
       settleTimer = setTimeout(onScrollEnd, 180);
     };
-    if ("onscrollend" in element) {
+    if (Reflect.has(element, "onscrollend")) {
       element.addEventListener("scrollend", onScrollEnd);
     } else {
       element.addEventListener("scroll", onScroll, { passive: true });
