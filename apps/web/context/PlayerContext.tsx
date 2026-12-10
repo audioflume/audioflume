@@ -395,8 +395,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       ? Math.max(0, Math.min(1, value))
       : 1;
     volumeRef.current = nextVolume;
-    if (audioRef.current) {
-      audioRef.current.volume = nextVolume * WEBSITE_VOLUME_SCALE;
+    const audio = audioRef.current;
+    const outputVolume = nextVolume * WEBSITE_VOLUME_SCALE;
+    if (audio && audio.volume !== outputVolume) {
+      audio.volume = outputVolume;
     }
     if (previewOnly) return;
     setVolumeState(nextVolume);
@@ -1033,8 +1035,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       const nextVolume = Math.max(0, Math.min(1, parsedVolume));
       volumeRef.current = nextVolume;
       setVolumeState(nextVolume);
-      if (audioRef.current) {
-        audioRef.current.volume = nextVolume * WEBSITE_VOLUME_SCALE;
+      const audio = audioRef.current;
+      const outputVolume = nextVolume * WEBSITE_VOLUME_SCALE;
+      if (audio && audio.volume !== outputVolume) {
+        audio.volume = outputVolume;
       }
     };
 
