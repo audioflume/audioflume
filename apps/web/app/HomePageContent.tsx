@@ -56,7 +56,7 @@ import { useSongs } from "@/hooks/useSongs";
 import type { Song } from "@/lib/types";
 
 const HOME_HERO_IMAGE =
-  "https://images.filmwave.io/images/artist-signup/soundtrap-7pAguituFGo-unsplash-web.jpg";
+  "https://images.audioflume.com/images/artist-signup/soundtrap-7pAguituFGo-unsplash-web.jpg";
 
 const NEW_SONG_COUNT = 12;
 export type HomeArtist = {
