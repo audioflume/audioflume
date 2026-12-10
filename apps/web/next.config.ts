@@ -17,11 +17,11 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
-        hostname: "music-library.filmwave.io",
+        hostname: "music-library.audioflume.com",
       },
       {
         protocol: "https",
-        hostname: "images.filmwave.io",
+        hostname: "images.audioflume.com",
       },
       {
         protocol: "https",
