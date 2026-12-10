@@ -94,13 +94,14 @@ const STORAGE_WRITE_INTERVAL_MS = 5000;
 const TRACK_SCROLL_EDGE_PADDING = 12;
 const HOVER_PRELOAD_DELAY_MS = 150;
 const HOVER_PRELOAD_GRACE_MS = 1000;
-const HOVER_PRELOAD_WARMUP_MS = 2000;
+const PRELOAD_WARMUP_MS = 2000;
 const PRELOAD_BUFFER_SECONDS = 3;
 
 type PreparedAudio = {
   audio: HTMLAudioElement;
   stopWarmup: () => void;
   warmed: boolean;
+  warming: boolean;
 };
 
 function getPreloadSource(song: Song | null | undefined) {
@@ -455,29 +456,38 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }
     // Never initiate speculative requests while the active track needs its buffer.
     if (playingLocally && active && bufferedAhead(active) < PRELOAD_BUFFER_SECONDS) return;
+    // A newly hovered track takes priority over an ongoing queue warmup.
+    if (hoverSource && desired.has(hoverSource) && !pool.get(hoverSource)?.warmed) {
+      for (const [source, entry] of pool) {
+        if (source !== hoverSource && entry.warming) entry.stopWarmup();
+      }
+    }
     for (const source of desired) {
       let entry = pool.get(source);
       if (!entry) {
         const audio = new Audio();
         audio.preload = "metadata";
-        entry = { audio, stopWarmup: () => {}, warmed: false };
+        entry = { audio, stopWarmup: () => {}, warmed: false, warming: false };
         pool.set(source, entry);
         audio.src = source;
         audio.load();
       }
-      if (source === hoverSource && !entry.warmed && !entry.audio.error) {
-        const audio = entry.audio;
-        entry.warmed = true;
+      if (!entry.warmed && !entry.audio.error && !Array.from(pool.values()).some(item => item.warming)) {
+        const prepared = entry;
+        const audio = prepared.audio;
+        prepared.warmed = true;
+        prepared.warming = true;
         const stop = () => {
           clearTimeout(timeout);
           audio.removeEventListener("progress", onProgress);
           audio.preload = "metadata";
+          prepared.warming = false;
         };
         const onProgress = () => {
           if (bufferedAhead(audio) >= PRELOAD_BUFFER_SECONDS) stop();
         };
-        const timeout = setTimeout(stop, HOVER_PRELOAD_WARMUP_MS);
-        entry.stopWarmup = stop;
+        const timeout = setTimeout(stop, PRELOAD_WARMUP_MS);
+        prepared.stopWarmup = stop;
         audio.addEventListener("progress", onProgress);
         audio.preload = "auto";
         onProgress();
