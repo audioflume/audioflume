@@ -128,7 +128,7 @@ export default function MyLicensesPage() {
             const playing = currentSong?.id === license.song_id && isPlaying;
             const expanded = expandedLicenses.has(license.id);
             return (
-            <article key={license.id} className={styles.license} data-expanded={expanded}>
+            <article key={license.id} className={styles.license} data-expanded={expanded} data-audio-preload-source={song?.playbackUrl || undefined}>
               <div className={styles.track}>
                 <button type="button" className={`filmwave-song-cover ${styles.playCover}`} disabled={!playable} aria-label={`${playing ? "Pause" : "Play"} ${license.song_title}`} title={!playable ? (songsLoading ? "Loading song" : "Song unavailable") : undefined} onClick={() => {
                   if (!song || !playable) return;
