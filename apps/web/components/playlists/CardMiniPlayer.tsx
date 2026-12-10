@@ -104,7 +104,7 @@ export default function CardMiniPlayer({
               }
               const active = currentSongId === previewSong.id;
               return (
-                <div className={styles.miniPlayerCompactRow} key={previewSong.id}>
+                <div className={styles.miniPlayerCompactRow} key={previewSong.id} data-audio-preload-source={onPlay ? previewSong.playbackUrl || undefined : undefined}>
                   <button
                     type="button"
                     className={styles.miniPlayerCompactPlayTarget}
@@ -147,6 +147,7 @@ export default function CardMiniPlayer({
           <button
             type="button"
             className={styles.miniPlayerSkip}
+            data-audio-preload-source={onPlay && previews.length > 1 ? previews[(listIndex - 1 + previews.length) % previews.length]?.playbackUrl || undefined : undefined}
             aria-label={`Previous song from ${artistName}`}
             disabled={previews.length < 2}
             onClick={(event) => {
@@ -163,6 +164,7 @@ export default function CardMiniPlayer({
           <button
             type="button"
             className={styles.miniPlayerListPlay}
+            data-audio-preload-source={onPlay ? listSong?.playbackUrl || undefined : undefined}
             aria-label={listSong ? `${listPlaying ? "Pause" : "Play"} ${listSong.title}` : "No preview available"}
             disabled={!listSong}
             onClick={(event) => {
@@ -175,6 +177,7 @@ export default function CardMiniPlayer({
           <button
             type="button"
             className={styles.miniPlayerSkip}
+            data-audio-preload-source={onPlay && previews.length > 1 ? previews[(listIndex + 1) % previews.length]?.playbackUrl || undefined : undefined}
             aria-label={`Next song from ${artistName}`}
             disabled={previews.length < 2}
             onClick={(event) => {
