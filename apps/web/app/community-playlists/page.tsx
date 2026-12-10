@@ -77,7 +77,7 @@ const COMMUNITY_SORT_OPTIONS = COMMUNITY_TABS.map((value) => ({
 }));
 
 const COMMUNITY_FEATURE_BANNER_IMAGE =
-  "https://images.filmwave.io/images/community-playlists/nik-shuliahin-Lg_oC6gDCjU-unsplash.jpg";
+  "https://images.audioflume.com/images/community-playlists/nik-shuliahin-Lg_oC6gDCjU-unsplash.jpg";
 
 const RECENT_COMMUNITY_PLAYLISTS_KEY =
   "filmwave-recent-community-playlists";
