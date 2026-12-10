@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, type PointerEvent, type ReactNode } from "react";
+import { forwardRef, type ReactNode } from "react";
 import SharedWaveformCanvas, {
   type SharedWaveformCanvasHandle,
 } from "./SharedWaveformCanvas";
@@ -14,8 +14,8 @@ export type SongCardWaveformProps = {
   ariaLabel?: string;
   options?: WaveformBarOptions;
   onSeek?: (progress: number) => void;
-  onPointerEnter?: (event: PointerEvent<HTMLDivElement>) => void;
-  onPointerLeave?: (event: PointerEvent<HTMLDivElement>) => void;
+  onPointerEnter?: () => void;
+  audioPreloadSource?: string;
 };
 
 export const SongCardWaveform = forwardRef<
@@ -31,7 +31,7 @@ export const SongCardWaveform = forwardRef<
     options,
     onSeek,
     onPointerEnter,
-    onPointerLeave,
+    audioPreloadSource,
   },
   ref,
 ) {
@@ -47,7 +47,7 @@ export const SongCardWaveform = forwardRef<
       ariaLabel={ariaLabel}
       options={options}
       onPointerEnter={onPointerEnter}
-      onPointerLeave={onPointerLeave}
+      audioPreloadSource={audioPreloadSource}
     />
   );
 });
