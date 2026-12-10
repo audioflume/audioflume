@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useTheme } from "@/context/ThemeContext";
 
 const UI_GRAPHIC_DARK =
-  "https://images.filmwave.io/images/home/UI-Dark.png";
+  "https://images.audioflume.com/images/home/UI-Dark.png";
 const UI_GRAPHIC_LIGHT =
-  "https://images.filmwave.io/images/home/UI-Light.png";
+  "https://images.audioflume.com/images/home/UI-Light.png";
 
 export default function PricingUiShowcase() {
   const { theme, setTheme } = useTheme();
