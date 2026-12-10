@@ -1,74 +1,58 @@
 "use client";
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import Link from "next/link";
 import GlobalSearchBar from "@/components/GlobalSearchBar";
-import ArrowUpRightIcon from "@/components/icons/ArrowUpRightIcon";
-import type { CuratedPlaylist } from "@/lib/curatedPlaylists";
-import type { DiscoverSectionShelfState } from "@/lib/discoverSections";
 import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
-import { usePlayer } from "@/context/PlayerContext";
+import { usePlayer, usePlayerProgress } from "@/context/PlayerContext";
+import { SharedWaveformCanvas } from "@filmwave/shared";
 import AddToPlaylistModal from "@/components/AddToPlaylistModal";
 import type { Song } from "@/lib/types";
 import { useSongs } from "@/hooks/useSongs";
 import DiscoverModeNav from "../DiscoverModeNav";
 import styles from "../Explore.module.css";
-import carouselStyles from "../../discover3/Discover3MixedCarousel.module.css";
 
 import { gridGeometry, MIN_ZOOM, MAX_ZOOM, DETAIL_ZOOM, makeNeighbourhoods, createTrailSimilarity, visibleMasonryTiles, zoomAt, extendTrail, collapseBranch, type Camera, type Point, type SpatialTile, type TrailTile } from "./spatialLayout";
-
-type ArtistPhoto = { id: string; name: string; slug: string; designation?: string | null; track_count?: number; hero_image_url?: string | null; profile_image_url?: string | null; hero_image_position_x?: number; hero_image_position_y?: number };
-
-type DiscoveryContent = {
-  title: string;
-  kind: "Artist" | "Curated playlist" | "Mood collection";
-  href: string;
-  image: string | null;
-  imagePosition?: string;
-  subtitle?: string;
-  founding?: boolean;
-  playlistId?: number;
-};
 
 // Keep the Explore world for this browser document only. A refresh or new tab
 // creates a new document; client-side navigation retains the same world.
 let exploreSession: {
   seed: number;
   camera: Camera;
-  photos: Record<string, ArtistPhoto>;
-  collections: DiscoveryContent[];
-  photosLoaded: boolean;
-  collectionsLoaded: boolean;
 } | null = null;
 
-// Reserve one in five world-coordinate cells for editorial content.
-function discoveryContentAt(key: string, groups: DiscoveryContent[][], seed: number) {
-  const [, rawCol, rawRow] = key.split(":");
-  const col = Number(rawCol), row = Number(rawRow);
-  const mod = (n: number, m: number) => ((n % m) + m) % m;
-  const phase = col + 2 * row + seed % 5;
-  if (!Number.isInteger(col) || !Number.isInteger(row) || mod(phase, 5) !== 2) return undefined;
-  const group = groups[mod(Math.floor(phase / 5) + row + (seed >>> 8), groups.length)];
-  if (!group.length) return undefined;
-  const hash = (Math.imul(col, 374761393) ^ Math.imul(row, 668265263) ^ Math.imul(seed, 1274126177)) >>> 0;
-  return group[hash % group.length];
+const tileHeightRatio = () => 1;
+
+function TileWaveform({ song, active, onSeek }: { song: Song; active: boolean; onSeek: (progress: number) => void }) {
+  const { currentTime, duration } = usePlayerProgress();
+  const peaks = useMemo(() => {
+    try {
+      const values: unknown = JSON.parse(song.waveformPeaks);
+      return Array.isArray(values) ? values.filter((value): value is number => typeof value === "number" && Number.isFinite(value)) : [];
+    } catch { return []; }
+  }, [song.waveformPeaks]);
+  const progress = active && duration > 0 ? Math.min(1, Math.max(0, currentTime / duration)) : 0;
+  return <div className={styles.tileWaveform} data-tile-control>
+    {peaks.length ? <SharedWaveformCanvas peaks={peaks} progress={progress} onSeek={onSeek} ariaLabel={`Seek ${song.title}`} className={styles.tileWaveformTrack} canvasClassName={styles.tileWaveformCanvas} /> :
+      <input type="range" min={0} max={1} step={.001} value={progress} aria-label={`Seek ${song.title}`} onChange={event => onSeek(Number(event.target.value))} />}
+  </div>;
 }
 
 type ExploreTileProps = {
   tileKey: string; song: Song; x: number; y: number; tileSize: number;
   backgroundTile: boolean; focused: boolean; hidden: boolean; closing: boolean;
   branch: boolean; branchOpen: boolean; fromX: string; fromY: string;
-  active: boolean; isPlaying: boolean; clearing: boolean;
+  active: boolean; isPlaying: boolean; hovered: boolean; clearing: boolean;
   onHover: React.Dispatch<React.SetStateAction<string | null>>;
   onPlay: (song: Song) => void;
   onTrail: (tile: SpatialTile, branchOpen: boolean) => void;
   onPlaylist: (song: Song) => void;
+  onSeek: (song: Song, progress: number, play: boolean) => void;
 };
 
 const ExploreTile = memo(function ExploreTile({
   tileKey: key, song, x, y, tileSize, backgroundTile, focused, hidden, closing,
   branch, branchOpen, fromX, fromY, active, isPlaying,
-  clearing, onHover, onPlay, onTrail, onPlaylist,
+  hovered, clearing, onHover, onPlay, onTrail, onPlaylist, onSeek,
 }: ExploreTileProps) {
   return (
     <article className={`${styles.tile} ${styles.songCarouselTile}`} data-audio-preload-source={song.playbackUrl || undefined} data-active={active} data-hidden={hidden} inert={(backgroundTile && focused) || hidden || closing || undefined} data-trail={!backgroundTile} data-branch={branch} data-branch-open={branchOpen} data-closing={closing} onPointerEnter={() => onHover(key)} onPointerLeave={() => onHover(prev => prev === key ? null : prev)} onFocusCapture={() => onHover(key)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) onHover(prev => prev === key ? null : prev); }} style={{ left: x, top: y, width: tileSize, height: tileSize, transform: backgroundTile ? undefined : "translate3d(0,0,0)", "--explore-tile-size": `${tileSize}px`, "--trail-from-x": fromX, "--trail-from-y": fromY } as CSSProperties}>
@@ -86,119 +70,18 @@ const ExploreTile = memo(function ExploreTile({
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.46} strokeLinecap="round"/></svg>
           </button>
         </div>
+        {(!focused || !backgroundTile) && (hovered || active) && <TileWaveform song={song} active={active} onSeek={progress => onSeek(song, progress, active ? isPlaying : true)} />}
       </div>
     </article>
   );
 });
 
 
-function ExploreContentTile({ content, tileStyle, focused, playableById, playlistRequests, currentSongId, isPlaying, onPlaylistPreview }: {
-  content: DiscoveryContent;
-  tileStyle: CSSProperties;
-  focused: boolean;
-  playableById: ReadonlyMap<string, Song>;
-  playlistRequests: Map<number, Promise<string[]>>;
-  currentSongId?: string;
-  isPlaying: boolean;
-  onPlaylistPreview: (song: Song, queue: Song[]) => void;
-}) {
-  const ref = useRef<HTMLElement>(null);
-  const [songIds, setSongIds] = useState<string[]>([]);
-  const playlistId = content.playlistId;
-  useEffect(() => {
-    if (playlistId === undefined || !ref.current) return;
-    let cancelled = false;
-    const observer = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
-      observer.disconnect();
-      let request = playlistRequests.get(playlistId);
-      if (!request) {
-        request = fetch(`/api/curated-playlists/${encodeURIComponent(String(playlistId))}/songs`)
-          .then(response => {
-            if (!response.ok) throw new Error("Unable to load playlist previews");
-            return response.json();
-          })
-          .then(data => Array.isArray(data) ? data.flatMap((song: { id?: string }) => typeof song.id === "string" ? [song.id] : []) : []);
-        playlistRequests.set(playlistId, request);
-        void request.catch(() => { if (playlistRequests.get(playlistId) === request) playlistRequests.delete(playlistId); });
-      }
-      void request.then(ids => { if (!cancelled) setSongIds(ids); }).catch(() => {});
-    });
-    observer.observe(ref.current);
-    return () => { cancelled = true; observer.disconnect(); };
-  }, [playlistId, playlistRequests]);
-  const queue = useMemo(() => songIds.flatMap(id => {
-    const song = playableById.get(id);
-    return song ? [song] : [];
-  }), [songIds, playableById]);
-  const circles = queue.filter(song => song.coverArt).slice(0, 8);
-  const arrow = <span className={carouselStyles.arrow}><ArrowUpRightIcon size={30} strokeWidth={1.5} /></span>;
-  const label = `Explore ${content.kind.toLowerCase()}: ${content.title}`;
-  return (
-    <article ref={ref} className={`${styles.tile} ${styles.carouselTile}`} data-trail="false" inert={focused || undefined} style={tileStyle}>
-      <div className={`${carouselStyles.item} ${styles.masonryCard}`}>
-        {playlistId !== undefined ? (
-          <div className={`${carouselStyles.card} ${carouselStyles.playlistCard} ${styles.masonryCard}`}>
-            <Link className={carouselStyles.playlistCardLink} href={content.href} prefetch={false} draggable={false} aria-label={label} />
-            <span className={carouselStyles.playlistTop}>{content.kind === "Mood collection" ? "Mood collections" : "Playlists"}</span>
-            <div className={carouselStyles.playlistBottom}>
-              <div className={carouselStyles.circles}>
-                {circles.map((song, index) => {
-                  const extra = index >= 3;
-                  const playing = currentSongId === song.id && isPlaying;
-                  return (
-                    <button key={index} type="button" data-tile-control
-                      className={`${carouselStyles.circlePreview}${extra ? ` ${carouselStyles.extraCircle}` : ""}`}
-                      style={extra ? { "--circle-enter-delay": `${65 + (index - 3) * 45}ms` } as CSSProperties : undefined}
-                      aria-label={`${playing ? "Pause" : "Play"} ${song.title}`}
-                      data-playing={playing ? "true" : undefined}
-                      disabled={!song.audioUrl}
-                      data-audio-preload-source={song.playbackUrl || undefined}
-                      onClick={() => onPlaylistPreview(song, queue)}>
-                      <img src={song.coverArt || ""} alt="" draggable={false} loading="lazy" />
-                      <span className={carouselStyles.circlePlayIcon} aria-hidden="true"><PlaybackStateIcon playing={playing} size={17} /></span>
-                    </button>
-                  );
-                })}
-              </div>
-              <span className={carouselStyles.playlistLabel}><svg width={18} height={18} viewBox="59.9 2.59 21.97 20.34" fill="currentColor" aria-hidden="true">
-                <path d="M71.49,2.59h1.93v10.17h-1.93V2.59Z"/>
-                <path d="M68.36,12.76h1.93v10.17h-1.93v-10.17Z"/>
-                <path d="M65.22,6.61h1.93v6.15h-1.93v-6.15Z"/>
-                <path d="M74.62,12.77h1.93v6.15h-1.93v-6.15Z"/>
-                <path d="M77.75,9.37h1.93v3.39h-1.93v-3.39Z"/>
-                <path d="M62.09,12.77h1.93v3.39h-1.93v-3.39Z"/>
-              </svg> Discover</span>
-              <div className={carouselStyles.playlistTitle}>{content.title}</div>
-              <span className={carouselStyles.pill}>{content.subtitle ?? `${queue.length} songs`}</span>
-            </div>
-            {arrow}
-          </div>
-        ) : (
-          <Link className={`${carouselStyles.card} ${styles.masonryCard}`} href={content.href} prefetch={false} draggable={false} aria-label={label}>
-            {content.image && <img className={carouselStyles.artistImage} src={content.image} alt="" draggable={false} loading="lazy" decoding="async" style={{ objectPosition: content.imagePosition }} />}
-            <span className={carouselStyles.artistShade} />
-            {content.founding && <img className={carouselStyles.mark} src="/founding-artist-mark.svg" alt="Founding Artist" draggable={false} />}
-            <div className={carouselStyles.playlistBottom}>
-              <div className={carouselStyles.playlistTitle}>{content.title}</div>
-              {content.subtitle && <span className={carouselStyles.pill}>{content.subtitle}</span>}
-            </div>
-            {arrow}
-          </Link>
-        )}
-      </div>
-    </article>
-  );
-}
-
 export default function ExplorePage() {
   const { songs, loading, error } = useSongs();
-  const { currentSong, isPlaying, setQueue, togglePlayPause } = usePlayer();
+  const { currentSong, isPlaying, setQueue, togglePlayPause, seekTo } = usePlayer();
   const [playlistSong, setPlaylistSong] = useState<Song | null>(null);
   const [hoveredTile, setHoveredTile] = useState<string | null>(null);
-  const [photos, setPhotos] = useState<Record<string, ArtistPhoto>>({});
-  const [collections, setCollections] = useState<DiscoveryContent[]>([]);
-  const playlistRequests = useRef(new Map<number, Promise<string[]>>());
   const [sessionSeed, setSessionSeed] = useState<number | null>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [camera, setCamera] = useState<Camera>({ x: 0, y: 0, zoom: 1 });
@@ -221,37 +104,9 @@ export default function ExplorePage() {
   const dragRef = useRef<{ id: number; x: number; y: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
   const playable = useMemo(() => songs.filter(song => Boolean(song.audioUrl)), [songs]);
-  const playableById = useMemo(() => new Map(playable.map(song => [song.id, song])), [playable]);
   const neighbourhoods = useMemo(() => makeNeighbourhoods(playable), [playable]);
   const trailSimilarity = useMemo(() => createTrailSimilarity(playable), [playable]);
   const grid = useMemo(() => gridGeometry(size.width), [size.width]);
-  const discoveryGroups = useMemo(() => {
-    const artists: DiscoveryContent[] = Object.values(photos)
-      .filter(artist => artist.name && artist.slug && (artist.hero_image_url || artist.profile_image_url))
-      .sort((a, b) => a.id.localeCompare(b.id))
-      .map(artist => ({
-        kind: "Artist",
-        title: artist.name,
-        href: `/artists/${encodeURIComponent(artist.slug)}`,
-        image: artist.hero_image_url || artist.profile_image_url || null,
-        imagePosition: `${artist.hero_image_position_x ?? 50}% ${artist.hero_image_position_y ?? 50}%`,
-        subtitle: typeof artist.track_count === "number" ? `${artist.track_count} ${artist.track_count === 1 ? "song" : "songs"}` : undefined,
-        founding: artist.name.trim().toLowerCase() === "judah earl" || /founding/i.test(artist.designation || ""),
-      }));
-    return [
-      artists,
-      collections.filter(item => item.kind === "Curated playlist"),
-      collections.filter(item => item.kind === "Mood collection"),
-    ];
-  }, [photos, collections]);
-  const hasDiscoveryContent = useCallback((key: string) => Boolean(discoveryContentAt(key, discoveryGroups, sessionSeed ?? 0)), [discoveryGroups, sessionSeed]);
-  const tileHeightRatio = useCallback((key: string) => {
-    const content = discoveryContentAt(key, discoveryGroups, sessionSeed ?? 0);
-    if (content?.kind === "Artist") return 1.5;
-    if (content?.kind === "Curated playlist" || content?.kind === "Mood collection") return 1.25;
-    return 1;
-  }, [discoveryGroups, sessionSeed]);
-
   const paintCamera = useCallback((next: Camera) => {
     const world = worldRef.current;
     if (world) {
@@ -284,16 +139,10 @@ export default function ExplorePage() {
     const session = exploreSession ??= {
       seed: Math.floor(Math.random() * 0x100000000),
       camera: { x: 0, y: 0, zoom: 1 },
-      photos: {},
-      collections: [],
-      photosLoaded: false,
-      collectionsLoaded: false,
     };
     cameraRef.current = session.camera;
     setCamera(session.camera);
     setSessionSeed(session.seed);
-    setPhotos(session.photos);
-    setCollections(session.collections);
   }, []);
 
   useLayoutEffect(() => {
@@ -339,58 +188,6 @@ export default function ExplorePage() {
   }, []);
 
   useEffect(() => {
-    if (exploreSession?.photosLoaded) return;
-    const controller = new AbortController();
-    fetch("/api/artists/directory", { signal: controller.signal })
-      .then(response => response.ok ? response.json() : null)
-      .then(data => {
-        if (!controller.signal.aborted && Array.isArray(data?.artists)) {
-          const nextPhotos = Object.fromEntries((data.artists as ArtistPhoto[]).map(artist => [artist.id, artist]));
-          if (exploreSession) {
-            exploreSession.photos = nextPhotos;
-            exploreSession.photosLoaded = true;
-          }
-          setPhotos(nextPhotos);
-        }
-      })
-      .catch(() => {});
-    return () => controller.abort();
-  }, []);
-
-  useEffect(() => {
-    if (exploreSession?.collectionsLoaded) return;
-    const controller = new AbortController();
-    const get = async (url: string) => {
-      const response = await fetch(url, { signal: controller.signal });
-      return response.ok ? response.json() : null;
-    };
-    void Promise.all([
-      get("/api/curated-playlists"),
-      get("/api/discover-sections").catch(() => null),
-    ]).then(([data, sections]: [CuratedPlaylist[] | null, DiscoverSectionShelfState | null]) => {
-      if (controller.signal.aborted || !Array.isArray(data)) return;
-      const moodIds = new Set((sections?.discover_moods ?? []).map(item => item.playlist_id));
-      const nextCollections = data
-        .filter(playlist => playlist.name && Number.isFinite(playlist.id) && (moodIds.has(playlist.id) || !playlist.discover_section))
-        .sort((a, b) => a.id - b.id)
-        .map<DiscoveryContent>(playlist => ({
-          kind: moodIds.has(playlist.id) ? "Mood collection" : "Curated playlist",
-          title: playlist.name,
-          href: `/curated-playlists/${encodeURIComponent(String(playlist.id))}`,
-          image: playlist.cover_image_url || playlist.feature_cover_image_url || null,
-          subtitle: typeof playlist.song_count === "number" ? `${playlist.song_count} songs` : undefined,
-          playlistId: playlist.id,
-        }));
-      if (exploreSession) {
-        exploreSession.collections = nextCollections;
-        exploreSession.collectionsLoaded = true;
-      }
-      setCollections(nextCollections);
-    }).catch(() => {});
-    return () => controller.abort();
-  }, []);
-
-  useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
     const observer = new ResizeObserver(() => setSize({ width: el.clientWidth, height: el.clientHeight }));
@@ -415,7 +212,7 @@ export default function ExplorePage() {
   const tiles = useMemo(() => {
     if (sessionSeed === null || (!playable.length && !loading) || !size.width || !size.height) return [];
     return visibleMasonryTiles(camera, size.width, size.height, neighbourhoods, grid, tileHeightRatio, 2, sessionSeed);
-  }, [camera, size, neighbourhoods, playable.length, loading, grid, tileHeightRatio, sessionSeed]);
+  }, [camera, size, neighbourhoods, playable.length, loading, grid, sessionSeed]);
 
   const trailByKey = useMemo(() => new Map(trail.map(tile => [tile.key, tile])), [trail]);
   const sourceKeys = new Set(activeTrail.map(tile => tile.sourceKey).filter(Boolean));
@@ -425,8 +222,7 @@ export default function ExplorePage() {
   const warmTrailArtwork = useCallback((nodes: TrailTile[]) => {
     const cache = warmedArtwork.current;
     for (const node of nodes) {
-      const artist = node.song.artistId ? photos[node.song.artistId] : undefined;
-      const url = artist?.hero_image_url || artist?.profile_image_url || node.song.coverArt;
+      const url = node.song.coverArt;
       if (!url || cache.has(url)) continue;
       // Keep the warm cache bounded; never preload the entire catalogue.
       if (cache.size >= 24) cache.delete(cache.keys().next().value!);
@@ -439,13 +235,13 @@ export default function ExplorePage() {
         if (cache.get(url) === image) cache.delete(url);
       });
     }
-  }, [photos]);
+  }, []);
 
   useEffect(() => {
-    if (sessionSeed === null || initialWarmupDone.current || !playable.length || !size.width || !size.height || !Object.keys(photos).length || focused) return;
+    if (sessionSeed === null || initialWarmupDone.current || !playable.length || !size.width || !size.height || focused) return;
     // Predict a few initial branches only after the visible grid has painted.
     const visible = visibleMasonryTiles(cameraRef.current, size.width, size.height, neighbourhoods, grid, tileHeightRatio, 0, sessionSeed);
-    const sources = visible.filter(tile => tile.song && !hasDiscoveryContent(tile.key) && tile.x + tile.size > cameraRef.current.x && tile.y + tile.size > cameraRef.current.y &&
+    const sources = visible.filter(tile => tile.song && tile.x + tile.size > cameraRef.current.x && tile.y + tile.size > cameraRef.current.y &&
       tile.x < cameraRef.current.x + size.width / cameraRef.current.zoom && tile.y < cameraRef.current.y + size.height / cameraRef.current.zoom);
     const chosen = sources.filter((tile, index) => sources.findIndex(other => other.song?.id === tile.song?.id) === index).slice(0, 3);
     if (!chosen.length) return;
@@ -459,7 +255,7 @@ export default function ExplorePage() {
     }
     const id = window.setTimeout(warm, 300);
     return () => window.clearTimeout(id);
-  }, [playable, size.width, size.height, photos, focused, neighbourhoods, grid, hasDiscoveryContent, tileHeightRatio, sessionSeed, trailSimilarity, warmTrailArtwork]);
+  }, [playable, size.width, size.height, focused, neighbourhoods, grid, sessionSeed, trailSimilarity, warmTrailArtwork]);
 
   useEffect(() => {
     if (!hoveredTile || clearing) return;
@@ -513,7 +309,7 @@ export default function ExplorePage() {
   }, [clearing, trail, zoomBy]);
 
   const onPlay = useCallback((song: Song) => { setQueue(playable); togglePlayPause(song); }, [setQueue, playable, togglePlayPause]);
-  const onPlaylistPreview = useCallback((song: Song, queue: Song[]) => { setQueue(queue); togglePlayPause(song); }, [setQueue, togglePlayPause]);
+  const onSeek = useCallback((song: Song, progress: number, play: boolean) => { setQueue(playable); seekTo(song, progress, play); }, [setQueue, playable, seekTo]);
   const onTrail = useCallback((tile: SpatialTile, branchOpen: boolean) => {
     if (branchOpen) closeTrails(collapseBranch(trail, tile.key));
     else findSimilar(tile);
@@ -600,19 +396,15 @@ export default function ExplorePage() {
           const parent = trailNode?.parentKey ? trailByKey.get(trailNode.parentKey) : undefined;
           const tileStyle = { left: x, top: y, width: tileSize, height: tileHeight, "--explore-tile-size": `${tileSize}px`, transform: backgroundTile ? undefined : "translate3d(0,0,0)", "--trail-from-x": parent ? `${parent.x + parent.size / 2 - x - tileSize / 2}px` : "0px", "--trail-from-y": parent ? `${parent.y + parent.size / 2 - y - tileSize / 2}px` : "0px" } as CSSProperties;
           if (!song) return <div key={key} aria-hidden="true" className={`${styles.tile} ${styles.skeletonTile}`} style={tileStyle} />;
-          const content = backgroundTile && !hidden ? discoveryContentAt(key, discoveryGroups, sessionSeed ?? 0) : undefined;
-          if (content) return <ExploreContentTile key={`${key}:${content.href}`} content={content} tileStyle={tileStyle} focused={focused}
-            playableById={playableById} playlistRequests={playlistRequests.current} currentSongId={currentSong?.id} isPlaying={isPlaying}
-            onPlaylistPreview={onPlaylistPreview} />;
           const active = currentSong?.id === song.id;
           const branchOpen = Boolean(trailNode && trail.some(node => node.parentKey === key));
           return <ExploreTile key={key} tileKey={key} song={song} x={x} y={y} tileSize={tileSize}
             backgroundTile={backgroundTile} focused={focused} hidden={hidden} closing={closingKeys.has(key)}
             branch={Boolean(parent)} branchOpen={branchOpen}
             fromX={String(tileStyle["--trail-from-x" as keyof CSSProperties])} fromY={String(tileStyle["--trail-from-y" as keyof CSSProperties])}
-            active={active} isPlaying={active && isPlaying}
+            active={active} isPlaying={active && isPlaying} hovered={hoveredTile === key}
             clearing={clearing} onHover={setHoveredTile}
-            onPlay={onPlay} onTrail={onTrail} onPlaylist={setPlaylistSong} />;
+            onPlay={onPlay} onTrail={onTrail} onPlaylist={setPlaylistSong} onSeek={onSeek} />;
   };
 
   return (
@@ -620,7 +412,7 @@ export default function ExplorePage() {
       <GlobalSearchBar position="flow" musicFieldStyle darkSimilarButton />
       <div className={styles.gridShell}>
       <DiscoverModeNav active="explore" />
-      <div ref={viewportRef} className={styles.viewport} tabIndex={0} role="region" aria-label="Explore songs, artists and collections. Drag or scroll to move; pinch, Control-scroll or plus and minus to zoom."
+      <div ref={viewportRef} className={styles.viewport} tabIndex={0} role="region" aria-label="Explore songs. Drag or scroll to move; pinch, Control-scroll or plus and minus to zoom."
         onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag} onPointerLeave={event => { if (!dragRef.current?.moved && !pinchRef.current) endDrag(event); }}
         onClickCapture={event => { if (suppressClick.current && event.detail !== 0) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false; } }}
         onClick={event => { if (focused && !clearing && event.target instanceof Element && !event.target.closest(`[data-tile-control], [data-trail="true"]`)) { closeTrails([]); viewportRef.current?.focus({ preventScroll: true }); } }}
