@@ -25,6 +25,7 @@ function HomeHeroFeaturedSong({ song }: { song?: Song }) {
 
   return (
     <button
+      data-audio-preload-source={song?.playbackUrl || undefined}
       className={`audioflume-experiment-hero-song${playing ? " is-playing" : ""}`}
       type="button"
       disabled={!song?.audioUrl}
