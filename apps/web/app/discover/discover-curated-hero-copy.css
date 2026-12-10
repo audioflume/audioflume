@@ -12,7 +12,7 @@ body:has(.discover-page-root) .discover-template-shell .discover-hero {
   body:has(.discover-page-root)
   .discover-template-shell
   .discover-hero {
-  background: url("https://images.filmwave.io/images/discover/emil-karlsen-zcoPq6ooluE-unsplash.jpg")
+  background: url("https://images.audioflume.com/images/discover/emil-karlsen-zcoPq6ooluE-unsplash.jpg")
     center center / cover no-repeat;
 }
 
