@@ -117,10 +117,7 @@ export default function ExplorePage() {
     // Keep React updates tied to the same grid boundaries as visibleTiles.
     const bounds = [
       Math.floor(next.x / pitch), Math.ceil((next.x + width / next.zoom) / pitch),
-      ...[0, 1, 2].flatMap(col => [
-        Math.floor((next.y - col * pitch / 3) / pitch),
-        Math.ceil((next.y + height / next.zoom - col * pitch / 3) / pitch),
-      ]),
+      Math.floor(next.y / pitch), Math.ceil((next.y + height / next.zoom) / pitch),
       next.zoom <= MIN_ZOOM, next.zoom >= MAX_ZOOM,
     ].join(":");
     if (force || bounds !== visibleBounds.current) {
@@ -245,7 +242,7 @@ export default function ExplorePage() {
     if (!chosen.length) return;
     const warm = () => {
       initialWarmupDone.current = true;
-      for (const source of chosen) warmTrailArtwork(extendTrail([], source, playable, Infinity, trailSimilarity).slice(1));
+      for (const source of chosen) warmTrailArtwork(extendTrail([], source, playable, Infinity, trailSimilarity, grid.size).slice(1));
     };
     if (typeof window.requestIdleCallback === "function") {
       const id = window.requestIdleCallback(warm);
@@ -261,16 +258,16 @@ export default function ExplorePage() {
     if (!source?.song || trail.some(node => node.parentKey === source.key)) return;
     // A short dwell avoids fetching artwork for every tile crossed by the mouse.
     const id = window.setTimeout(() => {
-      const next = extendTrail(trail, source, playable, Infinity, trailSimilarity);
+      const next = extendTrail(trail, source, playable, Infinity, trailSimilarity, grid.size);
       if (next !== trail) warmTrailArtwork(next.slice(trail.length));
     }, 80);
     return () => window.clearTimeout(id);
-  }, [hoveredTile, clearing, trail, trailByKey, tiles, playable, trailSimilarity, warmTrailArtwork]);
+  }, [hoveredTile, clearing, trail, trailByKey, tiles, playable, trailSimilarity, grid.size, warmTrailArtwork]);
 
   const findSimilar = useCallback((tile: SpatialTile) => {
     if (clearing) return;
     const source = trail.find(node => node.key === tile.key) ?? tile;
-    const next = extendTrail(trail, source, playable, Infinity, trailSimilarity);
+    const next = extendTrail(trail, source, playable, Infinity, trailSimilarity, grid.size);
     if (next === trail) {
       setTrailMessage(trail.some(node => node.parentKey === source.key) ? "This song's trail is already open." : "No more matching tracks in this trail.");
       return;
@@ -291,7 +288,7 @@ export default function ExplorePage() {
       const zoom = Math.max(DETAIL_ZOOM + .05, Math.min(cameraRef.current.zoom, (el.clientWidth - 64) / (right - left), (el.clientHeight - (currentSong ? 148 : 100)) / (bottom - top)));
       focusPoint({ x: (left + right) / 2, y: (top + bottom) / 2 }, zoom);
     }
-  }, [clearing, trail, playable, trailSimilarity, currentSong, focusPoint, warmTrailArtwork]);
+  }, [clearing, trail, playable, trailSimilarity, grid.size, currentSong, focusPoint, warmTrailArtwork]);
 
   const closeTrails = useCallback((next: TrailTile[]) => {
     if (clearing) return;
