@@ -68,6 +68,10 @@
   user-select: none;
 }
 .tile > img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.songCarouselTile > img { transition: transform 420ms cubic-bezier(.22,1,.36,1); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .songCarouselTile:hover > img { transform: scale(1.025); }
+}
 .tileShade {
   position: absolute;
   inset: 0;
@@ -107,7 +111,7 @@
 .tileText { min-width: 0; flex: 1; }
 .tileText span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .71875rem; line-height: 1.3; }
 .tileText span:first-child { font-weight: 500; }
-.tileText span:last-child { font-weight: 300; color: rgba(255,255,255,.85); }
+.tileText span:last-child { font-weight: 300; color: rgba(255,255,255,.65); }
 .tileWaveformReveal {
   display: flow-root;
   height: 0;
