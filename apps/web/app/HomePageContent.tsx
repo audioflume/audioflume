@@ -389,6 +389,7 @@ function HomeOriginalSongCard({ song, discoverPlaybackIcon = false }: { song: So
 
   return (
     <article
+      data-audio-preload-source={song.playbackUrl || undefined}
       className={`audioflume-home-reference-original-song-card${playing ? " is-playing" : ""}`}
     >
       <button
@@ -508,6 +509,7 @@ export function HomeReadyToCutSongCard({
 
   return (
     <article
+      data-audio-preload-source={song.playbackUrl || undefined}
       role="button"
       tabIndex={song.audioUrl ? 0 : -1}
       onClick={(event) => {
@@ -597,6 +599,7 @@ function DiscoverFeaturedArtistSongList({
               type="button"
               className={`audioflume-home-lifetime-v2-song${active ? " is-active" : ""}`}
               key={song.id}
+              data-audio-preload-source={song.playbackUrl || undefined}
               onClick={(event) => onPlay(event, song)}
               aria-label={`${active && playing ? "Pause" : "Play"} ${song.title}`}
             >
@@ -858,6 +861,7 @@ function HomeFeaturedSongCard({
 
   return (
     <article
+      data-audio-preload-source={song.playbackUrl || undefined}
       className={`audioflume-home-featured-song-card${active ? " is-active" : ""}`}
     >
       <button
@@ -904,7 +908,7 @@ function HomeCompactSongCard({
   }
 
   return (
-    <div className={`audioflume-discover-compact-song${active ? " is-active" : ""}`}>
+    <div data-audio-preload-source={song.playbackUrl || undefined} className={`audioflume-discover-compact-song${active ? " is-active" : ""}`}>
       <button
         type="button"
         className="audioflume-discover-compact-song-main"
