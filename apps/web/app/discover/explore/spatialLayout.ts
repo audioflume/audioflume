@@ -130,28 +130,28 @@ function nearestRegion(point: Point, grid: GridGeometry) {
 // A stable shuffled catalogue, shared by all coordinates in this canvas.
 // A square-root row stride separates repetitions horizontally and vertically
 // instead of repeatedly drawing from small genre pools.
-const dispersedCatalogues = new WeakMap<Neighbourhood[], { songs: Song[]; stride: number }>();
-function dispersedCatalogue(groups: Neighbourhood[]) {
+const dispersedCatalogues = new WeakMap<Neighbourhood[], { songs: Song[]; stride: number; seed: number }>();
+function dispersedCatalogue(groups: Neighbourhood[], seed: number) {
   const cached = dispersedCatalogues.get(groups);
-  if (cached) return cached;
+  if (cached?.seed === seed) return cached;
   const songs = [...new Map(groups.flatMap(group => group.songs).map(song => [song.id, song] as const)).values()]
     .sort((a, b) => a.id.localeCompare(b.id));
   for (let index = songs.length - 1; index > 0; index--) {
-    const other = hash(index, songs.length) % (index + 1);
+    const other = hash(index, songs.length ^ seed) % (index + 1);
     [songs[index], songs[other]] = [songs[other], songs[index]];
   }
-  const catalogue = { songs, stride: Math.max(1, Math.ceil(Math.sqrt(songs.length))) };
+  const catalogue = { songs, stride: Math.max(1, Math.ceil(Math.sqrt(songs.length))), seed };
   dispersedCatalogues.set(groups, catalogue);
   return catalogue;
 }
 
 // Original Explore geometry: equally sized squares, fixed gaps, and
 // a repeating three-column vertical stagger. Trails displace these positions.
-export function baseTile(col: number, row: number, groups: Neighbourhood[], grid: GridGeometry): SpatialTile[] {
+export function baseTile(col: number, row: number, groups: Neighbourhood[], grid: GridGeometry, seed = 0): SpatialTile[] {
   const { size, gap, pitch } = grid;
   const x = col * pitch + gap;
   const y = row * pitch + mod(col, 3) * pitch / 3;
-  const { songs, stride } = dispersedCatalogue(groups);
+  const { songs, stride } = dispersedCatalogue(groups, seed);
   return [{ key: `base:${col}:${row}`, song: songs.length ? songs[mod(col + row * stride, songs.length)] : null, x, y, size }];
 }
 
@@ -175,13 +175,13 @@ export function visibleTiles(camera: Camera, width: number, height: number, grou
   return tiles;
 }
 
-// The content selector repeats its card categories every 20 logical rows.
+// The three editorial groups repeat their card categories every 15 logical rows.
 // Resolve a full column period so any world row can be located directly,
 // including negative rows, without accumulating positions from the origin.
-const MASONRY_PERIOD = 20;
+const MASONRY_PERIOD = 15;
 export type MasonryTile = SpatialTile & { height: number };
 
-export function visibleMasonryTiles(camera: Camera, width: number, height: number, groups: Neighbourhood[], grid: GridGeometry, tileHeightRatio: (key: string) => number, margin = 1): MasonryTile[] {
+export function visibleMasonryTiles(camera: Camera, width: number, height: number, groups: Neighbourhood[], grid: GridGeometry, tileHeightRatio: (key: string) => number, margin = 1, seed = 0): MasonryTile[] {
   const tiles: MasonryTile[] = [];
   if (!width || !height) return tiles;
   const { size, gap, pitch } = grid;
@@ -208,7 +208,7 @@ export function visibleMasonryTiles(camera: Camera, width: number, height: numbe
         const y = stagger + cycle * periodHeight + offsets[slot];
         const tileHeight = heights[slot];
         if (y + tileHeight < top || y > bottom) continue;
-        for (const tile of baseTile(col, row, groups, grid)) {
+        for (const tile of baseTile(col, row, groups, grid, seed)) {
           tiles.push({ ...tile, y, height: tileHeight });
         }
       }
