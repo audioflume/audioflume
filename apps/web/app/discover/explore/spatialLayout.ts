@@ -127,25 +127,12 @@ function nearestRegion(point: Point, grid: GridGeometry) {
   return best;
 }
 
-// Each 4×4 block contains one 2×2 editorial tile. World-coordinate
-// anchors keep the composition stable across viewport changes and negative coordinates.
-function editorialCell(col: number, row: number){
-  const blockCol = Math.floor(col / 4), blockRow = Math.floor(row / 4);
-  const anchor = blockCol === 0 && blockRow === 0 ? 0 : hash(blockCol, blockRow) % 9;
-  const anchorCol = blockCol * 4 + anchor % 3;
-  const anchorRow = blockRow * 4 + Math.floor(anchor / 3);
-  if (col === anchorCol && row === anchorRow) return 2;
-  if (col >= anchorCol && col < anchorCol + 2 && row >= anchorRow && row < anchorRow + 2) return 0;
-  return 1;
-}
-
+// Original Explore geometry: equally sized squares, fixed gaps, and
+// a repeating three-column vertical stagger. Trails displace these positions.
 export function baseTile(col: number, row: number, groups: Neighbourhood[], grid: GridGeometry): SpatialTile[] {
-  const span = editorialCell(col, row);
-  if (!span) return [];
-  const { gap, pitch } = grid;
-  const size = grid.size + (span - 1) * pitch;
+  const { size, gap, pitch } = grid;
   const x = col * pitch + gap;
-  const y = row * pitch;
+  const y = row * pitch + mod(col, 3) * pitch / 3;
   const region = nearestRegion({ x: x + size / 2, y: y + size / 2 }, grid);
   const pool = regionAt(region.col, region.row, groups)?.songs ?? [];
   return [{ key: `base:${col}:${row}`, song: pool.length ? pool[hash(col + 31, row + 73) % pool.length] : null, x, y, size }];
@@ -160,12 +147,12 @@ export function visibleTiles(camera: Camera, width: number, height: number, grou
   const tiles: SpatialTile[] = [];
   if (!width || !height) return tiles;
   const pitch = grid.pitch;
-  // Include anchors one cell above/left of the viewport for 2×2 tiles.
-  const firstCol = Math.floor(camera.x / pitch) - margin - 1;
+  const firstCol = Math.floor(camera.x / pitch) - margin;
   const lastCol = Math.ceil((camera.x + width / camera.zoom) / pitch) + margin;
-  const firstRow = Math.floor(camera.y / pitch) - margin - 1;
-  const lastRow = Math.ceil((camera.y + height / camera.zoom) / pitch) + margin;
   for (let col = firstCol; col <= lastCol; col++) {
+    const stagger = mod(col, 3) * pitch / 3;
+    const firstRow = Math.floor((camera.y - stagger) / pitch) - margin;
+    const lastRow = Math.ceil((camera.y + height / camera.zoom - stagger) / pitch) + margin;
     for (let row = firstRow; row <= lastRow; row++) tiles.push(...baseTile(col, row, groups, grid));
   }
   return tiles;
@@ -176,7 +163,7 @@ export function zoomAt(camera: Camera, nextZoom: number, screen: Point): Camera 
   return { zoom, x: camera.x + screen.x / camera.zoom - screen.x / zoom, y: camera.y + screen.y / camera.zoom - screen.y / zoom };
 }
 
-export function extendTrail(existing: TrailTile[], source: SpatialTile, songs: Song[], limit = TRAIL_LIMIT, scoreSong = similarity, childSize = source.size): TrailTile[] {
+export function extendTrail(existing: TrailTile[], source: SpatialTile, songs: Song[], limit = TRAIL_LIMIT, scoreSong = similarity): TrailTile[] {
   if (!source.song || existing.length >= limit) return existing;
   const selectedSong = source.song;
   const oldRoot = existing.find(tile => tile.key === source.key);
@@ -190,11 +177,11 @@ export function extendTrail(existing: TrailTile[], source: SpatialTile, songs: S
     .sort((a, b) => b.score - a.score || a.song.id.localeCompare(b.song.id))
     .slice(0, Math.min(6, limit - occupied.length));
   if (!candidates.length) return existing;
-  const radius = root.size / 2 + childSize + 24;
+  const radius = root.size * 1.5 + 24;
   const center = { x: root.x + root.size / 2, y: root.y + root.size / 2 };
   const placed: TrailTile[] = [];
   candidates.forEach(({ song }, index) => {
-    const size = childSize;
+    const size = root.size;
     const baseAngle = -Math.PI / 2 + index * Math.PI / 3;
     for (let ring = 0; ; ring++) {
       let found = false;
