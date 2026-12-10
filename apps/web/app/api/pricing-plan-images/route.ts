@@ -7,9 +7,9 @@ export async function GET() {
   );
   return NextResponse.json({
     images: [
-      images[0] ?? "https://images.filmwave.io/images/home/kyle-loftus-FtQE89f3EXA-unsplash.jpg",
-      images[1] ?? images[0] ?? "https://images.filmwave.io/images/home/kyle-loftus-FtQE89f3EXA-unsplash.jpg",
-      "https://images.filmwave.io/images/home/thomas-kinto-qYqbehR-wSI-unsplash.jpg",
+      images[0] ?? "https://images.audioflume.com/images/home/kyle-loftus-FtQE89f3EXA-unsplash.jpg",
+      images[1] ?? images[0] ?? "https://images.audioflume.com/images/home/kyle-loftus-FtQE89f3EXA-unsplash.jpg",
+      "https://images.audioflume.com/images/home/thomas-kinto-qYqbehR-wSI-unsplash.jpg",
     ],
   });
 }
