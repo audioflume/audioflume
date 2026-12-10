@@ -6,6 +6,7 @@ type SongCardShellProps = {
   cardRef?: Ref<HTMLElement>;
   className?: string;
   dataSongCardId?: string;
+  audioPreloadSource?: string;
   cover: ReactNode;
   trackNumber?: number;
   coverBadge?: ReactNode;
@@ -33,6 +34,7 @@ export function SongCardShell({
   cardRef,
   className = "",
   dataSongCardId,
+  audioPreloadSource,
   cover,
   trackNumber,
   coverBadge,
@@ -88,6 +90,7 @@ export function SongCardShell({
     <article
       ref={cardRef}
       data-song-card-id={dataSongCardId}
+      data-audio-preload-source={audioPreloadSource}
       className={rootClassName}
       style={expandedStyle}
     >
