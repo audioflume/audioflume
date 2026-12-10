@@ -8,8 +8,8 @@ export const dynamic = "force-dynamic";
 
 const KEY = "config/home-images.json";
 const DEFAULTS = {
-  hero: "https://images.filmwave.io/images/home/kriss-films-I8OoRxdxCqk-unsplash.jpg",
-  lowerBanner: "https://images.filmwave.io/images/home/yunus-tug-HA3X_sDhAgk-unsplash-web.jpg",
+  hero: "https://images.audioflume.com/images/home/kriss-films-I8OoRxdxCqk-unsplash.jpg",
+  lowerBanner: "https://images.audioflume.com/images/home/yunus-tug-HA3X_sDhAgk-unsplash-web.jpg",
 };
 
 function bucket() {
