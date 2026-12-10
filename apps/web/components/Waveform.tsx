@@ -42,8 +42,6 @@ export default function Waveform({
     registerWaveform,
     unregisterWaveform,
     seekTo: contextSeekTo,
-    beginSongPreload,
-    endSongPreload,
     isPlaying,
     currentSong,
   } = usePlayer();
@@ -60,8 +58,6 @@ export default function Waveform({
     () => parseEditPoints(song.editPoints),
     [song.editPoints],
   );
-
-  useEffect(() => () => endSongPreload(song), [song, endSongPreload]);
 
   useEffect(() => {
     isPlayingRef.current = isPlaying;
@@ -111,10 +107,7 @@ export default function Waveform({
       compact={compact}
       ariaLabel={`Seek ${song.title}`}
       onSeek={seekToProgress}
-      onPointerEnter={(event) => {
-        if (event.pointerType === "mouse") beginSongPreload(song);
-      }}
-      onPointerLeave={() => endSongPreload(song)}
+      audioPreloadSource={song.playbackUrl || undefined}
     />
   );
 }
