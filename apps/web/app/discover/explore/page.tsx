@@ -59,7 +59,7 @@ const ExploreTile = memo(function ExploreTile({
   clearing, onHover, onPlay, onTrail, onPlaylist,
 }: ExploreTileProps) {
   return (
-    <article className={`${styles.tile} ${styles.songCarouselTile}`} data-active={active} data-hidden={hidden} inert={(backgroundTile && focused) || hidden || closing || undefined} data-trail={!backgroundTile} data-branch={branch} data-branch-open={branchOpen} data-closing={closing} onPointerEnter={() => onHover(key)} onPointerLeave={() => onHover(prev => prev === key ? null : prev)} onFocusCapture={() => onHover(key)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) onHover(prev => prev === key ? null : prev); }} style={{ left: x, top: y, width: tileSize, height: tileSize, transform: backgroundTile ? undefined : "translate3d(0,0,0)", "--explore-tile-size": `${tileSize}px`, "--trail-from-x": fromX, "--trail-from-y": fromY } as CSSProperties}>
+    <article className={`${styles.tile} ${styles.songCarouselTile}`} data-audio-preload-source={song.playbackUrl || undefined} data-active={active} data-hidden={hidden} inert={(backgroundTile && focused) || hidden || closing || undefined} data-trail={!backgroundTile} data-branch={branch} data-branch-open={branchOpen} data-closing={closing} onPointerEnter={() => onHover(key)} onPointerLeave={() => onHover(prev => prev === key ? null : prev)} onFocusCapture={() => onHover(key)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) onHover(prev => prev === key ? null : prev); }} style={{ left: x, top: y, width: tileSize, height: tileSize, transform: backgroundTile ? undefined : "translate3d(0,0,0)", "--explore-tile-size": `${tileSize}px`, "--trail-from-x": fromX, "--trail-from-y": fromY } as CSSProperties}>
       <div className={carouselStyles.item}>
         <div className={carouselStyles.card}>
           <button className={carouselStyles.songCardTarget} type="button" tabIndex={-1} aria-label={`${isPlaying ? "Pause" : "Play"} ${song.title}`} onClick={() => onPlay(song)} />
@@ -149,6 +149,7 @@ function ExploreContentTile({ content, tileStyle, focused, playableById, playlis
                       aria-label={`${playing ? "Pause" : "Play"} ${song.title}`}
                       data-playing={playing ? "true" : undefined}
                       disabled={!song.audioUrl}
+                      data-audio-preload-source={song.playbackUrl || undefined}
                       onClick={() => onPlaylistPreview(song, queue)}>
                       <img src={song.coverArt || ""} alt="" draggable={false} loading="lazy" />
                       <span className={carouselStyles.circlePlayIcon} aria-hidden="true"><PlaybackStateIcon playing={playing} size={17} /></span>
