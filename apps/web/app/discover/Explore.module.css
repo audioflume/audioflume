@@ -353,12 +353,27 @@
   position: absolute;
   top: calc(50% + var(--song-art-size) / 2 + var(--song-art-gap));
   left: 0;
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+.songCarouselTile:is(:hover, :focus-within) .songCenteredCopy {
+  opacity: 1;
 }
 .songTileArtFrame {
   position: relative;
 }
 .songArtworkPlay {
   position: absolute;
+  display: grid;
+  place-items: center;
+  width: min(48px, 100%);
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #111;
+  cursor: pointer;
+  padding: 0;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
@@ -376,6 +391,7 @@
 }
 @media (hover: none) {
   .songArtworkPlay { opacity: 1; pointer-events: auto; }
+  .songCenteredCopy { opacity: 1; }
 }
 .centeredTileCopy {
   width: 100%;
@@ -447,5 +463,5 @@
 }
 .albumRecordVisual img { display: block; width: 100%; height: 100%; object-fit: cover; }
 @media (prefers-reduced-motion: reduce) {
-  .songArtworkPlay { transition: none; }
+  .songArtworkPlay, .songCenteredCopy { transition: none; }
 }
