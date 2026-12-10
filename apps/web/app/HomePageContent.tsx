@@ -318,8 +318,9 @@ function Shelf({
   }
 
   useEffect(() => {
-    const scroller = scrollerRef.current;
-    if (!scroller) return;
+    const element = scrollerRef.current;
+    if (!element) return;
+    const scroller = element;
 
     function endScrollReveal() {
       if (!fadeAdjacentCards || progressScrollbarDraggingRef.current) return;
@@ -1343,7 +1344,7 @@ export default function HomePageContent({
             playlist,
           ]),
         );
-        const featured = Array.isArray(sections?.discover_curated)
+        const featured: { playlist_id: number }[] = Array.isArray(sections?.discover_curated)
           ? sections.discover_curated
           : [];
         const selectedPlaylists = featured.flatMap((item: { playlist_id: number }) => {
