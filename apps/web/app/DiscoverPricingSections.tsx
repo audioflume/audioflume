@@ -14,6 +14,7 @@ function HomeLifetimeSongRow({ song }: { song: Song }) {
 
   return (
     <article
+      data-audio-preload-source={song.playbackUrl || undefined}
       className={`audioflume-home-lifetime-v2-song${active ? " is-active" : ""}`}
       role="button"
       tabIndex={0}
