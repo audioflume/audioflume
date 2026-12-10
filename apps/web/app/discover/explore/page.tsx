@@ -68,7 +68,7 @@ const ExploreTile = memo(function ExploreTile({
             <div className={styles.songTileArtwork}>
               <div className={`${carouselStyles.songArtFrame} ${styles.songTileArtFrame}`}>
                 {song.coverArt && <img className={carouselStyles.songArt} src={song.coverArt} alt="" draggable={false} loading={backgroundTile ? "lazy" : "eager"} decoding="async" />}
-                <button className={`${carouselStyles.play} ${styles.songArtworkPlay}`} type="button" data-tile-control aria-label={`${isPlaying ? "Pause" : "Play"} ${song.title}`} onClick={() => onPlay(song)}><PlaybackStateIcon playing={isPlaying} size={17} /></button>
+                <button className={styles.songArtworkPlay} type="button" data-tile-control aria-label={`${isPlaying ? "Pause" : "Play"} ${song.title}`} onClick={() => onPlay(song)}><PlaybackStateIcon playing={isPlaying} size={24} /></button>
               </div>
             </div>
             <span className={`${carouselStyles.songCopy} ${styles.centeredTileCopy} ${styles.songCenteredCopy}`}><span>{song.title}</span><span>{song.artist}</span></span>
