@@ -70,6 +70,8 @@ type PlayerContextType = {
   setVolume: (volume: number, previewOnly?: boolean) => void;
   togglePlayPause: (song: Song) => void;
   seekTo: (song: Song, progress: number, shouldPlay: boolean) => void;
+  beginSongPreload: (song: Song) => void;
+  endSongPreload: (song: Song) => void;
   registerWaveform: (songId: string, handle: WaveformHandle) => void;
   unregisterWaveform: (songId: string) => void;
   setQueue: (songs: Song[]) => void;
@@ -90,6 +92,46 @@ const CLOSE_PLAYER_EVENT = "filmwave:close-player";
 const PLAYER_BROADCAST_CHANNEL = "filmwave-player";
 const STORAGE_WRITE_INTERVAL_MS = 5000;
 const TRACK_SCROLL_EDGE_PADDING = 12;
+const HOVER_PRELOAD_DELAY_MS = 150;
+const HOVER_PRELOAD_GRACE_MS = 1000;
+const HOVER_PRELOAD_WARMUP_MS = 2000;
+const PRELOAD_BUFFER_SECONDS = 3;
+
+type PreparedAudio = {
+  audio: HTMLAudioElement;
+  stopWarmup: () => void;
+  warmed: boolean;
+};
+
+function getPreloadSource(song: Song | null | undefined) {
+  const source = song?.playbackUrl;
+  return source && /\.mp3(?:[?#]|$)/i.test(source) ? source : "";
+}
+
+function canSpeculativelyPreload() {
+  const connection = (navigator as Navigator & {
+    connection?: { saveData?: boolean; effectiveType?: string };
+  }).connection;
+  return document.visibilityState === "visible" &&
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches &&
+    !connection?.saveData && connection?.effectiveType !== "slow-2g" &&
+    connection?.effectiveType !== "2g";
+}
+
+function bufferedAhead(audio: HTMLAudioElement) {
+  for (let i = 0; i < audio.buffered.length; i++) {
+    if (audio.buffered.start(i) <= audio.currentTime && audio.currentTime <= audio.buffered.end(i)) {
+      return audio.buffered.end(i) - audio.currentTime;
+    }
+  }
+  return 0;
+}
+
+function releasePreparedAudio(entry: PreparedAudio) {
+  entry.stopWarmup();
+  entry.audio.removeAttribute("src");
+  entry.audio.load();
+}
 
 function createTabId() {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
@@ -201,6 +243,11 @@ function writeStoredPlayerState({
 
 export function PlayerProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const audioListenersRef = useRef<AbortController | null>(null);
+  const preparedAudioRef = useRef<Map<string, PreparedAudio>>(new Map());
+  const hoverSourceRef = useRef("");
+  const pendingHoverSourceRef = useRef("");
+  const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hlsRef = useRef<Hls | null>(null);
   const activeSourceRef = useRef("");
   const pendingPlayAfterManifestRef = useRef(false);
@@ -367,10 +414,125 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     hlsRef.current = null;
   }, []);
 
+  const clearPreparedAudio = useCallback(() => {
+    for (const entry of preparedAudioRef.current.values()) releasePreparedAudio(entry);
+    preparedAudioRef.current.clear();
+  }, []);
+
+  const clearHoverPreload = useCallback(() => {
+    if (hoverTimerRef.current !== null) clearTimeout(hoverTimerRef.current);
+    hoverTimerRef.current = null;
+    pendingHoverSourceRef.current = "";
+    hoverSourceRef.current = "";
+  }, []);
+
+  const refreshPreloads = useCallback(() => {
+    const pool = preparedAudioRef.current;
+    if (!canSpeculativelyPreload()) {
+      clearPreparedAudio();
+      return;
+    }
+    const active = audioRef.current;
+    const playingLocally = !!active && !active.paused && !remoteOwnerTabIdRef.current;
+    const desired = new Set<string>();
+    const hoverSource = hoverSourceRef.current;
+    if (hoverSource && hoverSource !== activeSourceRef.current) desired.add(hoverSource);
+    if (playingLocally) {
+      const queue = queueRef.current;
+      const index = queue.findIndex(song => song.id === currentSongRef.current?.id);
+      if (index >= 0) {
+        for (const song of [queue[index + 1], queue[index - 1]]) {
+          const source = getPreloadSource(song);
+          if (source && source !== activeSourceRef.current) desired.add(source);
+        }
+      }
+    }
+    for (const [source, entry] of pool) {
+      if (!desired.has(source)) {
+        releasePreparedAudio(entry);
+        pool.delete(source);
+      }
+    }
+    // Never initiate speculative requests while the active track needs its buffer.
+    if (playingLocally && active && bufferedAhead(active) < PRELOAD_BUFFER_SECONDS) return;
+    for (const source of desired) {
+      let entry = pool.get(source);
+      if (!entry) {
+        const audio = new Audio();
+        audio.preload = "metadata";
+        entry = { audio, stopWarmup: () => {}, warmed: false };
+        pool.set(source, entry);
+        audio.src = source;
+        audio.load();
+      }
+      if (source === hoverSource && !entry.warmed && !entry.audio.error) {
+        const audio = entry.audio;
+        entry.warmed = true;
+        const stop = () => {
+          clearTimeout(timeout);
+          audio.removeEventListener("progress", onProgress);
+          audio.preload = "metadata";
+        };
+        const onProgress = () => {
+          if (bufferedAhead(audio) >= PRELOAD_BUFFER_SECONDS) stop();
+        };
+        const timeout = setTimeout(stop, HOVER_PRELOAD_WARMUP_MS);
+        entry.stopWarmup = stop;
+        audio.addEventListener("progress", onProgress);
+        audio.preload = "auto";
+        onProgress();
+      }
+    }
+  }, [clearPreparedAudio]);
+
+  const beginSongPreload = useCallback((song: Song) => {
+    const source = getPreloadSource(song);
+    if (!source || source === activeSourceRef.current || !canSpeculativelyPreload()) return;
+    if (hoverTimerRef.current !== null) clearTimeout(hoverTimerRef.current);
+    hoverTimerRef.current = null;
+    pendingHoverSourceRef.current = source;
+    if (hoverSourceRef.current === source) return;
+    hoverSourceRef.current = "";
+    refreshPreloads();
+    hoverTimerRef.current = setTimeout(() => {
+      hoverTimerRef.current = null;
+      if (pendingHoverSourceRef.current !== source) return;
+      hoverSourceRef.current = source;
+      refreshPreloads();
+    }, HOVER_PRELOAD_DELAY_MS);
+  }, [refreshPreloads]);
+
+  const endSongPreload = useCallback((song: Song) => {
+    const source = getPreloadSource(song);
+    if (!source || pendingHoverSourceRef.current !== source) return;
+    if (hoverTimerRef.current !== null) clearTimeout(hoverTimerRef.current);
+    pendingHoverSourceRef.current = "";
+    hoverTimerRef.current = null;
+    if (hoverSourceRef.current !== source) return;
+    // Briefly retain the warm track while moving from waveform to its play button.
+    hoverTimerRef.current = setTimeout(() => {
+      hoverTimerRef.current = null;
+      if (hoverSourceRef.current === source) hoverSourceRef.current = "";
+      refreshPreloads();
+    }, HOVER_PRELOAD_GRACE_MS);
+  }, [refreshPreloads]);
+
+  const takePreparedAudio = useCallback((source: string) => {
+    const entry = preparedAudioRef.current.get(source);
+    if (!entry) return null;
+    preparedAudioRef.current.delete(source);
+    if (entry.audio.error) {
+      releasePreparedAudio(entry);
+      return null;
+    }
+    entry.stopWarmup();
+    return entry.audio;
+  }, []);
+
   const loadSongSource = useCallback(
     (audio: HTMLAudioElement, song: Song, playAfterLoad = false, startTime?: number) => {
       const nextSource = getSongSource(song);
-      if (!nextSource) return;
+      if (!nextSource) return audio;
 
       if (activeSourceRef.current === nextSource) {
         if (playAfterLoad && audio.paused) {
@@ -378,11 +540,28 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
             if (!isInterruptedPlayError(err)) console.warn("[Player] play() rejected:", err);
           });
         }
-        return;
+        return audio;
       }
 
       activeSourceRef.current = nextSource;
       destroyHls();
+      const prepared = takePreparedAudio(nextSource);
+      clearHoverPreload();
+      clearPreparedAudio();
+      if (prepared) {
+        const previousAudio = audio;
+        audio = getAudio(prepared);
+        previousAudio.pause();
+        previousAudio.removeAttribute("src");
+        previousAudio.load();
+        if (audio.readyState >= 1 && Number.isFinite(audio.duration)) setDurationState(audio.duration);
+        if (playAfterLoad) {
+          audio.play().catch((err) => {
+            if (!isInterruptedPlayError(err)) console.warn("[Player] play() rejected:", err);
+          });
+        }
+        return audio;
+      }
 
       if (song.hlsUrl && nextSource === song.hlsUrl) {
         if (canPlayNativeHls(audio)) {
@@ -392,7 +571,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
               if (!isInterruptedPlayError(err)) console.warn("[Player] play() rejected:", err);
             });
           }
-          return;
+          return audio;
         }
 
         if (Hls.isSupported()) {
@@ -423,7 +602,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
             });
           }
 
-          return;
+          return audio;
         }
       }
 
@@ -435,8 +614,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           if (!isInterruptedPlayError(err)) console.warn("[Player] play() rejected:", err);
         });
       }
+      return audio;
     },
-    [destroyHls],
+    [destroyHls, takePreparedAudio, clearHoverPreload, clearPreparedAudio, setDurationState],
   );
 
   const clearAudioSource = useCallback((audio: HTMLAudioElement) => {
@@ -446,9 +626,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     audio.load();
   }, [destroyHls]);
 
-  function getAudio(): HTMLAudioElement {
-    if (!audioRef.current) {
-      const audio = new Audio();
+  function getAudio(prepared?: HTMLAudioElement): HTMLAudioElement {
+    if (prepared || !audioRef.current) {
+      audioListenersRef.current?.abort();
+      const listeners = new AbortController();
+      audioListenersRef.current = listeners;
+      const audio = prepared ?? new Audio();
+      audioRef.current = audio;
       audio.preload = "auto";
       audio.volume = volumeRef.current * WEBSITE_VOLUME_SCALE;
 
@@ -458,23 +642,27 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         setRemotePlayingInAnotherTab(false);
         setIsPlayingState(true);
         postPlayingState();
-      });
+      }, { signal: listeners.signal });
+
+      audio.addEventListener("playing", refreshPreloads, { signal: listeners.signal });
+      audio.addEventListener("waiting", clearPreparedAudio, { signal: listeners.signal });
 
       audio.addEventListener("pause", () => {
         setIsPlayingState(false);
-      });
+        refreshPreloads();
+      }, { signal: listeners.signal });
 
       audio.addEventListener("stalled", () => {
         const stalledTime = audio.currentTime;
         if (audio.paused) return;
         window.setTimeout(() => {
-          if (audio.paused || audio.currentTime !== stalledTime) return;
+          if (audioRef.current !== audio || audio.paused || audio.currentTime !== stalledTime) return;
           try {
             audio.currentTime = stalledTime;
             audio.play().catch(() => {});
           } catch { /* ignore */ }
         }, 1200);
-      });
+      }, { signal: listeners.signal });
 
       audio.addEventListener("ended", () => {
         const current = currentSongRef.current;
@@ -515,7 +703,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
         playSongDirectlyRef.current(nextSong, true);
         scrollSongCardIntoView(nextSong.id);
-      });
+      }, { signal: listeners.signal });
 
       audio.addEventListener("timeupdate", () => {
         if (!audio.duration || !isFinite(audio.duration)) return;
@@ -545,11 +733,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           lastBroadcastTimeRef.current = now;
           postPlayingState();
         }
-      });
+        refreshPreloads();
+      }, { signal: listeners.signal });
 
       audio.addEventListener("loadedmetadata", () => {
         if (isFinite(audio.duration)) setDurationState(audio.duration);
-      });
+      }, { signal: listeners.signal });
 
       audio.addEventListener("error", () => {
         if (audio.error) {
@@ -557,9 +746,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         }
         setIsPlayingState(false);
         postPausedState();
-      });
-
-      audioRef.current = audio;
+      }, { signal: listeners.signal });
     }
 
     return audioRef.current;
@@ -611,6 +798,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const audio = audioRef.current;
     const current = currentSongRef.current;
 
+    clearHoverPreload();
+    clearPreparedAudio();
     if (audio) { audio.pause(); clearAudioSource(audio); }
     if (current) waveformsRef.current.get(current.id)?.seekTo(0);
 
@@ -631,7 +820,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
     window.localStorage.removeItem(PLAYER_STORAGE_KEY);
     postPlayerMessage({ type: "closed", tabId: tabIdRef.current });
-  }, [clearAudioSource, emitPlaybackUpdate, emitProgressUpdate, postPlayerMessage, setIsPlayingState]);
+  }, [clearAudioSource, clearHoverPreload, clearPreparedAudio, emitPlaybackUpdate, emitProgressUpdate, postPlayerMessage, setIsPlayingState]);
 
   const playSongDirectly = useCallback(
     (song: Song, shouldPlay?: boolean) => {
@@ -704,7 +893,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const seekTo = useCallback(
     (song: Song, progress: number, shouldPlay: boolean) => {
-      const audio = getAudio();
+      let audio = getAudio();
       const isSameSong = currentSongRef.current?.id === song.id;
       const seekRequestId = ++pendingSeekRequestIdRef.current;
       const safeProgress = Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 0;
@@ -732,7 +921,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         const estimatedStartTime = Number.isFinite(song.duration) && song.duration > 0
           ? safeProgress * song.duration
           : undefined;
-        loadSongSource(audio, song, false, estimatedStartTime);
+        audio = loadSongSource(audio, song, false, estimatedStartTime);
 
         lastStorageWriteTimeRef.current = Date.now();
         writeStoredPlayerState({ currentSong: song, currentTime: 0, duration: song.duration || 0 });
@@ -773,7 +962,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         }
       };
 
-      if (isSameSong && audio.duration && isFinite(audio.duration)) {
+      if (audio.readyState >= 1 && audio.duration && isFinite(audio.duration)) {
         applySeek();
       } else {
         audio.addEventListener("loadedmetadata", applySeek, { once: true });
@@ -790,7 +979,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     waveformsRef.current.delete(songId);
   }, []);
 
-  const setQueue = useCallback((songs: Song[]) => { queueRef.current = songs; }, []);
+  const setQueue = useCallback((songs: Song[]) => {
+    queueRef.current = songs;
+    refreshPreloads();
+  }, [refreshPreloads]);
 
   const navigateTrack = useCallback(
     (direction: "prev" | "next", forcePlay = false) => {
@@ -908,7 +1100,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      const audio = getAudio();
+      let audio = getAudio();
       const existing = currentSongRef.current;
 
       playRequestIdRef.current += 1;
@@ -923,7 +1115,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         if (existing) waveformsRef.current.get(existing.id)?.seekTo(0);
         currentSongRef.current = message.song;
         setCurrentSong(message.song);
-        loadSongSource(audio, message.song, false);
+        audio = loadSongSource(audio, message.song, false);
         emitPlaybackUpdate();
       }
 
@@ -936,6 +1128,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       );
 
       const applyRemoteTime = () => {
+        if (audioRef.current !== audio) return;
         try {
           if (audio.duration && isFinite(audio.duration)) {
             audio.currentTime = Math.max(0, Math.min(safeTime, audio.duration));
@@ -986,7 +1179,21 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     return () => document.removeEventListener("visibilitychange", handleVisibilityChange);
   }, [setCurrentTimeState, setDurationState]);
 
-  useEffect(() => () => { destroyHls(); }, [destroyHls]);
+  useEffect(() => {
+    const handlePreloadVisibility = () => {
+      if (document.visibilityState !== "visible") {
+        clearHoverPreload();
+        clearPreparedAudio();
+      }
+    };
+    document.addEventListener("visibilitychange", handlePreloadVisibility);
+    return () => {
+      document.removeEventListener("visibilitychange", handlePreloadVisibility);
+      clearHoverPreload();
+      clearPreparedAudio();
+      destroyHls();
+    };
+  }, [clearHoverPreload, clearPreparedAudio, destroyHls]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -1027,6 +1234,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       setVolume,
       togglePlayPause,
       seekTo,
+      beginSongPreload,
+      endSongPreload,
       registerWaveform,
       unregisterWaveform,
       setQueue,
@@ -1050,6 +1259,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setVolume,
     togglePlayPause,
     seekTo,
+    beginSongPreload,
+    endSongPreload,
     registerWaveform,
     unregisterWaveform,
     setQueue,
