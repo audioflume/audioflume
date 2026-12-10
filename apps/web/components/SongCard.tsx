@@ -222,7 +222,7 @@ export default function SongCard({
   return (
     <>
       {playlistCompact ? (
-        <article ref={cardRef} data-song-card-id={song.id} className={`playlist-track-row${isCurrentSong ? " is-current" : ""}`}>
+        <article ref={cardRef} data-audio-preload-source={song.playbackUrl || undefined} data-song-card-id={song.id} className={`playlist-track-row${isCurrentSong ? " is-current" : ""}`}>
           <button type="button" className="playlist-track-cover" aria-label={actuallyPlaying ? "Pause song" : "Play song"} onClick={() => togglePlayPause(song)}>
             {coverArtUrl && <Image src={coverArtUrl} alt="" fill sizes="30px" className="object-cover" />}
           </button>
@@ -238,6 +238,7 @@ export default function SongCard({
         </article>
       ) : <SongCardShell
         cardRef={cardRef}
+        audioPreloadSource={song.playbackUrl || undefined}
         musicLayout={musicLayout}
         className={`group w-full scroll-mt-48 scroll-mb-40 transition-colors${
           isCurrentSong ? " is-current" : ""
