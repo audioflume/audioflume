@@ -57,6 +57,18 @@ const ExploreTile = memo(function ExploreTile({
   branch, branchOpen, fromX, fromY, active, isPlaying,
   hovered, clearing, addModalOpen, onHover, onPlay, onTrail, onPlaylist, onProject, onSeek,
 }: ExploreTileProps) {
+  const waveformVisible = (!focused || !backgroundTile) && (hovered || active);
+  const [retainWaveform, setRetainWaveform] = useState(waveformVisible);
+  useEffect(() => {
+    if (waveformVisible) {
+      setRetainWaveform(true);
+      return;
+    }
+    if (!retainWaveform) return;
+    const timer = window.setTimeout(() => setRetainWaveform(false), 240);
+    return () => window.clearTimeout(timer);
+  }, [waveformVisible, retainWaveform]);
+
   return (
     <article className={`${styles.tile} ${styles.songCarouselTile}`} data-audio-preload-source={song.playbackUrl || undefined} data-active={active} data-hidden={hidden} inert={(backgroundTile && focused) || hidden || closing || undefined} data-trail={!backgroundTile} data-branch={branch} data-branch-open={branchOpen} data-closing={closing} onPointerEnter={() => onHover(key)} onPointerLeave={() => onHover(prev => prev === key ? null : prev)} onFocusCapture={() => onHover(key)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) onHover(prev => prev === key ? null : prev); }} style={{ left: x, top: y, width: tileSize, height: tileSize, transform: backgroundTile ? undefined : "translate3d(0,0,0)", "--explore-tile-size": `${tileSize}px`, "--trail-from-x": fromX, "--trail-from-y": fromY } as CSSProperties}>
       {song.coverArt && <img src={song.coverArt} alt="" draggable={false} loading={backgroundTile ? "lazy" : "eager"} decoding="async" />}
@@ -80,7 +92,9 @@ const ExploreTile = memo(function ExploreTile({
             </div>
           </div>
         </div>
-        {(!focused || !backgroundTile) && (hovered || active) && <TileWaveform song={song} active={active} onSeek={progress => onSeek(song, progress, active ? isPlaying : true)} />}
+        <div className={styles.tileWaveformReveal} data-visible={waveformVisible} inert={!waveformVisible || undefined}>
+          {(waveformVisible || retainWaveform) && <TileWaveform song={song} active={active} onSeek={progress => onSeek(song, progress, active ? isPlaying : true)} />}
+        </div>
       </div>
     </article>
   );
