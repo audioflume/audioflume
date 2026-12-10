@@ -358,6 +358,7 @@ function ReadyToCutSongCard({
 
   return (
     <article
+      data-audio-preload-source={song.playbackUrl || undefined}
       role="button"
       tabIndex={song.audioUrl ? 0 : -1}
       onClick={(event) => {
@@ -572,6 +573,7 @@ function ArtistShelf({
                 type="button"
                 className="audioflume-home-reference-artist-play"
                 disabled={!item.song?.audioUrl}
+                data-audio-preload-source={item.song?.playbackUrl || undefined}
                 aria-label={isPlaying && currentSong?.id === item.song?.id ? `Pause ${item.title}` : `Play ${item.title}`}
                 onClick={(event) => {
                   event.preventDefault();
@@ -623,6 +625,7 @@ function ArtistShelf({
                       className="discover-artist-card-play-button"
                       style={item.slug ? { pointerEvents: "auto" } : undefined}
                       disabled={!item.song.audioUrl}
+                      data-audio-preload-source={item.song.playbackUrl || undefined}
                       aria-label={isPlaying && currentSong?.id === item.song.id ? `Pause ${item.title} preview` : `Play ${item.title} preview`}
                       onClick={(event) => {
                         event.stopPropagation();
