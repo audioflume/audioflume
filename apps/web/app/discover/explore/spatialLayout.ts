@@ -127,15 +127,32 @@ function nearestRegion(point: Point, grid: GridGeometry) {
   return best;
 }
 
+// A stable shuffled catalogue, shared by all coordinates in this canvas.
+// A square-root row stride separates repetitions horizontally and vertically
+// instead of repeatedly drawing from small genre pools.
+const dispersedCatalogues = new WeakMap<Neighbourhood[], { songs: Song[]; stride: number }>();
+function dispersedCatalogue(groups: Neighbourhood[]) {
+  const cached = dispersedCatalogues.get(groups);
+  if (cached) return cached;
+  const songs = [...new Map(groups.flatMap(group => group.songs).map(song => [song.id, song] as const)).values()]
+    .sort((a, b) => a.id.localeCompare(b.id));
+  for (let index = songs.length - 1; index > 0; index--) {
+    const other = hash(index, songs.length) % (index + 1);
+    [songs[index], songs[other]] = [songs[other], songs[index]];
+  }
+  const catalogue = { songs, stride: Math.max(1, Math.ceil(Math.sqrt(songs.length))) };
+  dispersedCatalogues.set(groups, catalogue);
+  return catalogue;
+}
+
 // Original Explore geometry: equally sized squares, fixed gaps, and
 // a repeating three-column vertical stagger. Trails displace these positions.
 export function baseTile(col: number, row: number, groups: Neighbourhood[], grid: GridGeometry): SpatialTile[] {
   const { size, gap, pitch } = grid;
   const x = col * pitch + gap;
   const y = row * pitch + mod(col, 3) * pitch / 3;
-  const region = nearestRegion({ x: x + size / 2, y: y + size / 2 }, grid);
-  const pool = regionAt(region.col, region.row, groups)?.songs ?? [];
-  return [{ key: `base:${col}:${row}`, song: pool.length ? pool[hash(col + 31, row + 73) % pool.length] : null, x, y, size }];
+  const { songs, stride } = dispersedCatalogue(groups);
+  return [{ key: `base:${col}:${row}`, song: songs.length ? songs[mod(col + row * stride, songs.length)] : null, x, y, size }];
 }
 
 export function overlaps(a: SpatialTile, b: SpatialTile, gap = GAP) {
