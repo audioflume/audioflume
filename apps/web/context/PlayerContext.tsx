@@ -70,8 +70,6 @@ type PlayerContextType = {
   setVolume: (volume: number, previewOnly?: boolean) => void;
   togglePlayPause: (song: Song) => void;
   seekTo: (song: Song, progress: number, shouldPlay: boolean) => void;
-  beginSongPreload: (song: Song) => void;
-  endSongPreload: (song: Song) => void;
   registerWaveform: (songId: string, handle: WaveformHandle) => void;
   unregisterWaveform: (songId: string) => void;
   setQueue: (songs: Song[]) => void;
@@ -495,8 +493,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }
   }, [clearPreparedAudio]);
 
-  const beginSongPreload = useCallback((song: Song) => {
-    const source = getPreloadSource(song);
+  const beginSongPreload = useCallback((source: string) => {
     if (!source || source === activeSourceRef.current || !canSpeculativelyPreload()) return;
     if (hoverTimerRef.current !== null) clearTimeout(hoverTimerRef.current);
     hoverTimerRef.current = null;
@@ -512,8 +509,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }, HOVER_PRELOAD_DELAY_MS);
   }, [refreshPreloads]);
 
-  const endSongPreload = useCallback((song: Song) => {
-    const source = getPreloadSource(song);
+  const endSongPreload = useCallback((source: string) => {
     if (!source || pendingHoverSourceRef.current !== source) return;
     if (hoverTimerRef.current !== null) clearTimeout(hoverTimerRef.current);
     pendingHoverSourceRef.current = "";
@@ -1190,6 +1186,38 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [setCurrentTimeState, setDurationState]);
 
   useEffect(() => {
+    const sourceAt = (target: EventTarget | null) => {
+      if (!(target instanceof Element)) return "";
+      const source = target.closest("[data-audio-preload-source]")?.getAttribute("data-audio-preload-source") ?? "";
+      return /\.mp3(?:[?#]|$)/i.test(source) ? source : "";
+    };
+    const handlePointerOver = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      const source = sourceAt(event.target);
+      if (source && source !== sourceAt(event.relatedTarget)) beginSongPreload(source);
+    };
+    const handlePointerOut = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      const source = sourceAt(event.target);
+      if (source && source !== sourceAt(event.relatedTarget)) endSongPreload(source);
+    };
+    const clearHover = () => {
+      clearHoverPreload();
+      refreshPreloads();
+    };
+    document.addEventListener("pointerover", handlePointerOver, true);
+    document.addEventListener("pointerout", handlePointerOut, true);
+    document.addEventListener("pointercancel", clearHover, true);
+    window.addEventListener("blur", clearHover);
+    return () => {
+      document.removeEventListener("pointerover", handlePointerOver, true);
+      document.removeEventListener("pointerout", handlePointerOut, true);
+      document.removeEventListener("pointercancel", clearHover, true);
+      window.removeEventListener("blur", clearHover);
+    };
+  }, [beginSongPreload, endSongPreload, clearHoverPreload, refreshPreloads]);
+
+  useEffect(() => {
     const handlePreloadVisibility = () => {
       if (document.visibilityState !== "visible") {
         clearHoverPreload();
@@ -1244,8 +1272,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       setVolume,
       togglePlayPause,
       seekTo,
-      beginSongPreload,
-      endSongPreload,
       registerWaveform,
       unregisterWaveform,
       setQueue,
@@ -1269,8 +1295,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setVolume,
     togglePlayPause,
     seekTo,
-    beginSongPreload,
-    endSongPreload,
     registerWaveform,
     unregisterWaveform,
     setQueue,
