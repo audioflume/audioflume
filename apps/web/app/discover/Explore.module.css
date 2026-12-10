@@ -108,7 +108,24 @@
 .tileText span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .6875rem; line-height: 1.3; }
 .tileText span:first-child { font-weight: 500; }
 .tileText span:last-child { font-weight: 300; color: rgba(255,255,255,.85); }
-.tileWaveform { margin-top: 6px; height: 14px; --waveform-progress: #fff; --waveform-color: rgba(255,255,255,.58); pointer-events: auto; }
+.tileWaveformReveal {
+  display: flow-root;
+  height: 0;
+  opacity: 0;
+  transform: translateY(6px);
+  pointer-events: none;
+  transition: height 240ms cubic-bezier(.2,.75,.25,1), opacity 180ms ease, transform 240ms cubic-bezier(.2,.75,.25,1);
+}
+.tileWaveformReveal[data-visible="true"] {
+  height: 20px;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+.tileWaveform { margin-top: 6px; height: 14px; --waveform-progress: #fff; --waveform-color: rgba(255,255,255,.58); }
+@media (prefers-reduced-motion: reduce) {
+  .tileWaveformReveal { transition: none; }
+}
 .tileWaveformTrack { width: 100%; height: 100%; cursor: pointer; }
 .tileWaveformCanvas { width: 100%; height: 100%; }
 .tileWaveform input { width: 100%; accent-color: #fff; }
