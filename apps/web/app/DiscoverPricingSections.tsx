@@ -140,7 +140,7 @@ export function DiscoverLifetimeAccess({ originalSongs, songsLoading }: { origin
             <div className="audioflume-home-lifetime-v2-art">
               <img
                 className="audioflume-home-lifetime-v2-image"
-                src="https://images.filmwave.io/images/home/adrien-olichon-u34JNBOIQ10-unsplash-web.jpg"
+                src="https://images.audioflume.com/images/home/adrien-olichon-u34JNBOIQ10-unsplash-web.jpg"
                 alt=""
                 draggable={false}
               />
