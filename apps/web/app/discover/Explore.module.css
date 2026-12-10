@@ -113,7 +113,7 @@
 .tileText span:first-child { font-weight: 500; }
 .tileText span:last-child { font-weight: 300; color: rgba(255,255,255,.45); transition: color 180ms ease; }
 @media (prefers-reduced-motion: reduce) { .tileText span:last-child { transition: none; } }
-.tile:hover .tileText span:last-child { color: #fff; }
+.tile:is(:hover,[data-active="true"]) .tileText span:last-child { color: #fff; }
 .tileWaveformReveal {
   display: flow-root;
   height: 0;
