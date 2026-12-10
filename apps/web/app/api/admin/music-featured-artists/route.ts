@@ -37,7 +37,8 @@ export async function POST(request: Request) {
   if (!(await authorized())) return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
   try {
     const body = await request.json();
-    const requested: string[] = [...new Set((Array.isArray(body.artist_ids) ? body.artist_ids : []).filter(isId))];
+    const artistIds: unknown[] = Array.isArray(body.artist_ids) ? body.artist_ids : [];
+    const requested: string[] = [...new Set(artistIds.filter(isId))];
     if (!requested.length) return NextResponse.json({ error: "Select an artist" }, { status: 400 });
     const { data: current, error } = await supabaseServer.from(TABLE).select("artist_id, position");
     if (error) throw error;
