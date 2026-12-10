@@ -30,15 +30,26 @@ type DiscoveryContent = {
   playlistId?: number;
 };
 
+// Keep the Explore world for this browser document only. A refresh or new tab
+// creates a new document; client-side navigation retains the same world.
+let exploreSession: {
+  seed: number;
+  camera: Camera;
+  photos: Record<string, ArtistPhoto>;
+  collections: DiscoveryContent[];
+  albums: DiscoveryContent[];
+} | null = null;
+
 // Reserve one in five world-coordinate cells for editorial content.
-function discoveryContentAt(key: string, groups: DiscoveryContent[][]) {
+function discoveryContentAt(key: string, groups: DiscoveryContent[][], seed: number) {
   const [, rawCol, rawRow] = key.split(":");
   const col = Number(rawCol), row = Number(rawRow);
   const mod = (n: number, m: number) => ((n % m) + m) % m;
-  if (!Number.isInteger(col) || !Number.isInteger(row) || mod(col + 2 * row, 5) !== 2) return undefined;
-  const group = groups[mod(Math.floor((col + 2 * row) / 5) + row, groups.length)];
+  const phase = col + 2 * row + seed % 5;
+  if (!Number.isInteger(col) || !Number.isInteger(row) || mod(phase, 5) !== 2) return undefined;
+  const group = groups[mod(Math.floor(phase / 5) + row + (seed >>> 8), groups.length)];
   if (!group.length) return undefined;
-  const hash = (Math.imul(col, 374761393) ^ Math.imul(row, 668265263)) >>> 0;
+  const hash = (Math.imul(col, 374761393) ^ Math.imul(row, 668265263) ^ Math.imul(seed, 1274126177)) >>> 0;
   return group[hash % group.length];
 }
 
@@ -197,6 +208,7 @@ export default function ExplorePage() {
   const [collections, setCollections] = useState<DiscoveryContent[]>([]);
   const playlistRequests = useRef(new Map<number, Promise<string[]>>());
   const [albums, setAlbums] = useState<DiscoveryContent[]>([]);
+  const [sessionSeed, setSessionSeed] = useState<number | null>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [camera, setCamera] = useState<Camera>({ x: 0, y: 0, zoom: 1 });
   const cameraRef = useRef<Camera>({ x: 0, y: 0, zoom: 1 });
@@ -242,13 +254,13 @@ export default function ExplorePage() {
       collections.filter(item => item.kind === "Mood collection"),
     ];
   }, [photos, collections, albums]);
-  const hasDiscoveryContent = useCallback((key: string) => Boolean(discoveryContentAt(key, discoveryGroups)), [discoveryGroups]);
+  const hasDiscoveryContent = useCallback((key: string) => Boolean(discoveryContentAt(key, discoveryGroups, sessionSeed ?? 0)), [discoveryGroups, sessionSeed]);
   const tileHeightRatio = useCallback((key: string) => {
-    const content = discoveryContentAt(key, discoveryGroups);
+    const content = discoveryContentAt(key, discoveryGroups, sessionSeed ?? 0);
     if (content?.kind === "Artist") return 1.5;
     if (content?.kind === "Curated playlist" || content?.kind === "Mood collection") return 1.25;
     return 1;
-  }, [discoveryGroups]);
+  }, [discoveryGroups, sessionSeed]);
 
   const paintCamera = useCallback((next: Camera) => {
     const world = worldRef.current;
@@ -260,6 +272,7 @@ export default function ExplorePage() {
 
   const updateCamera = useCallback((next: Camera, force = false) => {
     cameraRef.current = next;
+    if (exploreSession) exploreSession.camera = next;
     paintCamera(next);
     const { width, height, pitch } = viewGeometry.current;
     // Base-pitch camera updates are conservative; masonry tiles have two pitches of overscan.
@@ -276,6 +289,22 @@ export default function ExplorePage() {
       setCamera(next);
     }
   }, [paintCamera]);
+
+  useLayoutEffect(() => {
+    const session = exploreSession ??= {
+      seed: Math.floor(Math.random() * 0x100000000),
+      camera: { x: 0, y: 0, zoom: 1 },
+      photos: {},
+      collections: [],
+      albums: [],
+    };
+    cameraRef.current = session.camera;
+    setCamera(session.camera);
+    setSessionSeed(session.seed);
+    setPhotos(session.photos);
+    setCollections(session.collections);
+    setAlbums(session.albums);
+  }, []);
 
   useLayoutEffect(() => {
     viewGeometry.current = { width: size.width, height: size.height, pitch: grid.pitch };
@@ -325,7 +354,9 @@ export default function ExplorePage() {
       .then(response => response.ok ? response.json() : null)
       .then(data => {
         if (!controller.signal.aborted && Array.isArray(data?.artists)) {
-          setPhotos(Object.fromEntries((data.artists as ArtistPhoto[]).map(artist => [artist.id, artist])));
+          const nextPhotos = Object.fromEntries((data.artists as ArtistPhoto[]).map(artist => [artist.id, artist]));
+          if (exploreSession) exploreSession.photos = nextPhotos;
+          setPhotos(nextPhotos);
         }
       })
       .catch(() => {});
@@ -344,20 +375,25 @@ export default function ExplorePage() {
     ]).then(([data, sections]: [CuratedPlaylist[] | null, DiscoverSectionShelfState | null]) => {
       if (controller.signal.aborted || !Array.isArray(data)) return;
       const moodIds = new Set((sections?.discover_moods ?? []).map(item => item.playlist_id));
-      setCollections(data
+      const nextCollections = data
         .filter(playlist => playlist.name && Number.isFinite(playlist.id) && (moodIds.has(playlist.id) || !playlist.discover_section))
         .sort((a, b) => a.id - b.id)
-        .map(playlist => ({
+        .map<DiscoveryContent>(playlist => ({
           kind: moodIds.has(playlist.id) ? "Mood collection" : "Curated playlist",
           title: playlist.name,
           href: `/curated-playlists/${encodeURIComponent(String(playlist.id))}`,
           image: playlist.cover_image_url || playlist.feature_cover_image_url || null,
           subtitle: typeof playlist.song_count === "number" ? `${playlist.song_count} songs` : undefined,
           playlistId: playlist.id,
-        })));
+        }));
+      if (exploreSession) exploreSession.collections = nextCollections;
+      setCollections(nextCollections);
     }).catch(() => {});
     void get("/api/explore/albums").then(data => {
-      if (!controller.signal.aborted && Array.isArray(data)) setAlbums(data);
+      if (!controller.signal.aborted && Array.isArray(data)) {
+        if (exploreSession) exploreSession.albums = data;
+        setAlbums(data);
+      }
     }).catch(() => {});
     return () => controller.abort();
   }, []);
@@ -385,9 +421,9 @@ export default function ExplorePage() {
 
   const focused = activeTrail.length > 0;
   const tiles = useMemo(() => {
-    if ((!playable.length && !loading) || !size.width || !size.height) return [];
-    return visibleMasonryTiles(camera, size.width, size.height, neighbourhoods, grid, tileHeightRatio, 2);
-  }, [camera, size, neighbourhoods, playable.length, loading, grid, tileHeightRatio]);
+    if (sessionSeed === null || (!playable.length && !loading) || !size.width || !size.height) return [];
+    return visibleMasonryTiles(camera, size.width, size.height, neighbourhoods, grid, tileHeightRatio, 2, sessionSeed);
+  }, [camera, size, neighbourhoods, playable.length, loading, grid, tileHeightRatio, sessionSeed]);
 
   const trailByKey = useMemo(() => new Map(trail.map(tile => [tile.key, tile])), [trail]);
   const sourceKeys = new Set(activeTrail.map(tile => tile.sourceKey).filter(Boolean));
@@ -414,9 +450,9 @@ export default function ExplorePage() {
   }, [photos]);
 
   useEffect(() => {
-    if (initialWarmupDone.current || !playable.length || !size.width || !size.height || !Object.keys(photos).length || focused) return;
+    if (sessionSeed === null || initialWarmupDone.current || !playable.length || !size.width || !size.height || !Object.keys(photos).length || focused) return;
     // Predict a few initial branches only after the visible grid has painted.
-    const visible = visibleMasonryTiles(cameraRef.current, size.width, size.height, neighbourhoods, grid, tileHeightRatio, 0);
+    const visible = visibleMasonryTiles(cameraRef.current, size.width, size.height, neighbourhoods, grid, tileHeightRatio, 0, sessionSeed);
     const sources = visible.filter(tile => tile.song && !hasDiscoveryContent(tile.key) && tile.x + tile.size > cameraRef.current.x && tile.y + tile.size > cameraRef.current.y &&
       tile.x < cameraRef.current.x + size.width / cameraRef.current.zoom && tile.y < cameraRef.current.y + size.height / cameraRef.current.zoom);
     const chosen = sources.filter((tile, index) => sources.findIndex(other => other.song?.id === tile.song?.id) === index).slice(0, 3);
@@ -431,7 +467,7 @@ export default function ExplorePage() {
     }
     const id = window.setTimeout(warm, 300);
     return () => window.clearTimeout(id);
-  }, [playable, size.width, size.height, photos, focused, neighbourhoods, grid, hasDiscoveryContent, tileHeightRatio, trailSimilarity, warmTrailArtwork]);
+  }, [playable, size.width, size.height, photos, focused, neighbourhoods, grid, hasDiscoveryContent, tileHeightRatio, sessionSeed, trailSimilarity, warmTrailArtwork]);
 
   useEffect(() => {
     if (!hoveredTile || clearing) return;
@@ -572,7 +608,7 @@ export default function ExplorePage() {
           const parent = trailNode?.parentKey ? trailByKey.get(trailNode.parentKey) : undefined;
           const tileStyle = { left: x, top: y, width: tileSize, height: tileHeight, "--explore-tile-size": `${tileSize}px`, transform: backgroundTile ? undefined : "translate3d(0,0,0)", "--trail-from-x": parent ? `${parent.x + parent.size / 2 - x - tileSize / 2}px` : "0px", "--trail-from-y": parent ? `${parent.y + parent.size / 2 - y - tileSize / 2}px` : "0px" } as CSSProperties;
           if (!song) return <div key={key} aria-hidden="true" className={`${styles.tile} ${styles.skeletonTile}`} style={tileStyle} />;
-          const content = backgroundTile && !hidden ? discoveryContentAt(key, discoveryGroups) : undefined;
+          const content = backgroundTile && !hidden ? discoveryContentAt(key, discoveryGroups, sessionSeed ?? 0) : undefined;
           if (content) return <ExploreContentTile key={`${key}:${content.href}`} content={content} tileStyle={tileStyle} focused={focused}
             playableById={playableById} playlistRequests={playlistRequests.current} currentSongId={currentSong?.id} isPlaying={isPlaying}
             onPlaylistPreview={onPlaylistPreview} />;
