@@ -181,7 +181,7 @@ export function visibleTiles(camera: Camera, width: number, height: number, grou
 const MASONRY_PERIOD = 20;
 export type MasonryTile = SpatialTile & { height: number };
 
-export function visibleMasonryTiles(camera: Camera, width: number, height: number, groups: Neighbourhood[], grid: GridGeometry, hasContent: (key: string) => boolean, margin = 1): MasonryTile[] {
+export function visibleMasonryTiles(camera: Camera, width: number, height: number, groups: Neighbourhood[], grid: GridGeometry, tileHeightRatio: (key: string) => number, margin = 1): MasonryTile[] {
   const tiles: MasonryTile[] = [];
   if (!width || !height) return tiles;
   const { size, gap, pitch } = grid;
@@ -196,7 +196,7 @@ export function visibleMasonryTiles(camera: Camera, width: number, height: numbe
     let periodHeight = 0;
     for (let row = 0; row < MASONRY_PERIOD; row++) {
       offsets.push(periodHeight);
-      const tileHeight = hasContent(`base:${col}:${row}`) ? size * 1.5 : size;
+      const tileHeight = size * tileHeightRatio(`base:${col}:${row}`);
       heights.push(tileHeight);
       periodHeight += tileHeight + gap;
     }
