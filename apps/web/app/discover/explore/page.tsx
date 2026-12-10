@@ -87,7 +87,7 @@ const ExploreTile = memo(function ExploreTile({
             </button>
             <div className={styles.tileProjectReveal}>
               <button type="button" data-tile-control className={`${styles.tileAction} ${styles.tileProject}`} aria-label={`Add ${song.title} to project`} title="Add to project" onClick={(event) => { if (event.detail > 0) event.currentTarget.blur(); onProject(song); }}>
-                <FolderIcon size={18} strokeWidth={1.8} />
+                <FolderIcon size={18} strokeWidth={1.22} />
               </button>
             </div>
           </div>
