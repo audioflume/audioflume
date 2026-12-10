@@ -315,8 +315,7 @@
   opacity: 0;
   transition: opacity 300ms ease-in-out;
 }
-.zoomControls:hover .zoomHint,
-.zoomControls:focus-within .zoomHint { opacity: 1; }
+.zoomControls:has(button:hover, button:focus-visible) .zoomHint { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .zoomHint { transition: none; } }
 .zoomControls button, .closeAllTrails {
   display: grid;
