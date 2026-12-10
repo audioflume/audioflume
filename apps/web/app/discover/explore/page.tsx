@@ -1,7 +1,11 @@
 "use client";
 
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import Link from "next/link";
 import GlobalSearchBar from "@/components/GlobalSearchBar";
+import ArrowUpRightIcon from "@/components/icons/ArrowUpRightIcon";
+import type { CuratedPlaylist } from "@/lib/curatedPlaylists";
+import type { DiscoverSectionShelfState } from "@/lib/discoverSections";
 import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
 import { usePlayer, usePlayerProgress } from "@/context/PlayerContext";
 import { SharedWaveformCanvas } from "@filmwave/shared";
@@ -13,7 +17,28 @@ import styles from "../Explore.module.css";
 
 import { gridGeometry, MIN_ZOOM, MAX_ZOOM, DETAIL_ZOOM, makeNeighbourhoods, createTrailSimilarity, visibleTiles, zoomAt, extendTrail, collapseBranch, type Camera, type Point, type SpatialTile, type TrailTile } from "./spatialLayout";
 
-type ArtistPhoto = { id: string; hero_image_url?: string | null; profile_image_url?: string | null; hero_image_position_x?: number; hero_image_position_y?: number };
+type ArtistPhoto = { id: string; name: string; slug: string; hero_image_url?: string | null; profile_image_url?: string | null; hero_image_position_x?: number; hero_image_position_y?: number };
+
+type DiscoveryContent = {
+  title: string;
+  kind: "Artist" | "Album" | "Curated playlist" | "Mood collection";
+  href: string;
+  image: string | null;
+  imagePosition?: string;
+  subtitle?: string;
+};
+
+// Reserve one in five world-coordinate cells for editorial content.
+function discoveryContentAt(key: string, groups: DiscoveryContent[][]) {
+  const [, rawCol, rawRow] = key.split(":");
+  const col = Number(rawCol), row = Number(rawRow);
+  const mod = (n: number, m: number) => ((n % m) + m) % m;
+  if (!Number.isInteger(col) || !Number.isInteger(row) || mod(col + 2 * row, 5) !== 2) return undefined;
+  const group = groups[mod(Math.floor((col + 2 * row) / 5) + row, groups.length)];
+  if (!group.length) return undefined;
+  const hash = (Math.imul(col, 374761393) ^ Math.imul(row, 668265263)) >>> 0;
+  return group[hash % group.length];
+}
 
 function TileWaveform({ song, active, onSeek }: { song: Song; active: boolean; onSeek: (progress: number) => void }) {
   const { currentTime, duration } = usePlayerProgress();
@@ -77,6 +102,8 @@ export default function ExplorePage() {
   const [playlistSong, setPlaylistSong] = useState<Song | null>(null);
   const [hoveredTile, setHoveredTile] = useState<string | null>(null);
   const [photos, setPhotos] = useState<Record<string, ArtistPhoto>>({});
+  const [collections, setCollections] = useState<DiscoveryContent[]>([]);
+  const [albums, setAlbums] = useState<DiscoveryContent[]>([]);
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [camera, setCamera] = useState<Camera>({ x: 0, y: 0, zoom: 1 });
   const cameraRef = useRef<Camera>({ x: 0, y: 0, zoom: 1 });
@@ -101,6 +128,24 @@ export default function ExplorePage() {
   const neighbourhoods = useMemo(() => makeNeighbourhoods(playable), [playable]);
   const trailSimilarity = useMemo(() => createTrailSimilarity(playable), [playable]);
   const grid = useMemo(() => gridGeometry(size.width), [size.width]);
+  const discoveryGroups = useMemo(() => {
+    const artists: DiscoveryContent[] = Object.values(photos)
+      .filter(artist => artist.name && artist.slug && (artist.hero_image_url || artist.profile_image_url))
+      .sort((a, b) => a.id.localeCompare(b.id))
+      .map(artist => ({
+        kind: "Artist",
+        title: artist.name,
+        href: `/artists/${encodeURIComponent(artist.slug)}`,
+        image: artist.hero_image_url || artist.profile_image_url || null,
+        imagePosition: `${artist.hero_image_position_x ?? 50}% ${artist.hero_image_position_y ?? 50}%`,
+      }));
+    return [
+      artists,
+      collections.filter(item => item.kind === "Curated playlist"),
+      albums,
+      collections.filter(item => item.kind === "Mood collection"),
+    ];
+  }, [photos, collections, albums]);
 
   const paintCamera = useCallback((next: Camera) => {
     const world = worldRef.current;
@@ -181,6 +226,35 @@ export default function ExplorePage() {
         }
       })
       .catch(() => {});
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const get = async (url: string) => {
+      const response = await fetch(url, { signal: controller.signal });
+      return response.ok ? response.json() : null;
+    };
+    void Promise.all([
+      get("/api/curated-playlists"),
+      get("/api/discover-sections").catch(() => null),
+    ]).then(([data, sections]: [CuratedPlaylist[] | null, DiscoverSectionShelfState | null]) => {
+      if (controller.signal.aborted || !Array.isArray(data)) return;
+      const moodIds = new Set((sections?.discover_moods ?? []).map(item => item.playlist_id));
+      setCollections(data
+        .filter(playlist => playlist.name && Number.isFinite(playlist.id) && (moodIds.has(playlist.id) || !playlist.discover_section))
+        .sort((a, b) => a.id - b.id)
+        .map(playlist => ({
+          kind: moodIds.has(playlist.id) ? "Mood collection" : "Curated playlist",
+          title: playlist.name,
+          href: `/curated-playlists/${encodeURIComponent(String(playlist.id))}`,
+          image: playlist.cover_image_url || playlist.feature_cover_image_url || null,
+          subtitle: typeof playlist.song_count === "number" ? `${playlist.song_count} ${playlist.song_count === 1 ? "track" : "tracks"}` : undefined,
+        })));
+    }).catch(() => {});
+    void get("/api/explore/albums").then(data => {
+      if (!controller.signal.aborted && Array.isArray(data)) setAlbums(data);
+    }).catch(() => {});
     return () => controller.abort();
   }, []);
 
@@ -394,6 +468,22 @@ export default function ExplorePage() {
           const parent = trailNode?.parentKey ? trailByKey.get(trailNode.parentKey) : undefined;
           const tileStyle = { left: x, top: y, width: tileSize, height: tileSize, transform: backgroundTile ? undefined : "translate3d(0,0,0)", "--trail-from-x": parent ? `${parent.x + parent.size / 2 - x - tileSize / 2}px` : "0px", "--trail-from-y": parent ? `${parent.y + parent.size / 2 - y - tileSize / 2}px` : "0px" } as CSSProperties;
           if (!song) return <div key={key} aria-hidden="true" className={`${styles.tile} ${styles.skeletonTile}`} style={tileStyle} />;
+          const content = backgroundTile && !hidden ? discoveryContentAt(key, discoveryGroups) : undefined;
+          if (content) return (
+            <Link key={key} href={content.href} prefetch={false} draggable={false}
+              className={`${styles.tile} ${styles.discoveryContentTile}`} data-trail="false"
+              inert={focused || undefined} style={tileStyle}
+              aria-label={`Explore ${content.kind.toLowerCase()}: ${content.title}`}>
+              {content.image && <img src={content.image} alt="" draggable={false} loading="lazy" decoding="async" style={{ objectPosition: content.imagePosition }} />}
+              <div className={styles.discoveryContentShade} />
+              <div className={styles.discoveryContentCopy}>
+                <span className={styles.discoveryContentKind}>{content.kind}</span>
+                <span className={styles.discoveryContentTitle}>{content.title}</span>
+                {content.subtitle && <span className={styles.discoveryContentSubtitle}>{content.subtitle}</span>}
+              </div>
+              <span className={styles.discoveryContentArrow} aria-hidden="true"><ArrowUpRightIcon size={20} strokeWidth={1.5} /></span>
+            </Link>
+          );
           const artist = song.artistId ? photos[song.artistId] : undefined;
           const photo = artist?.hero_image_url || artist?.profile_image_url;
           const image = photo || song.coverArt;
@@ -413,7 +503,7 @@ export default function ExplorePage() {
       <GlobalSearchBar position="flow" musicFieldStyle darkSimilarButton />
       <div className={styles.gridShell}>
       <DiscoverModeNav active="explore" />
-      <div ref={viewportRef} className={styles.viewport} tabIndex={0} role="region" aria-label="Explore songs. Drag or scroll to move; pinch, Control-scroll or plus and minus to zoom."
+      <div ref={viewportRef} className={styles.viewport} tabIndex={0} role="region" aria-label="Explore songs, artists, albums and collections. Drag or scroll to move; pinch, Control-scroll or plus and minus to zoom."
         onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag} onPointerLeave={event => { if (!dragRef.current?.moved && !pinchRef.current) endDrag(event); }}
         onClickCapture={event => { if (suppressClick.current && event.detail !== 0) { event.preventDefault(); event.stopPropagation(); suppressClick.current = false; } }}
         onClick={event => { if (focused && !clearing && event.target instanceof Element && !event.target.closest(`[data-tile-control], [data-trail="true"]`)) { closeTrails([]); viewportRef.current?.focus({ preventScroll: true }); } }}
