@@ -46,7 +46,7 @@ export default function ProjectSongFileCard({
 
   if (viewMode === "list") {
     return (
-      <div className="project-browser-row project-file-row" onContextMenu={handleContextMenu}>
+      <div className="project-browser-row project-file-row" data-audio-preload-source={song.playbackUrl || undefined} onContextMenu={handleContextMenu}>
         <span className="project-browser-row-name">
           <span className="project-file-list-icon-wrap">
             <MusicGlyph small />
@@ -72,7 +72,7 @@ export default function ProjectSongFileCard({
   }
 
   return (
-    <div className={`project-file-card ${isActive ? "is-active" : ""}`} onContextMenu={handleContextMenu}>
+    <div className={`project-file-card ${isActive ? "is-active" : ""}`} data-audio-preload-source={song.playbackUrl || undefined} onContextMenu={handleContextMenu}>
       <div className="project-file-card-icon-wrap">
         <MusicGlyph />
         <button
