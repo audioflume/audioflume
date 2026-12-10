@@ -105,7 +105,7 @@ export default function LifetimeAccessCard({
   return (
     <div className="audioflume-pricing-lifetime">
       <Image
-        src="https://images.filmwave.io/images/pricing/andrey-strizhkov-sehwu2FbcHg-unsplash-web.jpg"
+        src="https://images.audioflume.com/images/pricing/andrey-strizhkov-sehwu2FbcHg-unsplash-web.jpg"
         alt=""
         fill
         sizes="100vw"
