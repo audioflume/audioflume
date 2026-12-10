@@ -111,7 +111,8 @@
 .tileText { min-width: 0; flex: 1; }
 .tileText span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .71875rem; line-height: 1.3; }
 .tileText span:first-child { font-weight: 500; }
-.tileText span:last-child { font-weight: 300; color: rgba(255,255,255,.45); }
+.tileText span:last-child { font-weight: 300; color: rgba(255,255,255,.45); transition: color 180ms ease; }
+@media (prefers-reduced-motion: reduce) { .tileText span:last-child { transition: none; } }
 .tile:hover .tileText span:last-child { color: #fff; }
 .tileWaveformReveal {
   display: flow-root;
