@@ -322,20 +322,37 @@
   --lift: 0px;
   --song-art-gap: clamp(6px, calc(var(--explore-tile-size) * .035), 12px);
 }
+.masonryCard {
+  height: 100%;
+}
 .songTileVisual,
 .albumTileVisual {
   position: absolute;
   inset: var(--inset);
+  z-index: 3;
+  pointer-events: none;
+}
+.albumTileVisual {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: var(--song-art-gap);
-  z-index: 3;
-  pointer-events: none;
+}
+.songTileVisual {
+  --song-art-size: min(calc((var(--explore-tile-size) - 2 * var(--inset)) * .57), max(0px, calc(var(--explore-tile-size) - 2 * (var(--inset) + var(--song-art-gap) + 32px))));
 }
 .songTileArtwork {
-  width: min(57%, max(0px, calc(var(--explore-tile-size) - var(--inset) - var(--inset) - 36px - var(--song-art-gap))));
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--song-art-size);
+}
+.songCenteredCopy {
+  position: absolute;
+  top: calc(50% + var(--song-art-size) / 2 + var(--song-art-gap));
+  left: 0;
 }
 .songTileArtFrame {
   position: relative;
