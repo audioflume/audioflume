@@ -355,7 +355,7 @@
   position: absolute;
   display: grid;
   place-items: center;
-  width: min(48px, 100%);
+  width: 45px;
   aspect-ratio: 1;
   border: 0;
   border-radius: 50%;
@@ -368,7 +368,10 @@
   transform: translate(-50%, -50%);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 180ms ease;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+.songArtworkPlay:hover:not(:disabled) {
+  transform: translate(-50%, -50%) scale(1.06);
 }
 .songCarouselTile:is(:hover, :focus-within) .songArtworkPlay {
   opacity: 1;
