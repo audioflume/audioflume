@@ -13,11 +13,11 @@ import PauseIcon from "@/components/icons/PauseIcon";
 import { useHasCurrentSong, useIsCurrentSongPlaying, usePlayer } from "@/context/PlayerContext";
 import type { Song } from "@/lib/types";
 
-const HERO_BACKGROUND = "https://images.filmwave.io/images/home/judah-earl-background.png";
-const HERO_OVERLAY = "https://images.filmwave.io/images/home/judah-earl-overlay.png";
-const ARTISTS_IMAGE = "https://images.filmwave.io/images/home/1746637466005-3b4a2be8450f-gigapixel-low%20resolution%20v2-2x.jpeg";
-const CURATED_IMAGE = "https://images.filmwave.io/images/home/jimmy-whitson-LKdN0yuScT8-unsplash.jpg";
-const COLLAGE_IMAGE = "https://images.filmwave.io/images/home/kriss-films-I8OoRxdxCqk-unsplash.jpg";
+const HERO_BACKGROUND = "https://images.audioflume.com/images/home/judah-earl-background.png";
+const HERO_OVERLAY = "https://images.audioflume.com/images/home/judah-earl-overlay.png";
+const ARTISTS_IMAGE = "https://images.audioflume.com/images/home/1746637466005-3b4a2be8450f-gigapixel-low%20resolution%20v2-2x.jpeg";
+const CURATED_IMAGE = "https://images.audioflume.com/images/home/jimmy-whitson-LKdN0yuScT8-unsplash.jpg";
+const COLLAGE_IMAGE = "https://images.audioflume.com/images/home/kriss-films-I8OoRxdxCqk-unsplash.jpg";
 
 function HomeHeroFeaturedSong({ song }: { song?: Song }) {
   const { togglePlayPause } = usePlayer();
@@ -196,7 +196,7 @@ function HomeIntroSection({ homeFlashImages }: { homeFlashImages: string[] }) {
       <div className="audioflume-home-intro-logos">
         <span>Filmmakers working for these brands already use Audioflume.</span>
         <img
-          src="https://images.filmwave.io/images/home/logos.png"
+          src="https://images.audioflume.com/images/home/logos.png"
           alt="Brands whose filmmakers use Audioflume"
           draggable={false}
         />
