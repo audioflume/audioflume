@@ -46,7 +46,8 @@ export type SharedWaveformCanvasProps = {
   canvasClassName?: string;
   ariaLabel?: string;
   options?: WaveformBarOptions;
-  onPointerEnter?: () => void;
+  onPointerEnter?: (event: PointerEvent<HTMLDivElement>) => void;
+  onPointerLeave?: (event: PointerEvent<HTMLDivElement>) => void;
 };
 
 const SharedWaveformCanvas = forwardRef<SharedWaveformCanvasHandle, SharedWaveformCanvasProps>(
@@ -61,6 +62,7 @@ const SharedWaveformCanvas = forwardRef<SharedWaveformCanvasHandle, SharedWavefo
       ariaLabel = "Seek",
       options,
       onPointerEnter,
+      onPointerLeave,
     },
     ref,
   ) {
@@ -211,6 +213,7 @@ const SharedWaveformCanvas = forwardRef<SharedWaveformCanvasHandle, SharedWavefo
         tabIndex={onSeek ? 0 : undefined}
         aria-label={onSeek ? ariaLabel : undefined}
         onPointerEnter={onPointerEnter}
+        onPointerLeave={onPointerLeave}
         onPointerDown={onSeek ? handlePointerDown : undefined}
         onKeyDown={onSeek ? handleKeyDown : undefined}
       >
