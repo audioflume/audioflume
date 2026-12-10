@@ -149,7 +149,7 @@ function isPlayerBroadcastMessage(
 }
 
 function getSongSource(song: Song) {
-  return song.hlsUrl || song.playbackUrl || song.audioUrl;
+  return song.playbackUrl || song.hlsUrl || song.audioUrl;
 }
 
 function canPlayNativeHls(audio: HTMLAudioElement) {
