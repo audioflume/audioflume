@@ -126,6 +126,44 @@
 .tileAdd { width: 24px; height: 24px; margin-left: auto; opacity: 0; pointer-events: none; }
 .tile:is(:hover,:focus-within,[data-active="true"]) .tileAdd { opacity: 1; pointer-events: auto; }
 @media (hover: none) { .tileAdd { opacity: 1; pointer-events: auto; } }
+.tileAddActions {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  pointer-events: none;
+}
+.tile:is(:hover,:focus-within,[data-active="true"]) .tileAddActions { pointer-events: auto; }
+.tileProject { width: 24px; height: 24px; }
+.tileProjectReveal {
+  position: absolute;
+  left: 0;
+  bottom: 100%;
+  display: flex;
+  padding-bottom: 4px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 180ms ease, transform 220ms cubic-bezier(.2,.75,.25,1), visibility 220ms;
+}
+.tileAddActions:not([data-modal-open="true"]):is(:hover, :has(:focus-visible)) .tileProjectReveal {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+@media (hover: none) {
+  .tileAddActions { pointer-events: auto; }
+  .tileAddActions:not([data-modal-open="true"]) .tileProjectReveal {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tileProjectReveal { transition: none; }
+}
 .tileSimilar svg { width: 18px; height: 18px; }
 .tileAdd svg { width: 15px; height: 15px; }
 .tileSimilar { position: absolute; z-index: 4; top: 8px; right: 8px; width: 32px; height: 32px; transform: scale(var(--similar-control-scale, 1)); transform-origin: top right; opacity: 0; pointer-events: none; transition: opacity 180ms ease; }
