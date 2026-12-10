@@ -23,6 +23,7 @@ function Discover2CompactSong({ song, queue }: { song: Song; queue: Song[] }) {
   return (
     <button
       type="button"
+      data-audio-preload-source={song.playbackUrl || undefined}
       className={`discover2-compact-song${active ? " is-active" : ""}`}
       onClick={playSong}
       disabled={!song.audioUrl}
