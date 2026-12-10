@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import ArrowUpRightIcon from "@/components/icons/ArrowUpRightIcon";
 import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
 import ShelfIndicatorNavigation from "@/components/ShelfIndicatorNavigation";
-import { usePlayer } from "@/context/PlayerContext";
+import { usePlayer, usePlayerProgress } from "@/context/PlayerContext";
 import type { Song } from "@/lib/types";
 import { buildWaveformBars, parseWaveformPeaks } from "@filmwave/shared";
 import skeletonStyles from "@/components/FrontendSkeleton.module.css";
@@ -26,6 +26,57 @@ type Artist = {
 type Playlist = { id: number; name: string; song_count: number; songs: Song[] };
 type Item = { kind: "artist"; data: Artist } | { kind: "playlist"; data: Playlist } | { kind: "song"; data: Song };
 
+function SeekableCarouselWaveform({ song, bars, active, onSeek }: { song: Song; bars: number[]; active: boolean; onSeek: (progress: number) => void }) {
+  const { currentTime, duration } = usePlayerProgress();
+  const clipId = useId();
+  const progress = active && duration > 0 ? Math.min(1, Math.max(0, currentTime / duration)) : 0;
+  const rectangles = useMemo(() => bars.map((height, barIndex) => (
+    <rect key={barIndex} x={barIndex * 1.6} y={(24 - height) / 2} width={1} height={height} />
+  )), [bars]);
+  return (
+    <svg
+      className={discover3Styles.songWaveform}
+      viewBox="0 0 160 24"
+      preserveAspectRatio="none"
+      fill="currentColor"
+      role="slider"
+      tabIndex={0}
+      aria-label={`Seek ${song.title}`}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(progress * 100)}
+      onClick={(event) => {
+        event.stopPropagation();
+        const rect = event.currentTarget.getBoundingClientRect();
+        if (rect.width) onSeek(Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)));
+      }}
+      onKeyDown={(event) => {
+        let next: number;
+        switch (event.key) {
+          case "ArrowLeft":
+          case "ArrowDown": next = progress - .05; break;
+          case "ArrowRight":
+          case "ArrowUp": next = progress + .05; break;
+          case "Home": next = 0; break;
+          case "End": next = 1; break;
+          default: return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        onSeek(Math.min(1, Math.max(0, next)));
+      }}
+    >
+      {rectangles}
+      {active && (
+        <>
+          <defs><clipPath id={clipId}><rect width={160 * progress} height={24} /></clipPath></defs>
+          <g clipPath={`url(#${clipId})`} fill="#fff">{rectangles}</g>
+        </>
+      )}
+    </svg>
+  );
+}
+
 export default function Discover2MixedCarousel({ songs, variant = "discover2", sideArrows = true, fullWidthScrollbar = false }: { songs: Song[]; variant?: "discover2" | "discover3"; sideArrows?: boolean; fullWidthScrollbar?: boolean }) {
   const carouselStyles = variant === "discover3" ? discover3Styles : styles;
   const artistLimit = variant === "discover3" ? 12 : 6;
@@ -37,7 +88,7 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
   const scroller = useRef<HTMLDivElement>(null);
   const initialized = useRef(false);
   const scrollbarDragging = useRef(false);
-  const { currentSong, isPlaying, setQueue, togglePlayPause } = usePlayer();
+  const { currentSong, isPlaying, setQueue, togglePlayPause, seekTo } = usePlayer();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -257,7 +308,8 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
             );
           }
           const song = item.data;
-          const playing = currentSong?.id === song.id && isPlaying;
+          const active = currentSong?.id === song.id;
+          const playing = active && isPlaying;
           return (
             <article className={carouselStyles.item} key={"song-" + song.id + "-" + index} data-audio-preload-source={song.playbackUrl || undefined}>
               <div className={carouselStyles.card}>
@@ -271,13 +323,15 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
                   ) : (
                     <img className={carouselStyles.songArt} src={song.coverArt || ""} alt="" />
                   )}
-                  {(waveformBars.get(song.id)?.length ?? 0) > 0 ? (
+                  {(waveformBars.get(song.id)?.length ?? 0) > 0 ? (variant === "discover3" ? (
+                    <SeekableCarouselWaveform song={song} bars={waveformBars.get(song.id)!} active={active} onSeek={(progress) => { setQueue(playable); seekTo(song, progress, active ? isPlaying : true); }} />
+                  ) : (
                     <svg className={carouselStyles.songWaveform} viewBox="0 0 160 24" preserveAspectRatio="none" aria-hidden="true" fill="currentColor">
                       {waveformBars.get(song.id)?.map((height, barIndex) => (
                         <rect key={barIndex} x={barIndex * 1.6} y={(24 - height) / 2} width={1} height={height} />
                       ))}
                     </svg>
-                  ) : null}
+                  )) : null}
                 </div>
                 <div className={carouselStyles.songInfo}>
                   <button className={carouselStyles.play} type="button" aria-label={(playing ? "Pause " : "Play ") + song.title} onClick={() => { setQueue(playable); togglePlayPause(song); }}><PlaybackStateIcon playing={playing} size={17} /></button>
