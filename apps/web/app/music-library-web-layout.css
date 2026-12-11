@@ -106,12 +106,7 @@ main > section:has(.fw-music-content-column .fw-filter-panel-wrap) .fw-license-f
   pointer-events: none;
 }
 
-main > section:has(.fw-music-content-column .fw-filter-panel-wrap)
-  .fw-license-filter-option:has(.fw-license-filter-input:focus-visible)
-  .fw-license-filter-check {
-  outline: 2px solid var(--text-primary);
-  outline-offset: 2px;
-}
+
 
 main > section:has(.fw-music-content-column .fw-filter-panel-wrap) .fw-filter-ai-linkmatch {
   appearance: none;
