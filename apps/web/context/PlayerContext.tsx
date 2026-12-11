@@ -92,9 +92,6 @@ const SMOOTH_VOLUME_ENABLED = process.env.NEXT_PUBLIC_AUDIOFLUME_SMOOTH_VOLUME =
 const SPECULATIVE_PRELOAD_ENABLED = process.env.NEXT_PUBLIC_AUDIOFLUME_PRELOAD !== "0";
 const SMOOTH_VOLUME_TIME_CONSTANT = 0.01;
 const SMOOTH_VOLUME_SETTLE_TIME = 0.12;
-// Opt-in trial for browser playback/seek clicks; requires the smooth-volume graph.
-const PLAYBACK_ENVELOPE_ENABLED = SMOOTH_VOLUME_ENABLED && process.env.NEXT_PUBLIC_AUDIOFLUME_PLAYBACK_ENVELOPE === "1";
-const PLAYBACK_ENVELOPE_SECONDS = 0.03;
 const CLOSE_PLAYER_EVENT = "filmwave:close-player";
 const PLAYER_BROADCAST_CHANNEL = "filmwave-player";
 const STORAGE_WRITE_INTERVAL_MS = 5000;
@@ -108,30 +105,7 @@ type SmoothVolumeGraph = {
   audio: HTMLAudioElement;
   source: MediaElementAudioSourceNode;
   gain: GainNode;
-  transition?: { gain: GainNode; pending: boolean };
 };
-
-function holdPlaybackEnvelope(graph: SmoothVolumeGraph | null, audio: HTMLAudioElement) {
-  if (graph?.audio !== audio || !graph.transition) return;
-  const transition = graph.transition;
-  const now = transition.gain.context.currentTime;
-  transition.gain.gain.cancelScheduledValues(now);
-  transition.gain.gain.setValueAtTime(0, now);
-  transition.pending = true;
-}
-
-function releasePlaybackEnvelope(graph: SmoothVolumeGraph | null, audio: HTMLAudioElement) {
-  if (graph?.audio !== audio || !graph.transition?.pending ||
-      audio.paused || audio.seeking || audio.readyState < 3 || audio.error ||
-      graph.transition.gain.context.state !== "running") return;
-  const transition = graph.transition;
-  const now = transition.gain.context.currentTime;
-  const param = transition.gain.gain;
-  param.cancelScheduledValues(now);
-  param.setValueAtTime(0, now);
-  param.linearRampToValueAtTime(1, now + PLAYBACK_ENVELOPE_SECONDS);
-  transition.pending = false;
-}
 
 function supportsSmoothVolumeSource(source: string) {
   if (!SMOOTH_VOLUME_ENABLED || typeof AudioContext === "undefined") return false;
@@ -447,7 +421,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (!graph) return;
     graph.source.disconnect();
     graph.gain.disconnect();
-    graph.transition?.gain.disconnect();
     gainGraphRef.current = null;
   }, []);
 
@@ -463,36 +436,22 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     // Preserve the existing effective gain during the one-time native-to-Web-Audio handoff.
     const gain = context.createGain();
     gain.gain.value = audio.volume;
-    const transition = PLAYBACK_ENVELOPE_ENABLED
-      ? { gain: context.createGain(), pending: true }
-      : undefined;
-    if (transition) {
-      transition.gain.gain.value = 0;
-      gain.connect(transition.gain);
-      transition.gain.connect(context.destination);
-    } else {
-      gain.connect(context.destination);
-    }
+    gain.connect(context.destination);
     try {
       const source = context.createMediaElementSource(audio);
       source.connect(gain);
-      gainGraphRef.current = { audio, source, gain, transition };
+      gainGraphRef.current = { audio, source, gain };
       audio.volume = 1;
-      releasePlaybackEnvelope(gainGraphRef.current, audio);
     } catch (error) {
       gain.disconnect();
-      transition?.gain.disconnect();
       console.warn("[Player] Could not initialize smooth volume:", error);
     }
   }, []);
 
   const prepareGainContext = useCallback((audio: HTMLAudioElement) => {
     if (!supportsSmoothVolumeSource(activeSourceRef.current) ||
-        audioRef.current !== audio || audio.crossOrigin !== "anonymous") return;
-    // In the envelope trial, resume the context during the playback gesture.
-    // Graph attachment still waits for successfully loaded CORS metadata.
-    if (!PLAYBACK_ENVELOPE_ENABLED &&
-        (audio.currentSrc !== activeSourceRef.current || audio.readyState < 1 || audio.error)) return;
+        audioRef.current !== audio || audio.crossOrigin !== "anonymous" ||
+        audio.currentSrc !== activeSourceRef.current || audio.readyState < 1 || audio.error) return;
     try {
       const context = gainContextRef.current ?? new AudioContext();
       gainContextRef.current = context;
@@ -687,7 +646,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
       if (activeSourceRef.current === nextSource) {
         if (playAfterLoad && audio.paused) {
-          if (PLAYBACK_ENVELOPE_ENABLED) holdPlaybackEnvelope(gainGraphRef.current, audio);
           if (SMOOTH_VOLUME_ENABLED) prepareGainContext(audio);
           audio.play().catch((err) => {
             if (!isInterruptedPlayError(err)) console.warn("[Player] play() rejected:", err);
@@ -696,7 +654,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         return audio;
       }
 
-      if (PLAYBACK_ENVELOPE_ENABLED) holdPlaybackEnvelope(gainGraphRef.current, audio);
       activeSourceRef.current = nextSource;
       destroyHls();
       const prepared = takePreparedAudio(nextSource);
@@ -710,7 +667,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         previousAudio.load();
         if (audio.readyState >= 1 && Number.isFinite(audio.duration)) setDurationState(audio.duration);
         if (playAfterLoad) {
-          if (PLAYBACK_ENVELOPE_ENABLED) prepareGainContext(audio);
           audio.play().catch((err) => {
             if (!isInterruptedPlayError(err)) console.warn("[Player] play() rejected:", err);
           });
@@ -780,7 +736,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       activeSourceRef.current = audio.src;
 
       if (playAfterLoad) {
-        if (PLAYBACK_ENVELOPE_ENABLED) prepareGainContext(audio);
         audio.play().catch((err) => {
           if (!isInterruptedPlayError(err)) console.warn("[Player] play() rejected:", err);
         });
@@ -821,18 +776,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       audio.addEventListener("playing", refreshPreloads, { signal: listeners.signal });
       if (SMOOTH_VOLUME_ENABLED) {
         audio.addEventListener("playing", () => prepareGainContext(audio), { signal: listeners.signal });
-      }
-      if (PLAYBACK_ENVELOPE_ENABLED) {
-        const releaseEnvelope = () => releasePlaybackEnvelope(gainGraphRef.current, audio);
-        audio.addEventListener("playing", releaseEnvelope, { signal: listeners.signal });
-        audio.addEventListener("seeked", releaseEnvelope, { signal: listeners.signal });
-        audio.addEventListener("canplay", releaseEnvelope, { signal: listeners.signal });
-        audio.addEventListener("seeking", () => {
-          if (audio.seeking) holdPlaybackEnvelope(gainGraphRef.current, audio);
-        }, { signal: listeners.signal });
-        audio.addEventListener("pause", () => {
-          if (audio.paused) holdPlaybackEnvelope(gainGraphRef.current, audio);
-        }, { signal: listeners.signal });
       }
       audio.addEventListener("waiting", clearPreparedAudio, { signal: listeners.signal });
 
@@ -1112,7 +1055,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           ? safeProgress * song.duration
           : undefined;
         audio = loadSongSource(audio, song, false, estimatedStartTime);
-        if (PLAYBACK_ENVELOPE_ENABLED && shouldContinuePlaying) prepareGainContext(audio);
 
         lastStorageWriteTimeRef.current = Date.now();
         writeStoredPlayerState({ currentSong: song, currentTime: 0, duration: song.duration || 0 });
@@ -1132,9 +1074,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         if (!audio.duration || !isFinite(audio.duration)) return;
 
         const targetTime = safeProgress * audio.duration;
-        if (PLAYBACK_ENVELOPE_ENABLED) holdPlaybackEnvelope(gainGraphRef.current, audio);
         audio.currentTime = targetTime;
-        if (PLAYBACK_ENVELOPE_ENABLED) releasePlaybackEnvelope(gainGraphRef.current, audio);
         setCurrentTimeState(targetTime);
         setDurationState(audio.duration);
 
@@ -1145,7 +1085,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
         if (shouldContinuePlaying) {
           if (!audio.paused) { postPlayingState(); } else {
-            if (PLAYBACK_ENVELOPE_ENABLED) prepareGainContext(audio);
             audio.play().catch((err) => {
               takingPlaybackOwnershipRef.current = false;
               if (!isInterruptedPlayError(err)) console.warn("[Player] play() rejected after seek:", err);
@@ -1162,7 +1101,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         audio.addEventListener("loadedmetadata", applySeek, { once: true });
       }
     },
-    [emitPlaybackUpdate, loadSongSource, postPausedState, postPlayingState, prepareGainContext, setCurrentTimeState, setDurationState, setIsPlayingState],
+    [emitPlaybackUpdate, loadSongSource, postPausedState, postPlayingState, setCurrentTimeState, setDurationState, setIsPlayingState],
   );
 
   const registerWaveform = useCallback((songId: string, handle: WaveformHandle) => {
