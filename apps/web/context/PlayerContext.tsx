@@ -71,7 +71,7 @@ type PlayerContextType = {
   togglePlayPause: (song: Song) => void;
   seekTo: (song: Song, progress: number, shouldPlay: boolean) => void;
   registerWaveform: (songId: string, handle: WaveformHandle) => void;
-  unregisterWaveform: (songId: string) => void;
+  unregisterWaveform: (songId: string, handle: WaveformHandle) => void;
   setQueue: (songs: Song[]) => void;
   navigateTrack: (direction: "prev" | "next") => void;
   repeatSongId: string | null;
@@ -271,7 +271,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const activeSourceRef = useRef("");
   const pendingPlayAfterManifestRef = useRef(false);
 
-  const waveformsRef = useRef<Map<string, WaveformHandle>>(new Map());
+  const waveformsRef = useRef<Map<string, Set<WaveformHandle>>>(new Map());
   const currentSongRef = useRef<Song | null>(null);
   const currentTimeRef = useRef(0);
   const durationRef = useRef(0);
@@ -797,7 +797,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         const current = currentSongRef.current;
         if (current && repeatSongIdRef.current === current.id) {
           audio.currentTime = 0;
-          waveformsRef.current.get(current.id)?.seekTo(0);
+          waveformsRef.current.get(current.id)?.forEach(handle => handle.seekTo(0));
           setCurrentTimeState(0);
           audio.play().catch((err) => {
             if (!isInterruptedPlayError(err)) console.warn("[Player] repeat play() rejected:", err);
@@ -816,7 +816,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         const currentIndex = queue.findIndex((s) => s.id === current.id);
         const nextSong = currentIndex >= 0 ? queue[currentIndex + 1] : null;
 
-        waveformsRef.current.get(current.id)?.seekTo(0);
+        waveformsRef.current.get(current.id)?.forEach(handle => handle.seekTo(0));
         setCurrentTimeState(0);
 
         if (!nextSong) {
@@ -839,7 +839,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
         const progress = audio.currentTime / audio.duration;
         const id = currentSongRef.current?.id;
-        if (id) waveformsRef.current.get(id)?.seekTo(progress);
+        if (id) waveformsRef.current.get(id)?.forEach(handle => handle.seekTo(progress));
 
         setCurrentTimeState(audio.currentTime);
         setDurationState(audio.duration);
@@ -931,7 +931,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     clearHoverPreload();
     clearPreparedAudio();
     if (audio) { audio.pause(); clearAudioSource(audio); }
-    if (current) waveformsRef.current.get(current.id)?.seekTo(0);
+    if (current) waveformsRef.current.get(current.id)?.forEach(handle => handle.seekTo(0));
 
     currentSongRef.current = null;
     repeatSongIdRef.current = null;
@@ -978,7 +978,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       pendingPlayAfterManifestRef.current = false;
 
       const previousSong = currentSongRef.current;
-      if (previousSong) waveformsRef.current.get(previousSong.id)?.seekTo(0);
+      if (previousSong) waveformsRef.current.get(previousSong.id)?.forEach(handle => handle.seekTo(0));
 
       if (!audio.paused) audio.pause();
 
@@ -1039,7 +1039,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         pendingPlayAfterManifestRef.current = false;
 
         const previousSong = currentSongRef.current;
-        if (previousSong) waveformsRef.current.get(previousSong.id)?.seekTo(0);
+        if (previousSong) waveformsRef.current.get(previousSong.id)?.forEach(handle => handle.seekTo(0));
         if (!audio.paused) audio.pause();
 
         currentSongRef.current = song;
@@ -1060,7 +1060,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       const visualDuration = isSameSong
         ? durationRef.current || song.duration || 0
         : song.duration || 0;
-      waveformsRef.current.get(song.id)?.seekTo(safeProgress);
+      waveformsRef.current.get(song.id)?.forEach(handle => handle.seekTo(safeProgress));
       if (visualDuration > 0 && Number.isFinite(visualDuration)) {
         setCurrentTimeState(safeProgress * visualDuration);
       }
@@ -1102,11 +1102,24 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   );
 
   const registerWaveform = useCallback((songId: string, handle: WaveformHandle) => {
-    waveformsRef.current.set(songId, handle);
+    let handles = waveformsRef.current.get(songId);
+    if (!handles) {
+      handles = new Set();
+      waveformsRef.current.set(songId, handles);
+    }
+    handles.add(handle);
+
+    const progress = currentSongRef.current?.id === songId && durationRef.current > 0
+      ? currentTimeRef.current / durationRef.current
+      : 0;
+    handle.seekTo(Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 0);
   }, []);
 
-  const unregisterWaveform = useCallback((songId: string) => {
-    waveformsRef.current.delete(songId);
+  const unregisterWaveform = useCallback((songId: string, handle: WaveformHandle) => {
+    const handles = waveformsRef.current.get(songId);
+    if (!handles) return;
+    handles.delete(handle);
+    if (handles.size === 0) waveformsRef.current.delete(songId);
   }, []);
 
   const setQueue = useCallback((songs: Song[]) => {
@@ -1240,7 +1253,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       }
 
       if (existing?.id !== message.song.id) {
-        if (existing) waveformsRef.current.get(existing.id)?.seekTo(0);
+        if (existing) waveformsRef.current.get(existing.id)?.forEach(handle => handle.seekTo(0));
         currentSongRef.current = message.song;
         setCurrentSong(message.song);
         audio = loadSongSource(audio, message.song, false);
@@ -1268,7 +1281,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       else { audio.addEventListener("loadedmetadata", applyRemoteTime, { once: true }); }
 
       const progress = nextDuration > 0 ? safeTime / nextDuration : 0;
-      waveformsRef.current.get(message.song.id)?.seekTo(progress);
+      waveformsRef.current.get(message.song.id)?.forEach(handle => handle.seekTo(progress));
 
       remoteOwnerTabIdRef.current = message.tabId;
       setRemotePlayingInAnotherTab(true);
