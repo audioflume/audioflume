@@ -94,7 +94,7 @@ const SMOOTH_VOLUME_TIME_CONSTANT = 0.01;
 const SMOOTH_VOLUME_SETTLE_TIME = 0.12;
 // Opt-in trial for browser playback/seek clicks; requires the smooth-volume graph.
 const PLAYBACK_ENVELOPE_ENABLED = SMOOTH_VOLUME_ENABLED && process.env.NEXT_PUBLIC_AUDIOFLUME_PLAYBACK_ENVELOPE === "1";
-const PLAYBACK_ENVELOPE_SECONDS = 0.01;
+const PLAYBACK_ENVELOPE_SECONDS = 0.03;
 const CLOSE_PLAYER_EVENT = "filmwave:close-player";
 const PLAYER_BROADCAST_CHANNEL = "filmwave-player";
 const STORAGE_WRITE_INTERVAL_MS = 5000;
