@@ -31,7 +31,7 @@ function SeekableCarouselWaveform({ song, bars, active, onSeek }: { song: Song; 
   const clipId = useId();
   const progress = active && duration > 0 ? Math.min(1, Math.max(0, currentTime / duration)) : 0;
   const rectangles = useMemo(() => bars.map((height, barIndex) => (
-    <rect key={barIndex} x={barIndex * 1.6} y={(24 - height) / 2} width={1} height={height} />
+    <rect key={barIndex} x={barIndex * 2.5} y={(24 - height) / 2} width={1} height={height} />
   )), [bars]);
   return (
     <svg
@@ -131,7 +131,7 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
   }, [songs, songLimit]);
   const waveformBars = useMemo(() => new Map(playable.map((song) => [
     song.id,
-    buildWaveformBars(parseWaveformPeaks(song.waveformPeaks), 160, { barWidth: 1, barGap: 0.6, minBarHeight: 1, maxBarHeight: 24 }),
+    buildWaveformBars(parseWaveformPeaks(song.waveformPeaks), 160, { barWidth: 1, barGap: 1.5, minBarHeight: 1, maxBarHeight: 24 }),
   ])), [playable]);
   const items = useMemo(() => {
     const result: Item[] = [];
@@ -329,7 +329,7 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
                   ) : (
                     <svg className={carouselStyles.songWaveform} viewBox="0 0 160 24" preserveAspectRatio="none" aria-hidden="true" fill="currentColor">
                       {waveformBars.get(song.id)?.map((height, barIndex) => (
-                        <rect key={barIndex} x={barIndex * 1.6} y={(24 - height) / 2} width={1} height={height} />
+                        <rect key={barIndex} x={barIndex * 2.5} y={(24 - height) / 2} width={1} height={height} />
                       ))}
                     </svg>
                   )) : null}
