@@ -86,6 +86,10 @@ const PlaybackStoreContext = createContext<PlaybackStore | null>(null);
 const PLAYER_STORAGE_KEY = "filmwave-player-state";
 const VOLUME_STORAGE_KEY = "filmwave-player-volume";
 const WEBSITE_VOLUME_SCALE = 1;
+// Local trial only, until the media CDN's CORS responses and playback are verified.
+const SMOOTH_VOLUME_ENABLED = process.env.NEXT_PUBLIC_AUDIOFLUME_SMOOTH_VOLUME === "1";
+const SMOOTH_VOLUME_TIME_CONSTANT = 0.01;
+const SMOOTH_VOLUME_SETTLE_TIME = 0.12;
 const CLOSE_PLAYER_EVENT = "filmwave:close-player";
 const PLAYER_BROADCAST_CHANNEL = "filmwave-player";
 const STORAGE_WRITE_INTERVAL_MS = 5000;
@@ -94,6 +98,22 @@ const HOVER_PRELOAD_DELAY_MS = 150;
 const HOVER_PRELOAD_GRACE_MS = 1000;
 const PRELOAD_WARMUP_MS = 2000;
 const PRELOAD_BUFFER_SECONDS = 3;
+
+type SmoothVolumeGraph = {
+  audio: HTMLAudioElement;
+  source: MediaElementAudioSourceNode;
+  gain: GainNode;
+};
+
+function supportsSmoothVolumeSource(source: string) {
+  if (!SMOOTH_VOLUME_ENABLED || typeof AudioContext === "undefined") return false;
+  try {
+    const url = new URL(source);
+    return url.origin === "https://music-library.audioflume.com" && /\.mp3$/i.test(url.pathname);
+  } catch {
+    return false;
+  }
+}
 
 type PreparedAudio = {
   audio: HTMLAudioElement;
@@ -257,6 +277,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const durationRef = useRef(0);
   const isPlayingRef = useRef(false);
   const volumeRef = useRef(1);
+  const gainContextRef = useRef<AudioContext | null>(null);
+  const gainGraphRef = useRef<SmoothVolumeGraph | null>(null);
+  const gainResumeRef = useRef<Promise<void> | null>(null);
 
   const progressSnapshotRef = useRef<PlayerProgressSnapshot>({
     currentTime: 0,
@@ -390,16 +413,90 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     [emitProgressUpdate],
   );
 
+  const disconnectGainGraph = useCallback(() => {
+    const graph = gainGraphRef.current;
+    if (!graph) return;
+    graph.source.disconnect();
+    graph.gain.disconnect();
+    gainGraphRef.current = null;
+  }, []);
+
+  const connectGainGraph = useCallback((audio: HTMLAudioElement) => {
+    if (!supportsSmoothVolumeSource(activeSourceRef.current) ||
+        audioRef.current !== audio || audio.crossOrigin !== "anonymous" ||
+        audio.currentSrc !== activeSourceRef.current || audio.readyState < 1 || audio.error) return;
+    if (gainGraphRef.current?.audio === audio) return;
+    const context = gainContextRef.current;
+    if (!context || context.state !== "running") return;
+
+    // Connect only a successfully loaded CORS media element, never a speculative one.
+    // Preserve the existing effective gain during the one-time native-to-Web-Audio handoff.
+    const gain = context.createGain();
+    gain.gain.value = audio.volume;
+    gain.connect(context.destination);
+    try {
+      const source = context.createMediaElementSource(audio);
+      source.connect(gain);
+      gainGraphRef.current = { audio, source, gain };
+      audio.volume = 1;
+    } catch (error) {
+      gain.disconnect();
+      console.warn("[Player] Could not initialize smooth volume:", error);
+    }
+  }, []);
+
+  const prepareGainContext = useCallback((audio: HTMLAudioElement) => {
+    if (!supportsSmoothVolumeSource(activeSourceRef.current) ||
+        audioRef.current !== audio || audio.crossOrigin !== "anonymous" ||
+        audio.currentSrc !== activeSourceRef.current || audio.readyState < 1 || audio.error) return;
+    try {
+      const context = gainContextRef.current ?? new AudioContext();
+      gainContextRef.current = context;
+      if (context.state === "running") {
+        connectGainGraph(audio);
+      } else if (context.state !== "closed" && !gainResumeRef.current) {
+        // Never delay play() or network loading while the audio context starts.
+        gainResumeRef.current = context.resume().then(() => {
+          const current = audioRef.current;
+          if (gainContextRef.current === context && current) connectGainGraph(current);
+        }).catch(error => {
+          console.warn("[Player] Could not resume smooth volume:", error);
+        }).finally(() => { gainResumeRef.current = null; });
+      }
+    } catch (error) {
+      console.warn("[Player] Smooth volume is unavailable:", error);
+    }
+  }, [connectGainGraph]);
+
+  const applyAudioVolume = useCallback((value: number) => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const target = value * WEBSITE_VOLUME_SCALE;
+    let graph = gainGraphRef.current;
+    if (!graph && SMOOTH_VOLUME_ENABLED) {
+      prepareGainContext(audio);
+      graph = gainGraphRef.current;
+    }
+    if (graph?.audio === audio) {
+      const context = graph.gain.context;
+      const now = context.currentTime;
+      const param = graph.gain.gain;
+      // Schedule gain on the audio rendering timeline instead of writing native volume steps.
+      param.cancelScheduledValues(now);
+      param.setTargetAtTime(target, now, SMOOTH_VOLUME_TIME_CONSTANT);
+      param.setValueAtTime(target, now + SMOOTH_VOLUME_SETTLE_TIME);
+      if (context.state !== "running") prepareGainContext(audio);
+    } else if (audio.volume !== target) {
+      audio.volume = target;
+    }
+  }, [prepareGainContext]);
+
   const setVolume = useCallback((value: number, previewOnly = false) => {
     const nextVolume = Number.isFinite(value)
       ? Math.max(0, Math.min(1, value))
       : 1;
     volumeRef.current = nextVolume;
-    const audio = audioRef.current;
-    const outputVolume = nextVolume * WEBSITE_VOLUME_SCALE;
-    if (audio && audio.volume !== outputVolume) {
-      audio.volume = outputVolume;
-    }
+    applyAudioVolume(nextVolume);
     if (previewOnly) return;
     setVolumeState(nextVolume);
     try {
@@ -407,7 +504,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     } catch {
       // Ignore storage failures
     }
-  }, []);
+  }, [applyAudioVolume]);
 
   const destroyHls = useCallback(() => {
     pendingPlayAfterManifestRef.current = false;
@@ -467,6 +564,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       if (!entry) {
         const audio = new Audio();
         audio.muted = true;
+        if (supportsSmoothVolumeSource(source)) audio.crossOrigin = "anonymous";
         audio.preload = "metadata";
         entry = { audio, stopWarmup: () => {}, warmed: false, warming: false };
         pool.set(source, entry);
@@ -545,6 +643,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
       if (activeSourceRef.current === nextSource) {
         if (playAfterLoad && audio.paused) {
+          if (SMOOTH_VOLUME_ENABLED) prepareGainContext(audio);
           audio.play().catch((err) => {
             if (!isInterruptedPlayError(err)) console.warn("[Player] play() rejected:", err);
           });
@@ -570,6 +669,21 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           });
         }
         return audio;
+      }
+
+      if (SMOOTH_VOLUME_ENABLED) {
+        const useGain = supportsSmoothVolumeSource(nextSource);
+        // A media element associated with Web Audio cannot return to native output.
+        // Use a fresh native element only when switching away from eligible MP3s.
+        if (!useGain && gainGraphRef.current?.audio === audio) {
+          const previousAudio = audio;
+          audio = getAudio(new Audio());
+          previousAudio.pause();
+          previousAudio.removeAttribute("src");
+          previousAudio.load();
+        }
+        if (useGain) audio.crossOrigin = "anonymous";
+        else audio.removeAttribute("crossorigin");
       }
 
       if (song.hlsUrl && nextSource === song.hlsUrl) {
@@ -625,7 +739,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       }
       return audio;
     },
-    [destroyHls, takePreparedAudio, clearHoverPreload, clearPreparedAudio, setDurationState],
+    [destroyHls, takePreparedAudio, clearHoverPreload, clearPreparedAudio, setDurationState, prepareGainContext],
   );
 
   const clearAudioSource = useCallback((audio: HTMLAudioElement) => {
@@ -637,6 +751,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   function getAudio(prepared?: HTMLAudioElement): HTMLAudioElement {
     if (prepared || !audioRef.current) {
+      if (SMOOTH_VOLUME_ENABLED) disconnectGainGraph();
       audioListenersRef.current?.abort();
       const listeners = new AbortController();
       audioListenersRef.current = listeners;
@@ -645,6 +760,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       audio.preload = "auto";
       audio.volume = volumeRef.current * WEBSITE_VOLUME_SCALE;
       if (prepared) audio.muted = false;
+      if (SMOOTH_VOLUME_ENABLED) connectGainGraph(audio);
 
       audio.addEventListener("play", () => {
         takingPlaybackOwnershipRef.current = false;
@@ -655,6 +771,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       }, { signal: listeners.signal });
 
       audio.addEventListener("playing", refreshPreloads, { signal: listeners.signal });
+      if (SMOOTH_VOLUME_ENABLED) {
+        audio.addEventListener("playing", () => prepareGainContext(audio), { signal: listeners.signal });
+      }
       audio.addEventListener("waiting", clearPreparedAudio, { signal: listeners.signal });
 
       audio.addEventListener("pause", () => {
@@ -748,6 +867,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
       audio.addEventListener("loadedmetadata", () => {
         if (isFinite(audio.duration)) setDurationState(audio.duration);
+        if (SMOOTH_VOLUME_ENABLED) connectGainGraph(audio);
       }, { signal: listeners.signal });
 
       audio.addEventListener("error", () => {
@@ -1035,11 +1155,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       const nextVolume = Math.max(0, Math.min(1, parsedVolume));
       volumeRef.current = nextVolume;
       setVolumeState(nextVolume);
-      const audio = audioRef.current;
-      const outputVolume = nextVolume * WEBSITE_VOLUME_SCALE;
-      if (audio && audio.volume !== outputVolume) {
-        audio.volume = outputVolume;
-      }
+      applyAudioVolume(nextVolume);
     };
 
     try {
@@ -1055,7 +1171,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
     window.addEventListener("storage", handleVolumeStorage);
     return () => window.removeEventListener("storage", handleVolumeStorage);
-  }, []);
+  }, [applyAudioVolume]);
 
   useEffect(() => {
     if (typeof BroadcastChannel === "undefined") return;
@@ -1236,8 +1352,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       clearHoverPreload();
       clearPreparedAudio();
       destroyHls();
+      if (SMOOTH_VOLUME_ENABLED) {
+        disconnectGainGraph();
+        const context = gainContextRef.current;
+        gainContextRef.current = null;
+        if (context && context.state !== "closed") void context.close().catch(() => {});
+      }
     };
-  }, [clearHoverPreload, clearPreparedAudio, destroyHls]);
+  }, [clearHoverPreload, clearPreparedAudio, destroyHls, disconnectGainGraph]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
