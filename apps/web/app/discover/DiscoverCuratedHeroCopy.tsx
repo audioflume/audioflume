@@ -272,10 +272,7 @@ export default function DiscoverCuratedHeroCopy({
               transform: translateX(1px);
             }
 
-            .discover-home-search button:focus-visible {
-              outline: 1px solid rgba(17, 17, 17, 0.35);
-              outline-offset: 3px;
-            }
+
 
             :where(html:not(.light):not([data-theme="light"]))
               .discover-home-search {
