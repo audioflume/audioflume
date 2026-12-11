@@ -23,6 +23,7 @@ let exploreSession: {
 } | null = null;
 
 const tileHeightRatio = () => 1;
+const TILE_WAVEFORM_OPTIONS = { barWidth: 1, barGap: 1.5 };
 
 function TileWaveform({ song, active, onSeek }: { song: Song; active: boolean; onSeek: (progress: number) => void }) {
   const { currentTime, duration } = usePlayerProgress();
@@ -34,7 +35,7 @@ function TileWaveform({ song, active, onSeek }: { song: Song; active: boolean; o
   }, [song.waveformPeaks]);
   const progress = active && duration > 0 ? Math.min(1, Math.max(0, currentTime / duration)) : 0;
   return <div className={styles.tileWaveform} data-tile-control>
-    {peaks.length ? <SharedWaveformCanvas peaks={peaks} progress={progress} onSeek={onSeek} ariaLabel={`Seek ${song.title}`} className={styles.tileWaveformTrack} canvasClassName={styles.tileWaveformCanvas} /> :
+    {peaks.length ? <SharedWaveformCanvas peaks={peaks} options={TILE_WAVEFORM_OPTIONS} progress={progress} onSeek={onSeek} ariaLabel={`Seek ${song.title}`} className={styles.tileWaveformTrack} canvasClassName={styles.tileWaveformCanvas} /> :
       <input type="range" min={0} max={1} step={.001} value={progress} aria-label={`Seek ${song.title}`} onChange={event => onSeek(Number(event.target.value))} />}
   </div>;
 }
