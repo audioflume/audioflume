@@ -50,10 +50,7 @@
     color 150ms ease;
 }
 
-.discover-category-filter-pill:focus-visible {
-  outline: 1px solid currentColor;
-  outline-offset: 2px;
-}
+
 
 :where(html.light, html[data-theme="light"])
   .discover-category-filter-pill {
