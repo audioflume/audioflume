@@ -11,6 +11,8 @@ import {
   type SharedWaveformCanvasHandle,
 } from "@filmwave/shared";
 
+const SONG_CARD_WAVEFORM_OPTIONS = { barWidth: 1.25, barGap: 1.25 };
+
 function parseWaveformPeaks(value: string) {
   try {
     const parsed = JSON.parse(value);
@@ -102,6 +104,7 @@ export default function Waveform({
     <SongCardWaveform
       ref={waveformRef}
       peaks={peaks}
+      options={SONG_CARD_WAVEFORM_OPTIONS}
       progress={progressRef.current}
       overlay={markerOverlay}
       compact={compact}
