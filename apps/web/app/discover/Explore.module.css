@@ -441,10 +441,7 @@
   opacity: 1;
   pointer-events: auto;
 }
-.songArtworkPlay:focus-visible {
-  outline: 2px solid white;
-  outline-offset: 3px;
-}
+
 @media (hover: none) {
   .songArtworkPlay { opacity: 1; pointer-events: auto; }
   .songCenteredCopy { opacity: 1; }
