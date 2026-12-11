@@ -11,7 +11,7 @@ import {
   type SharedWaveformCanvasHandle,
 } from "@filmwave/shared";
 
-const SONG_CARD_WAVEFORM_OPTIONS = { barWidth: 1.25, barGap: 1.25 };
+const SONG_CARD_WAVEFORM_OPTIONS = { barWidth: 1, barGap: 1.5 };
 
 function parseWaveformPeaks(value: string) {
   try {
