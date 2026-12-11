@@ -110,10 +110,7 @@
   background: var(--text-primary);
 }
 
-.cardSlot:focus-visible {
-  outline: 1px solid var(--text-primary);
-  outline-offset: 4px;
-}
+
 
 .drawerTransition {
   display: grid;
