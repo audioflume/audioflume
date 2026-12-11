@@ -75,6 +75,7 @@ function isInstrumentalSong(song: Song) {
 
 export default function SongCard({
   song,
+  playbackQueue,
   playlistId,
   projectId,
   highlightedEditPointTypes = [],
@@ -90,6 +91,7 @@ export default function SongCard({
   onRemoveFromProject,
 }: {
   song: Song;
+  playbackQueue?: Song[];
   isFirst?: boolean;
   isLast?: boolean;
   playlistId?: string;
@@ -109,7 +111,12 @@ export default function SongCard({
   const isCurrentSong = useIsCurrentSong(song.id);
   const actuallyPlaying = useIsCurrentSongPlaying(song.id);
   const playerVisible = useHasCurrentSong();
-  const { togglePlayPause } = usePlayer();
+  const { togglePlayPause, setQueue } = usePlayer();
+
+  function playFromCard() {
+    if (playbackQueue) setQueue(playbackQueue);
+    togglePlayPause(song);
+  }
 
   const { isFavorite, toggleFavorite } = useFavorites();
   const { userId, isLoaded: accountLoaded } = useAccountSession();
@@ -223,10 +230,10 @@ export default function SongCard({
     <>
       {playlistCompact ? (
         <article ref={cardRef} data-audio-preload-source={song.playbackUrl || undefined} data-song-card-id={song.id} className={`playlist-track-row${isCurrentSong ? " is-current" : ""}`}>
-          <button type="button" className="playlist-track-cover" aria-label={actuallyPlaying ? "Pause song" : "Play song"} onClick={() => togglePlayPause(song)}>
+          <button type="button" className="playlist-track-cover" aria-label={actuallyPlaying ? "Pause song" : "Play song"} onClick={playFromCard}>
             {coverArtUrl && <Image src={coverArtUrl} alt="" fill sizes="30px" className="object-cover" />}
           </button>
-          <button type="button" className="playlist-track-name" onClick={() => togglePlayPause(song)}>{song.title}{isPremium ? <PremiumLabel /> : null}</button>
+          <button type="button" className="playlist-track-name" onClick={playFromCard}>{song.title}{isPremium ? <PremiumLabel /> : null}</button>
           <span className="playlist-track-artist">{song.artistSlug ? <Link href={`/artists/${song.artistSlug}`}>{song.artist}</Link> : song.artist}</span>
           <button type="button" className="playlist-track-license" onClick={() => { if (requireSongActionAccount(accountLoaded, userId)) setLicenseOpen(true); }}>License <DownloadIcon size={13} strokeWidth={1.8} strokeColor="color-mix(in srgb, var(--text-primary) 48%, var(--bg-primary))" /></button>
           <div className="playlist-track-extras">
@@ -234,17 +241,18 @@ export default function SongCard({
             <SongCardStemsSlot stems={stems} open={stemsOpen} onOpenChange={setStemsOpen} />
           </div>
           <span className="playlist-track-duration">{durationLabel}</span>
-          <button type="button" className="playlist-track-play" aria-label={actuallyPlaying ? "Pause song" : "Play song"} onClick={() => togglePlayPause(song)}><PlaybackStateIcon playing={actuallyPlaying} size={16} /></button>
+          <button type="button" className="playlist-track-play" aria-label={actuallyPlaying ? "Pause song" : "Play song"} onClick={playFromCard}><PlaybackStateIcon playing={actuallyPlaying} size={16} /></button>
         </article>
       ) : <SongCardShell
         cardRef={cardRef}
+        dataSongCardId={song.id}
         audioPreloadSource={song.playbackUrl || undefined}
         musicLayout={musicLayout}
         className={`group w-full scroll-mt-48 scroll-mb-40 transition-colors${
           isCurrentSong ? " is-current" : ""
         }${trackNumber !== undefined && actuallyPlaying ? " is-track-playing" : ""}`}
         coverLabel={actuallyPlaying ? "Pause song" : "Play song"}
-        onCoverClick={() => togglePlayPause(song)}
+        onCoverClick={playFromCard}
         cover={
           coverArtUrl ? (
             <Image src={coverArtUrl} alt={song.title} fill sizes={musicLayout ? "50px" : "62px"} className="object-cover" />
@@ -292,6 +300,7 @@ export default function SongCard({
         waveform={
           <Waveform
             song={song}
+            playbackQueue={playbackQueue}
             highlightedEditPointTypes={highlightedEditPointTypes}
             showEditPointMarkers={showEditPointMarkers}
           />
