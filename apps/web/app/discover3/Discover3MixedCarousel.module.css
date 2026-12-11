@@ -132,7 +132,7 @@
 .songArtFrame { width: 100%; aspect-ratio: 1; overflow: hidden; }
 .songArt { display: block; width: 100%; height: 100%; object-fit: cover; }
 .songWaveform { width: 100%; height: 15px; display: block; color: rgba(255,255,255,.5); pointer-events: auto; cursor: pointer; }
-.songWaveform:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
 .songInfo { position: absolute; bottom: var(--inset); left: var(--inset); right: var(--inset); display: flex; align-items: center; gap: 10px; }
 .play { flex: 0 0 auto; display: grid; place-items: center; width: 33px; aspect-ratio: 1; border: 0; border-radius: 50%; background: #fff; color: #111; cursor: pointer; padding: 0; }
 .songCopy { min-width: 0; display: grid; gap: 3px; font-size: 12px; }
