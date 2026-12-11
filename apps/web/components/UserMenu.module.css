@@ -71,10 +71,7 @@
   opacity: 1;
 }
 
-.appearanceOption:focus-visible {
-  outline: 2px solid var(--text-primary);
-  outline-offset: 2px;
-}
+
 
 :global(.filmwave-mobile-account-menu) .appearanceOptions {
   --web-appearance-height: 44px;
