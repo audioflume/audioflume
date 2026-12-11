@@ -22,11 +22,13 @@ function parseWaveformPeaks(value: string) {
 
 export default function Waveform({
   song,
+  playbackQueue,
   compact = false,
   highlightedEditPointTypes = [],
   showEditPointMarkers,
 }: {
   song: Song;
+  playbackQueue?: Song[];
   compact?: boolean;
   highlightedEditPointTypes?: string[];
   showEditPointMarkers?: boolean;
@@ -42,6 +44,7 @@ export default function Waveform({
     registerWaveform,
     unregisterWaveform,
     seekTo: contextSeekTo,
+    setQueue,
     isPlaying,
     currentSong,
   } = usePlayer();
@@ -81,6 +84,7 @@ export default function Waveform({
 
     progressRef.current = progress;
     waveformRef.current?.seekTo(progress);
+    if (playbackQueue) setQueue(playbackQueue);
     contextSeekTo(song, progress, shouldPlay);
   };
 
