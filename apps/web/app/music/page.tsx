@@ -1865,6 +1865,7 @@ export default function MusicPage() {
                     <SongCard
                       key={getMusicSongStableId(song, index)}
                       song={song}
+                      playbackQueue={displayedSongs}
                       musicLayout
                       showWideMusicMeta={!filtersOpen}
                       highlightedEditPointTypes={highlightedEditPointTypes}
