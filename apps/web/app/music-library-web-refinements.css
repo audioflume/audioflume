@@ -96,10 +96,7 @@ html body .fw-music-content-column .fw-filter-detail .fw-filter-option:not(.is-s
   font-weight: var(--filmwave-filter-option-font-weight, 400) !important;
 }
 
-.fw-music-content-column .fw-filter-detail .fw-filter-option:focus-visible {
-  outline: 1px solid currentColor;
-  outline-offset: 2px;
-}
+
 
 .fw-music-content-column .fw-filter-detail .fw-filter-option-check {
   display: none !important;
