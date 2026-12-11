@@ -65,20 +65,16 @@ export default function Waveform({
   }, [isPlaying, currentSong?.id]);
 
   useEffect(() => {
-    progressRef.current = 0;
-    waveformRef.current?.seekTo(0);
-  }, [song.waveformPeaks]);
-
-  useEffect(() => {
-    registerWaveform(song.id, {
+    const handle = {
       seekTo: (progress: number) => {
         progressRef.current = progress;
         waveformRef.current?.seekTo(progress);
       },
-    });
+    };
+    registerWaveform(song.id, handle);
 
-    return () => unregisterWaveform(song.id);
-  }, [song.id, registerWaveform, unregisterWaveform]);
+    return () => unregisterWaveform(song.id, handle);
+  }, [song.id, song.waveformPeaks, registerWaveform, unregisterWaveform]);
 
   const seekToProgress = (progress: number) => {
     const shouldPlay = isPlayingRef.current;
