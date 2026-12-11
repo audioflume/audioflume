@@ -89,10 +89,7 @@
   font: inherit;
   font-size: 14px;
 }
-.input:focus-visible, .secondaryButton:focus-visible, .primaryButton:focus-visible {
-  outline: 2px solid var(--text-primary);
-  outline-offset: 2px;
-}
+
 
 .links { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .links button {
