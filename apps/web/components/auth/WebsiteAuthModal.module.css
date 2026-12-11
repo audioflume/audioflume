@@ -142,10 +142,7 @@
   color: #fff;
   opacity: .75;
 }
-.close:focus-visible {
-  outline: 1px solid currentColor;
-  outline-offset: 2px;
-}
+
 
 @media (max-width: 760px) {
   .dialog {
