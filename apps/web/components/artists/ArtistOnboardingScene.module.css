@@ -142,7 +142,7 @@
 .musicLinkField .fieldInput { padding-right: 54px; }
 .musicLinkUpload { position: absolute; top: 0; right: 0; bottom: 0; width: 54px; display: flex; align-items: center; justify-content: center; color: var(--text-primary); cursor: pointer; }
 .musicLinkUpload input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.musicLinkUpload:focus-within { outline: 1px solid var(--text-primary); outline-offset: -4px; }
+
 .musicLinkUpload:has(input:disabled) { opacity: .35; cursor: not-allowed; }
 .musicLinkUpload input:disabled { cursor: not-allowed; }
 .continueButton { display: block; width: 100%; height: 54px; margin-top: 12px; border: 0; border-radius: 0; background: var(--text-primary); color: var(--bg-primary); font: inherit; font-size: 14px; font-weight: 400; cursor: pointer; transition: opacity 150ms ease; }
