@@ -427,13 +427,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const connectGainGraph = useCallback((audio: HTMLAudioElement) => {
     if (!supportsSmoothVolumeSource(activeSourceRef.current) ||
         audioRef.current !== audio || audio.crossOrigin !== "anonymous" ||
-        audio.currentSrc !== activeSourceRef.current || audio.readyState < 1 || audio.error) return;
+        audio.src !== activeSourceRef.current || audio.error) return;
     if (gainGraphRef.current?.audio === audio) return;
     const context = gainContextRef.current;
     if (!context || context.state !== "running") return;
 
-    // Connect only a successfully loaded CORS media element, never a speculative one.
-    // Preserve the existing effective gain during the one-time native-to-Web-Audio handoff.
+    // Attach only the selected CORS media element, before it can output audio.
+    // If context startup loses the race, keep this playback native until a safe start.
+    if (!audio.paused && (audio.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA || audio.currentTime > 0)) return;
     const gain = context.createGain();
     gain.gain.value = audio.volume;
     gain.connect(context.destination);
@@ -451,7 +452,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const prepareGainContext = useCallback((audio: HTMLAudioElement) => {
     if (!supportsSmoothVolumeSource(activeSourceRef.current) ||
         audioRef.current !== audio || audio.crossOrigin !== "anonymous" ||
-        audio.currentSrc !== activeSourceRef.current || audio.readyState < 1 || audio.error) return;
+        audio.src !== activeSourceRef.current || audio.error) return;
     try {
       const context = gainContextRef.current ?? new AudioContext();
       gainContextRef.current = context;
@@ -667,6 +668,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         previousAudio.load();
         if (audio.readyState >= 1 && Number.isFinite(audio.duration)) setDurationState(audio.duration);
         if (playAfterLoad) {
+          if (SMOOTH_VOLUME_ENABLED) prepareGainContext(audio);
           audio.play().catch((err) => {
             if (!isInterruptedPlayError(err)) console.warn("[Player] play() rejected:", err);
           });
@@ -736,6 +738,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       activeSourceRef.current = audio.src;
 
       if (playAfterLoad) {
+        if (SMOOTH_VOLUME_ENABLED) prepareGainContext(audio);
         audio.play().catch((err) => {
           if (!isInterruptedPlayError(err)) console.warn("[Player] play() rejected:", err);
         });
@@ -774,9 +777,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       }, { signal: listeners.signal });
 
       audio.addEventListener("playing", refreshPreloads, { signal: listeners.signal });
-      if (SMOOTH_VOLUME_ENABLED) {
-        audio.addEventListener("playing", () => prepareGainContext(audio), { signal: listeners.signal });
-      }
       audio.addEventListener("waiting", clearPreparedAudio, { signal: listeners.signal });
 
       audio.addEventListener("pause", () => {
@@ -1068,6 +1068,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         setCurrentTimeState(safeProgress * visualDuration);
       }
 
+      if (SMOOTH_VOLUME_ENABLED && shouldContinuePlaying) prepareGainContext(audio);
+
       const applySeek = () => {
         if (seekRequestId !== pendingSeekRequestIdRef.current) return;
         if (currentSongRef.current?.id !== song.id) return;
@@ -1085,6 +1087,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
         if (shouldContinuePlaying) {
           if (!audio.paused) { postPlayingState(); } else {
+            if (SMOOTH_VOLUME_ENABLED) prepareGainContext(audio);
             audio.play().catch((err) => {
               takingPlaybackOwnershipRef.current = false;
               if (!isInterruptedPlayError(err)) console.warn("[Player] play() rejected after seek:", err);
@@ -1101,7 +1104,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         audio.addEventListener("loadedmetadata", applySeek, { once: true });
       }
     },
-    [emitPlaybackUpdate, loadSongSource, postPausedState, postPlayingState, setCurrentTimeState, setDurationState, setIsPlayingState],
+    [emitPlaybackUpdate, loadSongSource, postPausedState, postPlayingState, prepareGainContext, setCurrentTimeState, setDurationState, setIsPlayingState],
   );
 
   const registerWaveform = useCallback((songId: string, handle: WaveformHandle) => {
