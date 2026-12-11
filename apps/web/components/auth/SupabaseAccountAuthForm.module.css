@@ -108,12 +108,7 @@
   opacity: .5;
   cursor: wait;
 }
-.input:focus-visible,
-.secondaryButton:focus-visible,
-.primaryButton:focus-visible {
-  outline: 2px solid var(--text-primary);
-  outline-offset: 2px;
-}
+
 .links {
   display: flex;
   justify-content: space-between;
@@ -236,10 +231,7 @@
   box-shadow: 0 0 0 1000px #f3f3f3 inset;
 }
 
-:is(.modalPage, .loginPage) .input:focus-visible {
-  outline: 1px solid #777;
-  outline-offset: 0;
-}
+
 
 .passwordField {
   position: relative;
@@ -341,10 +333,7 @@
   color: #b42318;
 }
 
-:is(.modalPage, .loginPage) :is(.secondaryButton, .primaryButton, .passwordVisibility, .links button, .modalIntro button):focus-visible {
-  outline: 2px solid #111;
-  outline-offset: 2px;
-}
+
 
 /* Standalone login page uses the same form presentation as the auth modal. */
 .loginPage {
