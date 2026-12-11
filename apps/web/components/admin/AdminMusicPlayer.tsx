@@ -26,8 +26,8 @@ import VolumeIcon from "@/components/icons/VolumeIcon";
 import Toast from "@/components/Toast";
 import AdminAddToPlaylistModal from "@/components/admin/AdminAddToPlaylistModal";
 
-const BAR_WIDTH = 2;
-const BAR_GAP = 1;
+const BAR_WIDTH = 1;
+const BAR_GAP = 1.5;
 
 const WAVEFORM_MIN_WIDTH = 780;
 const FULL_COMPACT_TIME_MIN_WIDTH = 620;
@@ -146,7 +146,7 @@ export default function AdminMusicPlayer() {
   );
 
   const waveformBars = useMemo(
-    () => buildWaveformBars(peaks, waveformWidth),
+    () => buildWaveformBars(peaks, waveformWidth, { barWidth: BAR_WIDTH, barGap: BAR_GAP }),
     [peaks, waveformWidth],
   );
 
