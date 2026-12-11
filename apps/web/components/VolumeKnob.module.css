@@ -11,8 +11,6 @@
 .knob:active { cursor: grabbing; }
 
 .knob:focus-visible {
-  outline: 1px solid var(--text-secondary);
-  outline-offset: 3px;
   border-radius: 50%;
 }
 
