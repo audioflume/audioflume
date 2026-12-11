@@ -66,8 +66,6 @@
 }
 
 .slider:focus-visible {
-  outline: 1px solid var(--text-secondary);
-  outline-offset: -4px;
   border-radius: 999px;
 }
 
