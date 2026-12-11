@@ -30,6 +30,10 @@ export default function VolumePill({ volume, onChange, open, onOpenChange }: Pro
   const lastPreviewAt = useRef(-Infinity);
 
   const previewVolume = useCallback(() => {
+    if (process.env.NEXT_PUBLIC_AUDIOFLUME_SMOOTH_VOLUME === "1") {
+      onChange(currentVolume.current, true);
+      return;
+    }
     // Keep the UI immediate, but coalesce native audio volume updates.
     const flush = () => {
       previewTimer.current = null;
