@@ -88,6 +88,8 @@ const VOLUME_STORAGE_KEY = "filmwave-player-volume";
 const WEBSITE_VOLUME_SCALE = 1;
 // Local trial only, until the media CDN's CORS responses and playback are verified.
 const SMOOTH_VOLUME_ENABLED = process.env.NEXT_PUBLIC_AUDIOFLUME_SMOOTH_VOLUME === "1";
+// Temporary playback diagnostic; speculative preloading remains enabled by default.
+const SPECULATIVE_PRELOAD_ENABLED = process.env.NEXT_PUBLIC_AUDIOFLUME_PRELOAD !== "0";
 const SMOOTH_VOLUME_TIME_CONSTANT = 0.01;
 const SMOOTH_VOLUME_SETTLE_TIME = 0.12;
 const CLOSE_PLAYER_EVENT = "filmwave:close-player";
@@ -128,6 +130,7 @@ function getPreloadSource(song: Song | null | undefined) {
 }
 
 function canSpeculativelyPreload() {
+  if (!SPECULATIVE_PRELOAD_ENABLED) return false;
   const connection = (navigator as Navigator & {
     connection?: { saveData?: boolean; effectiveType?: string };
   }).connection;
