@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
-import { useHasCurrentSong, usePlayer } from "@/context/PlayerContext";
+import { useHasCurrentSong } from "@/context/PlayerContext";
 import { useSongs } from "@/hooks/useSongs";
 import type { Song } from "@/lib/types";
 import { similarity } from "@/app/discover/explore/spatialLayout";
@@ -31,7 +31,6 @@ function SimilarSongsSession({ reference, closing, onClose, onExited }: {
 }) {
   const { songs, loading, error } = useSongs();
   const playerVisible = useHasCurrentSong();
-  const { setQueue } = usePlayer();
   const results = useMemo(() => songs
     .filter(song => song.id !== reference.id && Boolean(song.audioUrl) && hasCompatibleGenres(reference, song))
     .map(song => ({ song, score: similarity(reference, song) }))
@@ -128,11 +127,8 @@ function SimilarSongsSession({ reference, closing, onClose, onExited }: {
           </svg>
         </button>
         <div className={`${styles.reference} audioflume-discover-music-rows audioflume-similar-reference`}>
-          <div className="fw-song-list" onClickCapture={event => {
-            const target = event.target;
-            if (target instanceof Element && target.closest(".filmwave-song-cover, .filmwave-song-title, .filmwave-song-wave-wrap")) setQueue([reference, ...results]);
-          }}>
-            <SongCard song={reference} musicLayout showWideMusicMeta showDivider={false} />
+          <div className="fw-song-list">
+            <SongCard song={reference} playbackQueue={[reference, ...results]} musicLayout showWideMusicMeta showDivider={false} />
           </div>
         </div>
       </header>
@@ -144,12 +140,9 @@ function SimilarSongsSession({ reference, closing, onClose, onExited }: {
         {loading ? <div className={styles.status}><LoadingSpinner size={28} stroke={7} /></div> : error && !songs.length ? (
           <div className={styles.status} role="alert">Unable to load similar songs. Close and try again.</div>
         ) : results.length === 0 ? <div className={styles.status}>No matching tracks found.</div> : (
-          <div className={`${styles.list} audioflume-discover-music-rows`} onClickCapture={event => {
-            const target = event.target;
-            if (target instanceof Element && target.closest(".filmwave-song-cover, .filmwave-song-title, .filmwave-song-wave-wrap")) setQueue(results);
-          }}>
+          <div className={`${styles.list} audioflume-discover-music-rows`}>
             <div className="fw-song-list">
-              {results.map(song => <SongCard key={song.id} song={song} musicLayout showWideMusicMeta showDivider={false} />)}
+              {results.map(song => <SongCard key={song.id} song={song} playbackQueue={results} musicLayout showWideMusicMeta showDivider={false} />)}
             </div>
           </div>
         )}
