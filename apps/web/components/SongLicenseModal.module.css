@@ -125,11 +125,11 @@
 .reviewDetails:has(> .primary) { gap: 13px; }
 .selectWrap { position: relative; }
 .select { display: flex; align-items: center; position: relative; padding-right: 36px; background: var(--bg-primary); font-weight: 300; text-align: left; cursor: pointer; }
-.select:focus-visible { border-color: var(--text-secondary); outline: 1px solid var(--text-secondary); outline-offset: -1px; }
+.select:focus-visible { border-color: var(--text-secondary);}
 .selectOptions { position: absolute; top: 100%; left: 0; right: 0; z-index: 2; display: grid; max-height: 200px; overflow-y: auto; border: 1px solid var(--border); border-top: 0; background: var(--bg-primary); }
 .selectOption { display: block; width: 100%; min-height: 40px; padding: 10px 12px; border: 0; background: transparent; color: var(--text-primary); font: inherit; font-size: 14px; font-weight: 300; text-align: left; cursor: pointer; }
 .selectOption:hover, .selectOption[aria-pressed="true"] { background: var(--bg-hover); }
-.selectOption:focus-visible { outline: 1px solid var(--text-secondary); outline-offset: -1px; background: var(--bg-hover); }
+.selectOption:focus-visible {background: var(--bg-hover); }
 .selectChevron { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); pointer-events: none; color: var(--text-secondary); }
 @media (max-width: 520px) {
   .content { gap: 20px; }
