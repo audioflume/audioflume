@@ -106,10 +106,7 @@ export default function SoundFxPage() {
           transform: translateX(1px);
         }
 
-        .sound-fx-discover-top .discover-category-search button:focus-visible {
-          outline: 1px solid rgba(255, 255, 255, 0.72);
-          outline-offset: 3px;
-        }
+
 
         :where(html.light, html[data-theme="light"])
           .sound-fx-discover-top
