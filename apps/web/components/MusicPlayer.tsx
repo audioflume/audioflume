@@ -47,8 +47,8 @@ import {
   useState,
 } from "react";
 
-const BAR_WIDTH = 2;
-const BAR_GAP = 1;
+const BAR_WIDTH = 1;
+const BAR_GAP = 1.5;
 const BAR_TOTAL = BAR_WIDTH + BAR_GAP;
 
 const WAVEFORM_MIN_WIDTH = 1100;
@@ -301,7 +301,7 @@ export default function MusicPlayer() {
       : 0;
 
   const waveformBars = useMemo(
-    () => buildWaveformBars(peaks, waveformWidth),
+    () => buildWaveformBars(peaks, waveformWidth, { barWidth: BAR_WIDTH, barGap: BAR_GAP }),
     [peaks, waveformWidth],
   );
 
