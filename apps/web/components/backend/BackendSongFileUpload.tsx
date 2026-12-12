@@ -186,7 +186,7 @@ export default function BackendSongFileUpload({
         {topAction ? <div className="ml-auto">{topAction}</div> : null}
       </div>
 
-      <section className="border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] p-5">
+      <section className="filmwave-backend-section filmwave-song-form-card p-5">
         <h2 className="mb-3 font-[family-name:var(--font-aktiv-grotesk)] text-base font-medium leading-6 tracking-[-0.03em] text-[var(--text-primary)]">
           Files
         </h2>
@@ -209,8 +209,26 @@ export default function BackendSongFileUpload({
           onChange={handleStemInput}
         />
 
+        {!hasAudio ? (
+          <div
+            className="mb-4 flex min-h-[180px] flex-col items-center justify-center gap-3 rounded-[14px] border border-dashed border-[var(--border)] bg-[var(--bg-secondary)] p-5 text-center"
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={(event) => {
+              event.preventDefault();
+              if (disabled) return;
+              const file = Array.from(event.dataTransfer.files).find((item) => item.type.startsWith("audio/"));
+              if (file) onAudioFileChange(file);
+            }}
+          >
+            <span className="text-[var(--text-secondary)]"><AudioActionIcon /></span>
+            <div className="text-[15px] font-medium text-[var(--text-primary)]">Add your audio</div>
+            <p className="text-xs text-[var(--text-secondary)]">Drag and drop a master audio file here</p>
+            <button type="button" disabled={disabled} onClick={() => audioInputRef.current?.click()} className="filmwave-backend-button filmwave-backend-button-secondary">Browse files</button>
+          </div>
+        ) : null}
+
         <div className="grid gap-2">
-          <div className={`grid min-h-10 grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-3 rounded-[3px] border-[1.25px] border-[var(--border)] px-3 ${audioStatusBusy || (audioStatus && !/^(generated|re-generated)\s/i.test(audioStatus)) ? "py-2" : ""}`}>
+          <div className={`grid min-h-10 grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-3 rounded-lg border-[1.25px] border-[var(--border)] px-3 ${audioStatusBusy || (audioStatus && !/^(generated|re-generated)\s/i.test(audioStatus)) ? "py-2" : ""}`}>
             <div className="text-xs font-medium leading-[18px] text-[var(--text-primary)]">
               Audio
             </div>
@@ -239,7 +257,7 @@ export default function BackendSongFileUpload({
             ) : null}
           </div>
 
-          <div className={`grid min-h-10 grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-3 rounded-[3px] border-[1.25px] border-[var(--border)] px-3 ${visibleStemLabels.length > 0 ? "py-2" : ""}`}>
+          <div className={`grid min-h-10 grid-cols-[72px_minmax(0,1fr)_auto] items-center gap-3 rounded-lg border-[1.25px] border-[var(--border)] px-3 ${visibleStemLabels.length > 0 ? "py-2" : ""}`}>
             <div className="text-xs font-medium leading-[18px] text-[var(--text-primary)]">
               Stems
             </div>
