@@ -267,39 +267,17 @@ main:has(> aside[class*="admin-sidebar-width"])
   color: var(--text-secondary);
 }
 
-.filmwave-song-upload-progress::-webkit-progress-bar {
-  border-radius: 999px;
-  background: var(--bg-tertiary);
-}
-
-.filmwave-song-upload-progress::-webkit-progress-value {
-  border-radius: 999px;
-  background: var(--text-secondary);
-}
-
-.filmwave-song-upload-progress::-moz-progress-bar {
-  border-radius: 999px;
-  background: var(--text-secondary);
-}
-
-.filmwave-song-upload-progress-indeterminate > span {
+.filmwave-song-upload-progress > span {
   display: block;
-  width: 35%;
   height: 100%;
   border-radius: inherit;
   background: var(--text-secondary);
-  animation: filmwave-song-upload-progress-sweep 1.2s ease-in-out infinite alternate;
-}
-
-@keyframes filmwave-song-upload-progress-sweep {
-  from { transform: translateX(0); }
-  to { transform: translateX(185.714%); }
+  transition: width 150ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .filmwave-song-upload-progress-indeterminate > span {
-    animation: none;
-    transform: translateX(92.857%);
+  .filmwave-song-upload-progress > span {
+    transition: none;
   }
 }
 
