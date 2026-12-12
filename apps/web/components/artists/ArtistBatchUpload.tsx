@@ -20,7 +20,7 @@ type QueueEntry = {
   id: string;
   file: File;
   stage: "queued" | "analyzing" | "uploading" | "processing" | "saving" | "ready" | "analysis-error" | "upload-error" | "details-error";
-  progress: number;
+  progress: number | null;
   message?: string;
   song?: DraftSong;
 };
@@ -152,7 +152,7 @@ export default function ArtistBatchUpload({ artistId, onUploaded, onEdit }: Prop
         body.append("waveformPeaks", analysis.peaksJson);
         body.append("duration", String(analysis.duration));
         body.append("licenseType", "standard");
-        update(entry.id, { stage: "uploading", progress: 0 });
+        update(entry.id, { stage: "uploading", progress: null });
         let song: DraftSong;
         try {
           song = await uploadMaster(
@@ -228,8 +228,14 @@ export default function ArtistBatchUpload({ artistId, onUploaded, onEdit }: Prop
                 key={entry.id}
                 name={entry.file.name}
                 detail={entry.message || (entry.stage === "analyzing" ? "Detecting BPM and key" : entry.stage === "uploading" ? "Uploading audio" : entry.stage === "processing" ? "Preparing streaming audio" : entry.stage === "queued" ? "Waiting to upload" : songUploadFileSize(entry.file))}
-                status={entry.stage === "uploading" ? `${entry.progress}%` : statusLabels[entry.stage]}
-                progress={entry.stage === "uploading" ? entry.progress : undefined}
+                status={entry.stage === "uploading" && entry.progress !== null ? `${entry.progress}%` : statusLabels[entry.stage]}
+                progress={
+                  entry.stage === "uploading"
+                    ? entry.progress
+                    : entry.stage === "analyzing" || entry.stage === "processing" || entry.stage === "saving"
+                      ? null
+                      : entry.stage === "queued" ? 0 : undefined
+                }
                 action={entry.song && (entry.stage === "ready" || entry.stage === "details-error") ? (
                   <button type="button" onClick={() => onEdit(entry.song!.id)} className="filmwave-backend-button filmwave-backend-button-compact filmwave-backend-button-secondary">Edit draft</button>
                 ) : !busy && (entry.stage === "queued" || entry.stage === "analysis-error" || entry.stage === "upload-error") ? (
