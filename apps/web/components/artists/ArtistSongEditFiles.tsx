@@ -102,6 +102,7 @@ export default function ArtistSongEditFiles({
   const [currentRelease, setCurrentRelease] =
     useState<ArtistSongCurrentRelease | null>(null);
   const [audioStatus, setAudioStatus] = useState("");
+  const [audioProgress, setAudioProgress] = useState(0);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -174,9 +175,10 @@ export default function ArtistSongEditFiles({
     if (!file) return;
 
     try {
+      setAudioProgress(0);
       setBusy("audio");
       setAudioStatus("Generating waveform peaks and estimating BPM/key...");
-      const analysis = await analyzeArtistSongAudioFile(file, artist.id, 1500);
+      const analysis = await analyzeArtistSongAudioFile(file, artist.id, 1500, (percent) => setAudioProgress(percent * 0.3));
 
       const formData = new FormData();
       formData.append("file", file);
@@ -194,6 +196,7 @@ export default function ArtistSongEditFiles({
         throw new Error(body.error || "Failed to replace track audio");
       }
 
+      setAudioProgress(100);
       setAudioLabel(file.name);
       setAudioFile(null);
       setAudioStatus("");
@@ -357,6 +360,7 @@ export default function ArtistSongEditFiles({
         audioExistingLabel={audioLabel}
         audioStatus={audioStatus}
         audioStatusBusy={busy === "audio"}
+        audioProgress={audioProgress}
         stemFiles={stemFiles}
         onStemFilesChange={(files) => void handleStemFilesChange(files)}
         existingStemLabels={existingStemLabels}
