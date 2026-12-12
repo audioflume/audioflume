@@ -22,7 +22,7 @@ export default function CheckMarkIcon({
         d="M20 6L9 17L4 12"
         stroke="currentColor"
         strokeWidth={strokeWidth}
-        strokeLinecap="round"
+        strokeLinecap="square"
         strokeLinejoin="round"
       />
     </svg>
