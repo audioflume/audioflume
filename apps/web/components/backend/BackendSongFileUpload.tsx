@@ -21,6 +21,7 @@ type BackendSongFileUploadProps = {
   audioStatus?: string;
   audioStatusBusy?: boolean;
   audioWorkStatus?: string;
+  audioProgress?: number;
   stemFiles: File[];
   onStemFilesChange: (files: File[]) => void;
   existingStemLabels?: string[];
@@ -45,6 +46,7 @@ export default function BackendSongFileUpload({
   audioStatus = "",
   audioStatusBusy = false,
   audioWorkStatus,
+  audioProgress,
   stemFiles,
   onStemFilesChange,
   existingStemLabels = [],
@@ -133,7 +135,7 @@ export default function BackendSongFileUpload({
                 name={audioFile?.name || audioExistingLabel}
                 detail={audioWorkStatus || audioStatus || (audioFile ? `Master audio · ${songUploadFileSize(audioFile)}` : "Master audio")}
                 status={audioWorkStatus ? "Processing" : audioStatusBusy ? (/^uploading/i.test(audioStatus) ? "Processing" : "Analyzing") : audioStatus && /^(generated|re-generated)\s/i.test(audioStatus) ? "Ready" : audioFile ? "Selected" : "Current"}
-                progress={audioStatusBusy || audioWorkStatus ? null : undefined}
+                progress={audioStatusBusy || audioWorkStatus ? audioProgress ?? 0 : undefined}
                 action={audioFile ? (
                   <button type="button" disabled={disabled || audioStatusBusy} onClick={() => onAudioFileChange(null)} className="text-[11px] text-[var(--text-secondary)] transition hover:text-[var(--danger)] disabled:opacity-50">Remove</button>
                 ) : null}
