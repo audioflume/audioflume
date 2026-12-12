@@ -124,10 +124,10 @@ export function CardTitle({ title }: { title: string; description?: string }) {
   );
 }
 
-export function Input({ label, value, placeholder, onChange, readOnly = false, type = "text" }: { label: string; value?: string; placeholder?: string; onChange?: (value: string) => void; readOnly?: boolean; type?: string }) {
+export function Input({ label, value, placeholder, onChange, readOnly = false, type = "text", layout = "stacked" }: { label: string; value?: string; placeholder?: string; onChange?: (value: string) => void; readOnly?: boolean; type?: string; layout?: "stacked" | "row" }) {
   return (
-    <label className="grid gap-1.5">
-      <span>{label}</span>
+    <label className={layout === "row" ? "grid gap-2 border-b border-[var(--border)] py-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,360px)] sm:items-center sm:gap-6" : "grid gap-1.5"}>
+      <span className={layout === "row" ? "text-[13px] font-normal text-[var(--text-primary)]" : undefined}>{label}</span>
       <input
         type={type}
         value={value || ""}
@@ -231,7 +231,7 @@ export function VisualPanel({ image, index }: { image?: string; index?: number }
   );
 }
 
-export function ProfileImageUploader({ initials, value, onChange, fallbackSrc }: { initials: string; value: string; onChange: (value: string) => void; fallbackSrc?: string | null }) {
+export function ProfileImageUploader({ initials, value, onChange, fallbackSrc, size = "default" }: { initials: string; value: string; onChange: (value: string) => void; fallbackSrc?: string | null; size?: "default" | "large" }) {
   function handleImageChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -249,7 +249,7 @@ export function ProfileImageUploader({ initials, value, onChange, fallbackSrc }:
 
   return (
     <div className="flex flex-col items-start gap-2">
-      <label className="group relative flex h-16 w-16 cursor-pointer items-center justify-center overflow-visible rounded-[10px] border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] text-sm font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-hover)]">
+      <label className={`group relative flex ${size === "large" ? "h-20 w-20" : "h-16 w-16"} cursor-pointer items-center justify-center overflow-visible rounded-[10px] border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] text-sm font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-hover)]`}>
         <AccountAvatar className="absolute inset-0 overflow-hidden rounded-[10px]" image={value} fallback={fallbackSrc} initials={initials} />
         <span className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] text-[var(--text-secondary)] opacity-0 shadow-sm transition group-hover:opacity-100 group-hover:text-[var(--text-primary)]"><PencilIcon /></span>
         <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
