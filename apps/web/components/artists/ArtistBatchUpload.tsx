@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import AudioFileIcon from "@/components/icons/AudioFileIcon";
-import UploadIcon from "@/components/icons/UploadIcon";
+import { SongUploadDropzone, SongUploadFileRow, songUploadFileSize } from "@/components/backend/SongUploadPanel";
 import { analyzeArtistSongAudioFile } from "@/lib/artistSongAudioAnalysis";
 import type { Song } from "@/lib/types";
 
@@ -88,7 +87,6 @@ export default function ArtistBatchUpload({ artistId, onUploaded, onEdit }: Prop
   const running = useRef(false);
   const [entries, setEntries] = useState<QueueEntry[]>([]);
   const [busy, setBusy] = useState(false);
-  const [dragging, setDragging] = useState(false);
   const [selectionError, setSelectionError] = useState("");
 
   useEffect(() => {
@@ -200,7 +198,7 @@ export default function ArtistBatchUpload({ artistId, onUploaded, onEdit }: Prop
   const pendingCount = entries.filter((entry) => entry.stage === "queued" || entry.stage === "analysis-error").length;
 
   return (
-    <section className="filmwave-backend-section filmwave-song-form-card p-5">
+    <section className="filmwave-backend-section filmwave-song-form-card filmwave-song-upload-panel">
       <input
         ref={input}
         type="file"
@@ -210,42 +208,34 @@ export default function ArtistBatchUpload({ artistId, onUploaded, onEdit }: Prop
         className="hidden"
         onChange={(event) => { addFiles(Array.from(event.target.files ?? [])); event.target.value = ""; }}
       />
-      <div
-        className={`flex min-h-[220px] flex-col items-center justify-center gap-3 rounded-[14px] border border-dashed p-6 text-center ${dragging && !busy ? "border-[var(--text-secondary)] bg-[var(--bg-hover)]" : "border-[var(--border)] bg-[var(--bg-secondary)]"}`}
-        onDragOver={(event) => { event.preventDefault(); if (!busy) setDragging(true); }}
-        onDragLeave={() => setDragging(false)}
-        onDrop={(event) => { event.preventDefault(); setDragging(false); addFiles(Array.from(event.dataTransfer.files)); }}
-      >
-        <span className="text-[var(--text-secondary)]"><UploadIcon size={28} /></span>
-        <h2 className="text-[18px] font-medium tracking-[-0.025em] text-[var(--text-primary)]">Add your music</h2>
-        <p className="text-[13px] text-[var(--text-secondary)]">Drag and drop your master audio files here</p>
-        <button type="button" disabled={busy} onClick={() => input.current?.click()} className="filmwave-backend-button filmwave-backend-button-secondary">Browse files</button>
-        <p className="text-xs text-[var(--text-muted)]">Upload one or more tracks as drafts. Add stems, artwork, licensing and ownership in the song editor.</p>
-      </div>
+      <SongUploadDropzone
+        disabled={busy}
+        onBrowse={() => input.current?.click()}
+        onFiles={addFiles}
+        help="Upload individual tracks or an entire release"
+      />
 
       {selectionError ? <p role="alert" className="mt-3 text-xs text-[var(--status-error,#dc584f)]">{selectionError}</p> : null}
       {entries.length ? (
-        <div className="mt-5 grid gap-3">
+        <div className="filmwave-song-upload-list">
           <div className="flex items-center justify-between gap-3">
-            <h3 className="text-[13px] font-medium text-[var(--text-primary)]">Upload queue</h3>
+            <h3 className="filmwave-song-upload-list-title">Upload queue</h3>
             <span className="text-xs text-[var(--text-secondary)]">{entries.filter((entry) => entry.song).length} of {entries.length} drafts saved</span>
           </div>
-          <div aria-live="polite" className="divide-y divide-[var(--border-subtle)]">
+          <div aria-live="polite" className="grid gap-3">
             {entries.map((entry) => (
-              <div key={entry.id} className="flex items-center gap-3 py-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center bg-[var(--bg-tertiary)] text-[var(--text-secondary)]"><AudioFileIcon size={18} /></span>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate text-[13px] font-medium text-[var(--text-primary)]">{entry.file.name}</div>
-                  <div className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">{entry.message || (entry.stage === "analyzing" ? "Detecting BPM, key and waveform" : entry.stage === "processing" ? "Preparing streaming audio" : `${(entry.file.size / 1048576).toFixed(1)} MB`)}</div>
-                  {entry.stage === "uploading" ? <progress aria-label={`Uploading ${entry.file.name}`} value={entry.progress} max={100} className="mt-1 block h-1.5 w-full overflow-hidden rounded-full accent-[var(--text-secondary)]" /> : null}
-                </div>
-                <span className="shrink-0 text-xs text-[var(--text-secondary)]">{entry.stage === "uploading" ? `${entry.progress}%` : statusLabels[entry.stage]}</span>
-                {entry.song && (entry.stage === "ready" || entry.stage === "details-error") ? (
+              <SongUploadFileRow
+                key={entry.id}
+                name={entry.file.name}
+                detail={entry.message || (entry.stage === "analyzing" ? "Detecting BPM and key" : entry.stage === "uploading" ? "Uploading audio" : entry.stage === "processing" ? "Preparing streaming audio" : entry.stage === "queued" ? "Waiting to upload" : songUploadFileSize(entry.file))}
+                status={entry.stage === "uploading" ? `${entry.progress}%` : statusLabels[entry.stage]}
+                progress={entry.stage === "uploading" ? entry.progress : undefined}
+                action={entry.song && (entry.stage === "ready" || entry.stage === "details-error") ? (
                   <button type="button" onClick={() => onEdit(entry.song!.id)} className="filmwave-backend-button filmwave-backend-button-compact filmwave-backend-button-secondary">Edit draft</button>
                 ) : !busy && (entry.stage === "queued" || entry.stage === "analysis-error" || entry.stage === "upload-error") ? (
                   <button type="button" onClick={() => setEntries((current) => current.filter((item) => item.id !== entry.id))} className="text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)]">Remove</button>
                 ) : null}
-              </div>
+              />
             ))}
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
