@@ -119,14 +119,13 @@ main:has(> aside[class*="admin-sidebar-width"])
 }
 
 .filmwave-song-form-card {
-  border-radius: 18px;
+  border-radius: 0;
   background: var(--bg-primary);
 }
 
 /* Song upload panel: shared by the detailed form and the draft queue. */
 .filmwave-song-upload-panel {
-  padding: 16px;
-  border-color: color-mix(in srgb, var(--text-primary) 14%, var(--bg-primary));
+  padding: 20px;
 }
 
 .filmwave-song-upload-drop {
@@ -137,9 +136,9 @@ main:has(> aside[class*="admin-sidebar-width"])
   justify-content: center;
   gap: 12px;
   padding: 24px 16px;
-  border: 1px dashed color-mix(in srgb, var(--text-primary) 38%, var(--bg-primary));
-  border-radius: 14px;
-  background: var(--bg-primary);
+  border: 1.25px dashed var(--border);
+  border-radius: var(--filmwave-backend-control-radius);
+  background: var(--bg-secondary);
   text-align: center;
 }
 
@@ -157,7 +156,7 @@ main:has(> aside[class*="admin-sidebar-width"])
 .filmwave-song-upload-title {
   margin: 0;
   color: var(--text-primary);
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 500;
   line-height: 24px;
 }
@@ -165,7 +164,7 @@ main:has(> aside[class*="admin-sidebar-width"])
 .filmwave-song-upload-copy {
   margin: 0;
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 20px;
 }
@@ -174,14 +173,14 @@ main:has(> aside[class*="admin-sidebar-width"])
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--bg-tertiary);
-  color: var(--text-primary);
+  min-height: var(--filmwave-backend-control-height);
+  padding: 0 16px;
+  border: 1.25px solid var(--border);
+  border-radius: var(--filmwave-backend-control-radius);
+  background: var(--bg-primary);
+  color: var(--text-secondary);
   font: inherit;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 400;
   cursor: pointer;
 }
@@ -204,7 +203,7 @@ main:has(> aside[class*="admin-sidebar-width"])
 .filmwave-song-upload-list-title {
   margin: 0;
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 400;
 }
 
@@ -222,7 +221,7 @@ main:has(> aside[class*="admin-sidebar-width"])
   width: 44px;
   height: 44px;
   place-items: center;
-  border-radius: 8px;
+  border-radius: var(--filmwave-backend-control-radius);
   background: var(--bg-tertiary);
   color: var(--text-secondary);
 }
@@ -235,7 +234,7 @@ main:has(> aside[class*="admin-sidebar-width"])
 .filmwave-song-upload-row-name {
   overflow: hidden;
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 20px;
   text-overflow: ellipsis;
@@ -245,7 +244,7 @@ main:has(> aside[class*="admin-sidebar-width"])
 .filmwave-song-upload-row-detail,
 .filmwave-song-upload-row-status {
   color: var(--text-secondary);
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 20px;
 }
@@ -594,10 +593,10 @@ main:has(> aside[class*="admin-sidebar-width"]):has(footer)
 /* Backend content uses sharp blocks and media; sidebar/profile and controls stay rounded. */
 main:has(> aside[class*="admin-sidebar-width"])
   > section
-  .filmwave-backend-section:not(.filmwave-song-form-card),
+  .filmwave-backend-section,
 main:has(> aside[class*="admin-sidebar-width"])
   > section
-  :is(section, article, div, a)[class*="border"][class*="rounded-"]:not(.filmwave-song-form-card):not(
+  :is(section, article, div, a)[class*="border"][class*="rounded-"]:not(
     [class~="rounded-full"]
   ):not(.filmwave-backend-button):not(.admin-dashboard-quick-action):not(
     :has(input[role="searchbox"])
