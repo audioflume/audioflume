@@ -282,6 +282,27 @@ main:has(> aside[class*="admin-sidebar-width"])
   background: var(--text-secondary);
 }
 
+.filmwave-song-upload-progress-indeterminate > span {
+  display: block;
+  width: 35%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--text-secondary);
+  animation: filmwave-song-upload-progress-sweep 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes filmwave-song-upload-progress-sweep {
+  from { transform: translateX(0); }
+  to { transform: translateX(185.714%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .filmwave-song-upload-progress-indeterminate > span {
+    animation: none;
+    transform: translateX(92.857%);
+  }
+}
+
 @media (max-width: 560px) {
   .filmwave-song-upload-row {
     flex-wrap: wrap;
