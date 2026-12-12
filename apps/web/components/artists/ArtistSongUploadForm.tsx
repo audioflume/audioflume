@@ -300,7 +300,6 @@ export default function ArtistSongUploadForm({
   );
   const [saveStatus, setSaveStatus] = useState("");
   const [error, setError] = useState("");
-  const [warningsOpen, setWarningsOpen] = useState(false);
   const [uploadComplete, setUploadComplete] = useState(false);
 
   const busy = stage !== "idle";
@@ -387,36 +386,18 @@ export default function ArtistSongUploadForm({
       Math.abs(ownershipTotals.master - 100) <= 0.01 &&
       Math.abs(ownershipTotals.publishing - 100) <= 0.01);
 
-  const uploadWarnings = useMemo(() => {
-    const warnings: string[] = [];
-    if (!audioFile) warnings.push("Audio file missing");
-    if (!title.trim()) warnings.push("Song title missing");
-    if (!bpm.trim()) warnings.push("BPM missing");
-    if (!songKey.trim()) warnings.push("Key missing");
-    if (!duration) warnings.push("Duration missing");
-    if (genres.length === 0) warnings.push("Genre tags empty");
-    if (moods.length === 0) warnings.push("Mood tags empty");
-    if (instruments.length === 0) warnings.push("Instrument tags empty");
-    if (builds.length === 0) warnings.push("Build tags empty");
-    if (!instrumental && vocals.length === 0) warnings.push("Vocals tags empty");
-    if (!rightsComplete) {
-      warnings.push("Master and publishing ownership must each total 100%");
-    }
-    return warnings;
-  }, [
-    audioFile,
-    title,
-    bpm,
-    songKey,
-    duration,
-    genres,
-    moods,
-    instruments,
-    builds,
-    vocals,
-    instrumental,
-    rightsComplete,
-  ]);
+  const readiness = [
+    { label: "Master audio", complete: Boolean(audioFile), required: true },
+    { label: "Audio analysis", complete: Boolean(waveformPeaks && duration), required: true },
+    { label: "Song title", complete: Boolean(title.trim()), required: true },
+    { label: "BPM and key", complete: Boolean(bpm.trim() && songKey.trim()), required: false },
+    { label: "Artwork", complete: Boolean(displayedArtworkUrl || artworkFile), required: Boolean(selectedReleaseId) },
+    { label: "Release selection", complete: !createReleaseOpen, required: true },
+    { label: "Music tags", complete: Boolean(genres.length && moods.length && instruments.length && builds.length && (instrumental || vocals.length)), required: false },
+    { label: "Licensing", complete: licenseType !== "premium" || parsePremiumPrice(premiumPrice) !== null, required: true },
+    { label: "Rights and ownership", complete: rightsComplete, required: canEditRights },
+  ];
+  const incompleteRequired = readiness.filter((item) => item.required && !item.complete);
 
   async function handleAudioFileChange(file: File | null) {
     setAudioFile(file);
@@ -605,7 +586,6 @@ export default function ArtistSongUploadForm({
     resetCreateReleaseForm();
     setSaveStatus("");
     setError("");
-    setWarningsOpen(false);
     setUploadComplete(false);
     setSimilarReferences([]);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1091,44 +1071,27 @@ export default function ArtistSongUploadForm({
         </div>
 
         <aside className="filmwave-song-form-sidebar grid h-fit gap-4 xl:sticky xl:top-[88px] xl:mt-14">
-          <div className="grid gap-2">
-              {uploadWarnings.length > 0 && !uploadComplete ? (
-                <>
-                  <div className="rounded-[3px] bg-[rgba(220,88,79,0.08)] p-3 text-xs leading-5 text-[#dc584f]">
-                    <div className="flex items-center gap-2 font-medium">
-                      <WarningIcon />
-                      <span>
-                        {uploadWarnings.length} item{uploadWarnings.length === 1 ? "" : "s"} need attention
-                      </span>
-                    </div>
-                    <div className="mt-2 text-[11px] leading-5 text-[var(--text-secondary)]">
-                      {uploadWarnings[0]}
-                      {uploadWarnings.length > 1 ? ` + ${uploadWarnings.length - 1} more` : ""}
-                    </div>
-                    {uploadWarnings.length > 1 ? (
-                      <button
-                        type="button"
-                        onClick={() => setWarningsOpen((current) => !current)}
-                        className="mt-2 text-[11px] font-medium text-[var(--text-secondary)] underline-offset-4 transition hover:text-[var(--text-primary)] hover:underline"
-                      >
-                        {warningsOpen ? "Hide warnings" : "Show warnings"}
-                      </button>
-                    ) : null}
-                  </div>
-                  {warningsOpen && uploadWarnings.length > 1 ? (
-                    <ul className="grid gap-1.5 rounded-[3px] border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] p-3 text-[11px] leading-5 text-[var(--text-secondary)]">
-                      {uploadWarnings.map((warning) => (
-                        <li key={warning}>{warning}</li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </>
-              ) : (
-                <div className="rounded-[3px] bg-[rgba(72,181,113,0.08)] p-3 text-xs font-medium text-[#48b571]">
-                  Ready to save
-                </div>
-              )}
-          </div>
+          <SongFormSection title="Upload readiness" bodyClassName="grid gap-3">
+            {uploadComplete ? (
+              <p className="text-xs text-[var(--text-secondary)]">Saved as a draft. Finish preparing your track in Music before submitting for review.</p>
+            ) : (
+              <>
+                <p className="text-xs leading-5 text-[var(--text-secondary)]">
+                  {incompleteRequired.length ? `${incompleteRequired.length} required item${incompleteRequired.length === 1 ? "" : "s"} remaining` : "Ready to save as a draft"}
+                </p>
+                <ul className="grid gap-3">
+                  {readiness.map((item) => (
+                    <li key={item.label} className="flex items-center gap-2.5 text-xs">
+                      <span aria-hidden="true" className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${item.complete ? "border-[#48b571] text-[#48b571]" : "border-[var(--text-muted)] text-[var(--text-muted)]"}`}>{item.complete ? "✓" : ""}</span>
+                      <span className="flex-1 text-[var(--text-primary)]">{item.label}</span>
+                      <span className="text-[11px] text-[var(--text-secondary)]">{item.complete ? "Complete" : item.required ? "Required" : "Recommended"}</span>
+                    </li>
+                  ))}
+                </ul>
+                {!canEditRights ? <p className="text-[11px] leading-4 text-[var(--text-muted)]">A manager or owner must confirm rights before submission.</p> : null}
+              </>
+            )}
+          </SongFormSection>
 
           {(saveStatus || error) ? (
             <SongFormSection
