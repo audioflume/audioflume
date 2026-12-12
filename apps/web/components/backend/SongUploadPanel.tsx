@@ -53,7 +53,7 @@ export function SongUploadFileRow({
   name: string;
   detail: ReactNode;
   status?: string;
-  progress?: number | null;
+  progress?: number;
   action?: ReactNode;
 }) {
   return (
@@ -66,12 +66,17 @@ export function SongUploadFileRow({
       <div className="filmwave-song-upload-row-content">
         <div className="filmwave-song-upload-row-name" title={name}>{name}</div>
         <div className="filmwave-song-upload-row-detail">{detail}</div>
-        {progress === null ? (
-          <div className="filmwave-song-upload-progress filmwave-song-upload-progress-indeterminate" role="progressbar" aria-label={`${status || "Processing"} ${name}`}>
-            <span />
+        {progress !== undefined ? (
+          <div
+            className="filmwave-song-upload-progress"
+            role="progressbar"
+            aria-label={`Upload and processing progress for ${name}`}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(progress)}
+          >
+            <span style={{ width: `${Math.min(100, Math.max(0, progress))}%` }} />
           </div>
-        ) : progress !== undefined ? (
-          <progress className="filmwave-song-upload-progress" value={progress} max={100} aria-label={`Uploading ${name}`} />
         ) : null}
       </div>
       {status ? <span className="filmwave-song-upload-row-status">{status}</span> : null}
