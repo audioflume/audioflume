@@ -20,7 +20,7 @@ type QueueEntry = {
   id: string;
   file: File;
   stage: "queued" | "analyzing" | "uploading" | "processing" | "saving" | "ready" | "analysis-error" | "upload-error" | "details-error";
-  progress: number | null;
+  progress: number;
   message?: string;
   song?: DraftSong;
 };
@@ -138,7 +138,7 @@ export default function ArtistBatchUpload({ artistId, onUploaded, onEdit }: Prop
         update(entry.id, { stage: "analyzing", progress: 0, message: undefined });
         let analysis: Awaited<ReturnType<typeof analyzeArtistSongAudioFile>>;
         try {
-          analysis = await analyzeArtistSongAudioFile(entry.file, artistId, 1500);
+          analysis = await analyzeArtistSongAudioFile(entry.file, artistId, 1500, (percent) => update(entry.id, { progress: percent * 0.3 }));
           if (!analysis.peaksJson || !Number.isFinite(analysis.duration) || analysis.duration <= 0) throw new Error("Audio analysis did not return valid waveform data.");
         } catch (error) {
           update(entry.id, { stage: "analysis-error", message: error instanceof Error ? error.message : "Audio analysis failed." });
@@ -152,14 +152,14 @@ export default function ArtistBatchUpload({ artistId, onUploaded, onEdit }: Prop
         body.append("waveformPeaks", analysis.peaksJson);
         body.append("duration", String(analysis.duration));
         body.append("licenseType", "standard");
-        update(entry.id, { stage: "uploading", progress: null });
+        update(entry.id, { stage: "uploading", progress: 30 });
         let song: DraftSong;
         try {
           song = await uploadMaster(
             `/api/artists/${artistId}/songs`,
             body,
-            (progress) => update(entry.id, { progress }),
-            () => update(entry.id, { stage: "processing", progress: 100 }),
+            (progress) => update(entry.id, { progress: 30 + progress * 0.5 }),
+            () => update(entry.id, { stage: "processing", progress: 80 }),
           );
         } catch (error) {
           // A lost response may still mean a draft was created. Never automatically repeat a POST.
@@ -167,7 +167,7 @@ export default function ArtistBatchUpload({ artistId, onUploaded, onEdit }: Prop
           continue;
         }
         if (!mounted.current) break;
-        update(entry.id, { stage: "saving", song });
+        update(entry.id, { stage: "saving", song, progress: 90 });
         try {
           const response = await fetch(`/api/artists/${artistId}/songs/${song.id}`, {
             method: "PATCH",
@@ -228,13 +228,11 @@ export default function ArtistBatchUpload({ artistId, onUploaded, onEdit }: Prop
                 key={entry.id}
                 name={entry.file.name}
                 detail={entry.message || (entry.stage === "analyzing" ? "Detecting BPM and key" : entry.stage === "uploading" ? "Uploading audio" : entry.stage === "processing" ? "Preparing streaming audio" : entry.stage === "queued" ? "Waiting to upload" : songUploadFileSize(entry.file))}
-                status={entry.stage === "uploading" && entry.progress !== null ? `${entry.progress}%` : statusLabels[entry.stage]}
+                status={statusLabels[entry.stage]}
                 progress={
-                  entry.stage === "uploading"
+                  entry.stage === "queued" || entry.stage === "analyzing" || entry.stage === "uploading" || entry.stage === "processing" || entry.stage === "saving"
                     ? entry.progress
-                    : entry.stage === "analyzing" || entry.stage === "processing" || entry.stage === "saving"
-                      ? null
-                      : entry.stage === "queued" ? 0 : undefined
+                    : undefined
                 }
                 action={entry.song && (entry.stage === "ready" || entry.stage === "details-error") ? (
                   <button type="button" onClick={() => onEdit(entry.song!.id)} className="filmwave-backend-button filmwave-backend-button-compact filmwave-backend-button-secondary">Edit draft</button>
