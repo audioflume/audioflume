@@ -3,7 +3,7 @@
 import LoadingSpinner from "@/components/LoadingSpinner";
 import PageLoading from "@/components/PageLoading";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { PremiumLabel } from "@filmwave/shared";
 
 import ArtistSongEditorWithCollaborators from "@/components/artists/ArtistSongEditorWithCollaborators";
@@ -154,8 +154,13 @@ export default function ArtistMusicUploader({
         }
 
         if (!cancelled) {
-          setSongs(
-            sortByRecentActivity(Array.isArray(body.songs) ? body.songs : []),
+          const loadedSongs = Array.isArray(body.songs) ? body.songs : [];
+          // A batch draft can finish while the list is being refreshed.
+          setSongs((current) =>
+            sortByRecentActivity([
+              ...current,
+              ...loadedSongs.filter((song) => !current.some((item) => item.id === song.id)),
+            ]),
           );
           setLoadState("ready");
         }
@@ -366,7 +371,7 @@ export default function ArtistMusicUploader({
   }
 
   // Keep the upload queue mounted while an individual draft is being edited.
-  function withBatchQueue(content: React.ReactNode, showQueue: boolean) {
+  function withBatchQueue(content: ReactNode, showQueue: boolean) {
     return (
       <>
         {canUpload && canEdit ? (
