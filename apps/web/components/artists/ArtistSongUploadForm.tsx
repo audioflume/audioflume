@@ -395,7 +395,7 @@ export default function ArtistSongUploadForm({
     { label: "Release selection", complete: !createReleaseOpen, required: true },
     { label: "Music tags", complete: Boolean(genres.length && moods.length && instruments.length && builds.length && (instrumental || vocals.length)), required: false },
     { label: "Licensing", complete: licenseType !== "premium" || parsePremiumPrice(premiumPrice) !== null, required: true },
-    { label: "Rights and ownership", complete: rightsComplete, required: canEditRights },
+    { label: "Rights and ownership", complete: canEditRights && rightsComplete, required: canEditRights },
   ];
   const incompleteRequired = readiness.filter((item) => item.required && !item.complete);
 
@@ -1084,7 +1084,7 @@ export default function ArtistSongUploadForm({
                     <li key={item.label} className="flex items-center gap-2.5 text-xs">
                       <span aria-hidden="true" className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${item.complete ? "border-[#48b571] text-[#48b571]" : "border-[var(--text-muted)] text-[var(--text-muted)]"}`}>{item.complete ? "✓" : ""}</span>
                       <span className="flex-1 text-[var(--text-primary)]">{item.label}</span>
-                      <span className="text-[11px] text-[var(--text-secondary)]">{item.complete ? "Complete" : item.required ? "Required" : "Recommended"}</span>
+                      <span className="text-[11px] text-[var(--text-secondary)]">{item.complete ? "Complete" : item.label === "Rights and ownership" && !canEditRights ? "Manager required" : item.required ? "Required" : "Recommended"}</span>
                     </li>
                   ))}
                 </ul>
