@@ -20,6 +20,7 @@ import BackendSongFileUpload from "@/components/backend/BackendSongFileUpload";
 import BackendSimilarSongs from "@/components/backend/BackendSimilarSongs";
 import { saveSimilarSongReferences, type SimilarSongReference } from "@/lib/similarSongReferences";
 import { SongFormSection } from "@/components/backend/SongFormSection";
+import CheckMarkIcon from "@/components/icons/CheckMarkIcon";
 import ChevronDownIcon from "@/components/icons/ChevronDownIcon";
 import ChevronUpIcon from "@/components/icons/ChevronUpIcon";
 import UploadIcon from "@/components/icons/UploadIcon";
@@ -1091,9 +1092,11 @@ export default function ArtistSongUploadForm({
                 <ul className="grid gap-3">
                   {readiness.map((item) => (
                     <li key={item.label} className="flex items-center gap-2.5 text-xs">
-                      <span aria-hidden="true" className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${item.complete ? "border-[#48b571] text-[#48b571]" : "border-[var(--text-muted)] text-[var(--text-muted)]"}`}>{item.complete ? "✓" : ""}</span>
+                      <span aria-hidden="true" className={`filmwave-backend-checkbox-box flex h-4 w-4 shrink-0 items-center justify-center border-[1.25px] ${item.complete ? "border-[var(--text-primary)] bg-[var(--text-primary)]" : "border-[var(--border)] bg-[var(--bg-secondary)]"}`}>
+                        {item.complete ? <CheckMarkIcon size={10} strokeWidth={3} className="text-[var(--bg-primary)]" /> : null}
+                      </span>
                       <span className="flex-1 text-[var(--text-primary)]">{item.label}</span>
-                      <span className="text-[11px] text-[var(--text-secondary)]">{item.complete ? "Complete" : item.label === "Rights and ownership" && !canEditRights ? "Manager required" : item.required ? "Required" : "Recommended"}</span>
+                      <span className="sr-only">{item.complete ? "Complete" : item.label === "Rights and ownership" && !canEditRights ? "Manager required" : item.required ? "Required" : "Recommended"}</span>
                     </li>
                   ))}
                 </ul>
