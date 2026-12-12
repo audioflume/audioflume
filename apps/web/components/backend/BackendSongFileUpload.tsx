@@ -120,7 +120,7 @@ export default function BackendSongFileUpload({
             if (file) onAudioFileChange(file);
           }}
           description="Drag and drop your audio file here"
-          help={hasAudio ? "Choose a new master audio file to replace the current one" : "Upload a master audio file"}
+          help={hasAudio ? "Choose a new master audio file to replace the current one" : undefined}
         />
 
         {hasAudio ? (
