@@ -490,18 +490,23 @@ function chooseSuggestedBpm({
   return bestCandidate;
 }
 
-async function generateWaveformPeaksFromFile(file: File, targetLength = 1500) {
+async function generateWaveformPeaksFromFile(file: File, targetLength = 1500, onProgress?: (percent: number) => void) {
   const arrayBuffer = await file.arrayBuffer();
+  onProgress?.(10);
   const audioContext = new AudioContext();
   const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+  onProgress?.(25);
 
   const channelData = audioBuffer.getChannelData(0);
   const fullPeaks = Array.from(channelData);
   const optimizedPeaks = downsamplePeaks(fullPeaks, targetLength);
+  onProgress?.(40);
 
   const essentiaBpm = await estimateBpmWithEssentia(audioBuffer, file);
+  onProgress?.(60);
   const bpmAnalysisSource = getLastBpmAnalysisSource();
   const keyResult = await estimateKeyWithEssentia(audioBuffer);
+  onProgress?.(80);
   const normalizedEssentiaBpm = normalizeObviousDoubleTimeBpm(essentiaBpm);
   const onsetBpm = estimateBpmFromOnsets(audioBuffer);
   const autocorrResult = estimateBpmFromAutocorrelation(audioBuffer);
@@ -518,6 +523,7 @@ async function generateWaveformPeaksFromFile(file: File, targetLength = 1500) {
         });
 
   await audioContext.close();
+  onProgress?.(100);
 
   return {
     peaksJson: JSON.stringify(optimizedPeaks),
@@ -918,6 +924,7 @@ export default function AdminSongForm({ mode, songId, isAdmin }: AdminSongFormPr
   const [waveformPeaks, setWaveformPeaks] = useState("");
   const [originalWaveformPeaks, setOriginalWaveformPeaks] = useState("");
   const [peakStatus, setPeakStatus] = useState("");
+  const [audioProgress, setAudioProgress] = useState(0);
   const [isGeneratingPeaks, setIsGeneratingPeaks] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState("");
@@ -1209,11 +1216,12 @@ export default function AdminSongForm({ mode, songId, isAdmin }: AdminSongFormPr
 
     if (!file) return;
 
+    setAudioProgress(0);
     setIsGeneratingPeaks(true);
     setPeakStatus("Generating waveform peaks and estimating BPM/key...");
 
     try {
-      const result = await generateWaveformPeaksFromFile(file, 1500);
+      const result = await generateWaveformPeaksFromFile(file, 1500, (percent) => setAudioProgress(percent * 0.3));
 
       setWaveformPeaks(result.peaksJson);
       setOriginalWaveformPeaks(result.peaksJson);
@@ -1300,6 +1308,7 @@ export default function AdminSongForm({ mode, songId, isAdmin }: AdminSongFormPr
   };
 
   const reAnalyzeWaveformPeaks = async () => {
+    setAudioProgress(0);
     setIsGeneratingPeaks(true);
     setPeakStatus("Re-analyzing waveform peaks and estimating BPM/key...");
 
@@ -1311,7 +1320,7 @@ export default function AdminSongForm({ mode, songId, isAdmin }: AdminSongFormPr
         return;
       }
 
-      const result = await generateWaveformPeaksFromFile(fileForAnalysis, 1500);
+      const result = await generateWaveformPeaksFromFile(fileForAnalysis, 1500, (percent) => setAudioProgress(percent * 0.3));
 
       setWaveformPeaks(result.peaksJson);
       setOriginalWaveformPeaks(result.peaksJson);
@@ -1383,6 +1392,7 @@ export default function AdminSongForm({ mode, songId, isAdmin }: AdminSongFormPr
     uploadAbortControllerRef.current = abortController;
 
     try {
+      setAudioProgress(30);
       setIsSaving(true);
 
       const cleanArtist = artist.trim();
@@ -1404,6 +1414,7 @@ export default function AdminSongForm({ mode, songId, isAdmin }: AdminSongFormPr
         });
       }
 
+      setAudioProgress(80);
       if (coverFile) {
         setSaveStatus("Optimizing cover image...");
 
@@ -1451,6 +1462,7 @@ export default function AdminSongForm({ mode, songId, isAdmin }: AdminSongFormPr
         stems: stemUploads,
       });
 
+      setAudioProgress(90);
       setSaveStatus(isEditMode ? "Saving changes..." : "Saving song...");
 
       const payload: SaveSongPayload = {
@@ -1486,6 +1498,7 @@ export default function AdminSongForm({ mode, songId, isAdmin }: AdminSongFormPr
               signal: abortController.signal,
             });
 
+      setAudioProgress(95);
       setSavedRecordId(savedSong.id);
       if (similarReferencesReady) {
         try {
@@ -1498,6 +1511,7 @@ export default function AdminSongForm({ mode, songId, isAdmin }: AdminSongFormPr
       setExistingAudioUrl(finalAudioUrl);
       setExistingCoverUrl(finalCoverUrl || "");
       setExistingStemUrls(finalStemUrls);
+      setAudioProgress(100);
       setOriginalWaveformPeaks(waveformPeaks);
       setWarningsOpen(false);
       setSaveStatus(
@@ -1619,6 +1633,7 @@ export default function AdminSongForm({ mode, songId, isAdmin }: AdminSongFormPr
               }
               audioStatus={peakStatus}
               audioStatusBusy={isGeneratingPeaks}
+              audioProgress={audioProgress}
               audioWorkStatus={isSaving && audioFile ? saveStatus || "Preparing upload..." : undefined}
               stemFiles={stemFiles}
               onStemFilesChange={handleStemFilesChange}
