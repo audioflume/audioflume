@@ -202,7 +202,7 @@ export default function BackendArtworkUpload({
   }
 
   return (
-    <section className="w-full border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] p-5">
+    <section className="filmwave-backend-section filmwave-song-form-card w-full p-5">
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 className="font-[family-name:var(--font-aktiv-grotesk)] text-base font-medium leading-6 tracking-[-0.03em] text-[var(--text-primary)]">
           {title}
@@ -223,7 +223,7 @@ export default function BackendArtworkUpload({
               onClick={() => inputRef.current?.click()}
               onDrop={handleDrop}
               onDragOver={(event) => event.preventDefault()}
-              className="relative h-full w-full cursor-pointer overflow-hidden rounded-[3px] border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] disabled:cursor-not-allowed disabled:opacity-60"
+              className="relative h-full w-full cursor-pointer overflow-hidden border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] disabled:cursor-not-allowed disabled:opacity-60"
               aria-label={`Replace ${title.toLowerCase()}`}
             >
               <img
@@ -274,7 +274,7 @@ export default function BackendArtworkUpload({
           onClick={() => inputRef.current?.click()}
           onDrop={handleDrop}
           onDragOver={(event) => event.preventDefault()}
-          className="group flex min-h-[180px] w-full cursor-pointer items-center justify-center gap-4 rounded-[3px] border-[1.25px] border-dashed border-[var(--border)] bg-[var(--bg-secondary)] p-5 text-left transition hover:border-[var(--border-hover)] hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+          className="group flex min-h-[180px] w-full cursor-pointer items-center justify-center gap-4 rounded-[14px] border-[1.25px] border-dashed border-[var(--border)] bg-[var(--bg-secondary)] p-5 text-left transition hover:border-[var(--border-hover)] hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-60"
         >
           <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-[var(--bg-tertiary)] text-[var(--text-muted)] transition group-hover:bg-[var(--bg-primary)]">
             <UploadIcon size={18} />
