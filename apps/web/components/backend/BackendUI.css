@@ -271,7 +271,7 @@ main:has(> aside[class*="admin-sidebar-width"])
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--text-secondary);
+  background: var(--text-primary);
   transition: width 150ms ease;
 }
 
