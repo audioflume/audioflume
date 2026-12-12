@@ -212,7 +212,6 @@ export default function ArtistBatchUpload({ artistId, onUploaded, onEdit }: Prop
         disabled={busy}
         onBrowse={() => input.current?.click()}
         onFiles={addFiles}
-        help="Upload individual tracks or an entire release"
       />
 
       {selectionError ? <p role="alert" className="mt-3 text-xs text-[var(--status-error,#dc584f)]">{selectionError}</p> : null}
