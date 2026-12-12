@@ -800,6 +800,7 @@ export default function ArtistSongUploadForm({
                 : ""
             }
             audioStatusBusy={stage === "analyzing"}
+            audioWorkStatus={stage === "uploading" || stage === "saving" ? saveStatus || "Preparing upload..." : undefined}
             stemFiles={stemFiles}
             onStemFilesChange={handleStemFilesChange}
             artworkFile={artworkFile}
