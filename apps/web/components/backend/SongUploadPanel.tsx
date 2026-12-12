@@ -31,8 +31,8 @@ export function SongUploadDropzone({
     >
       <span className="filmwave-song-upload-cloud">
         <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M7 18a6 6 0 1 1 11.6-2.1A3.8 3.8 0 0 1 20 19" />
-          <path d="M12 22v-9m-4 4 4-4 4 4" />
+          <path d="M20 16.2A4.5 4.5 0 0 0 18 8h-1.26A7 7 0 1 0 4 15.71" />
+          <path d="M12 12v10m-4-6 4-4 4 4" />
         </svg>
       </span>
       <h2 className="filmwave-song-upload-title">Add your music</h2>
