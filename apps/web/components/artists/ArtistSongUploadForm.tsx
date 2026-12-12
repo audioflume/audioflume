@@ -1092,8 +1092,8 @@ export default function ArtistSongUploadForm({
                 <ul className="grid gap-3">
                   {readiness.map((item) => (
                     <li key={item.label} className="flex items-center gap-2.5 text-xs">
-                      <span aria-hidden="true" className={`filmwave-backend-checkbox-box flex h-4 w-4 shrink-0 items-center justify-center border-[1.25px] ${item.complete ? "border-[var(--text-primary)] bg-[var(--text-primary)]" : "border-[var(--border)] bg-[var(--bg-secondary)]"}`}>
-                        {item.complete ? <CheckMarkIcon size={10} strokeWidth={3} className="text-[var(--bg-primary)]" /> : null}
+                      <span aria-hidden="true" className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${item.complete ? "border-[#48b571] text-[#48b571]" : "border-[var(--text-muted)] text-[var(--text-muted)]"}`}>
+                        {item.complete ? <CheckMarkIcon size={10} strokeWidth={3} /> : null}
                       </span>
                       <span className="flex-1 text-[var(--text-primary)]">{item.label}</span>
                       <span className="sr-only">{item.complete ? "Complete" : item.label === "Rights and ownership" && !canEditRights ? "Manager required" : item.required ? "Required" : "Recommended"}</span>
