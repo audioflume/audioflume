@@ -52,7 +52,6 @@ export default function BackendSongFileUpload({
   onArtworkFileChange,
   onRemoveArtwork,
   artworkTitle = "Cover image",
-  artworkActionLabel = "Choose Cover Art",
   artworkDisabled = false,
   artworkHelp = "Click the preview or choose a new image to replace it.",
   artworkFooter,
@@ -60,7 +59,6 @@ export default function BackendSongFileUpload({
   disabled = false,
 }: BackendSongFileUploadProps) {
   const audioInputRef = useRef<HTMLInputElement | null>(null);
-  const artworkActionInputRef = useRef<HTMLInputElement | null>(null);
   const stemsInputRef = useRef<HTMLInputElement | null>(null);
 
   const hasAudio = Boolean(audioFile || audioExistingLabel);
@@ -73,12 +71,6 @@ export default function BackendSongFileUpload({
   useEffect(() => {
     if (!audioFile && audioInputRef.current) audioInputRef.current.value = "";
   }, [audioFile]);
-
-  useEffect(() => {
-    if (!artworkFile && artworkActionInputRef.current) {
-      artworkActionInputRef.current.value = "";
-    }
-  }, [artworkFile]);
 
   useEffect(() => {
     if (stemFiles.length === 0 && stemsInputRef.current) {
@@ -109,15 +101,6 @@ export default function BackendSongFileUpload({
 
   return (
     <div className="grid gap-4">
-      <input
-        ref={artworkActionInputRef}
-        type="file"
-        accept="image/*"
-        disabled={disabled || artworkDisabled}
-        className="hidden"
-        onChange={(event) => onArtworkFileChange(event.target.files?.[0] ?? null)}
-      />
-
       {topAction ? <div className="flex justify-end">{topAction}</div> : null}
       <section className="filmwave-backend-section filmwave-song-form-card filmwave-song-upload-panel">
         <input
@@ -127,15 +110,6 @@ export default function BackendSongFileUpload({
           disabled={disabled}
           className="hidden"
           onChange={(event) => onAudioFileChange(event.target.files?.[0] ?? null)}
-        />
-        <input
-          ref={stemsInputRef}
-          type="file"
-          accept="audio/*"
-          multiple
-          disabled={disabled}
-          className="hidden"
-          onChange={handleStemInput}
         />
 
         <SongUploadDropzone
@@ -149,7 +123,7 @@ export default function BackendSongFileUpload({
           help={hasAudio ? "Choose a new master audio file to replace the current one" : "Upload a master audio file"}
         />
 
-        {hasAudio || visibleStemLabels.length > 0 ? (
+        {hasAudio ? (
           <div className="filmwave-song-upload-list">
             <h3 className="filmwave-song-upload-list-title">Selected files</h3>
             {hasAudio ? (
@@ -162,6 +136,59 @@ export default function BackendSongFileUpload({
                 ) : null}
               />
             ) : null}
+
+          </div>
+        ) : null}
+      </section>
+
+      <BackendArtworkUpload
+        file={artworkFile}
+        previewUrl={artworkPreviewUrl}
+        onFileChange={onArtworkFileChange}
+        onRemove={onRemoveArtwork}
+        disabled={disabled || artworkDisabled}
+        title={artworkTitle}
+        help={artworkHelp}
+        footer={artworkFooter}
+      />
+
+      <section className="filmwave-backend-section filmwave-song-form-card p-5">
+        <h2 className="mb-3 font-[family-name:var(--font-aktiv-grotesk)] text-base font-medium leading-6 tracking-[-0.03em] text-[var(--text-primary)]">
+          Stems
+        </h2>
+        <input
+          ref={stemsInputRef}
+          type="file"
+          accept="audio/*"
+          multiple
+          disabled={disabled}
+          className="hidden"
+          onChange={handleStemInput}
+        />
+
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => stemsInputRef.current?.click()}
+          onDragOver={(event) => event.preventDefault()}
+          onDrop={(event) => {
+            event.preventDefault();
+            if (disabled) return;
+            const files = Array.from(event.dataTransfer.files).filter((file) => file.type.startsWith("audio/"));
+            if (files.length) appendStemFiles(files);
+          }}
+          className="group flex min-h-[88px] w-full cursor-pointer items-center justify-center gap-4 rounded-[3px] border-[1.25px] border-dashed border-[var(--border)] bg-[var(--bg-secondary)] p-5 text-left transition hover:border-[var(--border-hover)] hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center bg-[var(--bg-tertiary)] text-[var(--text-muted)]">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><path d="M12 16V4m-4.5 4.5L12 4l4.5 4.5M5 20h14" /></svg>
+          </span>
+          <span>
+            <span className="block text-xs font-medium text-[var(--text-primary)]">Drop stems here</span>
+            <span className="mt-1 block text-[11px] leading-4 text-[var(--text-secondary)]">Click to browse or drag and drop audio stems.</span>
+          </span>
+        </button>
+        {visibleStemLabels.length > 0 ? (
+          <div className="filmwave-song-upload-list">
             {visibleStemLabels.map((label, index) => (
               <SongUploadFileRow
                 key={`${label}-${index}`}
@@ -178,22 +205,7 @@ export default function BackendSongFileUpload({
             ) : null}
           </div>
         ) : null}
-        <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" disabled={disabled || artworkDisabled} onClick={() => artworkActionInputRef.current?.click()} className="filmwave-backend-button filmwave-backend-button-secondary">{artworkActionLabel}</button>
-          <button type="button" disabled={disabled} onClick={() => stemsInputRef.current?.click()} className="filmwave-backend-button filmwave-backend-button-secondary">Choose Stems</button>
-        </div>
       </section>
-
-      <BackendArtworkUpload
-        file={artworkFile}
-        previewUrl={artworkPreviewUrl}
-        onFileChange={onArtworkFileChange}
-        onRemove={onRemoveArtwork}
-        disabled={disabled || artworkDisabled}
-        title={artworkTitle}
-        help={artworkHelp}
-        footer={artworkFooter}
-      />
     </div>
   );
 }
