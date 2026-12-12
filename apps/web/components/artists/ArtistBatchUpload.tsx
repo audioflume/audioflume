@@ -233,7 +233,7 @@ export default function ArtistBatchUpload({ artistId, onUploaded, onEdit }: Prop
           <div aria-live="polite" className="divide-y divide-[var(--border-subtle)]">
             {entries.map((entry) => (
               <div key={entry.id} className="flex items-center gap-3 py-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center bg-[var(--bg-tertiary)] text-[var(--text-secondary)]"><AudioFileIcon /></span>
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center bg-[var(--bg-tertiary)] text-[var(--text-secondary)]"><AudioFileIcon size={18} /></span>
                 <div className="min-w-0 flex-1">
                   <div className="truncate text-[13px] font-medium text-[var(--text-primary)]">{entry.file.name}</div>
                   <div className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">{entry.message || (entry.stage === "analyzing" ? "Detecting BPM, key and waveform" : entry.stage === "processing" ? "Preparing streaming audio" : `${(entry.file.size / 1048576).toFixed(1)} MB`)}</div>
