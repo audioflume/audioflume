@@ -485,17 +485,23 @@ export async function analyzeArtistSongAudioFile(
   file: File,
   artistId: string,
   targetLength = 1500,
+  onProgress?: (percent: number) => void,
 ) {
   const arrayBuffer = await file.arrayBuffer();
+  onProgress?.(10);
   const audioContext = new AudioContext();
   const audioBuffer = await audioContext.decodeAudioData(arrayBuffer);
+  onProgress?.(25);
 
   const channelData = audioBuffer.getChannelData(0);
   const fullPeaks = Array.from(channelData);
   const optimizedPeaks = downsamplePeaks(fullPeaks, targetLength);
+  onProgress?.(40);
 
   const essentiaBpm = await estimateArtistBpm(audioBuffer, artistId, file);
+  onProgress?.(60);
   const keyResult = await estimateKeyWithEssentia(audioBuffer);
+  onProgress?.(80);
   const normalizedEssentiaBpm = normalizeObviousDoubleTimeBpm(essentiaBpm);
   const onsetBpm = estimateBpmFromOnsets(audioBuffer);
   const autocorrResult = estimateBpmFromAutocorrelation(audioBuffer);
@@ -509,6 +515,7 @@ export async function analyzeArtistSongAudioFile(
   });
 
   await audioContext.close();
+  onProgress?.(100);
 
   return {
     peaksJson: JSON.stringify(optimizedPeaks),
