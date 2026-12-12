@@ -299,6 +299,7 @@ export default function ArtistSongUploadForm({
     "idle",
   );
   const [saveStatus, setSaveStatus] = useState("");
+  const [audioProgress, setAudioProgress] = useState(0);
   const [error, setError] = useState("");
   const [uploadComplete, setUploadComplete] = useState(false);
 
@@ -416,9 +417,10 @@ export default function ArtistSongUploadForm({
     }
 
     try {
+      setAudioProgress(0);
       setStage("analyzing");
       setSaveStatus("Generating waveform peaks and estimating BPM/key...");
-      const analysis = await analyzeArtistSongAudioFile(file, artist.id, 1500);
+      const analysis = await analyzeArtistSongAudioFile(file, artist.id, 1500, (percent) => setAudioProgress(percent * 0.3));
       setWaveformPeaks(analysis.peaksJson);
       setDuration(analysis.duration);
 
@@ -632,6 +634,7 @@ export default function ArtistSongUploadForm({
 
     try {
       setError("");
+      setAudioProgress(30);
       setStage("uploading");
 
       if (selectedReleaseId && !selectedRelease?.cover_image_url && artworkFile) {
@@ -692,6 +695,7 @@ export default function ArtistSongUploadForm({
       }
 
       const uploadedSong = uploadBody.song;
+      setAudioProgress(80);
       onUploaded(uploadedSong);
 
       setStage("saving");
@@ -744,6 +748,7 @@ export default function ArtistSongUploadForm({
         );
       }
 
+      setAudioProgress(90);
       if (artworkFile && !selectedReleaseId) {
         setSaveStatus("Uploading song artwork...");
         const artworkFormData = new FormData();
@@ -763,6 +768,7 @@ export default function ArtistSongUploadForm({
         }
       }
 
+      setAudioProgress(95);
       setUploadComplete(true);
       if (similarReferences.length) {
         setSaveStatus("Saving similar-song references...");
@@ -773,6 +779,7 @@ export default function ArtistSongUploadForm({
           return;
         }
       }
+      setAudioProgress(100);
       setSaveStatus("Song uploaded and saved as a draft.");
     } catch (uploadError) {
       setError(
@@ -800,6 +807,7 @@ export default function ArtistSongUploadForm({
                 : ""
             }
             audioStatusBusy={stage === "analyzing"}
+            audioProgress={audioProgress}
             audioWorkStatus={stage === "uploading" || stage === "saving" ? saveStatus || "Preparing upload..." : undefined}
             stemFiles={stemFiles}
             onStemFilesChange={handleStemFilesChange}
