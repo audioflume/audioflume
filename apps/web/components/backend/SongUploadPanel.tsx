@@ -13,7 +13,7 @@ export function SongUploadDropzone({
   onFiles: (files: File[]) => void;
   disabled?: boolean;
   description?: string;
-  help: string;
+  help?: string;
 }) {
   const [dragging, setDragging] = useState(false);
 
@@ -38,7 +38,7 @@ export function SongUploadDropzone({
       <h2 className="filmwave-song-upload-title">Add your music</h2>
       <p className="filmwave-song-upload-copy">{description}</p>
       <button type="button" disabled={disabled} onClick={onBrowse} className="filmwave-song-upload-browse">Browse files</button>
-      <p className="filmwave-song-upload-copy">{help}</p>
+      {help ? <p className="filmwave-song-upload-copy">{help}</p> : null}
     </div>
   );
 }
