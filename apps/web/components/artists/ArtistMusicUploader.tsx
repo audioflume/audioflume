@@ -8,6 +8,7 @@ import { PremiumLabel } from "@filmwave/shared";
 
 import ArtistSongEditorWithCollaborators from "@/components/artists/ArtistSongEditorWithCollaborators";
 import ArtistSongUploadForm from "@/components/artists/ArtistSongUploadForm";
+import ArtistBatchUpload from "@/components/artists/ArtistBatchUpload";
 import BackendSearchBar from "@/components/backend/BackendSearchBar";
 import AudioFileIcon from "@/components/icons/AudioFileIcon";
 import PauseIcon from "@/components/icons/PauseIcon";
@@ -364,19 +365,38 @@ export default function ArtistMusicUploader({
     }
   }
 
-  if (creatingSong) {
+  // Keep the upload queue mounted while an individual draft is being edited.
+  function withBatchQueue(content: React.ReactNode, showQueue: boolean) {
     return (
+      <>
+        {canUpload && canEdit ? (
+          <div className={showQueue ? "mb-5" : "hidden"}>
+            <ArtistBatchUpload
+              artistId={artist.id}
+              onUploaded={handleNewSongUploaded}
+              onEdit={(songId) => setEditingSongId(songId)}
+            />
+          </div>
+        ) : null}
+        {content}
+      </>
+    );
+  }
+
+  if (creatingSong) {
+    return withBatchQueue(
       <ArtistSongUploadForm
         artist={artist}
         onClose={() => setCreatingSong(false)}
         onUploaded={handleNewSongUploaded}
-      />
+      />,
+      false,
     );
   }
 
   const editingSong = songs.find((song) => song.id === editingSongId);
   if (editingSong) {
-    return (
+    return withBatchQueue(
       <ArtistSongEditorWithCollaborators
         artist={artist}
         song={editingSong}
@@ -385,11 +405,12 @@ export default function ArtistMusicUploader({
           setLoadRequestKey((current) => current + 1);
         }}
         onSaved={handleSongSaved}
-      />
+      />,
+      false,
     );
   }
 
-  return (
+  return withBatchQueue(
     <div>
       <div className="mb-4 flex items-center justify-between gap-4">
         <BackendSearchBar
@@ -407,7 +428,7 @@ export default function ArtistMusicUploader({
             className="filmwave-backend-button filmwave-backend-button-primary"
           >
             <UploadIcon size={15} />
-            Upload Song
+            Detailed upload
           </button>
         ) : null}
       </div>
@@ -425,7 +446,7 @@ export default function ArtistMusicUploader({
       {loadState === "loading" && songs.length === 0 ? (
         <PageLoading size={28} stroke={7} />
       ) : (
-      <section className="filmwave-backend-section">
+      <section className="filmwave-backend-section filmwave-song-form-card">
         <div className="filmwave-backend-section-header-bordered">
           <h2 className="filmwave-backend-section-title">Recent uploads</h2>
         </div>
@@ -638,6 +659,7 @@ export default function ArtistMusicUploader({
         </div>
       </section>
       )}
-    </div>
+    </div>,
+    true,
   );
 }
