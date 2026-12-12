@@ -1619,6 +1619,7 @@ export default function AdminSongForm({ mode, songId, isAdmin }: AdminSongFormPr
               }
               audioStatus={peakStatus}
               audioStatusBusy={isGeneratingPeaks}
+              audioWorkStatus={isSaving && audioFile ? saveStatus || "Preparing upload..." : undefined}
               stemFiles={stemFiles}
               onStemFilesChange={handleStemFilesChange}
               existingStemLabels={
