@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import ShelfIndicatorNavigation from "@/components/ShelfIndicatorNavigation";
 import CardMiniPlayer from "@/components/playlists/CardMiniPlayer";
+import ArtistPreviewPanel from "./ArtistPreviewPanel";
 import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
 import { usePlayer } from "@/context/PlayerContext";
 import type { Song } from "@/lib/types";
@@ -56,7 +57,7 @@ export function DiscoverArtistCardContents({ artist, index, featured, previewOpe
   );
 }
 
-export default function Discover3ArtistShelves({ featured = false, source, sideArrows = true, fullWidthScrollbar = false }: { featured?: boolean; source?: { artists: Artist[]; loading: boolean }; sideArrows?: boolean; fullWidthScrollbar?: boolean }) {
+export default function Discover3ArtistShelves({ featured = false, source, sideArrows = true, fullWidthScrollbar = false, previewPanel = false }: { featured?: boolean; source?: { artists: Artist[]; loading: boolean }; sideArrows?: boolean; fullWidthScrollbar?: boolean; previewPanel?: boolean }) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const cancelScrollRef = useRef<(() => void) | null>(null);
 
@@ -67,6 +68,7 @@ export default function Discover3ArtistShelves({ featured = false, source, sideA
   const loading = source?.loading ?? fetchLoading;
   const hasSource = source !== undefined;
   const [preview, setPreview] = useState<string | null>(null);
+  const previewArtist = previewPanel ? artists.find(artist => artist.id === preview) : undefined;
   const { currentSong, isPlaying, setQueue, togglePlayPause, seekTo } = usePlayer();
 
   useEffect(() => {
@@ -164,13 +166,14 @@ export default function Discover3ArtistShelves({ featured = false, source, sideA
           artists.map((artist, index) => {
             return (
               <article className={styles.artistCard} key={artist.id}>
-                <DiscoverArtistCardContents artist={artist} index={index} featured={featured} previewOpen={preview === artist.id}
+                <DiscoverArtistCardContents artist={artist} index={index} featured={featured} previewOpen={!previewPanel && preview === artist.id}
                   onOpen={() => { window.dispatchEvent(new Event("audioflume:discover3-preview-open")); setPreview(artist.id); }}
                   onClose={() => setPreview(null)} player={{ currentSong, isPlaying, setQueue, togglePlayPause, seekTo }} />
               </article>
             );
           })}
       </div>
+      {previewArtist && <ArtistPreviewPanel key={previewArtist.id} artistName={previewArtist.name} songs={(previewArtist.songs || []).filter(song => Boolean(song.audioUrl))} onClose={() => setPreview(null)} />}
       {!loading && artists.length > 1 ? sideArrows ? (
         <ShelfIndicatorNavigation
           label={featured ? "founding artists" : "artists we're watching"}
