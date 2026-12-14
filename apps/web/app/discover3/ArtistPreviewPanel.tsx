@@ -90,7 +90,16 @@ export default function ArtistPreviewPanel({ artistName, songs, onClose }: {
     <div className={`${styles.backdrop}${closing ? ` ${styles.closing}` : ""}`} style={{ "--similar-player-space": `${playerSpace}px` } as CSSProperties} onMouseDown={event => { if (event.target === event.currentTarget) close(); }}>
       <section ref={dialog} role="dialog" aria-modal="true" aria-label={`Preview music by ${artistName}`} className={styles.overlay} onAnimationEnd={event => { if (closing && event.target === event.currentTarget) onCloseRef.current(); }}>
         <header className={styles.header}>
-          <div className={styles.supportingText}>Preview music</div>
+          <div className={styles.supportingText}><svg width={18} height={18} viewBox="59.9 2.59 21.97 20.34" fill="currentColor" aria-hidden="true">
+                      <path d="M71.49,2.59h1.93v10.17h-1.93V2.59Z"/>
+                      <path d="M68.36,12.76h1.93v10.17h-1.93v-10.17Z"/>
+                      <path d="M65.22,6.61h1.93v6.15h-1.93v-6.15Z"/>
+                      <path d="M74.62,12.77h1.93v6.15h-1.93v-6.15Z"/>
+                      <path d="M77.75,9.37h1.93v3.39h-1.93v-3.39Z"/>
+                      <path d="M62.09,12.77h1.93v3.39h-1.93v-3.39Z"/>
+                    </svg>
+          <span>Preview music</span>
+        </div>
           <h2>{artistName}</h2>
           <button ref={closeButton} type="button" className="filmwave-modal-close absolute right-5 top-5 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border-0 p-0 text-[var(--text-secondary)] transition-colors duration-150" onClick={close} aria-label="Close artist preview">
             <svg width="15" height="15" viewBox="0 0 12 12" fill="none" aria-hidden="true">
