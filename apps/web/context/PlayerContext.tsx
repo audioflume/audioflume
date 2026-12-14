@@ -95,7 +95,6 @@ const SMOOTH_VOLUME_SETTLE_TIME = 0.12;
 const CLOSE_PLAYER_EVENT = "filmwave:close-player";
 const PLAYER_BROADCAST_CHANNEL = "filmwave-player";
 const STORAGE_WRITE_INTERVAL_MS = 5000;
-const TRACK_SCROLL_EDGE_PADDING = 12;
 const HOVER_PRELOAD_DELAY_MS = 150;
 const HOVER_PRELOAD_GRACE_MS = 1000;
 const PRELOAD_WARMUP_MS = 2000;
@@ -218,30 +217,6 @@ function getSongSource(song: Song) {
 
 function canPlayNativeHls(audio: HTMLAudioElement) {
   return Boolean(audio.canPlayType("application/vnd.apple.mpegurl"));
-}
-
-function scrollSongCardIntoView(songId: string) {
-  window.requestAnimationFrame(() => {
-    const selector = `[data-song-card-id="${CSS.escape(songId)}"]`;
-    const card = document.querySelector<HTMLElement>(selector);
-    if (!card) return;
-
-    const rect = card.getBoundingClientRect();
-    const searchFilter = document.querySelector<HTMLElement>(".filmwave-search-filter-sticky");
-    const player = document.querySelector<HTMLElement>(".filmwave-music-player");
-    const searchFilterRect = searchFilter?.getBoundingClientRect();
-    const playerRect = player?.getBoundingClientRect();
-    const visibleTop = (searchFilterRect?.bottom ?? 0) + TRACK_SCROLL_EDGE_PADDING;
-    const visibleBottom = (playerRect?.top ?? window.innerHeight) - TRACK_SCROLL_EDGE_PADDING;
-
-    if (rect.top >= visibleTop && rect.bottom <= visibleBottom) return;
-
-    const scrollDelta = rect.top < visibleTop
-      ? rect.top - visibleTop
-      : rect.bottom - visibleBottom;
-
-    window.scrollBy({ top: scrollDelta, behavior: "smooth" });
-  });
 }
 
 function writeStoredPlayerState({
@@ -834,7 +809,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         }
 
         playSongDirectlyRef.current(nextSong, true);
-        scrollSongCardIntoView(nextSong.id);
       }, { signal: listeners.signal });
 
       audio.addEventListener("timeupdate", () => {
@@ -1155,7 +1129,6 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         remoteOwnerTabIdRef.current !== null ||
         !audioRef.current?.paused;
       playSongDirectly(nextSong, shouldPlay);
-      scrollSongCardIntoView(nextSong.id);
     },
     [playSongDirectly, postPausedState, setIsPlayingState],
   );
