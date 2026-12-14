@@ -1117,11 +1117,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       if (idx === -1) return;
 
       const nextIdx = direction === "next" ? idx + 1 : idx - 1;
-      if (nextIdx < 0 || nextIdx >= queue.length) {
-        setIsPlayingState(false);
-        postPausedState();
-        return;
-      }
+      if (nextIdx < 0 || nextIdx >= queue.length) return;
 
       const nextSong = queue[nextIdx];
       const shouldPlay =
@@ -1130,7 +1126,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         !audioRef.current?.paused;
       playSongDirectly(nextSong, shouldPlay);
     },
-    [playSongDirectly, postPausedState, setIsPlayingState],
+    [playSongDirectly],
   );
 
   navigateTrackRef.current = navigateTrack;
