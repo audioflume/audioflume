@@ -343,18 +343,8 @@ export default function CuratedPlaylistDetailPage() {
                 </section>
                 <div className={styles.details}>
                 <div className={styles.heading}>
+                  <div className={styles.titleRow}>
                   <h1 className={styles.title}>{playlist?.name || "Playlist"}</h1>
-                <div className={styles.meta}>
-                  <div className={styles.stats}>
-                    <span className="playlist-detail-stat-count">{formatSongCount(filteredSongs.length)}</span>
-                    {playlist?.updated_at && Number.isFinite(Date.parse(playlist.updated_at)) && (
-                      <time className="playlist-detail-stat-count" dateTime={playlist.updated_at}>Last updated {formatLastUpdated(playlist.updated_at)}</time>
-                    )}
-                  </div>
-                </div>
-                </div>
-
-                <div className={styles.actions}>
                   <button
                     type="button"
                     className={styles.playButton}
@@ -369,6 +359,18 @@ export default function CuratedPlaylistDetailPage() {
                   >
                     <PlaybackStateIcon playing={playlistPlaying} size={15} />
                   </button>
+                  </div>
+                <div className={styles.meta}>
+                  <div className={styles.stats}>
+                    <span className="playlist-detail-stat-count">{formatSongCount(filteredSongs.length)}</span>
+                    {playlist?.updated_at && Number.isFinite(Date.parse(playlist.updated_at)) && (
+                      <time className="playlist-detail-stat-count" dateTime={playlist.updated_at}>Last updated {formatLastUpdated(playlist.updated_at)}</time>
+                    )}
+                  </div>
+                </div>
+                </div>
+
+                <div className={styles.actions}>
                   {playlist && (
                     <CuratedPlaylistBookmarkButton
                       playlist={playlist}
