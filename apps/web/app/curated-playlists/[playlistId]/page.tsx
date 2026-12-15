@@ -206,6 +206,14 @@ export default function CuratedPlaylistDetailPage() {
 
   const filteredSongs = useMemo(() => [...searchedSongs].sort((a, b) => a.position - b.position), [searchedSongs]);
 
+  const collageImages = useMemo(() => {
+    const unique = [...new Set([...songs]
+      .sort((a, b) => a.position - b.position)
+      .map(song => song.coverArt?.trim())
+      .filter((url): url is string => Boolean(url)))];
+    return unique.slice(0, 24);
+  }, [songs]);
+
   const playableSongs = filteredSongs.filter(song => Boolean(song.audioUrl));
   const playlistSong = playableSongs.find(song => song.id === currentSong?.id) ?? playableSongs[0];
   const playlistPlaying = Boolean(playlistSong && playlistSong.id === currentSong?.id && isPlaying);
@@ -332,7 +340,20 @@ export default function CuratedPlaylistDetailPage() {
                     onMouseEnter={(event) => playCoverVideo(event.currentTarget)}
                     onMouseLeave={(event) => pauseCoverVideo(event.currentTarget)}
                   >
-                    {playlist?.cover_video_url ? (
+                    {collageImages.length > 1 ? (
+                      <div className={styles.collage} aria-hidden="true">
+                        {Array.from({ length: 6 }, (_, column) => (
+                          <div key={column} className={styles.collageColumn}>
+                            {Array.from({ length: 4 }, (_, row) => {
+                              const image = collageImages[(row * 6 + column) % collageImages.length];
+                              return <img key={row} src={image} alt="" decoding="async" draggable={false} />;
+                            })}
+                          </div>
+                        ))}
+                      </div>
+                    ) : collageImages.length === 1 ? (
+                      <img src={collageImages[0]} alt="" />
+                    ) : playlist?.cover_video_url ? (
                       <video
                         src={playlist.cover_video_url}
                         poster={playlist.feature_cover_image_url || playlist.cover_image_url || undefined}
