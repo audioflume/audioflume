@@ -233,7 +233,7 @@ export default function CuratedPlaylistDetailPage() {
       title.style.setProperty("--playlist-title-fit", "100px");
       const measured = range.getBoundingClientRect().width;
       if (measured > 0) {
-        title.style.setProperty("--playlist-title-fit", `${Math.min(width * .32, 100 * width * .76 / measured)}px`);
+        title.style.setProperty("--playlist-title-fit", `${Math.min(width * .27, 100 * width * .70 / measured)}px`);
       }
     };
     fit();
