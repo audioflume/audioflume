@@ -9,6 +9,8 @@ import SongCard from "@/components/SongCard";
 import Toast from "@/components/Toast";
 import FilterTags from "@/components/FilterTags";
 import SearchIcon from "@/components/icons/SearchIcon";
+import ChevronLeftIcon from "@/components/icons/ChevronLeftIcon";
+import Link from "next/link";
 import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
 import { usePlayer } from "@/context/PlayerContext";
 import { useUserPreferences } from "@/context/UserPreferencesContext";
@@ -297,6 +299,10 @@ export default function CuratedPlaylistDetailPage() {
         </div>
 
         <div className={styles.content} data-explore-similar-href={similarSoundsHref}>
+          <Link href="/curated-playlists" className={styles.backLink}>
+            <ChevronLeftIcon size={14} />
+            Back to playlists
+          </Link>
           {loading ? (
             <div className={styles.loading}>
               <section className={styles.bannerSection}>
