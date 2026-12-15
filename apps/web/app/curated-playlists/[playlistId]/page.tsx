@@ -320,14 +320,14 @@ export default function CuratedPlaylistDetailPage() {
           {loading ? (
             <div className={styles.layout}>
               <div className={styles.artworkColumn}>
-                <div className={`${styles.banner} skeleton-block`} />
+                <div className={styles.bannerPlaceholder} />
                 <Link href="/curated-playlists" className={styles.backLink}>
                   <SouthwestArrowGlyph />
                   Back to playlists
                 </Link>
               </div>
               <div className={`${styles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
-                <MusicListShell title={null}><SkeletonSongList count={10} musicLayout showWideMusicMeta showDivider={false} /></MusicListShell>
+                <MusicListShell title={null}><SkeletonSongList count={10} musicLayout showWideMusicMeta showDivider={false} animated={false} /></MusicListShell>
               </div>
             </div>
           ) : error ? (
