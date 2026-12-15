@@ -9,6 +9,7 @@ import SongCard from "@/components/SongCard";
 import Toast from "@/components/Toast";
 import FilterTags from "@/components/FilterTags";
 import SearchIcon from "@/components/icons/SearchIcon";
+import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
 import { usePlayer } from "@/context/PlayerContext";
 import { useUserPreferences } from "@/context/UserPreferencesContext";
 import type { CuratedPlaylist, CuratedPlaylistSong } from "@/lib/curatedPlaylists";
@@ -122,7 +123,7 @@ function pauseCoverVideo(element: HTMLElement) {
 
 export default function CuratedPlaylistDetailPage() {
   const params = useParams();
-  const { currentSong, setQueue } = usePlayer();
+  const { currentSong, isPlaying, setQueue, togglePlayPause } = usePlayer();
   const { showEditPointMarkers } = useUserPreferences();
 
   const playlistId = String(params.playlistId || "");
@@ -202,6 +203,10 @@ export default function CuratedPlaylistDetailPage() {
   }, [songs, search]);
 
   const filteredSongs = useMemo(() => [...searchedSongs].sort((a, b) => a.position - b.position), [searchedSongs]);
+
+  const playableSongs = filteredSongs.filter(song => Boolean(song.audioUrl));
+  const playlistSong = playableSongs.find(song => song.id === currentSong?.id) ?? playableSongs[0];
+  const playlistPlaying = Boolean(playlistSong && playlistSong.id === currentSong?.id && isPlaying);
 
   const similarSoundTags = useMemo(() => getTopSimilarSoundTags(songs), [songs]);
   const similarSoundsHref = useMemo(
@@ -334,13 +339,11 @@ export default function CuratedPlaylistDetailPage() {
                       )
                     )}
 
-                    <div className={styles.bannerCopy}>
-                      <span>Curated selection</span>
-                      <h1>{playlist?.name || "Playlist"}</h1>
-                    </div>
                   </div>
                 </section>
                 <div className={styles.details}>
+                <div className={styles.heading}>
+                  <h1 className={styles.title}>{playlist?.name || "Playlist"}</h1>
                 <div className={styles.meta}>
                   <div className={styles.stats}>
                     <span className="playlist-detail-stat-count">{formatSongCount(filteredSongs.length)}</span>
@@ -349,8 +352,23 @@ export default function CuratedPlaylistDetailPage() {
                     )}
                   </div>
                 </div>
+                </div>
 
                 <div className={styles.actions}>
+                  <button
+                    type="button"
+                    className={styles.playButton}
+                    disabled={!playlistSong}
+                    aria-label={playlistPlaying ? "Pause playlist" : "Play playlist"}
+                    data-audio-preload-source={playlistSong?.playbackUrl || undefined}
+                    onClick={() => {
+                      if (!playlistSong) return;
+                      setQueue(playableSongs);
+                      togglePlayPause(playlistSong);
+                    }}
+                  >
+                    <PlaybackStateIcon playing={playlistPlaying} size={15} />
+                  </button>
                   {playlist && (
                     <CuratedPlaylistBookmarkButton
                       playlist={playlist}
