@@ -294,7 +294,12 @@ export default function CuratedPlaylistDetailPage() {
         <div className={styles.content} data-explore-similar-href={similarSoundsHref}>
           {loading ? (
             <div className={styles.loading}>
-              <div className={`${styles.banner} skeleton-block`} />
+              <section className={styles.masthead}>
+                <div className={`${styles.skeletonTitle} skeleton-block`} />
+                <div className={styles.artworkRow}>
+                  <div className={`${styles.artwork} skeleton-block`} />
+                </div>
+              </section>
               <div className={`${discoverStyles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
                 <MusicListShell title={null}><SkeletonSongList count={10} musicLayout showWideMusicMeta showDivider={false} /></MusicListShell>
               </div>
@@ -306,9 +311,12 @@ export default function CuratedPlaylistDetailPage() {
             </div>
           ) : (
             <div>
-                <section className={styles.bannerSection}>
+                <section className={styles.masthead}>
+                  <span className={styles.eyebrow}>Audioflume — Curated collection</span>
+                  <h1 className={styles.title}>{playlist?.name || "Playlist"}</h1>
+                  <div className={styles.artworkRow}>
                   <div
-                    className={styles.banner}
+                    className={styles.artwork}
                     style={{
                       background:
                         playlist?.cover_video_url || playlist?.cover_image_url
@@ -334,14 +342,10 @@ export default function CuratedPlaylistDetailPage() {
                       )
                     )}
 
-                    <div className={styles.bannerCopy}>
-                      <span>Curated selection</span>
-                      <h1>{playlist?.name || "Playlist"}</h1>
-                    </div>
                   </div>
-                </section>
-                <div className={styles.details}>
-                <div className={styles.meta}>
+                  <div className={styles.details}>
+                    {playlist?.description?.trim() && <p className={styles.description}>{playlist.description}</p>}
+                    <div className={styles.meta}>
                   <div className={styles.stats}>
                     <span className="playlist-detail-stat-count">{formatSongCount(filteredSongs.length)}</span>
                     {playlist?.updated_at && Number.isFinite(Date.parse(playlist.updated_at)) && (
@@ -367,7 +371,9 @@ export default function CuratedPlaylistDetailPage() {
                   </button>
                 </div>
 
-                </div>
+                  </div>
+                  </div>
+                </section>
                 <section className={`${discoverStyles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
                   {songs.length === 0 ? (
                     <div className="playlist-detail-empty">
