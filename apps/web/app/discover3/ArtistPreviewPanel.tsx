@@ -2,13 +2,36 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
+import Link from "next/link";
 import { useHasCurrentSong } from "@/context/PlayerContext";
 import SongCard from "@/components/SongCard";
 import type { Song } from "@/lib/types";
 import styles from "@/components/SimilarSongsOverlay.module.css";
+import previewStyles from "./ArtistPreviewPanel.module.css";
 
-export default function ArtistPreviewPanel({ artistName, artistImageUrl, songs, onClose }: {
+function NortheastArrowGlyph() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M7 17L17 7"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M9 7H17V15"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export default function ArtistPreviewPanel({ artistName, artistSlug, artistImageUrl, songs, onClose }: {
   artistName: string;
+  artistSlug: string;
   artistImageUrl?: string | null;
   songs: Song[];
   onClose: () => void;
@@ -99,13 +122,17 @@ export default function ArtistPreviewPanel({ artistName, artistImageUrl, songs, 
                       <path d="M77.75,9.37h1.93v3.39h-1.93v-3.39Z"/>
                       <path d="M62.09,12.77h1.93v3.39h-1.93v-3.39Z"/>
                     </svg>
-          <span>Preview music</span>
+          <span>Discover music by</span>
         </div>
-          <div className="pt-3">
+          <div className={previewStyles.artistRow}>
           <h2 className="flex items-center gap-3">
             {artistImageUrl && <img src={artistImageUrl} alt="" draggable={false} className="h-10 w-10 shrink-0 rounded-full object-cover" />}
             {artistName}
           </h2>
+            <Link href={`/artists/${artistSlug}`} className={previewStyles.artistLink}>
+              Explore artist page
+              <NortheastArrowGlyph />
+            </Link>
           </div>
           <button ref={closeButton} type="button" className="filmwave-modal-close absolute right-5 top-5 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border-0 p-0 text-[var(--text-secondary)] transition-colors duration-150" onClick={close} aria-label="Close artist preview">
             <svg width="15" height="15" viewBox="0 0 12 12" fill="none" aria-hidden="true">
