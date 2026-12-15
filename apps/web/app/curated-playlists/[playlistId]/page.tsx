@@ -297,7 +297,7 @@ export default function CuratedPlaylistDetailPage() {
           </div>
         </div>
 
-        <div className={styles.content} data-explore-similar-href={similarSoundsHref} data-player-visible={playerVisible}>
+        <div className={styles.content} data-explore-similar-href={similarSoundsHref}>
           {loading ? (
             <div className={styles.layout}>
               <div className={styles.artworkColumn}>
