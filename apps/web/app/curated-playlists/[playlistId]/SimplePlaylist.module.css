@@ -35,30 +35,44 @@
   object-fit: cover;
 }
 
-.banner::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(transparent 25%, rgba(0, 0, 0, .64));
-  pointer-events: none;
+.heading {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.bannerCopy {
-  padding: clamp(24px, 4vw, 56px);
-  color: #fff;
-}
-
-.bannerCopy span {
-  font-size: 14px;
-}
-
-.bannerCopy h1 {
-  margin: 6px 0 0;
+.title {
+  margin: 0;
+  color: var(--text-primary);
   font-size: clamp(32px, 4vw, 60px);
   font-weight: 400;
   line-height: 1.05;
   letter-spacing: -.045em;
+}
+
+.playButton {
+  display: inline-flex;
+  width: 42px;
+  height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1.25px solid var(--text-primary);
+  border-radius: 999px;
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+
+.playButton:hover {
+  opacity: .8;
+}
+
+.playButton:disabled {
+  cursor: default;
+  opacity: .4;
 }
 
 .details {
