@@ -349,18 +349,14 @@ export default function CuratedPlaylistDetailPage() {
                   <SouthwestArrowGlyph />
                   Back to playlists
                 </Link>
+                <h1 className={styles.title}>{playlist?.name || "Playlist"}</h1>
                 <div className={styles.details}>
-                <div className={styles.heading}>
-                  <h1 className={styles.title}>{playlist?.name || "Playlist"}</h1>
-                <div className={styles.meta}>
-                  <div className={styles.stats}>
-                    <span className="playlist-detail-stat-count">{formatSongCount(filteredSongs.length)}</span>
-                    {playlist?.updated_at && Number.isFinite(Date.parse(playlist.updated_at)) && (
-                      <time className="playlist-detail-stat-count" dateTime={playlist.updated_at}>Last updated {formatLastUpdated(playlist.updated_at)}</time>
-                    )}
+                  <div className={discoverStyles.stackedSectionHeading}>
+                    <span>{formatSongCount(filteredSongs.length)}</span>
+                    <span>{playlist?.updated_at && Number.isFinite(Date.parse(playlist.updated_at)) ? (
+                      <time dateTime={playlist.updated_at}>Last updated {formatLastUpdated(playlist.updated_at)}</time>
+                    ) : "Curated playlist"}</span>
                   </div>
-                </div>
-                </div>
                   <div className={styles.actions}>
                   {playlist && (
                     <CuratedPlaylistBookmarkButton
