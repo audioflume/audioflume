@@ -299,7 +299,10 @@ export default function CuratedPlaylistDetailPage() {
         <div className={styles.content} data-explore-similar-href={similarSoundsHref}>
           {loading ? (
             <div className={styles.loading}>
-              <div className={`${styles.banner} skeleton-block`} />
+              <section className={styles.bannerSection}>
+                <div className={`${styles.banner} skeleton-block`} />
+                <div className={`${styles.banner} skeleton-block`} />
+              </section>
               <div className={`${discoverStyles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
                 <MusicListShell title={null}><SkeletonSongList count={10} musicLayout showWideMusicMeta showDivider={false} /></MusicListShell>
               </div>
@@ -316,7 +319,7 @@ export default function CuratedPlaylistDetailPage() {
                     className={styles.banner}
                     style={{
                       background:
-                        playlist?.cover_video_url || playlist?.cover_image_url
+                        playlist?.cover_video_url || playlist?.feature_cover_image_url || playlist?.cover_image_url
                           ? "var(--bg-tertiary)"
                           : FALLBACK_BACKGROUND,
                     }}
@@ -326,7 +329,7 @@ export default function CuratedPlaylistDetailPage() {
                     {playlist?.cover_video_url ? (
                       <video
                         src={playlist.cover_video_url}
-                        poster={playlist.cover_image_url || undefined}
+                        poster={playlist.feature_cover_image_url || playlist.cover_image_url || undefined}
                         muted
                         loop
                         playsInline
@@ -334,8 +337,8 @@ export default function CuratedPlaylistDetailPage() {
                         aria-label={`${playlist.name} cover video`}
                       />
                     ) : (
-                      playlist?.cover_image_url && (
-                        <img src={playlist.cover_image_url} alt={playlist.name} />
+                      (playlist?.feature_cover_image_url || playlist?.cover_image_url) && (
+                        <img src={playlist.feature_cover_image_url || playlist.cover_image_url || ""} alt={playlist.name} />
                       )
                     )}
 
@@ -351,8 +354,16 @@ export default function CuratedPlaylistDetailPage() {
                       togglePlayPause(playlistSong);
                     }}
                   >
-                    <PlaybackStateIcon playing={playlistPlaying} size={15} />
+                    <span className={styles.playCircle}>
+                      <PlaybackStateIcon playing={playlistPlaying} size={15} />
+                    </span>
+                    <span>{playlistPlaying ? "Pause" : `Listen to ${playlist?.name || "playlist"}`}</span>
                   </button>
+                  </div>
+                  <div className={styles.banner} style={{ background: FALLBACK_BACKGROUND }}>
+                    {(playlist?.cover_image_url || playlist?.feature_cover_image_url) && (
+                      <img src={playlist.cover_image_url || playlist.feature_cover_image_url || ""} alt="" />
+                    )}
                   </div>
                 </section>
                 <div className={styles.details}>
