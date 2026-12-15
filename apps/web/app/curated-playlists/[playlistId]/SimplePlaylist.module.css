@@ -9,13 +9,31 @@
 }
 
 .bannerSection,
-.details {
+.details,
+.backLink {
   margin-inline: var(--discover3-gutter);
 }
 
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 20px;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-decoration: none;
+  transition: color 150ms ease;
+}
+
+.backLink:hover,
+.backLink:focus-visible {
+  color: var(--text-primary);
+}
+
 .bannerSection {
+  --banner-size: clamp(180px, 23vw, 360px);
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) var(--banner-size);
   gap: 12px;
 }
 
@@ -25,7 +43,7 @@
   display: flex;
   align-items: flex-end;
   width: 100%;
-  height: clamp(220px, 29vw, 460px);
+  height: var(--banner-size);
   overflow: hidden;
   border-radius: 0;
   background: var(--bg-tertiary);
@@ -125,11 +143,8 @@
 
 @media (max-width: 600px) {
   .bannerSection {
+    --banner-size: clamp(100px, 30vw, 180px);
     gap: 8px;
-  }
-
-  .banner {
-    height: clamp(160px, 38vw, 220px);
   }
 
   .playButton {
