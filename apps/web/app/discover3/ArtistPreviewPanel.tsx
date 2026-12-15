@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { useHasCurrentSong } from "@/context/PlayerContext";
+import { useHasCurrentSong, usePlayer } from "@/context/PlayerContext";
+import PauseIcon from "@/components/icons/PauseIcon";
 import SongCard from "@/components/SongCard";
 import type { Song } from "@/lib/types";
 import styles from "@/components/SimilarSongsOverlay.module.css";
@@ -29,14 +30,25 @@ function NortheastArrowGlyph() {
   );
 }
 
-export default function ArtistPreviewPanel({ artistName, artistSlug, artistImageUrl, songs, onClose }: {
+export default function ArtistPreviewPanel({ artistName, artistSlug, artistImageUrl, artistDesignation, songs, onClose }: {
   artistName: string;
   artistSlug: string;
   artistImageUrl?: string | null;
+  artistDesignation?: string | null;
   songs: Song[];
   onClose: () => void;
 }) {
   const playerVisible = useHasCurrentSong();
+  const { currentSong, isPlaying, setQueue, togglePlayPause } = usePlayer();
+  const activeSong = songs.find(song => song.id === currentSong?.id);
+  const playing = Boolean(activeSong && isPlaying);
+
+  function handlePlayAll() {
+    const song = activeSong ?? songs[0];
+    if (!song) return;
+    setQueue(songs);
+    togglePlayPause(song);
+  }
   const [playerSpace, setPlayerSpace] = useState(0);
   const [closing, setClosing] = useState(false);
   const dialog = useRef<HTMLElement>(null);
@@ -113,7 +125,7 @@ export default function ArtistPreviewPanel({ artistName, artistSlug, artistImage
   return createPortal(
     <div className={`${styles.backdrop}${closing ? ` ${styles.closing}` : ""}`} style={{ "--similar-player-space": `${playerSpace}px` } as CSSProperties} onMouseDown={event => { if (event.target === event.currentTarget) close(); }}>
       <section ref={dialog} role="dialog" aria-modal="true" aria-label={`Preview music by ${artistName}`} className={styles.overlay} onAnimationEnd={event => { if (closing && event.target === event.currentTarget) onCloseRef.current(); }}>
-        <header className={styles.header}>
+        <header className={`${styles.header} ${previewStyles.artistHeader}`}>
           <div className={styles.supportingText}><svg width={18} height={18} viewBox="59.9 2.59 21.97 20.34" fill="currentColor" aria-hidden="true">
                       <path d="M71.49,2.59h1.93v10.17h-1.93V2.59Z"/>
                       <path d="M68.36,12.76h1.93v10.17h-1.93v-10.17Z"/>
@@ -124,11 +136,24 @@ export default function ArtistPreviewPanel({ artistName, artistSlug, artistImage
                     </svg>
           <span>Discover music by</span>
         </div>
+          <div className={previewStyles.artistIdentity}>
+            {artistImageUrl && <img src={artistImageUrl} alt="" draggable={false} className={previewStyles.artistImage} />}
+            <div className={previewStyles.artistCopy}>
+              <h2>{artistName}</h2>
+              <span>{artistDesignation || "Musician / Composer"}</span>
+            </div>
+          </div>
           <div className={previewStyles.artistRow}>
-          <h2 className="flex items-center gap-3">
-            {artistImageUrl && <img src={artistImageUrl} alt="" draggable={false} className="h-10 w-10 shrink-0 rounded-full object-cover" />}
-            {artistName}
-          </h2>
+            <div className={previewStyles.playControl}>
+              <button type="button" className={previewStyles.roundAction} onClick={handlePlayAll} disabled={!songs.length} aria-label={playing ? "Pause artist preview" : "Play all featured tracks"}>
+                {playing ? <PauseIcon size={12} /> : (
+                  <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
+                    <path d="M3 2.15 9.5 6 3 9.85V2.15Z" fill="currentColor" />
+                  </svg>
+                )}
+              </button>
+              <span>{playing ? "Pause" : "Play all"}</span>
+            </div>
             <Link href={`/artists/${artistSlug}`} className={previewStyles.artistLink}>
               Explore artist page
               <NortheastArrowGlyph />
