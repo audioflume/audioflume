@@ -26,8 +26,6 @@ import discoverStyles from "@/app/discover3/Discover3.module.css";
 import mixedStyles from "@/app/discover3/Discover3MixedCarousel.module.css";
 import styles from "./SimplePlaylist.module.css";
 
-const FALLBACK_BACKGROUND =
-  "linear-gradient(135deg,#372f4f 0%,#111111 48%,#75649a 100%)";
 
 type SimilarSoundTag = {
   type: "genre" | "mood";
@@ -130,17 +128,7 @@ function formatSongCount(count: number) {
   return `${count} song${count === 1 ? "" : "s"}`;
 }
 
-function playCoverVideo(element: HTMLElement) {
-  const video = element.querySelector<HTMLVideoElement>("video");
-  if (!video) return;
-  video.pause();
-  video.currentTime = 0;
-  void video.play().catch(() => {});
-}
 
-function pauseCoverVideo(element: HTMLElement) {
-  element.querySelector<HTMLVideoElement>("video")?.pause();
-}
 
 export default function CuratedPlaylistDetailPage() {
   const params = useParams();
@@ -321,12 +309,11 @@ export default function CuratedPlaylistDetailPage() {
           {loading ? (
             <div className={styles.layout}>
               <div className={styles.artworkColumn}>
-                <div className={styles.bannerPlaceholder}>
-                <Link href="/curated-playlists" className={styles.bannerBackLink}>
+                <Link href="/curated-playlists" className={styles.backLink}>
                   <SouthwestArrowGlyph />
                   Back to playlists
                 </Link>
-                </div>
+                <div className={styles.bannerPlaceholder} />
               </div>
               <div className={`${styles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
                 <MusicListShell title={null}><SkeletonSongList count={10} musicLayout showWideMusicMeta showDivider={false} animated={false} /></MusicListShell>
@@ -347,34 +334,10 @@ export default function CuratedPlaylistDetailPage() {
             <div className={styles.layout}>
               <aside className={styles.artworkColumn}>
                 <div className={styles.banner}>
-                <div
-                  className={`${discoverStyles.artistCard} ${styles.coverPanel}`}
-                  style={{ background: FALLBACK_BACKGROUND }}
-                  onMouseEnter={(event) => playCoverVideo(event.currentTarget)}
-                  onMouseLeave={(event) => pauseCoverVideo(event.currentTarget)}
-                >
-                    {playlist?.cover_video_url ? (
-                      <video
-                        className={styles.coverMedia}
-                        src={playlist.cover_video_url}
-                        poster={playlist.cover_image_url || playlist.feature_cover_image_url || undefined}
-                        muted
-                        loop
-                        playsInline
-                        preload="none"
-                        aria-label={`${playlist.name} cover video`}
-                      />
-                    ) : (
-                      (playlist?.cover_image_url || playlist?.feature_cover_image_url) && (
-                        <img className={styles.coverMedia} src={playlist.cover_image_url || playlist.feature_cover_image_url || ""} alt={playlist.name} loading="eager" decoding="sync" fetchPriority="high" />
-                      )
-                    )}
-                  <div className={discoverStyles.artistShade} />
-                <Link href="/curated-playlists" className={styles.bannerBackLink}>
+                <Link href="/curated-playlists" className={styles.backLink}>
                   <SouthwestArrowGlyph />
                   Back to playlists
                 </Link>
-                  </div>
                   <div className={styles.navigationRow}>
                     <div className={styles.previewBottom}>
                       <div className={styles.controlRow}>
