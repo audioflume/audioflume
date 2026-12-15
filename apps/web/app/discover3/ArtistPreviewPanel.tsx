@@ -30,12 +30,10 @@ function NortheastArrowGlyph() {
   );
 }
 
-export default function ArtistPreviewPanel({ artistName, artistSlug, artistImageUrl, bannerImageUrl, bannerPosition, songs, onClose }: {
+export default function ArtistPreviewPanel({ artistName, artistSlug, artistImageUrl, songs, onClose }: {
   artistName: string;
   artistSlug: string;
   artistImageUrl?: string | null;
-  bannerImageUrl?: string | null;
-  bannerPosition?: string;
   songs: Song[];
   onClose: () => void;
 }) {
@@ -126,8 +124,7 @@ export default function ArtistPreviewPanel({ artistName, artistSlug, artistImage
   return createPortal(
     <div className={`${styles.backdrop}${closing ? ` ${styles.closing}` : ""}`} style={{ "--similar-player-space": `${playerSpace}px` } as CSSProperties} onMouseDown={event => { if (event.target === event.currentTarget) close(); }}>
       <section ref={dialog} role="dialog" aria-modal="true" aria-label={`Preview music by ${artistName}`} className={styles.overlay} onAnimationEnd={event => { if (closing && event.target === event.currentTarget) onCloseRef.current(); }}>
-        <header className={`${styles.header} ${previewStyles.bannerHeader}`}>
-          {bannerImageUrl && <img className={previewStyles.bannerImage} src={bannerImageUrl} alt="" draggable={false} style={{ objectPosition: bannerPosition }} />}
+        <header className={styles.header}>
           <div className={styles.supportingText}><svg width={18} height={18} viewBox="59.9 2.59 21.97 20.34" fill="currentColor" aria-hidden="true">
                       <path d="M71.49,2.59h1.93v10.17h-1.93V2.59Z"/>
                       <path d="M68.36,12.76h1.93v10.17h-1.93v-10.17Z"/>
@@ -160,7 +157,7 @@ export default function ArtistPreviewPanel({ artistName, artistSlug, artistImage
               <NortheastArrowGlyph />
             </Link>
           </div>
-          <button ref={closeButton} type="button" className="filmwave-modal-close absolute right-5 top-5 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border-0 p-0 text-white transition-colors duration-150" onClick={close} aria-label="Close artist preview">
+          <button ref={closeButton} type="button" className="filmwave-modal-close absolute right-5 top-5 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border-0 p-0 text-[var(--text-secondary)] transition-colors duration-150" onClick={close} aria-label="Close artist preview">
             <svg width="15" height="15" viewBox="0 0 12 12" fill="none" aria-hidden="true">
               <path d="m2.25 2.25 7.5 7.5M9.75 2.25l-7.5 7.5" stroke="currentColor" strokeWidth="0.9" />
             </svg>
