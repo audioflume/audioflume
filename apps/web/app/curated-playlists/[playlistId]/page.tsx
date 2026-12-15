@@ -339,12 +339,6 @@ export default function CuratedPlaylistDetailPage() {
                       )
                     )}
 
-                  </div>
-                </section>
-                <div className={styles.details}>
-                <div className={styles.heading}>
-                  <div className={styles.titleRow}>
-                  <h1 className={styles.title}>{playlist?.name || "Playlist"}</h1>
                   <button
                     type="button"
                     className={styles.playButton}
@@ -360,6 +354,10 @@ export default function CuratedPlaylistDetailPage() {
                     <PlaybackStateIcon playing={playlistPlaying} size={15} />
                   </button>
                   </div>
+                </section>
+                <div className={styles.details}>
+                <div className={styles.heading}>
+                  <h1 className={styles.title}>{playlist?.name || "Playlist"}</h1>
                 <div className={styles.meta}>
                   <div className={styles.stats}>
                     <span className="playlist-detail-stat-count">{formatSongCount(filteredSongs.length)}</span>
