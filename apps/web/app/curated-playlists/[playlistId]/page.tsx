@@ -37,13 +37,13 @@ function SouthwestArrowGlyph() {
   return (
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
-        d="M17 7L7 17"
+        d="M17 17L7 7"
         stroke="currentColor"
         strokeWidth="2.2"
         strokeLinecap="round"
       />
       <path
-        d="M15 17H7V9"
+        d="M15 7H7V15"
         stroke="currentColor"
         strokeWidth="2.2"
         strokeLinecap="round"
