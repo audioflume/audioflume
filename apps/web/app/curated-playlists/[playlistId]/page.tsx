@@ -350,6 +350,30 @@ export default function CuratedPlaylistDetailPage() {
                   Back to playlists
                 </Link>
                 <div className={styles.banner}>
+                <div
+                  className={`${discoverStyles.artistCard} ${styles.coverPanel}`}
+                  style={{ background: FALLBACK_BACKGROUND }}
+                  onMouseEnter={(event) => playCoverVideo(event.currentTarget)}
+                  onMouseLeave={(event) => pauseCoverVideo(event.currentTarget)}
+                >
+                    {playlist?.cover_video_url ? (
+                      <video
+                        className={discoverStyles.artistImage}
+                        src={playlist.cover_video_url}
+                        poster={playlist.cover_image_url || playlist.feature_cover_image_url || undefined}
+                        muted
+                        loop
+                        playsInline
+                        preload="none"
+                        aria-label={`${playlist.name} cover video`}
+                      />
+                    ) : (
+                      (playlist?.cover_image_url || playlist?.feature_cover_image_url) && (
+                        <img className={discoverStyles.artistImage} src={playlist.cover_image_url || playlist.feature_cover_image_url || ""} alt={playlist.name} loading="eager" decoding="sync" fetchPriority="high" />
+                      )
+                    )}
+                  <div className={discoverStyles.artistShade} />
+                  </div>
                   <div className={styles.previewPanel}>
                     <div className={styles.editorialHeading}>
                       <span className={mixedStyles.playlistLabel}><svg width={18} height={18} viewBox="59.9 2.59 21.97 20.34" fill="currentColor" aria-hidden="true">
@@ -427,30 +451,6 @@ export default function CuratedPlaylistDetailPage() {
                   </div>
                       </div>
                     </div>
-                  </div>
-                <div
-                  className={`${discoverStyles.artistCard} ${styles.coverPanel}`}
-                  style={{ background: FALLBACK_BACKGROUND }}
-                  onMouseEnter={(event) => playCoverVideo(event.currentTarget)}
-                  onMouseLeave={(event) => pauseCoverVideo(event.currentTarget)}
-                >
-                    {playlist?.cover_video_url ? (
-                      <video
-                        className={discoverStyles.artistImage}
-                        src={playlist.cover_video_url}
-                        poster={playlist.cover_image_url || playlist.feature_cover_image_url || undefined}
-                        muted
-                        loop
-                        playsInline
-                        preload="none"
-                        aria-label={`${playlist.name} cover video`}
-                      />
-                    ) : (
-                      (playlist?.cover_image_url || playlist?.feature_cover_image_url) && (
-                        <img className={discoverStyles.artistImage} src={playlist.cover_image_url || playlist.feature_cover_image_url || ""} alt={playlist.name} loading="eager" decoding="sync" fetchPriority="high" />
-                      )
-                    )}
-                  <div className={discoverStyles.artistShade} />
                   </div>
                 </div>
               </aside>
