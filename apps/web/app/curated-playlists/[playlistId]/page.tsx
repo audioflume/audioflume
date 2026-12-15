@@ -320,11 +320,12 @@ export default function CuratedPlaylistDetailPage() {
           {loading ? (
             <div className={styles.layout}>
               <div className={styles.artworkColumn}>
-                <div className={styles.bannerPlaceholder} />
                 <Link href="/curated-playlists" className={styles.backLink}>
                   <SouthwestArrowGlyph />
                   Back to playlists
                 </Link>
+                <div className={styles.headingPlaceholder} />
+                <div className={styles.bannerPlaceholder} />
               </div>
               <div className={`${styles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
                 <MusicListShell title={null}><SkeletonSongList count={10} musicLayout showWideMusicMeta showDivider={false} animated={false} /></MusicListShell>
@@ -343,28 +344,7 @@ export default function CuratedPlaylistDetailPage() {
             </div>
           ) : (
             <div className={styles.layout}>
-              <aside
-                className={styles.artworkColumn}
-                onMouseEnter={(event) => playCoverVideo(event.currentTarget)}
-                onMouseLeave={(event) => pauseCoverVideo(event.currentTarget)}
-              >
-                  <div className={styles.banner} style={{ background: FALLBACK_BACKGROUND }}>
-                    {playlist?.cover_video_url ? (
-                      <video
-                        src={playlist.cover_video_url}
-                        poster={playlist.cover_image_url || playlist.feature_cover_image_url || undefined}
-                        muted
-                        loop
-                        playsInline
-                        preload="none"
-                        aria-label={`${playlist.name} cover video`}
-                      />
-                    ) : (
-                      (playlist?.cover_image_url || playlist?.feature_cover_image_url) && (
-                        <img src={playlist.cover_image_url || playlist.feature_cover_image_url || ""} alt={playlist.name} loading="eager" decoding="sync" fetchPriority="high" />
-                      )
-                    )}
-                  </div>
+              <aside className={styles.artworkColumn}>
                 <Link href="/curated-playlists" className={styles.backLink}>
                   <SouthwestArrowGlyph />
                   Back to playlists
@@ -381,25 +361,7 @@ export default function CuratedPlaylistDetailPage() {
                   </div>
                 </div>
                 </div>
-
-                <div className={styles.actions}>
-                  <button
-                    type="button"
-                    className={styles.playButton}
-                    disabled={!playlistSong}
-                    aria-label={playlistPlaying ? "Pause playlist" : "Play playlist"}
-                    data-audio-preload-source={playlistSong?.playbackUrl || undefined}
-                    onClick={() => {
-                      if (!playlistSong) return;
-                      setQueue(playableSongs);
-                      togglePlayPause(playlistSong);
-                    }}
-                  >
-                    <span className={styles.playCircle}>
-                      <PlaybackStateIcon playing={playlistPlaying} size={15} />
-                    </span>
-                    <span>{playlistPlaying ? "Pause" : "Play playlist"}</span>
-                  </button>
+                  <div className={styles.actions}>
                   {playlist && (
                     <CuratedPlaylistBookmarkButton
                       playlist={playlist}
@@ -414,8 +376,45 @@ export default function CuratedPlaylistDetailPage() {
                   >
                     <ShareGlyph />
                   </button>
+                  </div>
                 </div>
-
+                <div
+                  className={`${discoverStyles.artistCard} ${styles.banner}`}
+                  style={{ background: FALLBACK_BACKGROUND }}
+                  onMouseEnter={(event) => playCoverVideo(event.currentTarget)}
+                  onMouseLeave={(event) => pauseCoverVideo(event.currentTarget)}
+                >
+                    {playlist?.cover_video_url ? (
+                      <video
+                        className={discoverStyles.artistImage}
+                        src={playlist.cover_video_url}
+                        poster={playlist.cover_image_url || playlist.feature_cover_image_url || undefined}
+                        muted
+                        loop
+                        playsInline
+                        preload="none"
+                        aria-label={`${playlist.name} cover video`}
+                      />
+                    ) : (
+                      (playlist?.cover_image_url || playlist?.feature_cover_image_url) && (
+                        <img className={discoverStyles.artistImage} src={playlist.cover_image_url || playlist.feature_cover_image_url || ""} alt={playlist.name} loading="eager" decoding="sync" fetchPriority="high" />
+                      )
+                    )}
+                  <div className={discoverStyles.artistShade} />
+                  <button
+                    type="button"
+                    className={discoverStyles.artistPlay}
+                    disabled={!playlistSong}
+                    aria-label={playlistPlaying ? "Pause playlist" : "Play playlist"}
+                    data-audio-preload-source={playlistSong?.playbackUrl || undefined}
+                    onClick={() => {
+                      if (!playlistSong) return;
+                      setQueue(playableSongs);
+                      togglePlayPause(playlistSong);
+                    }}
+                  >
+                    <PlaybackStateIcon playing={playlistPlaying} size={17} />
+                  </button>
                 </div>
               </aside>
                 <section className={`${styles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
