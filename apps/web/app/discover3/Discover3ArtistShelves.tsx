@@ -173,7 +173,7 @@ export default function Discover3ArtistShelves({ featured = false, source, sideA
             );
           })}
       </div>
-      {previewArtist && <ArtistPreviewPanel key={previewArtist.id} artistName={previewArtist.name} artistImageUrl={previewArtist.profile_image_url || previewArtist.hero_image_url} songs={(previewArtist.songs || []).filter(song => Boolean(song.audioUrl))} onClose={() => setPreview(null)} />}
+      {previewArtist && <ArtistPreviewPanel key={previewArtist.id} artistName={previewArtist.name} artistSlug={previewArtist.slug} artistImageUrl={previewArtist.profile_image_url || previewArtist.hero_image_url} songs={(previewArtist.songs || []).filter(song => Boolean(song.audioUrl))} onClose={() => setPreview(null)} />}
       {!loading && artists.length > 1 ? sideArrows ? (
         <ShelfIndicatorNavigation
           label={featured ? "founding artists" : "artists we're watching"}
