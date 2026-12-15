@@ -30,11 +30,10 @@ function NortheastArrowGlyph() {
   );
 }
 
-export default function ArtistPreviewPanel({ artistName, artistSlug, artistImageUrl, artistDesignation, songs, onClose }: {
+export default function ArtistPreviewPanel({ artistName, artistSlug, artistImageUrl, songs, onClose }: {
   artistName: string;
   artistSlug: string;
   artistImageUrl?: string | null;
-  artistDesignation?: string | null;
   songs: Song[];
   onClose: () => void;
 }) {
@@ -140,7 +139,6 @@ export default function ArtistPreviewPanel({ artistName, artistSlug, artistImage
             {artistImageUrl && <img src={artistImageUrl} alt="" draggable={false} className={previewStyles.artistImage} />}
             <div className={previewStyles.artistCopy}>
               <h2>{artistName}</h2>
-              <span>{artistDesignation || "Musician / Composer"}</span>
             </div>
           </div>
           <div className={previewStyles.artistRow}>
