@@ -40,7 +40,9 @@ export default async function ArtistOnboardingScene({ title, children, showMark 
                 src={artwork[index % artwork.length]}
                 alt=""
                 draggable={false}
-                decoding="async"
+                loading="eager"
+                decoding="sync"
+                fetchPriority="high"
                 style={{
                   "--art-x": x.toFixed(3) + "%",
                   "--art-y": y.toFixed(3) + "%",
