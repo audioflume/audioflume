@@ -18,7 +18,6 @@ import type { CuratedPlaylist, CuratedPlaylistSong } from "@/lib/curatedPlaylist
 import { useParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import artistDrawerStyles from "@/components/artists/PublicArtistCollectionDrawer.module.css";
 import "@/app/music/music-library-redesign.css";
 import "@/app/playlist-detail-unified.css";
 import "./curated-playlist-detail.css";
@@ -298,34 +297,39 @@ export default function CuratedPlaylistDetailPage() {
           </div>
         </div>
 
-        <div className={styles.content} data-explore-similar-href={similarSoundsHref}>
-          <Link href="/curated-playlists" className={styles.backLink}>
-            <ChevronLeftIcon size={14} />
-            Back to playlists
-          </Link>
+        <div className={styles.content} data-explore-similar-href={similarSoundsHref} data-player-visible={playerVisible}>
           {loading ? (
             <div className={styles.layout}>
               <div className={styles.artworkColumn}>
                 <div className={`${styles.banner} skeleton-block`} />
+                <Link href="/curated-playlists" className={styles.backLink}>
+                  <ChevronLeftIcon size={14} />
+                  Back to playlists
+                </Link>
               </div>
               <div className={`${styles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
                 <MusicListShell title={null}><SkeletonSongList count={10} musicLayout showWideMusicMeta showDivider={false} /></MusicListShell>
               </div>
             </div>
           ) : error ? (
-            <div className="playlist-detail-empty">
-              <h2>Couldn&apos;t load playlist</h2>
-              <p>{error}</p>
+            <div className={styles.error}>
+              <Link href="/curated-playlists" className={styles.backLink}>
+                <ChevronLeftIcon size={14} />
+                Back to playlists
+              </Link>
+              <div className="playlist-detail-empty">
+                <h2>Couldn&apos;t load playlist</h2>
+                <p>{error}</p>
+              </div>
             </div>
           ) : (
             <div className={styles.layout}>
-              <aside className={styles.artworkColumn}>
-                  <div
-                    className={styles.banner}
-                    style={{ background: FALLBACK_BACKGROUND }}
-                    onMouseEnter={(event) => playCoverVideo(event.currentTarget)}
-                    onMouseLeave={(event) => pauseCoverVideo(event.currentTarget)}
-                  >
+              <aside
+                className={styles.artworkColumn}
+                onMouseEnter={(event) => playCoverVideo(event.currentTarget)}
+                onMouseLeave={(event) => pauseCoverVideo(event.currentTarget)}
+              >
+                  <div className={styles.banner} style={{ background: FALLBACK_BACKGROUND }}>
                     {playlist?.cover_video_url ? (
                       <video
                         src={playlist.cover_video_url}
@@ -342,6 +346,10 @@ export default function CuratedPlaylistDetailPage() {
                       )
                     )}
                   </div>
+                <Link href="/curated-playlists" className={styles.backLink}>
+                  <ChevronLeftIcon size={14} />
+                  Back to playlists
+                </Link>
                 <div className={styles.details}>
                 <div className={styles.heading}>
                   <h1 className={styles.title}>{playlist?.name || "Playlist"}</h1>
@@ -376,13 +384,13 @@ export default function CuratedPlaylistDetailPage() {
                   {playlist && (
                     <CuratedPlaylistBookmarkButton
                       playlist={playlist}
-                      className={artistDrawerStyles.roundAction}
+                      className={styles.roundAction}
                     />
                   )}
                   <button
                     type="button"
                     onClick={() => void sharePlaylist()}
-                    className={artistDrawerStyles.roundAction}
+                    className={styles.roundAction}
                     aria-label={`Share ${playlist?.name || "playlist"}`}
                   >
                     <ShareGlyph />
