@@ -355,7 +355,7 @@ export default function CuratedPlaylistDetailPage() {
                 >
                     {playlist?.cover_video_url ? (
                       <video
-                        className={discoverStyles.artistImage}
+                        className={styles.coverMedia}
                         src={playlist.cover_video_url}
                         poster={playlist.cover_image_url || playlist.feature_cover_image_url || undefined}
                         muted
@@ -366,7 +366,7 @@ export default function CuratedPlaylistDetailPage() {
                       />
                     ) : (
                       (playlist?.cover_image_url || playlist?.feature_cover_image_url) && (
-                        <img className={discoverStyles.artistImage} src={playlist.cover_image_url || playlist.feature_cover_image_url || ""} alt={playlist.name} loading="eager" decoding="sync" fetchPriority="high" />
+                        <img className={styles.coverMedia} src={playlist.cover_image_url || playlist.feature_cover_image_url || ""} alt={playlist.name} loading="eager" decoding="sync" fetchPriority="high" />
                       )
                     )}
                   <div className={discoverStyles.artistShade} />
