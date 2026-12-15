@@ -17,28 +17,46 @@
   color: var(--text-muted);
   font-size: 12px;
   font-weight: 400;
-  text-transform: uppercase;
+  grid-column: 1;
+  grid-row: 1;
+  align-self: start;
   letter-spacing: .035em;
 }
 
 .title {
-  margin: 18px 0 32px;
-  font-size: clamp(48px, 10vw, 180px);
+  position: relative;
+  z-index: 3;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: center;
+  margin: 0;
+  color: #fff;
+  font-size: var(--playlist-title-fit, clamp(48px, 14vw, 220px));
   font-weight: 400;
   line-height: .98;
   letter-spacing: -.065em;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  mix-blend-mode: difference;
+  pointer-events: none;
 }
 
 .artworkRow {
   display: grid;
-  grid-template-columns: minmax(0, clamp(180px, 25vw, 360px)) minmax(0, 1fr);
+  position: relative;
+  isolation: isolate;
+  background: light-dark(#fff, #111111);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 42%);
+  grid-template-rows: auto 1fr auto;
   align-items: start;
-  gap: clamp(24px, 5vw, 80px);
+  column-gap: clamp(24px, 4vw, 60px);
+  row-gap: 16px;
 }
 
 .artwork {
   position: relative;
+  grid-column: 2;
+  grid-row: 1 / 4;
+  z-index: 1;
   width: 100%;
   aspect-ratio: 1;
   overflow: hidden;
@@ -55,6 +73,9 @@
 }
 
 .details {
+  grid-column: 1;
+  grid-row: 3;
+  align-self: end;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -89,19 +110,34 @@
 }
 
 .skeletonTitle {
-  width: 75%;
+  grid-column: 1;
+  grid-row: 2;
+  width: 95%;
   height: clamp(48px, 10vw, 180px);
-  margin: 18px 0 32px;
 }
 
-@media (max-width: 560px) {
+@media (max-width: 760px) {
   .artworkRow {
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
     gap: 24px;
+    isolation: auto;
+  }
+
+  .title {
+    color: var(--text-primary);
+    font-size: clamp(48px, 12vw, 96px);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    mix-blend-mode: normal;
   }
 
   .artwork {
     max-width: 360px;
+  }
+
+  .details {
+    align-self: stretch;
   }
 
   .masthead {
