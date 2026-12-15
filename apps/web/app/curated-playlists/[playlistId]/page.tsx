@@ -9,7 +9,7 @@ import SkeletonSongList from "@/components/SkeletonSongCard";
 import SongCard from "@/components/SongCard";
 import Toast from "@/components/Toast";
 import FilterTags from "@/components/FilterTags";
-import PlaylistArtworkPlayer, { PlaylistArtworkCaption } from "@/components/playlists/PlaylistArtworkPlayer";
+import PlaylistArtworkPlayer from "@/components/playlists/PlaylistArtworkPlayer";
 import SearchIcon from "@/components/icons/SearchIcon";
 import {
   quickFilterButtonClass,
@@ -26,6 +26,10 @@ import artistDrawerStyles from "@/components/artists/PublicArtistCollectionDrawe
 import "@/app/music/music-library-redesign.css";
 import "@/app/playlist-detail-unified.css";
 import "./curated-playlist-detail.css";
+import "@/app/home-page.css";
+import "@/app/web-music-song-cards.css";
+import discoverStyles from "@/app/discover3/Discover3.module.css";
+import styles from "./SimplePlaylist.module.css";
 
 const QUICK_FILTERS = [
   { label: "Default", value: "default" },
@@ -50,33 +54,6 @@ function ShareGlyph() {
       <circle cx="14.5" cy="15.5" r="2.25" stroke="currentColor" strokeWidth="1.4" />
       <path d="m7.5 8.9 5-3.1M7.5 11.1l5 3.1" stroke="currentColor" strokeWidth="1.4" />
     </svg>
-  );
-}
-
-function PlaylistDetailSkeleton() {
-  return (
-    <div className="playlist-detail-card">
-      <div className="playlist-detail-card-inner">
-        <section className="playlist-detail-hero playlist-detail-skeleton-hero">
-          <div className="playlist-detail-cover playlist-detail-skeleton-cover skeleton-block" />
-          <div className="min-w-0">
-            <div className="playlist-detail-skeleton-kicker skeleton-block" />
-            <div className="playlist-detail-skeleton-title skeleton-block" />
-            <div className="playlist-detail-skeleton-meta">
-              <div className="playlist-detail-skeleton-meta-line skeleton-block" />
-              <div className="playlist-detail-skeleton-meta-line short skeleton-block" />
-            </div>
-          </div>
-        </section>
-        <div className="playlist-detail-actions">
-          <div className="playlist-detail-skeleton-button skeleton-block" />
-          <div className="playlist-detail-skeleton-button secondary skeleton-block" />
-        </div>
-        <section className="playlist-detail-section">
-          <SkeletonSongList />
-        </section>
-      </div>
-    </div>
   );
 }
 
@@ -307,15 +284,11 @@ export default function CuratedPlaylistDetailPage() {
     }
   }
 
-  const stageStyle = playlist?.cover_image_url
-    ? { backgroundImage: `url(${JSON.stringify(playlist.cover_image_url)})` }
-    : { background: FALLBACK_BACKGROUND };
-
   return (
     <>
       <RecentPlaylistTracker />
 
-      <main className="playlist-detail-page is-album-cover-layout">
+      <main className={`${discoverStyles.page} ${styles.page}`}>
         <div className="playlist-detail-shell">
           <div className="playlist-detail-search-sticky">
             <div
@@ -362,24 +335,24 @@ export default function CuratedPlaylistDetailPage() {
           </div>
         </div>
 
-        <div className="playlist-detail-stage" style={stageStyle} data-explore-similar-href={similarSoundsHref}>
+        <div className={styles.content} data-explore-similar-href={similarSoundsHref}>
           {loading ? (
-            <PlaylistDetailSkeleton />
-          ) : error ? (
-            <div className="playlist-detail-card">
-              <div className="playlist-detail-card-inner">
-                <div className="playlist-detail-empty">
-                  <h2>Couldn&apos;t load playlist</h2>
-                  <p>{error}</p>
-                </div>
+            <div className={styles.loading}>
+              <div className={`${styles.banner} skeleton-block`} />
+              <div className={`${discoverStyles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
+                <MusicListShell title={null}><SkeletonSongList count={10} musicLayout showWideMusicMeta showDivider={false} /></MusicListShell>
               </div>
             </div>
+          ) : error ? (
+            <div className="playlist-detail-empty">
+              <h2>Couldn&apos;t load playlist</h2>
+              <p>{error}</p>
+            </div>
           ) : (
-            <div className="playlist-detail-card">
-              <div className="playlist-detail-card-inner">
-                <section className="playlist-detail-hero">
+            <div>
+                <section className={styles.bannerSection}>
                   <div
-                    className="playlist-detail-cover"
+                    className={styles.banner}
                     style={{
                       background:
                         playlist?.cover_video_url || playlist?.cover_image_url
@@ -405,29 +378,25 @@ export default function CuratedPlaylistDetailPage() {
                       )
                     )}
 
-                    <PlaylistArtworkCaption songs={filteredSongs} />
+                    <div className={styles.bannerCopy}>
+                      <span>Curated selection</span>
+                      <h1>{playlist?.name || "Playlist"}</h1>
+                    </div>
                   </div>
-
-                  <PlaylistArtworkPlayer songs={filteredSongs} />
+                  <div className={styles.controls}>
+                    <PlaylistArtworkPlayer songs={filteredSongs} />
+                  </div>
                 </section>
-                <div className="playlist-detail-heading">
-                    <span className="playlist-detail-kicker">
-                      Curated selection
-                    </span>
-                    <h1 className="playlist-detail-title">
-                      {playlist?.name || "Playlist"}
-                    </h1>
-                  </div>
-
-                <div className="playlist-detail-meta">
-                  <div className="playlist-detail-featured-stats">
+                <div className={styles.details}>
+                <div className={styles.meta}>
+                  <div className={styles.stats}>
                     <span className="playlist-detail-stat-count">{formatSongCount(filteredSongs.length)}</span>
                     {playlist?.updated_at && Number.isFinite(Date.parse(playlist.updated_at)) && (
                       <time className="playlist-detail-stat-count" dateTime={playlist.updated_at}>Last updated {formatLastUpdated(playlist.updated_at)}</time>
                     )}
                   </div>
                   {topGenres.length > 0 && (
-                    <div className="playlist-detail-genre-pills">
+                    <div className={styles.genres}>
                       {topGenres.map((genre) => (
                         <span key={genre} className="playlist-detail-genre-pill">{genre}</span>
                       ))}
@@ -435,7 +404,7 @@ export default function CuratedPlaylistDetailPage() {
                   )}
                 </div>
 
-                <div className="playlist-detail-actions">
+                <div className={styles.actions}>
                   {playlist && (
                     <CuratedPlaylistBookmarkButton
                       playlist={playlist}
@@ -452,7 +421,8 @@ export default function CuratedPlaylistDetailPage() {
                   </button>
                 </div>
 
-                <div className="playlist-detail-quick-row">
+                </div>
+                <div className={styles.filters}>
                   {QUICK_FILTERS.map((filter) => {
                     const isActive = quickFilter === filter.value;
                     return (
@@ -481,7 +451,7 @@ export default function CuratedPlaylistDetailPage() {
                   </button>
                 </div>
 
-                <section className="playlist-detail-section">
+                <section className={`${discoverStyles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
                   {songs.length === 0 ? (
                     <div className="playlist-detail-empty">
                       <h2>No songs yet</h2>
@@ -494,21 +464,20 @@ export default function CuratedPlaylistDetailPage() {
                     </div>
                   ) : (
                     <MusicListShell title={null}>
-                      {filteredSongs.map((song, index) => (
+                      {filteredSongs.map((song) => (
                         <SongCard
                           key={song.id}
                           song={song}
-                          playlistCompact
-                          isFirst={index === 0}
-                          isLast={index === filteredSongs.length - 1}
-                          showDivider={index < filteredSongs.length - 1}
+                          musicLayout
+                          showWideMusicMeta
+                          showPlaybackStateIcon
+                          showDivider={false}
                           showEditPointMarkers={showEditPointMarkers}
                         />
                       ))}
                     </MusicListShell>
                   )}
                 </section>
-              </div>
             </div>
           )}
           {!loading && !error && playlist && <PlaylistContributingArtists songs={songs} />}
