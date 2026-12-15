@@ -147,7 +147,7 @@
     "back"
     "heading";
   padding-top: 24px;
-  row-gap: clamp(164px, 15vw, 220px);
+  row-gap: clamp(104px, 10vw, 150px);
   align-items: start;
   pointer-events: none;
 }
@@ -238,7 +238,7 @@
   aspect-ratio: 1;
   position: relative;
   z-index: 1;
-  margin: clamp(164px, 15vw, 220px) var(--discover3-gutter) 0;
+  margin: clamp(104px, 10vw, 150px) var(--discover3-gutter) 0;
   background: var(--bg-hover);
 }
 
@@ -292,7 +292,7 @@
     grid-template-areas:
       "back"
       "heading";
-    row-gap: 164px;
+    row-gap: 104px;
   }
 
   .previewPanel {
