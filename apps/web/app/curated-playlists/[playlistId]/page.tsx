@@ -338,6 +338,33 @@ export default function CuratedPlaylistDetailPage() {
                   <SouthwestArrowGlyph />
                   Back to playlists
                 </Link>
+                  <div className={styles.previewPanel}>
+                    {(playlist?.cover_image_url || playlist?.feature_cover_image_url) && (
+                      <img
+                        className={styles.squareArtwork}
+                        src={playlist.cover_image_url || playlist.feature_cover_image_url || ""}
+                        alt={playlist.name}
+                        loading="eager"
+                        decoding="sync"
+                      />
+                    )}
+                    <div className={styles.editorialHeading}>
+                      <span className={mixedStyles.playlistLabel}><svg width={18} height={18} viewBox="59.9 2.59 21.97 20.34" fill="currentColor" aria-hidden="true">
+                      <path d="M71.49,2.59h1.93v10.17h-1.93V2.59Z"/>
+                      <path d="M68.36,12.76h1.93v10.17h-1.93V12.76Z"/>
+                      <path d="M65.22,6.61h1.93v6.15h-1.93V6.61Z"/>
+                      <path d="M74.62,12.77h1.93v6.15h-1.93V12.77Z"/>
+                      <path d="M77.75,9.37h1.93v3.39h-1.93V9.37Z"/>
+                      <path d="M62.09,12.77h1.93v3.39h-1.93V12.77Z"/>
+                    </svg> Discover</span>
+
+                      <h1 className={styles.title}>{playlist?.name || "Playlist"}</h1>
+                      <div className={styles.metadata}>
+                        <span className={mixedStyles.pill}>{formatSongCount(filteredSongs.length)}</span>
+                        {playlist?.updated_at && Number.isFinite(Date.parse(playlist.updated_at)) && (
+                          <time dateTime={playlist.updated_at}>Last updated {formatLastUpdated(playlist.updated_at)}</time>
+                        )}
+                      </div>
                   <div className={styles.navigationRow}>
                     <div className={styles.previewBottom}>
                       <div className={styles.controlRow}>
@@ -374,33 +401,6 @@ export default function CuratedPlaylistDetailPage() {
                       </div>
                     </div>
                   </div>
-                  <div className={styles.previewPanel}>
-                    {(playlist?.cover_image_url || playlist?.feature_cover_image_url) && (
-                      <img
-                        className={styles.squareArtwork}
-                        src={playlist.cover_image_url || playlist.feature_cover_image_url || ""}
-                        alt={playlist.name}
-                        loading="eager"
-                        decoding="sync"
-                      />
-                    )}
-                    <div className={styles.editorialHeading}>
-                      <span className={mixedStyles.playlistLabel}><svg width={18} height={18} viewBox="59.9 2.59 21.97 20.34" fill="currentColor" aria-hidden="true">
-                      <path d="M71.49,2.59h1.93v10.17h-1.93V2.59Z"/>
-                      <path d="M68.36,12.76h1.93v10.17h-1.93V12.76Z"/>
-                      <path d="M65.22,6.61h1.93v6.15h-1.93V6.61Z"/>
-                      <path d="M74.62,12.77h1.93v6.15h-1.93V12.77Z"/>
-                      <path d="M77.75,9.37h1.93v3.39h-1.93V9.37Z"/>
-                      <path d="M62.09,12.77h1.93v3.39h-1.93V12.77Z"/>
-                    </svg> Discover</span>
-
-                      <h1 className={styles.title}>{playlist?.name || "Playlist"}</h1>
-                      <div className={styles.metadata}>
-                        <span className={mixedStyles.pill}>{formatSongCount(filteredSongs.length)}</span>
-                        {playlist?.updated_at && Number.isFinite(Date.parse(playlist.updated_at)) && (
-                          <time dateTime={playlist.updated_at}>Last updated {formatLastUpdated(playlist.updated_at)}</time>
-                        )}
-                      </div>
                     </div>
 
                   </div>
