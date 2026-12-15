@@ -7,8 +7,9 @@ import SongCard from "@/components/SongCard";
 import type { Song } from "@/lib/types";
 import styles from "@/components/SimilarSongsOverlay.module.css";
 
-export default function ArtistPreviewPanel({ artistName, songs, onClose }: {
+export default function ArtistPreviewPanel({ artistName, artistImageUrl, songs, onClose }: {
   artistName: string;
+  artistImageUrl?: string | null;
   songs: Song[];
   onClose: () => void;
 }) {
@@ -100,7 +101,10 @@ export default function ArtistPreviewPanel({ artistName, songs, onClose }: {
                     </svg>
           <span>Preview music</span>
         </div>
-          <h2>{artistName}</h2>
+          <h2 className="flex items-center gap-3">
+            {artistImageUrl && <img src={artistImageUrl} alt="" draggable={false} className="h-10 w-10 shrink-0 rounded-full object-cover" />}
+            {artistName}
+          </h2>
           <button ref={closeButton} type="button" className="filmwave-modal-close absolute right-5 top-5 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border-0 p-0 text-[var(--text-secondary)] transition-colors duration-150" onClick={close} aria-label="Close artist preview">
             <svg width="15" height="15" viewBox="0 0 12 12" fill="none" aria-hidden="true">
               <path d="m2.25 2.25 7.5 7.5M9.75 2.25l-7.5 7.5" stroke="currentColor" strokeWidth="0.9" />
