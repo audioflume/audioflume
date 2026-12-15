@@ -2,7 +2,6 @@
   --playlist-info-text: var(--text-primary);
   --playlist-info-border: var(--border);
   --playlist-info-kicker-color: var(--text-secondary);
-  --playlist-art-player-padding: 0;
 }
 
 .content {
@@ -10,8 +9,7 @@
 }
 
 .bannerSection,
-.details,
-.filters {
+.details {
   margin-inline: var(--discover3-gutter);
 }
 
@@ -63,16 +61,6 @@
   letter-spacing: -.045em;
 }
 
-.controls {
-  max-width: 400px;
-  margin: 24px auto 0;
-  --mini-player-skip-color: var(--text-primary);
-  --mini-player-extra-color: var(--text-primary);
-  --mini-player-extra-active-color: var(--text-primary);
-  --mini-player-play-background: var(--bg-primary);
-  --mini-player-play-color: var(--text-primary);
-}
-
 .details {
   display: flex;
   flex-wrap: wrap;
@@ -80,13 +68,12 @@
   align-items: center;
   gap: 16px;
   margin-top: 40px;
+  margin-bottom: 40px;
 }
 
 .meta,
 .stats,
-.genres,
-.actions,
-.filters {
+.actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -96,12 +83,6 @@
 .meta {
   font-size: 12px;
   color: var(--text-secondary);
-}
-
-.filters {
-  margin-top: 24px;
-  margin-bottom: 16px;
-  gap: 6px;
 }
 
 .loading > .banner {
