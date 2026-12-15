@@ -159,6 +159,14 @@
   background: var(--bg-hover);
 }
 
+.coverMedia {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .coverPanel::before {
   content: "";
   position: absolute;
