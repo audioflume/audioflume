@@ -33,7 +33,7 @@
 .bannerSection {
   --banner-size: clamp(180px, 23vw, 360px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--banner-size);
+  grid-template-columns: minmax(0, 1fr) calc(var(--banner-size) * 1.2);
   gap: 12px;
 }
 
