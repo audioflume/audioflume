@@ -9,7 +9,9 @@
 }
 
 .masthead {
-  margin: 0 var(--discover3-gutter) 60px;
+  width: calc(100% - 2 * var(--discover3-gutter));
+  max-width: 1200px;
+  margin: 0 auto 60px;
 }
 
 .eyebrow {
@@ -31,7 +33,7 @@
   align-self: center;
   margin: 0;
   color: #fff;
-  font-size: var(--playlist-title-fit, clamp(48px, 14vw, 220px));
+  font-size: var(--playlist-title-fit, clamp(48px, 11vw, 180px));
   font-weight: 400;
   line-height: .98;
   letter-spacing: -.065em;
@@ -45,7 +47,7 @@
   position: relative;
   isolation: isolate;
   background: light-dark(#fff, #111111);
-  grid-template-columns: minmax(0, 1fr) minmax(0, 42%);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 38%);
   grid-template-rows: auto 1fr auto;
   align-items: start;
   column-gap: clamp(24px, 4vw, 60px);
