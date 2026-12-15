@@ -33,10 +33,6 @@
   outline: none;
 }
 
-.artistHeader {
-  background: var(--bg-tertiary);
-}
-
 .artistIdentity {
   display: flex;
   align-items: center;
