@@ -23,6 +23,7 @@ import "./curated-playlist-detail.css";
 import "@/app/home-page.css";
 import "@/app/web-music-song-cards.css";
 import discoverStyles from "@/app/discover3/Discover3.module.css";
+import mixedStyles from "@/app/discover3/Discover3MixedCarousel.module.css";
 import styles from "./SimplePlaylist.module.css";
 
 const FALLBACK_BACKGROUND =
@@ -374,8 +375,61 @@ export default function CuratedPlaylistDetailPage() {
                   </button>
                   </div>
                 </div>
+                <div className={styles.banner}>
+                  <div className={styles.previewPanel}>
+                    <span className={styles.previewTop}>Playlists</span>
+                    <div className={styles.previewBottom}>
+                      <div className={styles.previewCircles}>
+                        {filteredSongs.filter(song => song.coverArt).slice(0, 8).map(song => {
+                          const playing = currentSong?.id === song.id && isPlaying;
+                          return (
+                            <div key={song.id}>
+                            <button
+                              type="button"
+                              className={mixedStyles.circlePreview}
+                              aria-label={`${playing ? "Pause" : "Play"} ${song.title}`}
+                              data-playing={playing ? "true" : undefined}
+                              disabled={!song.audioUrl}
+                              data-audio-preload-source={song.playbackUrl || undefined}
+                              onClick={() => { setQueue(playableSongs); togglePlayPause(song); }}
+                            >
+                              <img src={song.coverArt || ""} alt="" loading="eager" />
+                              <span className={mixedStyles.circlePlayIcon} aria-hidden="true">
+                                <PlaybackStateIcon playing={playing} size={17} />
+                              </span>
+                            </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <span className={mixedStyles.playlistLabel}><svg width={18} height={18} viewBox="59.9 2.59 21.97 20.34" fill="currentColor" aria-hidden="true">
+                      <path d="M71.49,2.59h1.93v10.17h-1.93V2.59Z"/>
+                      <path d="M68.36,12.76h1.93v10.17h-1.93V12.76Z"/>
+                      <path d="M65.22,6.61h1.93v6.15h-1.93V6.61Z"/>
+                      <path d="M74.62,12.77h1.93v6.15h-1.93V12.77Z"/>
+                      <path d="M77.75,9.37h1.93v3.39h-1.93V9.37Z"/>
+                      <path d="M62.09,12.77h1.93v3.39h-1.93V12.77Z"/>
+                    </svg> Discover</span>
+                      <span className={mixedStyles.pill}>{formatSongCount(filteredSongs.length)}</span>
+                    </div>
+                  <button
+                    type="button"
+                    className={discoverStyles.artistPlay}
+                    disabled={!playlistSong}
+                    aria-label={playlistPlaying ? "Pause playlist" : "Play playlist"}
+                    data-audio-preload-source={playlistSong?.playbackUrl || undefined}
+                    onClick={() => {
+                      if (!playlistSong) return;
+                      setQueue(playableSongs);
+                      togglePlayPause(playlistSong);
+                    }}
+                  >
+                    <PlaybackStateIcon playing={playlistPlaying} size={17} />
+                  </button>
+
+                  </div>
                 <div
-                  className={`${discoverStyles.artistCard} ${styles.banner}`}
+                  className={`${discoverStyles.artistCard} ${styles.coverPanel}`}
                   style={{ background: FALLBACK_BACKGROUND }}
                   onMouseEnter={(event) => playCoverVideo(event.currentTarget)}
                   onMouseLeave={(event) => pauseCoverVideo(event.currentTarget)}
@@ -397,20 +451,7 @@ export default function CuratedPlaylistDetailPage() {
                       )
                     )}
                   <div className={discoverStyles.artistShade} />
-                  <button
-                    type="button"
-                    className={discoverStyles.artistPlay}
-                    disabled={!playlistSong}
-                    aria-label={playlistPlaying ? "Pause playlist" : "Play playlist"}
-                    data-audio-preload-source={playlistSong?.playbackUrl || undefined}
-                    onClick={() => {
-                      if (!playlistSong) return;
-                      setQueue(playableSongs);
-                      togglePlayPause(playlistSong);
-                    }}
-                  >
-                    <PlaybackStateIcon playing={playlistPlaying} size={17} />
-                  </button>
+                  </div>
                 </div>
               </aside>
                 <section className={`${styles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
