@@ -21,7 +21,7 @@
   width: 100%;
   height: clamp(220px, 29vw, 460px);
   overflow: hidden;
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--bg-tertiary);
 }
 
