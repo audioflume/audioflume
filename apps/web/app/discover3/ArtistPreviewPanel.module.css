@@ -54,11 +54,14 @@
 
 .artistCopy h2 {
   font-size: 32px;
+  line-height: 1.1;
 }
 
 .artistCopy span {
+  display: block;
   color: var(--text-muted);
   font-size: 13px;
+  line-height: 1.2;
 }
 
 .playControl {
