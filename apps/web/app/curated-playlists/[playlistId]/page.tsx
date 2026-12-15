@@ -128,6 +128,8 @@ export default function CuratedPlaylistDetailPage() {
   const playlistId = String(params.playlistId || "");
   const playerVisible = !!currentSong;
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const mastheadRef = useRef<HTMLElement>(null);
+  const titleRef = useRef<HTMLHeadingElement>(null);
 
   const [playlist, setPlaylist] = useState<CuratedPlaylist | null>(null);
   const [songs, setSongs] = useState<CuratedPlaylistSong[]>([]);
@@ -214,6 +216,36 @@ export default function CuratedPlaylistDetailPage() {
   }, [filteredSongs, setQueue]);
 
 
+  useEffect(() => {
+    const masthead = mastheadRef.current;
+    const title = titleRef.current;
+    if (!masthead || !title) return;
+    let disposed = false;
+    const fit = () => {
+      if (disposed) return;
+      const width = masthead.clientWidth;
+      if (!width || window.innerWidth <= 760) {
+        title.style.removeProperty("--playlist-title-fit");
+        return;
+      }
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      title.style.setProperty("--playlist-title-fit", "100px");
+      const measured = range.getBoundingClientRect().width;
+      if (measured > 0) {
+        title.style.setProperty("--playlist-title-fit", `${Math.min(width * .32, 100 * width * .76 / measured)}px`);
+      }
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(masthead);
+    void document.fonts.ready.then(fit);
+    return () => {
+      disposed = true;
+      observer.disconnect();
+    };
+  }, [playlist?.name, loading, error]);
+
   function showToast(message: string) {
     setToastMessage(message);
     window.setTimeout(() => setToastMessage(null), 1800);
@@ -295,9 +327,9 @@ export default function CuratedPlaylistDetailPage() {
           {loading ? (
             <div className={styles.loading}>
               <section className={styles.masthead}>
-                <div className={`${styles.skeletonTitle} skeleton-block`} />
                 <div className={styles.artworkRow}>
                   <div className={`${styles.artwork} skeleton-block`} />
+                  <div className={`${styles.skeletonTitle} skeleton-block`} />
                 </div>
               </section>
               <div className={`${discoverStyles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
@@ -311,10 +343,10 @@ export default function CuratedPlaylistDetailPage() {
             </div>
           ) : (
             <div>
-                <section className={styles.masthead}>
-                  <span className={styles.eyebrow}>Audioflume — Curated collection</span>
-                  <h1 className={styles.title}>{playlist?.name || "Playlist"}</h1>
+                <section ref={mastheadRef} className={styles.masthead}>
                   <div className={styles.artworkRow}>
+                  <span className={styles.eyebrow}>Curated collection</span>
+                  <h1 ref={titleRef} className={styles.title}>{playlist?.name || "Playlist"}</h1>
                   <div
                     className={styles.artwork}
                     style={{
