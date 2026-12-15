@@ -51,13 +51,11 @@
   letter-spacing: -.045em;
 }
 
-.titleRow {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
 .playButton {
+  position: absolute;
+  bottom: 29px;
+  right: 29px;
+  z-index: 2;
   display: grid;
   place-items: center;
   flex-shrink: 0;
