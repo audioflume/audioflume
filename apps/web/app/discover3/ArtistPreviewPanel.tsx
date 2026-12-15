@@ -125,7 +125,7 @@ export default function ArtistPreviewPanel({ artistName, artistSlug, artistImage
   return createPortal(
     <div className={`${styles.backdrop}${closing ? ` ${styles.closing}` : ""}`} style={{ "--similar-player-space": `${playerSpace}px` } as CSSProperties} onMouseDown={event => { if (event.target === event.currentTarget) close(); }}>
       <section ref={dialog} role="dialog" aria-modal="true" aria-label={`Preview music by ${artistName}`} className={styles.overlay} onAnimationEnd={event => { if (closing && event.target === event.currentTarget) onCloseRef.current(); }}>
-        <header className={`${styles.header} ${previewStyles.artistHeader}`}>
+        <header className={styles.header}>
           <div className={styles.supportingText}><svg width={18} height={18} viewBox="59.9 2.59 21.97 20.34" fill="currentColor" aria-hidden="true">
                       <path d="M71.49,2.59h1.93v10.17h-1.93V2.59Z"/>
                       <path d="M68.36,12.76h1.93v10.17h-1.93v-10.17Z"/>
