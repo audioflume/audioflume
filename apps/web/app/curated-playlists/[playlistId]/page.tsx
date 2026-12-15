@@ -32,6 +32,22 @@ type SimilarSoundTag = {
   value: string;
 };
 
+const FALLBACK_BACKGROUND =
+  "linear-gradient(135deg,#372f4f 0%,#111111 48%,#75649a 100%)";
+
+
+function playCoverVideo(element: HTMLElement) {
+  const video = element.querySelector<HTMLVideoElement>("video");
+  if (!video) return;
+  video.pause();
+  video.currentTime = 0;
+  void video.play().catch(() => {});
+}
+
+function pauseCoverVideo(element: HTMLElement) {
+  element.querySelector<HTMLVideoElement>("video")?.pause();
+}
+
 function SouthwestArrowGlyph() {
   return (
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -309,6 +325,7 @@ export default function CuratedPlaylistDetailPage() {
           {loading ? (
             <div className={styles.layout}>
               <div className={styles.artworkColumn}>
+                <div className={styles.fadedBanner} aria-hidden="true" />
                 <Link href="/curated-playlists" className={styles.backLink}>
                   <SouthwestArrowGlyph />
                   Back to playlists
@@ -333,6 +350,23 @@ export default function CuratedPlaylistDetailPage() {
           ) : (
             <div className={styles.layout}>
               <aside className={styles.artworkColumn}>
+                <div className={styles.fadedBanner} style={{ background: FALLBACK_BACKGROUND }} onMouseEnter={(event) => playCoverVideo(event.currentTarget)} onMouseLeave={(event) => pauseCoverVideo(event.currentTarget)}>
+                    {playlist?.cover_video_url ? (
+                      <video
+                        src={playlist.cover_video_url}
+                        poster={playlist.cover_image_url || playlist.feature_cover_image_url || undefined}
+                        muted
+                        loop
+                        playsInline
+                        preload="none"
+                        aria-label={`${playlist.name} cover video`}
+                      />
+                    ) : (
+                      (playlist?.cover_image_url || playlist?.feature_cover_image_url) && (
+                        <img src={playlist.cover_image_url || playlist.feature_cover_image_url || ""} alt={playlist.name} loading="eager" decoding="sync" fetchPriority="high" />
+                      )
+                    )}
+                  </div>
                 <div className={styles.banner}>
                 <Link href="/curated-playlists" className={styles.backLink}>
                   <SouthwestArrowGlyph />
