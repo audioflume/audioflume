@@ -214,6 +214,29 @@ export default function CuratedPlaylistDetailPage() {
     return unique.slice(0, 24);
   }, [songs]);
 
+  const [readyCollage, setReadyCollage] = useState<{ source: string[]; images: string[] } | null>(null);
+
+  useEffect(() => {
+    if (collageImages.length <= 1) return;
+    let cancelled = false;
+    const pending = collageImages.map(url => {
+      const image = new window.Image();
+      image.src = url;
+      return image.decode().then(() => url, () => null);
+    });
+    void Promise.all(pending).then(results => {
+      if (!cancelled) {
+        setReadyCollage({
+          source: collageImages,
+          images: results.filter((url): url is string => url !== null),
+        });
+      }
+    });
+    return () => { cancelled = true; };
+  }, [collageImages]);
+
+  const loadedCollageImages = readyCollage?.source === collageImages ? readyCollage.images : null;
+
   const playableSongs = filteredSongs.filter(song => Boolean(song.audioUrl));
   const playlistSong = playableSongs.find(song => song.id === currentSong?.id) ?? playableSongs[0];
   const playlistPlaying = Boolean(playlistSong && playlistSong.id === currentSong?.id && isPlaying);
@@ -342,14 +365,17 @@ export default function CuratedPlaylistDetailPage() {
                   >
                     {collageImages.length > 1 ? (
                       <div className={styles.collage} aria-hidden="true">
-                        {Array.from({ length: 6 }, (_, column) => (
+                        {loadedCollageImages && loadedCollageImages.length > 0 && Array.from({ length: 6 }, (_, column) => (
                           <div key={column} className={styles.collageColumn}>
                             {Array.from({ length: 4 }, (_, row) => {
-                              const image = collageImages[(row * 6 + column) % collageImages.length];
-                              return <img key={row} src={image} alt="" decoding="async" draggable={false} />;
+                              const image = loadedCollageImages[(row * 6 + column) % loadedCollageImages.length];
+                              return <img key={row} src={image} alt="" decoding="sync" draggable={false} />;
                             })}
                           </div>
                         ))}
+                        {loadedCollageImages?.length === 0 && (playlist?.feature_cover_image_url || playlist?.cover_image_url) && (
+                          <img className={styles.collageFallback} src={playlist.feature_cover_image_url || playlist.cover_image_url || ""} alt="" />
+                        )}
                       </div>
                     ) : collageImages.length === 1 ? (
                       <img src={collageImages[0]} alt="" />
