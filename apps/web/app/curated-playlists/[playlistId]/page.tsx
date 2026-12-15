@@ -321,11 +321,12 @@ export default function CuratedPlaylistDetailPage() {
           {loading ? (
             <div className={styles.layout}>
               <div className={styles.artworkColumn}>
-                <div className={styles.bannerPlaceholder} />
-                <Link href="/curated-playlists" className={styles.backLink}>
+                <div className={styles.bannerPlaceholder}>
+                <Link href="/curated-playlists" className={styles.bannerBackLink}>
                   <SouthwestArrowGlyph />
                   Back to playlists
                 </Link>
+                </div>
               </div>
               <div className={`${styles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
                 <MusicListShell title={null}><SkeletonSongList count={10} musicLayout showWideMusicMeta showDivider={false} animated={false} /></MusicListShell>
@@ -369,12 +370,12 @@ export default function CuratedPlaylistDetailPage() {
                       )
                     )}
                   <div className={discoverStyles.artistShade} />
-                  </div>
-                  <div className={styles.navigationRow}>
-                <Link href="/curated-playlists" className={styles.backLink}>
+                <Link href="/curated-playlists" className={styles.bannerBackLink}>
                   <SouthwestArrowGlyph />
                   Back to playlists
                 </Link>
+                  </div>
+                  <div className={styles.navigationRow}>
                     <div className={styles.previewBottom}>
                       <div className={styles.controlRow}>
                   <button
