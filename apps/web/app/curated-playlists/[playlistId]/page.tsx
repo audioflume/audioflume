@@ -9,13 +9,7 @@ import SkeletonSongList from "@/components/SkeletonSongCard";
 import SongCard from "@/components/SongCard";
 import Toast from "@/components/Toast";
 import FilterTags from "@/components/FilterTags";
-import PlaylistArtworkPlayer from "@/components/playlists/PlaylistArtworkPlayer";
 import SearchIcon from "@/components/icons/SearchIcon";
-import {
-  quickFilterButtonClass,
-  quickFilterButtonActiveClass,
-} from "@/components/uiClasses";
-import { useFavorites } from "@/context/FavoritesContext";
 import { usePlayer } from "@/context/PlayerContext";
 import { useUserPreferences } from "@/context/UserPreferencesContext";
 import type { CuratedPlaylist, CuratedPlaylistSong } from "@/lib/curatedPlaylists";
@@ -31,16 +25,9 @@ import "@/app/web-music-song-cards.css";
 import discoverStyles from "@/app/discover3/Discover3.module.css";
 import styles from "./SimplePlaylist.module.css";
 
-const QUICK_FILTERS = [
-  { label: "Default", value: "default" },
-  { label: "Alphabetical", value: "alphabetical" },
-  { label: "Liked", value: "liked" },
-] as const;
-
 const FALLBACK_BACKGROUND =
   "linear-gradient(135deg,#372f4f 0%,#111111 48%,#75649a 100%)";
 
-type QuickFilterValue = (typeof QUICK_FILTERS)[number]["value"];
 type SimilarSoundTag = {
   type: "genre" | "mood";
   value: string;
@@ -55,19 +42,6 @@ function ShareGlyph() {
       <path d="m7.5 8.9 5-3.1M7.5 11.1l5 3.1" stroke="currentColor" strokeWidth="1.4" />
     </svg>
   );
-}
-
-function getTopGenres(songs: CuratedPlaylistSong[]) {
-  const counts = new Map<string, number>();
-  songs.forEach((song) => {
-    song.genres.forEach((genre) => {
-      counts.set(genre, (counts.get(genre) || 0) + 1);
-    });
-  });
-  return [...counts.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 4)
-    .map(([genre]) => genre);
 }
 
 function getTopSimilarSoundTags(songs: CuratedPlaylistSong[]) {
@@ -150,8 +124,7 @@ function pauseCoverVideo(element: HTMLElement) {
 export default function CuratedPlaylistDetailPage() {
   const params = useParams();
   const { currentSong, setQueue } = usePlayer();
-  const { favoriteIdSet } = useFavorites();
-  const { showEditPointMarkers, setShowEditPointMarkers } = useUserPreferences();
+  const { showEditPointMarkers } = useUserPreferences();
 
   const playlistId = String(params.playlistId || "");
   const playerVisible = !!currentSong;
@@ -161,7 +134,6 @@ export default function CuratedPlaylistDetailPage() {
   const [songs, setSongs] = useState<CuratedPlaylistSong[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [quickFilter, setQuickFilter] = useState<QuickFilterValue>("default");
   const [error, setError] = useState("");
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -230,23 +202,8 @@ export default function CuratedPlaylistDetailPage() {
     });
   }, [songs, search]);
 
-  const filteredSongs = useMemo(() => {
-    let result = [...searchedSongs];
+  const filteredSongs = useMemo(() => [...searchedSongs].sort((a, b) => a.position - b.position), [searchedSongs]);
 
-    if (quickFilter === "liked") {
-      result = result.filter((song) => favoriteIdSet.has(song.id));
-    } else if (quickFilter === "alphabetical") {
-      result = result.sort((a, b) =>
-        a.title.localeCompare(b.title, undefined, { sensitivity: "base" }),
-      );
-    } else {
-      result = result.sort((a, b) => a.position - b.position);
-    }
-
-    return result;
-  }, [searchedSongs, quickFilter, favoriteIdSet]);
-
-  const topGenres = useMemo(() => getTopGenres(songs), [songs]);
   const similarSoundTags = useMemo(() => getTopSimilarSoundTags(songs), [songs]);
   const similarSoundsHref = useMemo(
     () => buildSimilarSoundsHref(similarSoundTags),
@@ -383,9 +340,6 @@ export default function CuratedPlaylistDetailPage() {
                       <h1>{playlist?.name || "Playlist"}</h1>
                     </div>
                   </div>
-                  <div className={styles.controls}>
-                    <PlaylistArtworkPlayer songs={filteredSongs} />
-                  </div>
                 </section>
                 <div className={styles.details}>
                 <div className={styles.meta}>
@@ -395,13 +349,6 @@ export default function CuratedPlaylistDetailPage() {
                       <time className="playlist-detail-stat-count" dateTime={playlist.updated_at}>Last updated {formatLastUpdated(playlist.updated_at)}</time>
                     )}
                   </div>
-                  {topGenres.length > 0 && (
-                    <div className={styles.genres}>
-                      {topGenres.map((genre) => (
-                        <span key={genre} className="playlist-detail-genre-pill">{genre}</span>
-                      ))}
-                    </div>
-                  )}
                 </div>
 
                 <div className={styles.actions}>
@@ -422,35 +369,6 @@ export default function CuratedPlaylistDetailPage() {
                 </div>
 
                 </div>
-                <div className={styles.filters}>
-                  {QUICK_FILTERS.map((filter) => {
-                    const isActive = quickFilter === filter.value;
-                    return (
-                      <button
-                        key={filter.value}
-                        type="button"
-                        onClick={() => setQuickFilter(filter.value)}
-                        className={`${quickFilterButtonClass} ${
-                          isActive ? quickFilterButtonActiveClass : ""
-                        }`}
-                      >
-                        {filter.label}
-                      </button>
-                    );
-                  })}
-
-                  <button
-                    type="button"
-                    onClick={() => setShowEditPointMarkers(!showEditPointMarkers)}
-                    className={`${quickFilterButtonClass} ${
-                      showEditPointMarkers ? quickFilterButtonActiveClass : ""
-                    }`}
-                    aria-pressed={showEditPointMarkers}
-                  >
-                    markers
-                  </button>
-                </div>
-
                 <section className={`${discoverStyles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
                   {songs.length === 0 ? (
                     <div className="playlist-detail-empty">
