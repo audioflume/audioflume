@@ -1,7 +1,10 @@
-.block {
+.block,
+.staticBlock {
   display: block;
   color: transparent;
   background: color-mix(in srgb, var(--text-primary) 7%, transparent);
+}
+.block {
   animation: frontendSkeletonPulse 1.35s ease-in-out infinite;
 }
 .cover { width: 100%; height: 100%; position: absolute; inset: 0; }
