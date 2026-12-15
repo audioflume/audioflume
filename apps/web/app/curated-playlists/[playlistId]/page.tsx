@@ -128,8 +128,6 @@ export default function CuratedPlaylistDetailPage() {
   const playlistId = String(params.playlistId || "");
   const playerVisible = !!currentSong;
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const mastheadRef = useRef<HTMLElement>(null);
-  const titleRef = useRef<HTMLHeadingElement>(null);
 
   const [playlist, setPlaylist] = useState<CuratedPlaylist | null>(null);
   const [songs, setSongs] = useState<CuratedPlaylistSong[]>([]);
@@ -216,36 +214,6 @@ export default function CuratedPlaylistDetailPage() {
   }, [filteredSongs, setQueue]);
 
 
-  useEffect(() => {
-    const masthead = mastheadRef.current;
-    const title = titleRef.current;
-    if (!masthead || !title) return;
-    let disposed = false;
-    const fit = () => {
-      if (disposed) return;
-      const width = masthead.clientWidth;
-      if (!width || window.innerWidth <= 760) {
-        title.style.removeProperty("--playlist-title-fit");
-        return;
-      }
-      const range = document.createRange();
-      range.selectNodeContents(title);
-      title.style.setProperty("--playlist-title-fit", "100px");
-      const measured = range.getBoundingClientRect().width;
-      if (measured > 0) {
-        title.style.setProperty("--playlist-title-fit", `${Math.min(width * .27, 100 * width * .70 / measured)}px`);
-      }
-    };
-    fit();
-    const observer = new ResizeObserver(fit);
-    observer.observe(masthead);
-    void document.fonts.ready.then(fit);
-    return () => {
-      disposed = true;
-      observer.disconnect();
-    };
-  }, [playlist?.name, loading, error]);
-
   function showToast(message: string) {
     setToastMessage(message);
     window.setTimeout(() => setToastMessage(null), 1800);
@@ -326,12 +294,7 @@ export default function CuratedPlaylistDetailPage() {
         <div className={styles.content} data-explore-similar-href={similarSoundsHref}>
           {loading ? (
             <div className={styles.loading}>
-              <section className={styles.masthead}>
-                <div className={styles.artworkRow}>
-                  <div className={`${styles.artwork} skeleton-block`} />
-                  <div className={`${styles.skeletonTitle} skeleton-block`} />
-                </div>
-              </section>
+              <div className={`${styles.banner} skeleton-block`} />
               <div className={`${discoverStyles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
                 <MusicListShell title={null}><SkeletonSongList count={10} musicLayout showWideMusicMeta showDivider={false} /></MusicListShell>
               </div>
@@ -343,12 +306,9 @@ export default function CuratedPlaylistDetailPage() {
             </div>
           ) : (
             <div>
-                <section ref={mastheadRef} className={styles.masthead}>
-                  <div className={styles.artworkRow}>
-                  <span className={styles.eyebrow}>Curated collection</span>
-                  <h1 ref={titleRef} className={styles.title}>{playlist?.name || "Playlist"}</h1>
+                <section className={styles.bannerSection}>
                   <div
-                    className={styles.artwork}
+                    className={styles.banner}
                     style={{
                       background:
                         playlist?.cover_video_url || playlist?.cover_image_url
@@ -374,10 +334,14 @@ export default function CuratedPlaylistDetailPage() {
                       )
                     )}
 
+                    <div className={styles.bannerCopy}>
+                      <span>Curated selection</span>
+                      <h1>{playlist?.name || "Playlist"}</h1>
+                    </div>
                   </div>
-                  <div className={styles.details}>
-                    {playlist?.description?.trim() && <p className={styles.description}>{playlist.description}</p>}
-                    <div className={styles.meta}>
+                </section>
+                <div className={styles.details}>
+                <div className={styles.meta}>
                   <div className={styles.stats}>
                     <span className="playlist-detail-stat-count">{formatSongCount(filteredSongs.length)}</span>
                     {playlist?.updated_at && Number.isFinite(Date.parse(playlist.updated_at)) && (
@@ -403,9 +367,7 @@ export default function CuratedPlaylistDetailPage() {
                   </button>
                 </div>
 
-                  </div>
-                  </div>
-                </section>
+                </div>
                 <section className={`${discoverStyles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
                   {songs.length === 0 ? (
                     <div className="playlist-detail-empty">
