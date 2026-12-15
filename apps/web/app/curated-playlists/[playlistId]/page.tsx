@@ -9,7 +9,6 @@ import SongCard from "@/components/SongCard";
 import Toast from "@/components/Toast";
 import FilterTags from "@/components/FilterTags";
 import SearchIcon from "@/components/icons/SearchIcon";
-import ChevronLeftIcon from "@/components/icons/ChevronLeftIcon";
 import Link from "next/link";
 import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
 import { usePlayer } from "@/context/PlayerContext";
@@ -33,6 +32,26 @@ type SimilarSoundTag = {
   type: "genre" | "mood";
   value: string;
 };
+
+function SouthwestArrowGlyph() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M17 7L7 17"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M15 17H7V9"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 function ShareGlyph() {
   return (
@@ -303,7 +322,7 @@ export default function CuratedPlaylistDetailPage() {
               <div className={styles.artworkColumn}>
                 <div className={`${styles.banner} skeleton-block`} />
                 <Link href="/curated-playlists" className={styles.backLink}>
-                  <ChevronLeftIcon size={14} />
+                  <SouthwestArrowGlyph />
                   Back to playlists
                 </Link>
               </div>
@@ -314,7 +333,7 @@ export default function CuratedPlaylistDetailPage() {
           ) : error ? (
             <div className={styles.error}>
               <Link href="/curated-playlists" className={styles.backLink}>
-                <ChevronLeftIcon size={14} />
+                <SouthwestArrowGlyph />
                 Back to playlists
               </Link>
               <div className="playlist-detail-empty">
@@ -347,7 +366,7 @@ export default function CuratedPlaylistDetailPage() {
                     )}
                   </div>
                 <Link href="/curated-playlists" className={styles.backLink}>
-                  <ChevronLeftIcon size={14} />
+                  <SouthwestArrowGlyph />
                   Back to playlists
                 </Link>
                 <div className={styles.details}>
