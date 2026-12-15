@@ -12,7 +12,8 @@
   padding: 24px var(--discover3-gutter);
 }
 
-.backLink {
+.backLink,
+.bannerBackLink {
   display: inline-flex;
   align-self: flex-start;
   height: 32px;
@@ -33,7 +34,9 @@
 }
 
 .backLink:hover,
-.backLink:focus-visible {
+.backLink:focus-visible,
+.bannerBackLink:hover,
+.bannerBackLink:focus-visible {
   border-color: color-mix(in srgb, currentColor 50%, transparent);
   outline: none;
 }
@@ -64,14 +67,18 @@
   position: relative;
 }
 
-.artworkColumn > .backLink {
-  margin: 24px var(--discover3-gutter) 0;
+.bannerBackLink {
+  position: absolute;
+  top: 24px;
+  left: var(--discover3-gutter);
+  z-index: 2;
+  color: #fff;
 }
 
 .navigationRow {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   flex-wrap: wrap;
   gap: 12px;
   margin-inline: var(--discover3-gutter);
@@ -147,6 +154,7 @@
 }
 
 .bannerPlaceholder {
+  position: relative;
   min-height: calc(clamp(220px, 23vw, 320px) + 150px);
   background: var(--bg-hover);
 }
