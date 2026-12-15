@@ -220,9 +220,15 @@ export default function CuratedPlaylistDetailPage() {
     if (collageImages.length <= 1) return;
     let cancelled = false;
     const pending = collageImages.map(url => {
-      const image = new window.Image();
-      image.src = url;
-      return image.decode().then(() => url, () => null);
+      return new Promise<string | null>(resolve => {
+        const image = new window.Image();
+        image.loading = "eager";
+        image.decoding = "sync";
+        image.fetchPriority = "high";
+        image.onload = () => resolve(url);
+        image.onerror = () => resolve(null);
+        image.src = url;
+      });
     });
     void Promise.all(pending).then(results => {
       if (!cancelled) {
@@ -369,7 +375,7 @@ export default function CuratedPlaylistDetailPage() {
                           <div key={column} className={styles.collageColumn}>
                             {Array.from({ length: 4 }, (_, row) => {
                               const image = loadedCollageImages[(row * 6 + column) % loadedCollageImages.length];
-                              return <img key={row} src={image} alt="" decoding="sync" draggable={false} />;
+                              return <img key={row} src={image} alt="" loading="eager" decoding="sync" draggable={false} />;
                             })}
                           </div>
                         ))}
@@ -378,7 +384,7 @@ export default function CuratedPlaylistDetailPage() {
                         )}
                       </div>
                     ) : collageImages.length === 1 ? (
-                      <img src={collageImages[0]} alt="" />
+                      <img src={collageImages[0]} alt="" loading="eager" decoding="sync" fetchPriority="high" />
                     ) : playlist?.cover_video_url ? (
                       <video
                         src={playlist.cover_video_url}
@@ -415,7 +421,7 @@ export default function CuratedPlaylistDetailPage() {
                   </div>
                   <div className={styles.banner} style={{ background: FALLBACK_BACKGROUND }}>
                     {(playlist?.cover_image_url || playlist?.feature_cover_image_url) && (
-                      <img src={playlist.cover_image_url || playlist.feature_cover_image_url || ""} alt="" />
+                      <img src={playlist.cover_image_url || playlist.feature_cover_image_url || ""} alt="" loading="eager" decoding="sync" fetchPriority="high" />
                     )}
                   </div>
                 </section>
