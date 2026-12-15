@@ -21,6 +21,7 @@
   mask-image: radial-gradient(ellipse 48% 60% at 50% 50%, transparent 0%, transparent 43%, rgba(0,0,0,.15) 61%, #000 100%);
 }
 .artworkMask[data-ready="true"] { opacity: 1; }
+.artworkMask[data-skip-reveal="true"] { transition: none; }
 .orbit {
   position: absolute;
   width: max(100vw, 1100px);
