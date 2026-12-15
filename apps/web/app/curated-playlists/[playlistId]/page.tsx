@@ -206,43 +206,6 @@ export default function CuratedPlaylistDetailPage() {
 
   const filteredSongs = useMemo(() => [...searchedSongs].sort((a, b) => a.position - b.position), [searchedSongs]);
 
-  const collageImages = useMemo(() => {
-    const unique = [...new Set([...songs]
-      .sort((a, b) => a.position - b.position)
-      .map(song => song.coverArt?.trim())
-      .filter((url): url is string => Boolean(url)))];
-    return unique.slice(0, 24);
-  }, [songs]);
-
-  const [readyCollage, setReadyCollage] = useState<{ source: string[]; images: string[] } | null>(null);
-
-  useEffect(() => {
-    if (collageImages.length <= 1) return;
-    let cancelled = false;
-    const pending = collageImages.map(url => {
-      return new Promise<string | null>(resolve => {
-        const image = new window.Image();
-        image.loading = "eager";
-        image.decoding = "sync";
-        image.fetchPriority = "high";
-        image.onload = () => resolve(url);
-        image.onerror = () => resolve(null);
-        image.src = url;
-      });
-    });
-    void Promise.all(pending).then(results => {
-      if (!cancelled) {
-        setReadyCollage({
-          source: collageImages,
-          images: results.filter((url): url is string => url !== null),
-        });
-      }
-    });
-    return () => { cancelled = true; };
-  }, [collageImages]);
-
-  const loadedCollageImages = readyCollage?.source === collageImages ? readyCollage.images : null;
-
   const playableSongs = filteredSongs.filter(song => Boolean(song.audioUrl));
   const playlistSong = playableSongs.find(song => song.id === currentSong?.id) ?? playableSongs[0];
   const playlistPlaying = Boolean(playlistSong && playlistSong.id === currentSong?.id && isPlaying);
@@ -341,12 +304,11 @@ export default function CuratedPlaylistDetailPage() {
             Back to playlists
           </Link>
           {loading ? (
-            <div className={styles.loading}>
-              <section className={styles.bannerSection}>
+            <div className={styles.layout}>
+              <div className={styles.artworkColumn}>
                 <div className={`${styles.banner} skeleton-block`} />
-                <div className={`${styles.banner} skeleton-block`} />
-              </section>
-              <div className={`${discoverStyles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
+              </div>
+              <div className={`${styles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
                 <MusicListShell title={null}><SkeletonSongList count={10} musicLayout showWideMusicMeta showDivider={false} /></MusicListShell>
               </div>
             </div>
@@ -356,39 +318,18 @@ export default function CuratedPlaylistDetailPage() {
               <p>{error}</p>
             </div>
           ) : (
-            <div>
-                <section className={styles.bannerSection}>
+            <div className={styles.layout}>
+              <aside className={styles.artworkColumn}>
                   <div
                     className={styles.banner}
-                    style={{
-                      background:
-                        playlist?.cover_video_url || playlist?.feature_cover_image_url || playlist?.cover_image_url
-                          ? "var(--bg-tertiary)"
-                          : FALLBACK_BACKGROUND,
-                    }}
+                    style={{ background: FALLBACK_BACKGROUND }}
                     onMouseEnter={(event) => playCoverVideo(event.currentTarget)}
                     onMouseLeave={(event) => pauseCoverVideo(event.currentTarget)}
                   >
-                    {collageImages.length > 1 ? (
-                      <div className={styles.collage} aria-hidden="true">
-                        {loadedCollageImages && loadedCollageImages.length > 0 && Array.from({ length: 6 }, (_, column) => (
-                          <div key={column} className={styles.collageColumn}>
-                            {Array.from({ length: 4 }, (_, row) => {
-                              const image = loadedCollageImages[(row * 6 + column) % loadedCollageImages.length];
-                              return <img key={row} src={image} alt="" loading="eager" decoding="sync" draggable={false} />;
-                            })}
-                          </div>
-                        ))}
-                        {loadedCollageImages?.length === 0 && (playlist?.feature_cover_image_url || playlist?.cover_image_url) && (
-                          <img className={styles.collageFallback} src={playlist.feature_cover_image_url || playlist.cover_image_url || ""} alt="" />
-                        )}
-                      </div>
-                    ) : collageImages.length === 1 ? (
-                      <img src={collageImages[0]} alt="" loading="eager" decoding="sync" fetchPriority="high" />
-                    ) : playlist?.cover_video_url ? (
+                    {playlist?.cover_video_url ? (
                       <video
                         src={playlist.cover_video_url}
-                        poster={playlist.feature_cover_image_url || playlist.cover_image_url || undefined}
+                        poster={playlist.cover_image_url || playlist.feature_cover_image_url || undefined}
                         muted
                         loop
                         playsInline
@@ -396,11 +337,25 @@ export default function CuratedPlaylistDetailPage() {
                         aria-label={`${playlist.name} cover video`}
                       />
                     ) : (
-                      (playlist?.feature_cover_image_url || playlist?.cover_image_url) && (
-                        <img src={playlist.feature_cover_image_url || playlist.cover_image_url || ""} alt={playlist.name} />
+                      (playlist?.cover_image_url || playlist?.feature_cover_image_url) && (
+                        <img src={playlist.cover_image_url || playlist.feature_cover_image_url || ""} alt={playlist.name} loading="eager" decoding="sync" fetchPriority="high" />
                       )
                     )}
+                  </div>
+                <div className={styles.details}>
+                <div className={styles.heading}>
+                  <h1 className={styles.title}>{playlist?.name || "Playlist"}</h1>
+                <div className={styles.meta}>
+                  <div className={styles.stats}>
+                    <span className="playlist-detail-stat-count">{formatSongCount(filteredSongs.length)}</span>
+                    {playlist?.updated_at && Number.isFinite(Date.parse(playlist.updated_at)) && (
+                      <time className="playlist-detail-stat-count" dateTime={playlist.updated_at}>Last updated {formatLastUpdated(playlist.updated_at)}</time>
+                    )}
+                  </div>
+                </div>
+                </div>
 
+                <div className={styles.actions}>
                   <button
                     type="button"
                     className={styles.playButton}
@@ -416,29 +371,8 @@ export default function CuratedPlaylistDetailPage() {
                     <span className={styles.playCircle}>
                       <PlaybackStateIcon playing={playlistPlaying} size={15} />
                     </span>
-                    <span>{playlistPlaying ? "Pause" : `Listen to ${playlist?.name || "playlist"}`}</span>
+                    <span>{playlistPlaying ? "Pause" : "Play playlist"}</span>
                   </button>
-                  </div>
-                  <div className={styles.banner} style={{ background: FALLBACK_BACKGROUND }}>
-                    {(playlist?.cover_image_url || playlist?.feature_cover_image_url) && (
-                      <img src={playlist.cover_image_url || playlist.feature_cover_image_url || ""} alt="" loading="eager" decoding="sync" fetchPriority="high" />
-                    )}
-                  </div>
-                </section>
-                <div className={styles.details}>
-                <div className={styles.heading}>
-                  <h1 className={styles.title}>{playlist?.name || "Playlist"}</h1>
-                <div className={styles.meta}>
-                  <div className={styles.stats}>
-                    <span className="playlist-detail-stat-count">{formatSongCount(filteredSongs.length)}</span>
-                    {playlist?.updated_at && Number.isFinite(Date.parse(playlist.updated_at)) && (
-                      <time className="playlist-detail-stat-count" dateTime={playlist.updated_at}>Last updated {formatLastUpdated(playlist.updated_at)}</time>
-                    )}
-                  </div>
-                </div>
-                </div>
-
-                <div className={styles.actions}>
                   {playlist && (
                     <CuratedPlaylistBookmarkButton
                       playlist={playlist}
@@ -456,7 +390,8 @@ export default function CuratedPlaylistDetailPage() {
                 </div>
 
                 </div>
-                <section className={`${discoverStyles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
+              </aside>
+                <section className={`${styles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
                   {songs.length === 0 ? (
                     <div className="playlist-detail-empty">
                       <h2>No songs yet</h2>
