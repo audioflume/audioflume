@@ -13,6 +13,12 @@
   margin-inline: var(--discover3-gutter);
 }
 
+.bannerSection {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
 .banner {
   position: relative;
   isolation: isolate;
@@ -53,28 +59,42 @@
 
 .playButton {
   position: absolute;
-  bottom: 29px;
-  right: 29px;
+  bottom: 20px;
+  left: 20px;
   z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100% - 40px);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, .65);
+  cursor: pointer;
+}
+
+.playCircle {
   display: grid;
   place-items: center;
   flex-shrink: 0;
   width: 45px;
   aspect-ratio: 1;
-  border: 1.25px solid var(--border);
-  padding: 0;
   border-radius: 50%;
   background: #fff;
   color: #111;
-  cursor: pointer;
+  text-shadow: none;
   transition: transform 180ms ease;
 }
 
-.playButton:hover:not(:disabled) { transform: scale(1.06); }
+.playButton:hover:not(:disabled) .playCircle { transform: scale(1.06); }
 .playButton:disabled { opacity: .45; cursor: default; }
 
 @media (prefers-reduced-motion: reduce) {
-  .playButton { transition: none; }
+  .playCircle { transition: none; }
 }
 
 .details {
@@ -101,7 +121,28 @@
   color: var(--text-secondary);
 }
 
-.loading > .banner {
-  width: auto;
-  margin: 0 var(--discover3-gutter) 40px;
+.loading > .bannerSection {
+  margin-bottom: 40px;
+}
+
+@media (max-width: 600px) {
+  .bannerSection {
+    gap: 8px;
+  }
+
+  .banner {
+    height: clamp(160px, 38vw, 220px);
+  }
+
+  .playButton {
+    left: 12px;
+    bottom: 12px;
+    max-width: calc(100% - 24px);
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .playCircle {
+    width: 36px;
+  }
 }
