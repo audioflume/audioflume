@@ -90,7 +90,7 @@
 .fadedBanner {
   position: absolute;
   inset: 0 0 auto;
-  height: clamp(340px, 32vw, 460px);
+  height: clamp(440px, 40vw, 580px);
   z-index: 0;
   overflow: hidden;
   border-radius: 0;
@@ -147,7 +147,7 @@
     "back"
     "heading";
   padding-top: 24px;
-  row-gap: clamp(104px, 10vw, 150px);
+  row-gap: clamp(54px, calc(10vw - 50px), 100px);
   align-items: start;
   pointer-events: none;
 }
@@ -238,7 +238,7 @@
   aspect-ratio: 1;
   position: relative;
   z-index: 1;
-  margin: clamp(104px, 10vw, 150px) var(--discover3-gutter) 0;
+  margin: clamp(54px, calc(10vw - 50px), 100px) var(--discover3-gutter) 0;
   background: var(--bg-hover);
 }
 
@@ -292,7 +292,7 @@
     grid-template-areas:
       "back"
       "heading";
-    row-gap: 104px;
+    row-gap: 54px;
   }
 
   .previewPanel {
