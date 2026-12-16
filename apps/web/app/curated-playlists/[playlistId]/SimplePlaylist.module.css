@@ -19,7 +19,7 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  border: 1.25px solid currentColor;
+  border: 1.25px solid var(--border);
   border-radius: 5px;
   background: transparent;
   padding: 0 13px;
@@ -34,7 +34,7 @@
 
 .backLink:hover,
 .backLink:focus-visible {
-  border-color: color-mix(in srgb, currentColor 50%, transparent);
+  border-color: var(--text-primary);
   outline: none;
 }
 
