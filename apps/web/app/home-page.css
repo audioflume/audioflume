@@ -6553,7 +6553,6 @@ body:has(.audioflume-home-experiment) .filmwave-web-header.is-home-scrolled {
 }
 
 .audioflume-home-intro-primary {
-  transition: background-color 180ms ease, color 180ms ease;
   display: inline-flex;
   width: fit-content;
   height: 51px;
@@ -6780,8 +6779,7 @@ body:has(.audioflume-home-experiment) .filmwave-web-header.is-home-scrolled {
 }
 
 :where(html.dark, html[data-theme="dark"]) .audioflume-home-intro-primary:hover {
-  background: #111;
-  color: #fff;
+  background: #fff;
 }
 
 @media (max-width: 690px) {
@@ -6877,8 +6875,7 @@ body:has(.audioflume-home-experiment) .filmwave-web-header.is-home-scrolled {
   }
 
   .audioflume-home-intro-primary:hover {
-    background: #111;
-    color: #fff;
+    background: #e5e5df;
   }
 
   .audioflume-home-intro-rating {
