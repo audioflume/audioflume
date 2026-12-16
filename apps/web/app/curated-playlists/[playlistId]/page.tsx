@@ -399,6 +399,7 @@ export default function CuratedPlaylistDetailPage() {
                   </button>
                     </div>
                     <div className={styles.editorialHeading}>
+                      <div className={styles.headingContent}>
                       <span className={mixedStyles.playlistLabel}><svg width={18} height={18} viewBox="59.9 2.59 21.97 20.34" fill="currentColor" aria-hidden="true">
                       <path d="M71.49,2.59h1.93v10.17h-1.93V2.59Z"/>
                       <path d="M68.36,12.76h1.93v10.17h-1.93V12.76Z"/>
@@ -438,6 +439,7 @@ export default function CuratedPlaylistDetailPage() {
                       </div>
                     </div>
                   </div>
+                      </div>
                     </div>
 
                   </div>
