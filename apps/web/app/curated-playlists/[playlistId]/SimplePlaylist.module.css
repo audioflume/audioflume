@@ -123,6 +123,13 @@
   gap: 10px;
 }
 
+.genrePills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .songCount {
   font-size: 14px;
   font-weight: 300;
@@ -242,6 +249,12 @@
     font-weight: 400;
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
+  }
+
+  .genrePills {
+    color-scheme: dark;
+    --filmwave-web-pill-background: rgba(255,255,255,.14);
+    --filmwave-web-pill-color: rgba(255,255,255,.75);
   }
 
   .hero .roundAction {
