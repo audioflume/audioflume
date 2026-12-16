@@ -124,6 +124,7 @@
 }
 
 .genrePills {
+  margin-top: 6px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -231,10 +232,6 @@
   .playlistHeading {
     flex-wrap: wrap;
     gap: 24px;
-  }
-
-  .headingCopy {
-    gap: 16px;
   }
 
   .playlistTitle {
