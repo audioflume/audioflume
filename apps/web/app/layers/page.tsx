@@ -55,9 +55,8 @@ export default function LayersPage() {
         <section className={styles.content} aria-label="Selected layer pack">
           {selectedPack ? (
             <>
-              {selectedPack.loops.map((loop, index) => (
+              {selectedPack.loops.map((loop) => (
                 <div className={styles.loopRow} key={loop.id}>
-                  <span className={styles.number}>{String(index + 1).padStart(2, "0")}</span>
                   <div className={styles.loopCover}>
                     <img className={discoverStyles.artistImage} src={selectedPack.artwork} alt="" />
                   </div>
@@ -73,9 +72,9 @@ export default function LayersPage() {
           ) : (
             <p className={styles.empty}>Try another search to find a layer pack.</p>
           )}
+          <Footer pageGutter={false} />
         </section>
       </div>
-      <Footer />
     </main>
   );
 }
