@@ -23,7 +23,6 @@ import "./curated-playlist-detail.css";
 import "@/app/home-page.css";
 import "@/app/web-music-song-cards.css";
 import discoverStyles from "@/app/discover3/Discover3.module.css";
-import mixedStyles from "@/app/discover3/Discover3MixedCarousel.module.css";
 import styles from "./SimplePlaylist.module.css";
 
 
@@ -200,6 +199,20 @@ export default function CuratedPlaylistDetailPage() {
   const playlistSong = playableSongs.find(song => song.id === currentSong?.id) ?? playableSongs[0];
   const playlistPlaying = Boolean(playlistSong && playlistSong.id === currentSong?.id && isPlaying);
 
+  const playlistGenres = useMemo(() => {
+    const counts = new Map<string, { label: string; count: number }>();
+    for (const song of songs) {
+      for (const genre of song.genres) {
+        const label = genre.trim();
+        if (!label) continue;
+        const key = label.toLowerCase();
+        const existing = counts.get(key);
+        counts.set(key, { label: existing?.label ?? label, count: (existing?.count ?? 0) + 1 });
+      }
+    }
+    return [...counts.values()].sort((a, b) => b.count - a.count).slice(0, 3).map(({ label }) => label);
+  }, [songs]);
+
   const similarSoundTags = useMemo(() => getTopSimilarSoundTags(songs), [songs]);
   const similarSoundsHref = useMemo(
     () => buildSimilarSoundsHref(similarSoundTags),
@@ -342,9 +355,15 @@ export default function CuratedPlaylistDetailPage() {
                 </aside>
                 <div className={styles.playlistHeading}>
                   <div className={styles.headingCopy}>
-                    <span className={mixedStyles.playlistLabel}>Playlist</span>
                     <h1 className={styles.playlistTitle}>{playlist?.name || "Playlist"}</h1>
                     <span className={styles.songCount}>{formatSongCount(filteredSongs)}</span>
+                    {playlistGenres.length > 0 && (
+                      <div className={styles.genrePills} aria-label="Playlist genres">
+                        {playlistGenres.map((genre) => (
+                          <Link key={genre} href={`/music?genre=${encodeURIComponent(genre)}`} className="filmwave-web-discovery-pill">{genre}</Link>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 <div className={styles.actions}>
                   {playlist && (
