@@ -72,7 +72,7 @@ export default function LayersPage() {
           ) : (
             <p className={styles.empty}>Try another search to find a layer pack.</p>
           )}
-          <Footer pageGutter={false} />
+          <Footer pageGutter={false} showTopBorder={false} />
         </section>
       </div>
     </main>
