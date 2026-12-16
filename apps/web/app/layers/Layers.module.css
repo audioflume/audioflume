@@ -191,7 +191,7 @@
 }
 
 .page[data-mixer-open="true"] {
-  --layers-mixer-height: 148px;
+  --layers-mixer-height: var(--filmwave-player-height, 72px);
 }
 
 .selectedLayerAction {
@@ -221,11 +221,11 @@
   left: 0;
   z-index: calc(var(--filmwave-z-search-filter, 60) + 1);
   display: flex;
-  flex-direction: column;
-  gap: 14px;
+  align-items: center;
+  gap: 18px;
   height: var(--layers-mixer-height);
   box-sizing: border-box;
-  padding: 12px var(--layers-gutter) 16px;
+  padding: 0 var(--layers-gutter);
   border-top: 1px solid var(--border);
   background: var(--bg-primary);
   box-shadow: 0 -8px 32px rgba(0,0,0,.06);
@@ -242,6 +242,7 @@
 
 .mixerHeader {
   justify-content: space-between;
+  flex: 0 0 auto;
 }
 
 .mixerPlay {
@@ -298,6 +299,8 @@
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(150px, 1fr);
+  flex: 1 1 auto;
+  min-width: 0;
   gap: 8px;
   overflow-x: auto;
   min-height: 0;
@@ -306,12 +309,13 @@
 .mixerSlot {
   display: flex;
   min-width: 0;
-  height: 58px;
+  height: 52px;
   box-sizing: border-box;
   align-items: center;
   gap: 8px;
   padding: 8px;
   border: 1px dashed var(--border);
+  border-radius: 7px;
 }
 
 .mixerSlot[data-filled="true"] {
@@ -357,8 +361,19 @@
 }
 
 @media (max-width: 690px) {
-  .mixerStatus {
+  .mixerStatus,
+  .mixerCopy {
     display: none;
+  }
+
+  .mixer {
+    gap: 10px;
+    padding-inline: 12px;
+  }
+
+  .mixerHeader,
+  .mixerControls {
+    gap: 6px;
   }
 
   .page .searchbar {
