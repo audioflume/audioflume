@@ -270,10 +270,12 @@
     font-size: 14px;
     font-weight: 500;
     cursor: pointer;
+    transition: background-color 180ms ease, color 180ms ease;
   }
 
   .hero .mobilePlayButton:hover:not(:disabled) {
-    background: #e5e5df;
+    background: #111;
+    color: #fff;
   }
 
   .hero .mobilePlayButton:disabled {
