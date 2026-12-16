@@ -22,7 +22,8 @@
   grid-template-columns: var(--layers-pack-width) minmax(0, 1fr);
   gap: var(--layers-column-gap);
   padding: 24px var(--layers-gutter) 60px;
-  min-height: calc(100vh - var(--filmwave-header-height, 75px) - var(--filmwave-searchbar-height, 75px));
+  min-height: calc(100dvh - var(--filmwave-header-height, 75px) - var(--filmwave-searchbar-height, 75px));
+  align-items: start;
 }
 
 .packs {
@@ -33,16 +34,24 @@
   align-self: start;
   position: sticky;
   top: calc(var(--filmwave-header-height, 75px) + var(--filmwave-searchbar-height, 75px) + 24px);
-  max-height: calc(100dvh - var(--filmwave-header-height, 75px) - var(--filmwave-searchbar-height, 75px) - 48px - var(--filmwave-sidebar-bottom-offset, 0px));
+  height: calc(100dvh - var(--filmwave-header-height, 75px) - var(--filmwave-searchbar-height, 75px) - 24px - var(--filmwave-sidebar-bottom-offset, 0px));
+  box-sizing: border-box;
+  padding-bottom: 24px;
+  overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: contain;
   scrollbar-width: thin;
 }
 
 .packButton {
   display: block;
   width: 100%;
-  aspect-ratio: 1.65;
-  flex-shrink: 0;
+  aspect-ratio: 2.15;
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 0;
+  box-sizing: border-box;
+  border-radius: 0;
   border: 0;
   padding: 0;
   text-align: left;
@@ -56,8 +65,10 @@
   left: 13px;
   right: 13px;
   bottom: 12px;
-  display: grid;
-  gap: 4px;
+  display: block;
+  margin: 0;
+  padding: 0;
+  line-height: 1.1;
   color: #fff;
 }
 
@@ -86,18 +97,11 @@
 
 .loopRow {
   display: grid;
-  grid-template-columns: 42px 50px minmax(110px, 1fr) minmax(60px, 1fr) auto;
+  grid-template-columns: 50px minmax(110px, 1fr) minmax(60px, 1fr) auto;
   gap: 16px;
   align-items: center;
   min-height: 82px;
   border-bottom: 1px solid var(--border);
-}
-
-.number {
-  font-family: var(--font-roboto-mono-filmwave), monospace;
-  font-size: 28px;
-  font-weight: 300;
-  color: light-dark(#ccc, var(--filmwave-song-secondary, var(--text-secondary)));
 }
 
 .loopCover {
@@ -154,6 +158,7 @@
 
   .packs {
     position: static;
+    height: auto;
     max-height: none;
     flex-direction: row;
     overflow-x: auto;
@@ -167,7 +172,7 @@
   }
 
   .loopRow {
-    grid-template-columns: 34px 50px minmax(0, 1fr) auto;
+    grid-template-columns: 50px minmax(0, 1fr) auto;
     gap: 10px;
   }
 
