@@ -23,6 +23,7 @@ import "./curated-playlist-detail.css";
 import "@/app/home-page.css";
 import "@/app/web-music-song-cards.css";
 import discoverStyles from "@/app/discover3/Discover3.module.css";
+import mixedStyles from "@/app/discover3/Discover3MixedCarousel.module.css";
 import styles from "./SimplePlaylist.module.css";
 
 
@@ -103,8 +104,11 @@ function buildSimilarSoundsHref(tags: SimilarSoundTag[]) {
   return `/music?${params.toString()}`;
 }
 
-function formatSongCount(count: number) {
-  return `${count} song${count === 1 ? "" : "s"}`;
+function formatSongCount(songs: CuratedPlaylistSong[]) {
+  const totalSeconds = Math.round(songs.reduce((total, song) => total + (Number.isFinite(song.duration) ? Math.max(0, song.duration) : 0), 0));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = String(totalSeconds % 60).padStart(2, "0");
+  return `${songs.length} track${songs.length === 1 ? "" : "s"} - ${minutes}:${seconds} min`;
 }
 
 
@@ -335,9 +339,16 @@ export default function CuratedPlaylistDetailPage() {
                 </aside>
                 <div className={styles.playlistHeading}>
                   <div className={styles.headingCopy}>
-                    <span className={styles.discoverLabel}>Discover</span>
+                    <span className={mixedStyles.playlistLabel}><svg width={18} height={18} viewBox="59.9 2.59 21.97 20.34" fill="currentColor" aria-hidden="true">
+                      <path d="M71.49,2.59h1.93v10.17h-1.93V2.59Z"/>
+                      <path d="M68.36,12.76h1.93v10.17h-1.93V12.76Z"/>
+                      <path d="M65.22,6.61h1.93v6.15h-1.93V6.61Z"/>
+                      <path d="M74.62,12.77h1.93v6.15h-1.93V12.77Z"/>
+                      <path d="M77.75,9.37h1.93v3.39h-1.93V9.37Z"/>
+                      <path d="M62.09,12.77h1.93v3.39h-1.93V12.77Z"/>
+                    </svg> Discover</span>
                     <h1 className={styles.playlistTitle}>{playlist?.name || "Playlist"}</h1>
-                    <span className={styles.songCount}>{formatSongCount(filteredSongs.length)}</span>
+                    <span className={styles.songCount}>{formatSongCount(filteredSongs)}</span>
                   </div>
                 <div className={styles.actions}>
                   {playlist && (
