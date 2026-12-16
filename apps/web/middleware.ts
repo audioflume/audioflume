@@ -17,6 +17,7 @@ const isPublicRoute = createRouteMatcher([
   "/terms",
   "/privacy",
   "/music",
+  "/layers",
   "/sound-fx",
   "/discover",
   "/discover/explore",
