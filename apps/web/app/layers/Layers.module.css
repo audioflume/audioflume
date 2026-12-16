@@ -22,7 +22,7 @@
   display: grid;
   grid-template-columns: var(--layers-pack-width) minmax(0, 1fr);
   gap: var(--layers-column-gap);
-  padding: 24px var(--layers-gutter) calc(60px + var(--layers-mixer-height) + var(--filmwave-sidebar-bottom-offset, 0px));
+  padding: 0 var(--layers-gutter) calc(60px + var(--layers-mixer-height) + var(--filmwave-sidebar-bottom-offset, 0px));
   min-height: calc(100dvh - var(--filmwave-header-height, 75px) - var(--filmwave-searchbar-height, 75px));
   align-items: start;
 }
@@ -34,10 +34,10 @@
   min-width: 0;
   align-self: start;
   position: sticky;
-  top: calc(var(--filmwave-header-height, 75px) + var(--filmwave-searchbar-height, 75px) + 24px);
-  height: calc(100dvh - var(--filmwave-header-height, 75px) - var(--filmwave-searchbar-height, 75px) - 24px - var(--filmwave-sidebar-bottom-offset, 0px) - var(--layers-mixer-height));
+  top: calc(var(--filmwave-header-height, 75px) + var(--filmwave-searchbar-height, 75px));
+  height: calc(100dvh - var(--filmwave-header-height, 75px) - var(--filmwave-searchbar-height, 75px) - var(--filmwave-sidebar-bottom-offset, 0px) - var(--layers-mixer-height));
   box-sizing: border-box;
-  padding-bottom: 24px;
+  padding-block: 24px;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -47,6 +47,10 @@
 @media (width > 690px) {
   .layout {
     transition: grid-template-columns 180ms ease, column-gap 180ms ease;
+  }
+
+  .content {
+    padding-top: 24px;
   }
 
   .page[data-packs-open="false"] .layout {
