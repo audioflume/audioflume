@@ -48,7 +48,7 @@
 .songRows {
   --discover-new-songs-surface: transparent;
   min-width: 0;
-  margin: 24px 0 40px;
+  margin: 32px var(--discover3-gutter) 40px;
 }
 
 .songRows :global(.fw-song-list) {
@@ -61,15 +61,13 @@
 
 .integratedLayout {
   display: grid;
-  grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
-  align-items: start;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: center;
   gap: 40px;
   margin: 40px var(--discover3-gutter) 0;
 }
 
 .artworkColumn {
-  position: sticky;
-  top: calc(var(--filmwave-header-height, 75px) + 24px);
   min-width: 0;
 }
 
@@ -109,15 +107,36 @@
 .playButton:hover:not(:disabled) { transform: scale(1.06); }
 .playButton:disabled { opacity: .45; cursor: default; }
 
-.trackColumn {
-  min-width: 0;
-}
-
 .playlistHeading {
+  min-width: 0;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
+}
+
+.headingCopy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.discoverLabel,
+.songCount {
+  font-size: 14px;
+  font-weight: 300;
+  color: var(--text-secondary);
+}
+
+.playlistTitle {
+  margin: 0;
+  font-size: 42px;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -.06em;
+  overflow-wrap: anywhere;
 }
 
 .headingPlaceholder {
@@ -126,15 +145,18 @@
   background: var(--bg-hover);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 690px) {
   .integratedLayout {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
   }
 
   .artworkColumn {
-    position: static;
-    width: min(100%, 361px);
+    width: min(100%, 200px);
+  }
+
+  .playlistHeading {
+    flex-wrap: wrap;
   }
 }
 
