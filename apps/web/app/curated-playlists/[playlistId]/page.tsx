@@ -15,7 +15,7 @@ import { usePlayer } from "@/context/PlayerContext";
 import { useUserPreferences } from "@/context/UserPreferencesContext";
 import type { CuratedPlaylist, CuratedPlaylistSong } from "@/lib/curatedPlaylists";
 import { useParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 
 import "@/app/music/music-library-redesign.css";
 import "@/app/playlist-detail-unified.css";
@@ -23,7 +23,7 @@ import "./curated-playlist-detail.css";
 import "@/app/home-page.css";
 import "@/app/web-music-song-cards.css";
 import discoverStyles from "@/app/discover3/Discover3.module.css";
-import mixedStyles from "@/app/discover3/Discover3MixedCarousel.module.css";
+import ShelfIndicatorNavigation from "@/components/ShelfIndicatorNavigation";
 import styles from "./SimplePlaylist.module.css";
 
 
@@ -31,22 +31,6 @@ type SimilarSoundTag = {
   type: "genre" | "mood";
   value: string;
 };
-
-const FALLBACK_BACKGROUND =
-  "linear-gradient(135deg,#372f4f 0%,#111111 48%,#75649a 100%)";
-
-
-function playCoverVideo(element: HTMLElement) {
-  const video = element.querySelector<HTMLVideoElement>("video");
-  if (!video) return;
-  video.pause();
-  video.currentTime = 0;
-  void video.play().catch(() => {});
-}
-
-function pauseCoverVideo(element: HTMLElement) {
-  element.querySelector<HTMLVideoElement>("video")?.pause();
-}
 
 function SouthwestArrowGlyph() {
   return (
@@ -120,26 +104,6 @@ function buildSimilarSoundsHref(tags: SimilarSoundTag[]) {
   return `/music?${params.toString()}`;
 }
 
-function formatLastUpdated(timestamp: string) {
-  const seconds = Math.max(0, (Date.now() - Date.parse(timestamp)) / 1000);
-  if (seconds < 60) return "just now";
-  const units = [
-    ["year", 31536000],
-    ["month", 2629800],
-    ["week", 604800],
-    ["day", 86400],
-    ["hour", 3600],
-    ["minute", 60],
-  ] as const;
-  for (const [unit, duration] of units) {
-    if (seconds >= duration) {
-      const count = Math.floor(seconds / duration);
-      return `${count} ${unit}${count === 1 ? "" : "s"} ago`;
-    }
-  }
-  return "just now";
-}
-
 function formatSongCount(count: number) {
   return `${count} song${count === 1 ? "" : "s"}`;
 }
@@ -154,6 +118,9 @@ export default function CuratedPlaylistDetailPage() {
   const playlistId = String(params.playlistId || "");
   const playerVisible = !!currentSong;
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const cancelScrollRef = useRef<(() => void) | null>(null);
+  useEffect(() => () => cancelScrollRef.current?.(), []);
 
   const [playlist, setPlaylist] = useState<CuratedPlaylist | null>(null);
   const [songs, setSongs] = useState<CuratedPlaylistSong[]>([]);
@@ -230,8 +197,65 @@ export default function CuratedPlaylistDetailPage() {
   const filteredSongs = useMemo(() => [...searchedSongs].sort((a, b) => a.position - b.position), [searchedSongs]);
 
   const playableSongs = filteredSongs.filter(song => Boolean(song.audioUrl));
-  const playlistSong = playableSongs.find(song => song.id === currentSong?.id) ?? playableSongs[0];
-  const playlistPlaying = Boolean(playlistSong && playlistSong.id === currentSong?.id && isPlaying);
+  function moveShelf(direction: number) {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+    const first = scroller.children[0];
+    const second = scroller.children[1];
+    if (!first || !second) return;
+
+    cancelScrollRef.current?.();
+    const start = scroller.scrollLeft;
+    const max = Math.max(0, scroller.scrollWidth - scroller.clientWidth);
+    const bounds = scroller.getBoundingClientRect();
+    const targets = [0, max];
+    for (const child of Array.from(scroller.children).slice(1, -1)) {
+      const card = child.getBoundingClientRect();
+      const marginEnd = parseFloat(getComputedStyle(child).scrollMarginInlineEnd) || 0;
+      targets.push(Math.max(0, Math.min(max, start + card.left - bounds.left + (card.width + marginEnd - scroller.clientWidth) / 2)));
+    }
+    targets.sort((a, b) => a - b);
+    const target = direction > 0
+      ? targets.find((position) => position > start + 2) ?? max
+      : targets.slice().reverse().find((position) => position < start - 2) ?? 0;
+    if (Math.abs(target - start) < 1) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      scroller.scrollTo({ left: target, behavior: "instant" });
+      return;
+    }
+
+    const previousSnap = scroller.style.scrollSnapType;
+    const previousBehavior = scroller.style.scrollBehavior;
+    scroller.style.scrollSnapType = "none";
+    scroller.style.scrollBehavior = "auto";
+    let frame = 0;
+    const started = performance.now();
+    const duration = 520;
+    const cancel = () => {
+      cancelAnimationFrame(frame);
+      scroller.style.scrollSnapType = previousSnap;
+      scroller.style.scrollBehavior = previousBehavior;
+      scroller.removeEventListener("wheel", cancel);
+      scroller.removeEventListener("pointerdown", cancel);
+      scroller.removeEventListener("keydown", cancel);
+      window.removeEventListener("resize", cancel);
+      cancelScrollRef.current = null;
+    };
+    cancelScrollRef.current = cancel;
+    scroller.addEventListener("wheel", cancel, { passive: true });
+    scroller.addEventListener("pointerdown", cancel);
+    scroller.addEventListener("keydown", cancel);
+    window.addEventListener("resize", cancel);
+    const animate = (now: number) => {
+      const t = Math.min(1, (now - started) / duration);
+      const eased = t * t * (3 - 2 * t);
+      scroller.scrollLeft = start + (target - start) * eased;
+      if (t < 1) frame = requestAnimationFrame(animate);
+      else cancel();
+    };
+    frame = requestAnimationFrame(animate);
+  }
+
 
   const similarSoundTags = useMemo(() => getTopSimilarSoundTags(songs), [songs]);
   const similarSoundsHref = useMemo(
@@ -274,7 +298,7 @@ export default function CuratedPlaylistDetailPage() {
     <>
       <RecentPlaylistTracker />
 
-      <main className={`${discoverStyles.page} ${styles.page}`}>
+      <main className={`${discoverStyles.page} ${styles.page}`} style={{ "--shelf-side-navigation-background": "transparent", "--shelf-side-navigation-backdrop": "none" } as CSSProperties}>
         <div className="playlist-detail-shell">
           <div className="playlist-detail-search-sticky">
             <div
@@ -324,14 +348,22 @@ export default function CuratedPlaylistDetailPage() {
         <div className={styles.content} data-explore-similar-href={similarSoundsHref}>
           {loading ? (
             <div className={styles.layout}>
-              <div className={styles.artworkColumn}>
-                <div className={styles.fadedBanner} aria-hidden="true" />
+              <div className={styles.shelfBack}>
                 <Link href="/curated-playlists" className={styles.backLink}>
                   <SouthwestArrowGlyph />
                   Back to playlists
                 </Link>
-                <div className={styles.bannerPlaceholder} />
               </div>
+              <div className={`${discoverStyles.stackedSectionRow} filmwave-section-heading-row`}>
+                <div className={styles.headingPlaceholder} aria-hidden="true" />
+              </div>
+              <section className={`${discoverStyles.watching} ${styles.songShelf}`} aria-label="Loading playlist songs">
+                <div className={`${discoverStyles.artistScroller} ${styles.songScroller}`}>
+                  {Array.from({ length: 3 }, (_, index) => (
+                    <article key={index} className={`${discoverStyles.artistCard} ${styles.shelfPlaceholder}`} aria-hidden="true" />
+                  ))}
+                </div>
+              </section>
               <div className={`${styles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
                 <MusicListShell title={null}><SkeletonSongList count={10} musicLayout showWideMusicMeta showDivider={false} animated={false} /></MusicListShell>
               </div>
@@ -349,100 +381,51 @@ export default function CuratedPlaylistDetailPage() {
             </div>
           ) : (
             <div className={styles.layout}>
-              <aside className={styles.artworkColumn}>
-                <div className={styles.fadedBanner} style={{ background: FALLBACK_BACKGROUND }} onMouseEnter={(event) => playCoverVideo(event.currentTarget)} onMouseLeave={(event) => pauseCoverVideo(event.currentTarget)}>
-                    {playlist?.cover_video_url ? (
-                      <video
-                        src={playlist.cover_video_url}
-                        poster={playlist.cover_image_url || playlist.feature_cover_image_url || undefined}
-                        muted
-                        loop
-                        playsInline
-                        preload="none"
-                        aria-label={`${playlist.name} cover video`}
-                      />
-                    ) : (
-                      (playlist?.cover_image_url || playlist?.feature_cover_image_url) && (
-                        <img src={playlist.cover_image_url || playlist.feature_cover_image_url || ""} alt={playlist.name} loading="eager" decoding="sync" fetchPriority="high" />
-                      )
-                    )}
-                  </div>
-                <div className={styles.banner}>
+              <div className={styles.shelfBack}>
                 <Link href="/curated-playlists" className={styles.backLink}>
                   <SouthwestArrowGlyph />
                   Back to playlists
                 </Link>
-                  <div className={styles.previewPanel}>
-                    <div className={styles.artworkFrame}>
-                      {(playlist?.cover_image_url || playlist?.feature_cover_image_url) && (
-                        <img
-                          className={styles.squareArtwork}
-                          src={playlist.cover_image_url || playlist.feature_cover_image_url || ""}
-                          alt={playlist.name}
-                          loading="eager"
-                          decoding="sync"
-                        />
-                      )}
-                  <button
-                    type="button"
-                    className={styles.playButton}
-                    disabled={!playlistSong}
-                    aria-label={playlistPlaying ? "Pause playlist" : "Play playlist"}
-                    data-audio-preload-source={playlistSong?.playbackUrl || undefined}
-                    onClick={() => {
-                      if (!playlistSong) return;
-                      setQueue(playableSongs);
-                      togglePlayPause(playlistSong);
-                    }}
-                  >
-                    <PlaybackStateIcon playing={playlistPlaying} size={20} />
-                  </button>
-                    </div>
-                    <div className={styles.editorialHeading}>
-                      <span className={mixedStyles.playlistLabel}><svg width={18} height={18} viewBox="59.9 2.59 21.97 20.34" fill="currentColor" aria-hidden="true">
-                      <path d="M71.49,2.59h1.93v10.17h-1.93V2.59Z"/>
-                      <path d="M68.36,12.76h1.93v10.17h-1.93V12.76Z"/>
-                      <path d="M65.22,6.61h1.93v6.15h-1.93V6.61Z"/>
-                      <path d="M74.62,12.77h1.93v6.15h-1.93V12.77Z"/>
-                      <path d="M77.75,9.37h1.93v3.39h-1.93V9.37Z"/>
-                      <path d="M62.09,12.77h1.93v3.39h-1.93V12.77Z"/>
-                    </svg> Discover</span>
-
-                      <h1 className={styles.title}>{playlist?.name || "Playlist"}</h1>
-                      <div className={styles.metadata}>
-                        <span className={styles.songCountPill}>{formatSongCount(filteredSongs.length)}</span>
-                        {playlist?.updated_at && Number.isFinite(Date.parse(playlist.updated_at)) && (
-                          <time dateTime={playlist.updated_at}>Last updated {formatLastUpdated(playlist.updated_at)}</time>
-                        )}
-                      </div>
-                  <div className={styles.navigationRow}>
-                    <div className={styles.previewBottom}>
-                      <div className={styles.controlRow}>
-
-                  <div className={styles.actions}>
+              </div>
+              <div className={`${discoverStyles.stackedSectionRow} filmwave-section-heading-row`}>
+                <h1 className={discoverStyles.stackedSectionHeading}>
+                  <span>{playlist?.name || "Playlist"}</span>
+                  <span>{formatSongCount(filteredSongs.length)}</span>
+                </h1>
+                <div className={styles.actions}>
                   {playlist && (
-                    <CuratedPlaylistBookmarkButton
-                      playlist={playlist}
-                      className={styles.roundAction}
-                    />
+                    <CuratedPlaylistBookmarkButton playlist={playlist} className={styles.roundAction} />
                   )}
-                  <button
-                    type="button"
-                    onClick={() => void sharePlaylist()}
-                    className={styles.roundAction}
-                    aria-label={`Share ${playlist?.name || "playlist"}`}
-                  >
+                  <button type="button" onClick={() => void sharePlaylist()} className={styles.roundAction} aria-label={`Share ${playlist?.name || "playlist"}`}>
                     <ShareGlyph />
                   </button>
-                  </div>
-                      </div>
-                    </div>
-                  </div>
-                    </div>
-
-                  </div>
                 </div>
-              </aside>
+              </div>
+              {filteredSongs.length > 0 && (
+                <section className={`${discoverStyles.watching} ${styles.songShelf}`} aria-label="Playlist songs">
+                  <div className={`${discoverStyles.artistScroller} ${styles.songScroller}`} ref={scrollerRef} tabIndex={0} aria-label="Scroll through playlist songs">
+                    {filteredSongs.map((song, index) => (
+                      <article className={discoverStyles.artistCard} key={song.id}>
+                        {(song.coverArt || playlist?.cover_image_url) && (
+                          <img className={discoverStyles.artistImage} src={song.coverArt || playlist?.cover_image_url || ""} alt="" draggable={false} loading={index < 3 ? "eager" : "lazy"} />
+                        )}
+                        <div className={discoverStyles.artistShade} />
+                        <div className={discoverStyles.identity}>
+                          <span>{song.title}</span>
+                          <span>{song.artist}</span>
+                        </div>
+                        <button className={discoverStyles.artistPlay} type="button" disabled={!song.audioUrl} aria-label={`${isPlaying && currentSong?.id === song.id ? "Pause" : "Play"} ${song.title}`} data-audio-preload-source={song.playbackUrl || undefined} onClick={() => { setQueue(playableSongs); togglePlayPause(song); }}>
+                          <PlaybackStateIcon playing={isPlaying && currentSong?.id === song.id} size={17} />
+                        </button>
+                      </article>
+                    ))}
+                  </div>
+                  {filteredSongs.length > 1 && (
+                    <ShelfIndicatorNavigation label="playlist songs" scrollerRef={scrollerRef} itemCount={filteredSongs.length} onPrev={() => moveShelf(-1)} onNext={() => moveShelf(1)} sideArrows />
+                  )}
+                </section>
+              )}
+
                 <section className={`${styles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
                   {songs.length === 0 ? (
                     <div className="playlist-detail-empty">
