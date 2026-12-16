@@ -68,12 +68,7 @@
   --discover3-shelf-snap-type: x mandatory;
   --discover3-card-snap-align: center;
   --discover3-card-snap-stop: always;
-  --discover3-watching-card-width: 579px;
-}
-
-.songShelf .songScroller > article {
-  height: auto;
-  aspect-ratio: 1;
+  --discover3-watching-card-width: 361px;
 }
 
 .songScroller > :first-child {
@@ -88,13 +83,17 @@
 
 @container discover-artist-shelf (max-width: 690px) {
   .songShelf .songScroller {
-    --discover3-watching-card-width: calc(100cqw - 28px - var(--discover3-gutter));
+    --discover3-watching-card-width: min(361px, calc(100cqw - 28px - var(--discover3-gutter)));
+  }
+
+  .songShelf .songScroller > article {
+    height: var(--discover3-watching-card-width);
   }
 }
 
-@container discover-artist-shelf (min-width: 1198px) {
+@container discover-artist-shelf (min-width: 762px) {
   .songShelf .songScroller:has(> :nth-child(2)) {
-    --discover3-card-snap-margin-end: 589px;
+    --discover3-card-snap-margin-end: 371px;
   }
 }
 
