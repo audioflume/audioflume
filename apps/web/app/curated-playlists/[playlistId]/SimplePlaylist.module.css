@@ -90,7 +90,7 @@
 .fadedBanner {
   position: absolute;
   inset: 0 0 auto;
-  height: clamp(440px, 40vw, 580px);
+  height: clamp(560px, 48vw, 720px);
   z-index: 0;
   overflow: hidden;
   border-radius: 0;
