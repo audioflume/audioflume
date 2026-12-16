@@ -1,6 +1,6 @@
 "use client";
 
-import { MOOD_OPTIONS, MusicListShell } from "@filmwave/shared";
+import { MusicListShell } from "@filmwave/shared";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useMemo, useState } from "react";
 import { useSongs } from "@/hooks/useSongs";
@@ -11,6 +11,25 @@ import discoverStyles from "../discover3/Discover3.module.css";
 import "@/components/curated/curated-browse-filters.css";
 import "../home-page.css";
 import "../web-music-song-cards.css";
+
+const SOUND_FX_CATEGORIES = [
+  "Ambience",
+  "Atmospheres",
+  "Textures",
+  "Drones",
+  "Impacts",
+  "Risers",
+  "Downlifters",
+  "Whooshes",
+  "Transitions",
+  "Pulses",
+  "Stingers",
+  "Foley",
+  "Nature",
+  "Urban",
+  "Mechanical",
+  "Experimental",
+] as const;
 
 export default function SoundFxPage() {
   const router = useRouter();
@@ -29,8 +48,8 @@ export default function SoundFxPage() {
     );
   }
 
-  function handleMoodFilterClick(option: string) {
-    router.push(`/sound-fx?mood=${encodeURIComponent(option)}`);
+  function handleCategoryFilterClick(option: string) {
+    router.push(`/sound-fx?category=${encodeURIComponent(option)}`);
   }
 
   return (
@@ -214,14 +233,14 @@ export default function SoundFxPage() {
             <div
               className="discover-mood-pill-list"
               role="group"
-              aria-label="Scene Mood filters"
+              aria-label="Sound FX categories"
             >
-              {MOOD_OPTIONS.map((option) => (
+              {SOUND_FX_CATEGORIES.map((option) => (
                 <button
                   key={option}
                   type="button"
                   className="discover-category-filter-pill"
-                  onClick={() => handleMoodFilterClick(option)}
+                  onClick={() => handleCategoryFilterClick(option)}
                 >
                   {option}
                 </button>
