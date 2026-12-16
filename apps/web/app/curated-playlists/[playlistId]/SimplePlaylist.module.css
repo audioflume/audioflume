@@ -48,7 +48,7 @@
 .songRows {
   --discover-new-songs-surface: transparent;
   min-width: 0;
-  margin: 60px var(--discover3-gutter) 40px;
+  margin: 24px 0 40px;
 }
 
 .songRows :global(.fw-song-list) {
@@ -59,42 +59,65 @@
   margin: 24px var(--discover3-gutter) 0;
 }
 
-.songShelf {
-  container: discover-artist-shelf / inline-size;
+.integratedLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
+  align-items: start;
+  gap: 40px;
+  margin: 40px var(--discover3-gutter) 0;
 }
 
-.songShelf .songScroller {
-  gap: 10px;
-  --discover3-shelf-snap-type: x mandatory;
-  --discover3-card-snap-align: center;
-  --discover3-card-snap-stop: always;
-  --discover3-watching-card-width: 361px;
+.artworkColumn {
+  position: sticky;
+  top: calc(var(--filmwave-header-height, 75px) + 24px);
+  min-width: 0;
 }
 
-.songScroller > :first-child {
-  --discover3-card-snap-align: start;
-  --discover3-card-snap-margin-end: 0px;
+.artworkFrame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--bg-hover);
 }
 
-.songScroller > :last-child {
-  --discover3-card-snap-align: end;
-  --discover3-card-snap-margin-end: 0px;
+.squareArtwork {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-@container discover-artist-shelf (max-width: 690px) {
-  .songShelf .songScroller {
-    --discover3-watching-card-width: min(361px, calc(100cqw - 28px - var(--discover3-gutter)));
-  }
-
-  .songShelf .songScroller > article {
-    height: var(--discover3-watching-card-width);
-  }
+.playButton {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #111;
+  cursor: pointer;
+  transition: transform 180ms ease;
 }
 
-@container discover-artist-shelf (min-width: 762px) {
-  .songShelf .songScroller:has(> :nth-child(2)) {
-    --discover3-card-snap-margin-end: 371px;
-  }
+.playButton:hover:not(:disabled) { transform: scale(1.06); }
+.playButton:disabled { opacity: .45; cursor: default; }
+
+.trackColumn {
+  min-width: 0;
+}
+
+.playlistHeading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .headingPlaceholder {
@@ -103,8 +126,20 @@
   background: var(--bg-hover);
 }
 
-.shelfPlaceholder {
-  background: var(--bg-hover);
+@media (max-width: 900px) {
+  .integratedLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .artworkColumn {
+    position: static;
+    width: min(100%, 361px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playButton { transition: none; }
 }
 
 .roundAction {
