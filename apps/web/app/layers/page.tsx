@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import ChevronDownIcon from "@/components/icons/ChevronDownIcon";
 import CheckMarkIcon from "@/components/icons/CheckMarkIcon";
 import GlobalMusicSearchField from "@/components/GlobalMusicSearchField";
 import Footer from "@/components/Footer";
@@ -117,7 +116,9 @@ export default function LayersPage() {
                   onClick={() => setOpenFilter((current) => current === group.id ? null : group.id)}
                 >
                   {group.label}{filters[group.id].length > 0 ? ` (${filters[group.id].length})` : ""}
-                  <ChevronDownIcon size={15} strokeWidth={2.2} />
+                  <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
+                    <path d="M2.5 4L5.5 7L8.5 4" stroke="currentColor" strokeWidth="1" strokeLinecap="butt" strokeLinejoin="miter" />
+                  </svg>
                 </button>
                 {openFilter === group.id && (
                   <div id={`layers-filter-${group.id}`} className={styles.filterMenu} role="group" aria-label={group.label}>
