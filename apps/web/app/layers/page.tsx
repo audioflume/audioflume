@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import ChevronDownIcon from "@/components/icons/ChevronDownIcon";
+import CheckMarkIcon from "@/components/icons/CheckMarkIcon";
 import GlobalMusicSearchField from "@/components/GlobalMusicSearchField";
 import Footer from "@/components/Footer";
 import discoverStyles from "../discover3/Discover3.module.css";
@@ -8,13 +10,56 @@ import { previewLayerPacks } from "./previewLayerPacks";
 import "../music/music-library-redesign.css";
 import styles from "./Layers.module.css";
 
+const filterGroups = [
+  { id: "instrument", label: "Instruments", options: [...new Set(previewLayerPacks.flatMap((pack) => pack.loops.map((loop) => loop.instrument)))].sort() },
+  { id: "genre", label: "Genres", options: [...new Set(previewLayerPacks.flatMap((pack) => pack.genres))].sort() },
+  { id: "key", label: "Key", options: [...new Set(previewLayerPacks.map((pack) => pack.key))].sort() },
+  { id: "bpm", label: "BPM", options: [...new Set(previewLayerPacks.map((pack) => pack.bpm))].sort((a, b) => a - b).map(String) },
+] as const;
+
+type FilterId = typeof filterGroups[number]["id"];
+
 export default function LayersPage() {
   const [selectedId, setSelectedId] = useState(previewLayerPacks[0].id);
   const [search, setSearch] = useState("");
+  const [openFilter, setOpenFilter] = useState<FilterId | null>(null);
+  const [filters, setFilters] = useState<Record<FilterId, string[]>>({ instrument: [], genre: [], key: [], bpm: [] });
+  const filterRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!openFilter) return;
+    function onPointerDown(event: PointerEvent) {
+      if (event.target instanceof Node && !filterRef.current?.contains(event.target)) setOpenFilter(null);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        filterRef.current?.querySelector<HTMLButtonElement>('button[aria-expanded="true"]')?.focus();
+        setOpenFilter(null);
+      }
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [openFilter]);
+
+  function toggleFilter(id: FilterId, value: string) {
+    setFilters((current) => ({
+      ...current,
+      [id]: current[id].includes(value) ? current[id].filter((item) => item !== value) : [...current[id], value],
+    }));
+  }
+
   const query = search.trim().toLowerCase();
   const visiblePacks = previewLayerPacks.filter((pack) =>
-    !query || [pack.name, pack.description, pack.key, String(pack.bpm), ...pack.loops.flatMap((loop) => [loop.name, loop.instrument])]
-      .some((value) => value.toLowerCase().includes(query))
+    (!query || [pack.name, pack.description, pack.key, String(pack.bpm), ...pack.loops.flatMap((loop) => [loop.name, loop.instrument])]
+      .some((value) => value.toLowerCase().includes(query))) &&
+    (!filters.genre.length || pack.genres.some((genre) => filters.genre.includes(genre))) &&
+    (!filters.key.length || filters.key.includes(pack.key)) &&
+    (!filters.bpm.length || filters.bpm.includes(String(pack.bpm))) &&
+    (!filters.instrument.length || pack.loops.some((loop) => filters.instrument.includes(loop.instrument)))
   );
   const selectedPack = visiblePacks.find((pack) => pack.id === selectedId) ?? visiblePacks[0];
 
@@ -53,9 +98,36 @@ export default function LayersPage() {
         </aside>
 
         <section className={styles.content} aria-label="Selected layer pack">
+          <div className={styles.filterRow} ref={filterRef} aria-label="Layer filters">
+            {filterGroups.map((group) => (
+              <div className={styles.filterItem} key={group.id}>
+                <button
+                  type="button"
+                  className={`filmwave-web-discovery-pill ${styles.filterPill}`}
+                  aria-expanded={openFilter === group.id}
+                  aria-controls={`layers-filter-${group.id}`}
+                  data-active={filters[group.id].length > 0}
+                  onClick={() => setOpenFilter((current) => current === group.id ? null : group.id)}
+                >
+                  {group.label}{filters[group.id].length > 0 ? ` (${filters[group.id].length})` : ""}
+                  <ChevronDownIcon size={15} strokeWidth={2.2} />
+                </button>
+                {openFilter === group.id && (
+                  <div id={`layers-filter-${group.id}`} className={styles.filterMenu} role="group" aria-label={group.label}>
+                    {group.options.map((option) => (
+                      <button key={option} type="button" aria-pressed={filters[group.id].includes(option)} onClick={() => toggleFilter(group.id, option)}>
+                        <span>{option}</span>
+                        {filters[group.id].includes(option) && <CheckMarkIcon />}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
           {selectedPack ? (
             <>
-              {selectedPack.loops.map((loop) => (
+              {selectedPack.loops.filter((loop) => !filters.instrument.length || filters.instrument.includes(loop.instrument)).map((loop) => (
                 <div className={styles.loopRow} key={loop.id}>
                   <div className={styles.loopCover}>
                     <img className={discoverStyles.artistImage} src={selectedPack.artwork} alt="" />
