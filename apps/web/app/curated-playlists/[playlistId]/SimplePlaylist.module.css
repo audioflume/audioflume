@@ -204,7 +204,7 @@
   font-weight: 300;
   line-height: 1;
   text-align: left;
-  color: light-dark(#aaa, #777);
+  color: light-dark(#ccc, var(--filmwave-song-secondary, var(--text-secondary)));
 }
 
 .songRows :global(.filmwave-song-card:nth-child(-n+9 of .filmwave-song-card) > .filmwave-song-track-number)::before {
