@@ -231,7 +231,6 @@
   }
 
   .playlistTitle {
-    font-size: clamp(42px, 10vw, 68px);
     line-height: 1.02;
     letter-spacing: -.055em;
     color: #fff;
