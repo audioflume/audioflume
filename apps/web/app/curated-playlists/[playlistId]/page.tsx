@@ -297,12 +297,10 @@ export default function CuratedPlaylistDetailPage() {
                 <aside className={styles.artworkColumn}>
                   <div className={styles.artworkFrame} aria-hidden="true" />
                 </aside>
-                <div className={styles.trackColumn}>
-                  <div className={styles.headingPlaceholder} aria-hidden="true" />
+                <div className={styles.headingPlaceholder} aria-hidden="true" />
+              </div>
               <div className={`${styles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
                 <MusicListShell title={null}><SkeletonSongList count={10} musicLayout showWideMusicMeta showDivider={false} animated={false} /></MusicListShell>
-              </div>
-                </div>
               </div>
             </div>
           ) : error ? (
@@ -335,12 +333,12 @@ export default function CuratedPlaylistDetailPage() {
                     </button>
                   </div>
                 </aside>
-                <div className={styles.trackColumn}>
-                  <div className={styles.playlistHeading}>
-                    <h1 className={discoverStyles.stackedSectionHeading}>
-                      <span>{playlist?.name || "Playlist"}</span>
-                      <span>{formatSongCount(filteredSongs.length)}</span>
-                    </h1>
+                <div className={styles.playlistHeading}>
+                  <div className={styles.headingCopy}>
+                    <span className={styles.discoverLabel}>Discover</span>
+                    <h1 className={styles.playlistTitle}>{playlist?.name || "Playlist"}</h1>
+                    <span className={styles.songCount}>{formatSongCount(filteredSongs.length)}</span>
+                  </div>
                 <div className={styles.actions}>
                   {playlist && (
                     <CuratedPlaylistBookmarkButton playlist={playlist} className={styles.roundAction} />
@@ -348,6 +346,7 @@ export default function CuratedPlaylistDetailPage() {
                   <button type="button" onClick={() => void sharePlaylist()} className={styles.roundAction} aria-label={`Share ${playlist?.name || "playlist"}`}>
                     <ShareGlyph />
                   </button>
+                </div>
                 </div>
               </div>
                 <section className={`${styles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
@@ -377,8 +376,6 @@ export default function CuratedPlaylistDetailPage() {
                     </MusicListShell>
                   )}
                 </section>
-                </div>
-              </div>
             </div>
           )}
         </div>
