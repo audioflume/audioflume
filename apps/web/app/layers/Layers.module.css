@@ -150,45 +150,39 @@
   color: var(--text-secondary);
 }
 
+.loopList {
+  --discover-new-songs-surface: transparent;
+}
+
+.loopList :global(.fw-song-list) {
+  padding-inline: 0;
+}
+
 .loopRow {
-  display: grid;
-  grid-template-columns: 50px minmax(110px, 1fr) minmax(60px, 1fr) auto;
-  gap: 16px;
-  align-items: center;
-  min-height: 82px;
+  --filmwave-song-card-cover-size: 50px;
+  --filmwave-song-card-min-height: 82px;
+  box-sizing: border-box;
+  width: calc(100% + 30.75px);
+  margin-inline: -15.375px;
 }
 
-.loopCover {
-  position: relative;
-  width: 50px;
-  height: 50px;
-  overflow: hidden;
+.loopRow :global(.filmwave-song-cover),
+.loopRow :global(.filmwave-song-info) {
+  cursor: default;
 }
 
-.loopInfo {
-  display: grid;
-  min-width: 0;
-  gap: 4px;
+.loopRow :global(.filmwave-song-info) {
+  flex: 1 1 auto;
+  max-width: none;
 }
 
-.loopInfo strong {
-  font-size: .925rem;
-  font-weight: 500;
+.loopRow .loopMeta {
+  display: flex;
+  flex: 0 1 140px;
 }
 
-.loopInfo small, .loopMeta {
-  font-size: .8rem;
-  color: var(--filmwave-song-secondary, var(--text-secondary));
-}
-
-.loopMeta {
-  white-space: nowrap;
-}
-
-.pending {
-  font-size: 11px;
-  color: var(--text-secondary);
-  white-space: nowrap;
+.barCount {
+  flex-shrink: 0;
 }
 
 .empty {
@@ -225,12 +219,7 @@
     flex: 0 0 220px;
   }
 
-  .loopRow {
-    grid-template-columns: 50px minmax(0, 1fr) auto;
-    gap: 10px;
-  }
-
-  .loopMeta {
+  .loopRow .loopMeta {
     display: none;
   }
 }
