@@ -66,7 +66,14 @@ export default function LayersPage() {
   return (
     <main className={styles.page}>
       <div className={`audioflume-music-page-searchbar is-filters-open ${styles.searchbar}`}>
-        <span className={`audioflume-home-reference-searchbar-filters ${styles.searchLabel}`}>Layer packs</span>
+        <span className={`audioflume-home-reference-searchbar-filters ${styles.searchLabel}`}>
+          <span className="audioflume-music-filter-button-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 3 22 8.5 12 14 2 8.5 12 3Z M2 12.5 12 18 22 12.5 M2 16.5 12 22 22 16.5" strokeLinejoin="round" />
+            </svg>
+          </span>
+          <span>Layer packs</span>
+        </span>
         <GlobalMusicSearchField
           variant="standard"
           value={search}
