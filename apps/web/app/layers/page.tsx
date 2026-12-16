@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import CheckMarkIcon from "@/components/icons/CheckMarkIcon";
+import { useState } from "react";
+import DropdownShell from "@/components/DropdownShell";
 import GlobalMusicSearchField from "@/components/GlobalMusicSearchField";
 import Footer from "@/components/Footer";
 import discoverStyles from "../discover3/Discover3.module.css";
@@ -23,26 +23,6 @@ export default function LayersPage() {
   const [search, setSearch] = useState("");
   const [openFilter, setOpenFilter] = useState<FilterId | null>(null);
   const [filters, setFilters] = useState<Record<FilterId, string[]>>({ instrument: [], genre: [], key: [], bpm: [] });
-  const filterRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!openFilter) return;
-    function onPointerDown(event: PointerEvent) {
-      if (event.target instanceof Node && !filterRef.current?.contains(event.target)) setOpenFilter(null);
-    }
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        filterRef.current?.querySelector<HTMLButtonElement>('button[aria-expanded="true"]')?.focus();
-        setOpenFilter(null);
-      }
-    }
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [openFilter]);
 
   function toggleFilter(id: FilterId, value: string) {
     setFilters((current) => ({
@@ -104,33 +84,54 @@ export default function LayersPage() {
         </aside>
 
         <section className={styles.content} aria-label="Selected layer pack">
-          <div className={styles.filterRow} ref={filterRef} aria-label="Layer filters">
+          <div className={styles.filterRow} aria-label="Layer filters">
             {filterGroups.map((group) => (
-              <div className={styles.filterItem} key={group.id}>
-                <button
-                  type="button"
-                  className={`filmwave-web-discovery-pill ${styles.filterPill}`}
-                  aria-expanded={openFilter === group.id}
-                  aria-controls={`layers-filter-${group.id}`}
-                  data-active={filters[group.id].length > 0}
-                  onClick={() => setOpenFilter((current) => current === group.id ? null : group.id)}
-                >
-                  {group.label}{filters[group.id].length > 0 ? ` (${filters[group.id].length})` : ""}
-                  <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
-                    <path d="M2.5 4L5.5 7L8.5 4" stroke="currentColor" strokeWidth="1" strokeLinecap="butt" strokeLinejoin="miter" />
-                  </svg>
-                </button>
-                {openFilter === group.id && (
-                  <div id={`layers-filter-${group.id}`} className={styles.filterMenu} role="group" aria-label={group.label}>
-                    {group.options.map((option) => (
-                      <button key={option} type="button" aria-pressed={filters[group.id].includes(option)} onClick={() => toggleFilter(group.id, option)}>
-                        <span>{option}</span>
-                        {filters[group.id].includes(option) && <CheckMarkIcon />}
-                      </button>
-                    ))}
-                  </div>
+              <DropdownShell
+                key={group.id}
+                open={openFilter === group.id}
+                onOpenChange={(open) => setOpenFilter((current) => open ? group.id : current === group.id ? null : current)}
+                placement="bottom-start"
+                className={styles.filterMenu}
+                elevateTrigger={false}
+                trigger={({ open }) => (
+                  <button
+                    type="button"
+                    className={`filmwave-web-discovery-pill ${styles.filterPill}`}
+                    aria-expanded={open}
+                    aria-controls={open ? `layers-filter-${group.id}` : undefined}
+                    data-active={filters[group.id].length > 0}
+                  >
+                    {group.label}{filters[group.id].length > 0 ? ` (${filters[group.id].length})` : ""}
+                    <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
+                      <path d="M2.5 4L5.5 7L8.5 4" stroke="currentColor" strokeWidth="1" strokeLinecap="butt" strokeLinejoin="miter" />
+                    </svg>
+                  </button>
                 )}
-              </div>
+              >
+                <div id={`layers-filter-${group.id}`} className={styles.filterOptions} role="group" aria-label={group.label}>
+                  {group.options.map((option) => {
+                    const selected = filters[group.id].includes(option);
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        aria-pressed={selected}
+                        className={`fw-filter-option${selected ? " is-selected" : ""}`}
+                        onClick={() => toggleFilter(group.id, option)}
+                      >
+                        <span className="fw-filter-option-check" aria-hidden="true">
+                          {selected && (
+                            <svg viewBox="0 0 24 24" width="10" height="10" fill="none" aria-hidden="true">
+                              <path d="M5 12.5L9.5 17L19 7" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          )}
+                        </span>
+                        <span className="fw-filter-option-label">{option}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </DropdownShell>
             ))}
           </div>
           {selectedPack ? (
