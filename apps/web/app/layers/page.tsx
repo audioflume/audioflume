@@ -5,6 +5,7 @@ import { MusicListShell, SongActionButton } from "@filmwave/shared";
 import DropdownShell from "@/components/DropdownShell";
 import GlobalMusicSearchField from "@/components/GlobalMusicSearchField";
 import Footer from "@/components/Footer";
+import XIcon from "@/components/icons/XIcon";
 import discoverStyles from "../discover3/Discover3.module.css";
 import { previewLayerPacks } from "./previewLayerPacks";
 import "../music/music-library-redesign.css";
@@ -22,6 +23,7 @@ type FilterId = typeof filterGroups[number]["id"];
 export default function LayersPage() {
   const [selectedId, setSelectedId] = useState(previewLayerPacks[0].id);
   const [search, setSearch] = useState("");
+  const [packsOpen, setPacksOpen] = useState(true);
   const [addedLayers, setAddedLayers] = useState<string[]>([]);
   const [openFilter, setOpenFilter] = useState<FilterId | null>(null);
   const [filters, setFilters] = useState<Record<FilterId, string[]>>({ instrument: [], genre: [], key: [], bpm: [] });
@@ -61,16 +63,24 @@ export default function LayersPage() {
   }
 
   return (
-    <main className={styles.page} data-mixer-open={addedLayers.length > 0}>
-      <div className={`audioflume-music-page-searchbar is-filters-open ${styles.searchbar}`}>
-        <span className={`audioflume-home-reference-searchbar-filters ${styles.searchLabel}`}>
+    <main className={styles.page} data-mixer-open={addedLayers.length > 0} data-packs-open={packsOpen}>
+      <div className={`audioflume-music-page-searchbar${packsOpen ? " is-filters-open" : ""} ${styles.searchbar}`}>
+        <button
+          type="button"
+          className="audioflume-home-reference-searchbar-filters"
+          aria-expanded={packsOpen}
+          aria-controls="layers-packs"
+          aria-label="Layer packs"
+          onClick={() => setPacksOpen((current) => !current)}
+        >
           <span className="audioflume-music-filter-button-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
+            <svg className="audioflume-music-filter-button-filter-icon" viewBox="0 0 24 24">
               <path d="M12 3 22 8.5 12 14 2 8.5 12 3Z M2 12.5 12 18 22 12.5 M2 16.5 12 22 22 16.5" strokeLinejoin="round" />
             </svg>
+            <XIcon className="audioflume-music-filter-button-close-icon" size={22} />
           </span>
           <span>Layer packs</span>
-        </span>
+        </button>
         <GlobalMusicSearchField
           variant="standard"
           value={search}
@@ -81,7 +91,7 @@ export default function LayersPage() {
       </div>
 
       <div className={styles.layout}>
-        <aside className={styles.packs} aria-label="Layer packs">
+        <aside id="layers-packs" className={styles.packs} aria-label="Layer packs" hidden={!packsOpen}>
           {visiblePacks.map((pack) => (
             <button
               key={pack.id}
