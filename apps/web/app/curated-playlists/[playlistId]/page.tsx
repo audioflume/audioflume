@@ -291,6 +291,7 @@ export default function CuratedPlaylistDetailPage() {
         <div className={styles.content} data-explore-similar-href={similarSoundsHref}>
           {loading ? (
             <div className={styles.layout}>
+              <div className={styles.hero}>
               <div className={styles.shelfBack}>
                 <Link href="/curated-playlists" className={styles.backLink}>
                   <SouthwestArrowGlyph />
@@ -302,6 +303,7 @@ export default function CuratedPlaylistDetailPage() {
                   <div className={styles.artworkFrame} aria-hidden="true" />
                 </aside>
                 <div className={styles.headingPlaceholder} aria-hidden="true" />
+              </div>
               </div>
               <div className={`${styles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
                 <MusicListShell title={null}><SkeletonSongList count={10} musicLayout showWideMusicMeta showDivider={false} animated={false} /></MusicListShell>
@@ -320,6 +322,7 @@ export default function CuratedPlaylistDetailPage() {
             </div>
           ) : (
             <div className={styles.layout}>
+              <div className={styles.hero}>
               <div className={styles.shelfBack}>
                 <Link href="/curated-playlists" className={styles.backLink}>
                   <SouthwestArrowGlyph />
@@ -352,6 +355,11 @@ export default function CuratedPlaylistDetailPage() {
                   </button>
                 </div>
                 </div>
+                <button className={`${styles.mobilePlayButton} audioflume-home-intro-primary`} type="button" disabled={!playlistSong} aria-label={playlistPlaying ? "Pause playlist" : "Play playlist"} data-audio-preload-source={playlistSong?.playbackUrl || undefined} onClick={() => { if (!playlistSong) return; setQueue(playableSongs); togglePlayPause(playlistSong); }}>
+                      <PlaybackStateIcon playing={playlistPlaying} size={16} />
+                    <span>{playlistPlaying ? "Pause playlist" : "Play playlist"}</span>
+                    </button>
+              </div>
               </div>
                 <section className={`${styles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
                   {songs.length === 0 ? (
