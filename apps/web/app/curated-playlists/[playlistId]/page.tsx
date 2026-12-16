@@ -366,6 +366,9 @@ export default function CuratedPlaylistDetailPage() {
                     )}
                   </div>
                 <div className={styles.actions}>
+                  <button className={styles.mobilePlayButton} type="button" disabled={!playlistSong} aria-label={playlistPlaying ? "Pause playlist" : "Play playlist"} data-audio-preload-source={playlistSong?.playbackUrl || undefined} onClick={() => { if (!playlistSong) return; setQueue(playableSongs); togglePlayPause(playlistSong); }}>
+                    <PlaybackStateIcon playing={playlistPlaying} size={16} />
+                  </button>
                   {playlist && (
                     <CuratedPlaylistBookmarkButton playlist={playlist} className={styles.roundAction} />
                   )}
@@ -374,10 +377,6 @@ export default function CuratedPlaylistDetailPage() {
                   </button>
                 </div>
                 </div>
-                <button className={`${styles.mobilePlayButton} audioflume-home-intro-primary`} type="button" disabled={!playlistSong} aria-label={playlistPlaying ? "Pause playlist" : "Play playlist"} data-audio-preload-source={playlistSong?.playbackUrl || undefined} onClick={() => { if (!playlistSong) return; setQueue(playableSongs); togglePlayPause(playlistSong); }}>
-                      <PlaybackStateIcon playing={playlistPlaying} size={16} />
-                    <span>{playlistPlaying ? "Pause playlist" : "Play playlist"}</span>
-                    </button>
               </div>
               </div>
                 <section className={`${styles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
