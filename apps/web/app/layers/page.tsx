@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { MusicListShell, SongActionButton } from "@filmwave/shared";
 import DropdownShell from "@/components/DropdownShell";
 import GlobalMusicSearchField from "@/components/GlobalMusicSearchField";
 import Footer from "@/components/Footer";
@@ -21,6 +22,7 @@ type FilterId = typeof filterGroups[number]["id"];
 export default function LayersPage() {
   const [selectedId, setSelectedId] = useState(previewLayerPacks[0].id);
   const [search, setSearch] = useState("");
+  const [addedLayers, setAddedLayers] = useState<string[]>([]);
   const [openFilter, setOpenFilter] = useState<FilterId | null>(null);
   const [filters, setFilters] = useState<Record<FilterId, string[]>>({ instrument: [], genre: [], key: [], bpm: [] });
 
@@ -135,21 +137,41 @@ export default function LayersPage() {
             ))}
           </div>
           {selectedPack ? (
-            <>
-              {selectedPack.loops.filter((loop) => !filters.instrument.length || filters.instrument.includes(loop.instrument)).map((loop) => (
-                <div className={styles.loopRow} key={loop.id}>
-                  <div className={styles.loopCover}>
-                    <img className={discoverStyles.artistImage} src={selectedPack.artwork} alt="" />
-                  </div>
-                  <div className={styles.loopInfo}>
-                    <strong>{loop.name}</strong>
-                    <small>{loop.instrument}</small>
-                  </div>
-                  <span className={styles.loopMeta}>{selectedPack.bpm} BPM · {selectedPack.key}</span>
-                  <span className={styles.pending}>{loop.bars} bars</span>
-                </div>
-              ))}
-            </>
+            <div className={`audioflume-discover-music-rows audioflume-home-reference-new-songs ${styles.loopList}`}>
+              <MusicListShell title={null}>
+                {selectedPack.loops.filter((loop) => !filters.instrument.length || filters.instrument.includes(loop.instrument)).map((loop) => {
+                  const added = addedLayers.includes(loop.id);
+                  return (
+                    <article className={`filmwave-song-card is-music-layout ${styles.loopRow}`} key={loop.id}>
+                      <div className="filmwave-song-cover">
+                        <img src={selectedPack.artwork} alt="" />
+                      </div>
+                      <div className="filmwave-song-info">
+                        <span className="filmwave-song-title">{loop.name}</span>
+                        <span className="filmwave-song-artist">{loop.instrument}</span>
+                      </div>
+                      <div className={`filmwave-song-key-bpm filmwave-song-meta ${styles.loopMeta}`}>
+                        <span className="filmwave-song-key">{selectedPack.key}</span>
+                        <span className="filmwave-song-bpm">{selectedPack.bpm} BPM</span>
+                      </div>
+                      <span className={`filmwave-song-duration ${styles.barCount}`}>{loop.bars} bars</span>
+                      <div className="filmwave-song-actions">
+                        <SongActionButton
+                          label={added ? "Remove layer" : "Add layer"}
+                          title={added ? "Remove layer" : "Add layer"}
+                          aria-pressed={added}
+                          onClick={() => setAddedLayers((current) => added ? current.filter((id) => id !== loop.id) : [...current, loop.id])}
+                        >
+                          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d={added ? "M4 12h16" : "M12 4v16M4 12h16"} stroke="currentColor" strokeWidth={1.8} style={{ strokeWidth: 1.8 }} strokeLinecap="round" />
+                          </svg>
+                        </SongActionButton>
+                      </div>
+                    </article>
+                  );
+                })}
+              </MusicListShell>
+            </div>
           ) : (
             <p className={styles.empty}>Try another search to find a layer pack.</p>
           )}
