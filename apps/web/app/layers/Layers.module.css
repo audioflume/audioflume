@@ -46,7 +46,7 @@
 .packButton {
   display: block;
   width: 100%;
-  aspect-ratio: 2.75;
+  aspect-ratio: 3;
   flex: 0 0 auto;
   height: auto;
   min-height: 0;
