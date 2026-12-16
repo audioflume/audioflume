@@ -8,6 +8,7 @@ import SongCard from "@/components/SongCard";
 import SkeletonSongList from "@/components/SkeletonSongCard";
 import discoverStyles from "../discover3/Discover3.module.css";
 import layerStyles from "../layers/Layers.module.css";
+import { previewLayerPacks } from "../layers/previewLayerPacks";
 import DropdownShell from "@/components/DropdownShell";
 
 import "@/components/curated/curated-browse-filters.css";
@@ -41,16 +42,10 @@ const SOUND_FX_CATEGORIES = [
 ] as const;
 
 const SOUND_FX_FILTER_GROUPS = [
-  { id: "character", label: "Character", options: ["Organic", "Synthetic", "Hybrid", "Processed", "Natural"] },
-  { id: "texture", label: "Texture", options: ["Airy", "Grainy", "Metallic", "Warm", "Distorted", "Resonant"] },
-  { id: "movement", label: "Movement", options: ["Rising", "Falling", "Sweeping", "Pulsating", "Evolving", "Static"] },
-  { id: "intensity", label: "Intensity", options: ["Subtle", "Soft", "Moderate", "Powerful", "Aggressive"] },
-  { id: "mood", label: "Mood", options: ["Ethereal", "Suspenseful", "Ominous", "Peaceful", "Unsettling", "Playful"] },
-  { id: "frequency", label: "Frequency", options: ["Low", "Mid", "High", "Full Spectrum"] },
-  { id: "environment", label: "Environment", options: ["Interior", "Exterior", "Urban", "Rural", "Industrial", "Underwater"] },
-  { id: "format", label: "Format", options: ["One-shot", "Loopable", "Sustained"] },
-  { id: "duration", label: "Duration", options: ["Short", "Medium", "Long"] },
-  { id: "tonality", label: "Tonality", options: ["Tonal", "Atonal", "Musical", "Noise-based"] },
+  { id: "instrument", label: "Instruments", options: [...new Set(previewLayerPacks.flatMap((pack) => pack.loops.map((loop) => loop.instrument)))].sort() },
+  { id: "genre", label: "Genres", options: [...new Set(previewLayerPacks.flatMap((pack) => pack.genres))].sort() },
+  { id: "key", label: "Key", options: [...new Set(previewLayerPacks.map((pack) => pack.key))].sort() },
+  { id: "bpm", label: "BPM", options: [...new Set(previewLayerPacks.map((pack) => pack.bpm))].sort((a, b) => a - b).map(String) },
 ] as const;
 
 type FilterId = typeof SOUND_FX_FILTER_GROUPS[number]["id"];
