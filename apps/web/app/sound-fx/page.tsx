@@ -1,14 +1,22 @@
 "use client";
 
-import { MOOD_OPTIONS } from "@filmwave/shared";
+import { MOOD_OPTIONS, MusicListShell } from "@filmwave/shared";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useMemo, useState } from "react";
+import { useSongs } from "@/hooks/useSongs";
+import SongCard from "@/components/SongCard";
+import SkeletonSongList from "@/components/SkeletonSongCard";
+import discoverStyles from "../discover3/Discover3.module.css";
 
 import "@/components/curated/curated-browse-filters.css";
+import "../home-page.css";
+import "../web-music-song-cards.css";
 
 export default function SoundFxPage() {
   const router = useRouter();
   const [search, setSearch] = useState("");
+  const { songs, loading } = useSongs();
+  const previewSongs = useMemo(() => songs.filter((song) => Boolean(song.audioUrl)).slice(0, 10), [songs]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -34,6 +42,12 @@ export default function SoundFxPage() {
             var(--filmwave-header-height, 75px) + clamp(38px, 3.7vw, 60px)
           );
           transition: margin-left 200ms ease;
+        }
+
+        .sound-fx-discover-top .sound-fx-song-list {
+          --discover3-gutter: var(--filmwave-page-gutter, clamp(22px, 4vw, 80px));
+          margin-top: 60px;
+          padding-bottom: calc(60px + var(--filmwave-sidebar-bottom-offset, 0px));
         }
 
         .sound-fx-discover-top .discover-category-hero-controls {
@@ -215,6 +229,20 @@ export default function SoundFxPage() {
             </div>
           </div>
         </div>
+
+        <section className="sound-fx-song-list audioflume-home-reference-new-songs" aria-label="Music preview">
+          <div className={`${discoverStyles.songRows} audioflume-discover-music-rows`}>
+            <MusicListShell title={null}>
+              {loading ? (
+                <SkeletonSongList count={10} musicLayout showWideMusicMeta showDivider={false} />
+              ) : (
+                previewSongs.map((song) => (
+                  <SongCard key={song.id} song={song} musicLayout showWideMusicMeta showPlaybackStateIcon showDivider={false} />
+                ))
+              )}
+            </MusicListShell>
+          </div>
+        </section>
       </section>
     </main>
   );
