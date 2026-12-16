@@ -190,14 +190,24 @@
   flex: 1;
   box-sizing: border-box;
   padding: 32px;
+
   background: light-dark(#fff, #000);
   color: light-dark(#111, #fff);
   min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
+  align-items: stretch;
+}
+
+.headingContent {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
   align-items: flex-start;
   gap: 12px;
+  min-width: 0;
 }
 
 .metadata {
@@ -286,8 +296,8 @@
 
 .roundAction {
   display: inline-flex;
-  width: 34px;
-  height: 34px;
+  width: 42px;
+  height: 42px;
   align-items: center;
   justify-content: center;
   padding: 0;
