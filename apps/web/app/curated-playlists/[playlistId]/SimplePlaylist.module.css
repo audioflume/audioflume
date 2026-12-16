@@ -71,6 +71,11 @@
   --discover3-watching-card-width: 579px;
 }
 
+.songShelf .songScroller > article {
+  height: auto;
+  aspect-ratio: 1;
+}
+
 .songScroller > :first-child {
   --discover3-card-snap-align: start;
   --discover3-card-snap-margin-end: 0px;
