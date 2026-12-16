@@ -14,21 +14,27 @@ import "../web-music-song-cards.css";
 
 const SOUND_FX_CATEGORIES = [
   "Ambience",
+  "Tonal Textures",
   "Atmospheres",
-  "Textures",
   "Drones",
   "Impacts",
+  "Hits",
   "Risers",
   "Downlifters",
   "Whooshes",
   "Transitions",
   "Pulses",
-  "Stingers",
+  "Rhythmic Elements",
   "Foley",
+  "Sound Design",
+  "Glitches",
+  "Stingers",
+  "Sonic Accents",
+  "Environmental",
   "Nature",
-  "Urban",
   "Mechanical",
-  "Experimental",
+  "Human",
+  "Interface",
 ] as const;
 
 export default function SoundFxPage() {
