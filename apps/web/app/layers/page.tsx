@@ -44,7 +44,7 @@ export default function LayersPage() {
   );
   const selectedPack = visiblePacks.find((pack) => pack.id === selectedId) ?? visiblePacks[0];
   const mixerPack = previewLayerPacks.find((pack) => pack.loops.some((loop) => addedLayers.includes(loop.id)));
-  const slotCount = Math.max(6, addedLayers.length);
+  const slotCount = 4;
   const slots = Array.from({ length: slotCount }, (_, index) =>
     mixerPack?.loops.find((loop) => loop.id === addedLayers[index])
   );
@@ -54,7 +54,9 @@ export default function LayersPage() {
       if (current.includes(id)) return current.filter((item) => item !== id);
       const pack = previewLayerPacks.find((item) => item.id === packId);
       if (!pack) return current;
-      return [...current.filter((item) => pack.loops.some((loop) => loop.id === item)), id];
+      const compatibleLayers = current.filter((item) => pack.loops.some((loop) => loop.id === item));
+      if (compatibleLayers.length >= slotCount) return current;
+      return [...compatibleLayers, id];
     });
   }
 
@@ -180,13 +182,14 @@ export default function LayersPage() {
                             onClick={() => toggleLayer(loop.id, selectedPack.id)}
                           >
                             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                              <path d="M4 12h16" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" />
+                              <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" />
                             </svg>
                           </button>
                         ) : (
                           <SongActionButton
                             label="Add layer"
-                            title={mixerPack && mixerPack.id !== selectedPack.id ? "Start a mix with this pack" : "Add layer"}
+                            title={mixerPack?.id === selectedPack.id && addedLayers.length >= slotCount ? "All four layer slots are occupied" : mixerPack && mixerPack.id !== selectedPack.id ? "Start a mix with this pack" : "Add layer"}
+                            disabled={mixerPack?.id === selectedPack.id && addedLayers.length >= slotCount}
                             aria-pressed={false}
                             onClick={() => toggleLayer(loop.id, selectedPack.id)}
                           >
