@@ -64,7 +64,7 @@ export default function SoundFxPage() {
         .sound-fx-discover-top .sound-fx-discover-content {
           min-height: 100vh;
           padding-top: calc(
-            var(--filmwave-header-height, 75px) + clamp(38px, 3.7vw, 60px)
+            var(--filmwave-header-height, 75px) + 60px
           );
           transition: margin-left 200ms ease;
         }
@@ -76,6 +76,7 @@ export default function SoundFxPage() {
         }
 
         .sound-fx-discover-top .discover-category-hero-controls {
+          --discover-category-gutter: 20px;
           display: flex;
           width: 100%;
           flex-direction: column;
@@ -85,7 +86,7 @@ export default function SoundFxPage() {
 
         .sound-fx-discover-top .discover-category-search {
           display: grid;
-          width: min(calc(100% - (var(--filmwave-page-gutter) * 2)), 800px);
+          width: min(calc(100% - (var(--discover-category-gutter) * 2)), 800px);
           height: 68px;
           grid-template-columns: minmax(0, 1fr) 58px;
           align-items: center;
@@ -106,7 +107,7 @@ export default function SoundFxPage() {
           color: var(--filmwave-white);
           padding: 0 12px 0 30px;
           font-family: var(--font-aktiv-grotesk), sans-serif;
-          font-size: clamp(14px, 0.9vw, 17px);
+          font-size: 17px;
           font-weight: 400;
         }
 
@@ -188,31 +189,6 @@ export default function SoundFxPage() {
         }
 
 
-        @media (max-width: 720px) {
-          .sound-fx-discover-top .sound-fx-discover-content {
-            padding-top: calc(var(--filmwave-header-height, 75px) + 28px);
-          }
-
-          .sound-fx-discover-top .discover-category-search {
-            width: calc(100% - (var(--filmwave-page-gutter) * 2));
-            height: 58px;
-            grid-template-columns: minmax(0, 1fr) 52px;
-            border-radius: 0;
-          }
-
-          .sound-fx-discover-top .discover-category-search input {
-            padding-left: 22px;
-            font-size: 14px;
-          }
-
-          .sound-fx-discover-top .discover-category-search button {
-            width: 36px;
-            height: 36px;
-            margin-right: 9px;
-            font-size: 20px;
-          }
-
-        }
       `}</style>
 
       <section className="sound-fx-discover-content">
