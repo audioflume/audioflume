@@ -1,11 +1,8 @@
 "use client";
 
-import { MusicListShell } from "@filmwave/shared";
+import { MusicListShell, SongActionButton } from "@filmwave/shared";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useMemo, useState } from "react";
-import { useSongs } from "@/hooks/useSongs";
-import SongCard from "@/components/SongCard";
-import SkeletonSongList from "@/components/SkeletonSongCard";
+import { type FormEvent, useState } from "react";
 import discoverStyles from "../discover3/Discover3.module.css";
 import layerStyles from "../layers/Layers.module.css";
 import { previewLayerPacks } from "../layers/previewLayerPacks";
@@ -15,6 +12,7 @@ import "@/components/curated/curated-browse-filters.css";
 import "../home-page.css";
 import "../web-music-song-cards.css";
 import "../music/music-library-redesign.css";
+import styles from "./SoundFx.module.css";
 
 const SOUND_FX_CATEGORIES = [
   "Ambience",
@@ -50,13 +48,44 @@ const SOUND_FX_FILTER_GROUPS = [
 
 type FilterId = typeof SOUND_FX_FILTER_GROUPS[number]["id"];
 
+// Illustrative sound effects for the layout; audio assets are not connected yet.
+const previewSoundEffects = [
+  { id: "city-ambience", name: "Distant City Ambience", category: "Ambience", format: "Loopable", duration: "0:42", artwork: previewLayerPacks[1].artwork },
+  { id: "cinematic-impact", name: "Deep Cinematic Impact", category: "Impacts", format: "One-shot", duration: "3.4s", artwork: previewLayerPacks[0].artwork },
+  { id: "air-riser", name: "Reverse Air Riser", category: "Risers", format: "One-shot", duration: "8.2s", artwork: previewLayerPacks[2].artwork },
+  { id: "analog-drone", name: "Low Analog Drone", category: "Drones", format: "Sustained", duration: "0:34", artwork: previewLayerPacks[0].artwork },
+  { id: "metal-slam", name: "Metal Door Slam", category: "Mechanical", format: "One-shot", duration: "1.2s", artwork: previewLayerPacks[1].artwork },
+  { id: "digital-interference", name: "Digital Interference", category: "Glitches", format: "One-shot", duration: "2.8s", artwork: previewLayerPacks[2].artwork },
+  { id: "forest-wind", name: "Wind in the Pines", category: "Nature", format: "Loopable", duration: "0:56", artwork: previewLayerPacks[0].artwork },
+  { id: "sub-hit", name: "Sub Bass Hit", category: "Hits", format: "One-shot", duration: "1.6s", artwork: previewLayerPacks[1].artwork },
+  { id: "cloth-movement", name: "Cloth Movement", category: "Foley", format: "One-shot", duration: "2.1s", artwork: previewLayerPacks[2].artwork },
+  { id: "metal-whoosh", name: "Metallic Whoosh", category: "Whooshes", format: "One-shot", duration: "2.6s", artwork: previewLayerPacks[1].artwork },
+] as const;
+
+function PlaceholderWaveform({ variation }: { variation: number }) {
+  return (
+    <div className="filmwave-song-wave-wrap" aria-hidden="true">
+      <div className={styles.placeholderWaveform}>
+        {Array.from({ length: 144 }, (_, index) => {
+          const progress = index / 143;
+          const envelope = variation % 3 === 0
+            ? 0.35 + 0.65 * Math.sin(progress * Math.PI)
+            : variation % 3 === 1
+              ? Math.exp(-progress * 3)
+              : 0.15 + 0.85 * progress;
+          const peak = Math.abs(Math.sin(index * 1.73 + variation) * Math.cos(index * 0.41 + variation * 2));
+          return <span key={index} style={{ height: `${Math.round(2 + peak * envelope * 26)}px` }} />;
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function SoundFxPage() {
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [openFilter, setOpenFilter] = useState<FilterId | null>(null);
   const [filters, setFilters] = useState<Partial<Record<FilterId, string[]>>>({});
-  const { songs, loading } = useSongs();
-  const previewSongs = useMemo(() => songs.filter((song) => Boolean(song.audioUrl)).slice(0, 10), [songs]);
 
   function toggleFilter(id: FilterId, value: string) {
     setFilters((current) => {
@@ -312,16 +341,32 @@ export default function SoundFxPage() {
           </div>
         </div>
 
-        <section className="sound-fx-song-list audioflume-home-reference-new-songs" aria-label="Music preview">
-          <div className={`${discoverStyles.songRows} audioflume-discover-music-rows`}>
+        <section className="sound-fx-song-list audioflume-home-reference-new-songs" aria-label="Sound effect layout preview">
+          <div className={`${discoverStyles.songRows} audioflume-discover-music-rows ${layerStyles.loopList}`}>
             <MusicListShell title={null}>
-              {loading ? (
-                <SkeletonSongList count={10} musicLayout showWideMusicMeta showDivider={false} />
-              ) : (
-                previewSongs.map((song) => (
-                  <SongCard key={song.id} song={song} musicLayout showWideMusicMeta showPlaybackStateIcon showDivider={false} />
-                ))
-              )}
+              {previewSoundEffects.map((effect, index) => (
+                <article className={`filmwave-song-card is-music-layout ${layerStyles.loopRow}`} key={effect.id}>
+                  <div className="filmwave-song-cover">
+                    <img src={effect.artwork} alt="" />
+                  </div>
+                  <div className="filmwave-song-info">
+                    <span className="filmwave-song-title">{effect.name}</span>
+                    <span className="filmwave-song-artist">{effect.category}</span>
+                  </div>
+                  <PlaceholderWaveform variation={index} />
+                  <div className={`filmwave-song-key-bpm filmwave-song-meta ${layerStyles.loopMeta}`}>
+                    <span className="filmwave-song-key">{effect.format}</span>
+                  </div>
+                  <span className={`filmwave-song-duration ${layerStyles.barCount}`}>{effect.duration}</span>
+                  <div className="filmwave-song-actions">
+                    <SongActionButton label="Add sound effect" title="Sound effect audio not yet available" disabled>
+                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.8} style={{ strokeWidth: 1.8 }} strokeLinecap="round" />
+                      </svg>
+                    </SongActionButton>
+                  </div>
+                </article>
+              ))}
             </MusicListShell>
           </div>
         </section>
