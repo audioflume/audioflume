@@ -394,7 +394,7 @@ export default function CuratedPlaylistDetailPage() {
 
                       <h1 className={styles.title}>{playlist?.name || "Playlist"}</h1>
                       <div className={styles.metadata}>
-                        <span className={mixedStyles.pill}>{formatSongCount(filteredSongs.length)}</span>
+                        <span className={styles.songCountPill}>{formatSongCount(filteredSongs.length)}</span>
                         {playlist?.updated_at && Number.isFinite(Date.parse(playlist.updated_at)) && (
                           <time dateTime={playlist.updated_at}>Last updated {formatLastUpdated(playlist.updated_at)}</time>
                         )}
