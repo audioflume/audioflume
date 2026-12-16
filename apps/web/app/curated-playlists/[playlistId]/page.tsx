@@ -373,15 +373,31 @@ export default function CuratedPlaylistDetailPage() {
                   Back to playlists
                 </Link>
                   <div className={styles.previewPanel}>
-                    {(playlist?.cover_image_url || playlist?.feature_cover_image_url) && (
-                      <img
-                        className={styles.squareArtwork}
-                        src={playlist.cover_image_url || playlist.feature_cover_image_url || ""}
-                        alt={playlist.name}
-                        loading="eager"
-                        decoding="sync"
-                      />
-                    )}
+                    <div className={styles.artworkFrame}>
+                      {(playlist?.cover_image_url || playlist?.feature_cover_image_url) && (
+                        <img
+                          className={styles.squareArtwork}
+                          src={playlist.cover_image_url || playlist.feature_cover_image_url || ""}
+                          alt={playlist.name}
+                          loading="eager"
+                          decoding="sync"
+                        />
+                      )}
+                  <button
+                    type="button"
+                    className={styles.playButton}
+                    disabled={!playlistSong}
+                    aria-label={playlistPlaying ? "Pause playlist" : "Play playlist"}
+                    data-audio-preload-source={playlistSong?.playbackUrl || undefined}
+                    onClick={() => {
+                      if (!playlistSong) return;
+                      setQueue(playableSongs);
+                      togglePlayPause(playlistSong);
+                    }}
+                  >
+                    <PlaybackStateIcon playing={playlistPlaying} size={20} />
+                  </button>
+                    </div>
                     <div className={styles.editorialHeading}>
                       <span className={mixedStyles.playlistLabel}><svg width={18} height={18} viewBox="59.9 2.59 21.97 20.34" fill="currentColor" aria-hidden="true">
                       <path d="M71.49,2.59h1.93v10.17h-1.93V2.59Z"/>
@@ -402,20 +418,7 @@ export default function CuratedPlaylistDetailPage() {
                   <div className={styles.navigationRow}>
                     <div className={styles.previewBottom}>
                       <div className={styles.controlRow}>
-                  <button
-                    type="button"
-                    className={styles.playButton}
-                    disabled={!playlistSong}
-                    aria-label={playlistPlaying ? "Pause playlist" : "Play playlist"}
-                    data-audio-preload-source={playlistSong?.playbackUrl || undefined}
-                    onClick={() => {
-                      if (!playlistSong) return;
-                      setQueue(playableSongs);
-                      togglePlayPause(playlistSong);
-                    }}
-                  >
-                    <PlaybackStateIcon playing={playlistPlaying} size={17} />
-                  </button>
+
                   <div className={styles.actions}>
                   {playlist && (
                     <CuratedPlaylistBookmarkButton
