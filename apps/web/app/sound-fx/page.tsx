@@ -7,10 +7,13 @@ import { useSongs } from "@/hooks/useSongs";
 import SongCard from "@/components/SongCard";
 import SkeletonSongList from "@/components/SkeletonSongCard";
 import discoverStyles from "../discover3/Discover3.module.css";
+import layerStyles from "../layers/Layers.module.css";
+import DropdownShell from "@/components/DropdownShell";
 
 import "@/components/curated/curated-browse-filters.css";
 import "../home-page.css";
 import "../web-music-song-cards.css";
+import "../music/music-library-redesign.css";
 
 const SOUND_FX_CATEGORIES = [
   "Ambience",
@@ -37,11 +40,38 @@ const SOUND_FX_CATEGORIES = [
   "Whooshes",
 ] as const;
 
+const SOUND_FX_FILTER_GROUPS = [
+  { id: "character", label: "Character", options: ["Organic", "Synthetic", "Hybrid", "Processed", "Natural"] },
+  { id: "texture", label: "Texture", options: ["Airy", "Grainy", "Metallic", "Warm", "Distorted", "Resonant"] },
+  { id: "movement", label: "Movement", options: ["Rising", "Falling", "Sweeping", "Pulsating", "Evolving", "Static"] },
+  { id: "intensity", label: "Intensity", options: ["Subtle", "Soft", "Moderate", "Powerful", "Aggressive"] },
+  { id: "mood", label: "Mood", options: ["Ethereal", "Suspenseful", "Ominous", "Peaceful", "Unsettling", "Playful"] },
+  { id: "frequency", label: "Frequency", options: ["Low", "Mid", "High", "Full Spectrum"] },
+  { id: "environment", label: "Environment", options: ["Interior", "Exterior", "Urban", "Rural", "Industrial", "Underwater"] },
+  { id: "format", label: "Format", options: ["One-shot", "Loopable", "Sustained"] },
+  { id: "duration", label: "Duration", options: ["Short", "Medium", "Long"] },
+  { id: "tonality", label: "Tonality", options: ["Tonal", "Atonal", "Musical", "Noise-based"] },
+] as const;
+
+type FilterId = typeof SOUND_FX_FILTER_GROUPS[number]["id"];
+
 export default function SoundFxPage() {
   const router = useRouter();
   const [search, setSearch] = useState("");
+  const [openFilter, setOpenFilter] = useState<FilterId | null>(null);
+  const [filters, setFilters] = useState<Partial<Record<FilterId, string[]>>>({});
   const { songs, loading } = useSongs();
   const previewSongs = useMemo(() => songs.filter((song) => Boolean(song.audioUrl)).slice(0, 10), [songs]);
+
+  function toggleFilter(id: FilterId, value: string) {
+    setFilters((current) => {
+      const selected = current[id] ?? [];
+      return {
+        ...current,
+        [id]: selected.includes(value) ? selected.filter((item) => item !== value) : [...selected, value],
+      };
+    });
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -82,6 +112,12 @@ export default function SoundFxPage() {
           flex-direction: column;
           align-items: center;
           pointer-events: auto;
+        }
+
+        .sound-fx-dropdown-list {
+          width: min(calc(100% - (var(--discover-category-gutter) * 2)), 1320px);
+          justify-content: center;
+          margin-top: 16px;
         }
 
         .sound-fx-discover-top .discover-category-search {
@@ -221,11 +257,61 @@ export default function SoundFxPage() {
                 <button
                   key={option}
                   type="button"
-                  className="discover-category-filter-pill"
+                  className="filmwave-web-discovery-pill audioflume-music-active-filter-pill"
                   onClick={() => handleCategoryFilterClick(option)}
                 >
                   {option}
                 </button>
+              ))}
+            </div>
+            <div className={`${layerStyles.filterRow} sound-fx-dropdown-list`} aria-label="Sound FX filters">
+              {SOUND_FX_FILTER_GROUPS.map((group) => (
+                <DropdownShell
+                  key={group.id}
+                  open={openFilter === group.id}
+                  onOpenChange={(open) => setOpenFilter((current) => open ? group.id : current === group.id ? null : current)}
+                  placement="bottom-start"
+                  className={layerStyles.filterMenu}
+                  elevateTrigger={false}
+                  trigger={({ open }) => (
+                    <button
+                      type="button"
+                      className={`filmwave-web-discovery-pill ${layerStyles.filterPill}`}
+                      aria-expanded={open}
+                      aria-controls={open ? `sound-fx-filter-${group.id}` : undefined}
+                      data-active={(filters[group.id]?.length ?? 0) > 0}
+                    >
+                      {group.label}{(filters[group.id]?.length ?? 0) > 0 ? ` (${(filters[group.id]?.length ?? 0)})` : ""}
+                      <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
+                        <path d="M2.5 4L5.5 7L8.5 4" stroke="currentColor" strokeWidth="1" strokeLinecap="butt" strokeLinejoin="miter" />
+                      </svg>
+                    </button>
+                  )}
+                >
+                  <div id={`sound-fx-filter-${group.id}`} className={layerStyles.filterOptions} role="group" aria-label={group.label}>
+                    {group.options.map((option) => {
+                      const selected = (filters[group.id] ?? []).includes(option);
+                      return (
+                        <button
+                          key={option}
+                          type="button"
+                          aria-pressed={selected}
+                          className={`fw-filter-option${selected ? " is-selected" : ""}`}
+                          onClick={() => toggleFilter(group.id, option)}
+                        >
+                          <span className="fw-filter-option-check" aria-hidden="true">
+                            {selected && (
+                              <svg viewBox="0 0 24 24" width="10" height="10" fill="none" aria-hidden="true">
+                                <path d="M5 12.5L9.5 17L19 7" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                              </svg>
+                            )}
+                          </span>
+                          <span className="fw-filter-option-label">{option}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </DropdownShell>
               ))}
             </div>
           </div>
