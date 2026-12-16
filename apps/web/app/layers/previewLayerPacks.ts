@@ -12,6 +12,7 @@ export type LayerPack = {
   bpm: number;
   key: string;
   description: string;
+  genres: readonly string[];
   loops: readonly LayerLoop[];
 };
 
@@ -19,6 +20,7 @@ export type LayerPack = {
 export const previewLayerPacks: readonly LayerPack[] = [
   {
     id: "still-motion",
+    genres: ["Ambient","Cinematic"],
     name: "Still Motion",
     artwork: "https://images.audioflume.com/images/home/jimmy-whitson-LKdN0yuScT8-unsplash.jpg",
     bpm: 84,
@@ -35,6 +37,7 @@ export const previewLayerPacks: readonly LayerPack[] = [
   },
   {
     id: "forward-motion",
+    genres: ["Electronic","Cinematic"],
     name: "Forward Motion",
     artwork: "https://images.audioflume.com/images/home/kriss-films-I8OoRxdxCqk-unsplash.jpg",
     bpm: 110,
@@ -50,6 +53,7 @@ export const previewLayerPacks: readonly LayerPack[] = [
   },
   {
     id: "open-country",
+    genres: ["Acoustic","Cinematic"],
     name: "Open Country",
     artwork: "https://images.audioflume.com/images/home/1746637466005-3b4a2be8450f-gigapixel-low%20resolution%20v2-2x.jpeg",
     bpm: 72,
