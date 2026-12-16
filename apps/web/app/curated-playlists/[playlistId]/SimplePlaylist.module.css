@@ -196,3 +196,17 @@
   gap: 12px;
 }
 
+.songRows :global(.filmwave-song-track-number) {
+  flex: 0 0 auto;
+  min-width: 2ch;
+  font-family: var(--font-roboto-mono-filmwave), monospace;
+  font-size: 36px;
+  font-weight: 300;
+  line-height: 1;
+  text-align: left;
+  color: var(--text-primary);
+}
+
+.songRows :global(.filmwave-song-card:nth-child(-n+9 of .filmwave-song-card) > .filmwave-song-track-number)::before {
+  content: "0";
+}
