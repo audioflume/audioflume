@@ -222,22 +222,12 @@ export default function LayersPage() {
       </div>
       {mixerPack && (
         <section className={styles.mixer} aria-label="Layers player">
-          <div className={styles.mixerHeader}>
-            <div className={styles.mixerIdentity}>
-              <button type="button" className={styles.mixerPlay} aria-label="Playback unavailable" title="Audio not yet available" disabled>
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M8 5L20 12 8 19Z" />
-                </svg>
-              </button>
-              <div className={styles.mixerCopy}>
-                <span className={styles.mixerTitle}>{mixerPack.name}</span>
-                <span className={styles.mixerMeta}>{mixerPack.bpm} BPM · {mixerPack.key} · {addedLayers.length} layers</span>
-              </div>
-            </div>
-            <div className={styles.mixerControls}>
-              <span className={styles.mixerStatus}>Audio not yet available</span>
-              <button type="button" className={styles.mixerClear} onClick={() => setAddedLayers([])}>Clear all</button>
-            </div>
+          <div className={`filmwave-player-controls ${styles.mixerHeader}`}>
+            <button type="button" className={styles.mixerPlay} aria-label="Playback unavailable" title="Audio not yet available" disabled>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="5,3 19,12 5,21" />
+              </svg>
+            </button>
           </div>
           <div className={styles.mixerSlots}>
             {slots.map((loop, index) => (
