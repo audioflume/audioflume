@@ -29,7 +29,7 @@
 .packs {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 16px;
   min-width: 0;
   align-self: start;
   position: sticky;
@@ -46,7 +46,7 @@
 .packButton {
   display: block;
   width: 100%;
-  aspect-ratio: 2.15;
+  aspect-ratio: 2.75;
   flex: 0 0 auto;
   height: auto;
   min-height: 0;
@@ -73,7 +73,7 @@
 }
 
 .packCopy strong {
-  font-size: 16px;
+  font-size: 13px;
   font-weight: 400;
   line-height: 1.1;
   letter-spacing: -.025em;
