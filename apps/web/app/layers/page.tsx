@@ -5,6 +5,7 @@ import GlobalMusicSearchField from "@/components/GlobalMusicSearchField";
 import Footer from "@/components/Footer";
 import discoverStyles from "../discover3/Discover3.module.css";
 import { previewLayerPacks } from "./previewLayerPacks";
+import "../music/music-library-redesign.css";
 import styles from "./Layers.module.css";
 
 export default function LayersPage() {
@@ -19,11 +20,10 @@ export default function LayersPage() {
 
   return (
     <main className={styles.page}>
-      <div className={styles.searchbar}>
-        <span className={styles.searchLabel}>Layer packs</span>
+      <div className={`audioflume-music-page-searchbar is-filters-open ${styles.searchbar}`}>
+        <span className={`audioflume-home-reference-searchbar-filters ${styles.searchLabel}`}>Layer packs</span>
         <GlobalMusicSearchField
           variant="standard"
-          className={styles.searchField}
           value={search}
           onChange={setSearch}
           onClear={() => setSearch("")}
@@ -46,7 +46,6 @@ export default function LayersPage() {
               <span className={styles.packShade} />
               <span className={styles.packCopy}>
                 <strong>{pack.name}</strong>
-                <small>{pack.bpm} BPM · {pack.key} · {pack.loops.length} layers</small>
               </span>
             </button>
           ))}
@@ -56,24 +55,6 @@ export default function LayersPage() {
         <section className={styles.content} aria-label="Selected layer pack">
           {selectedPack ? (
             <>
-              <div className={styles.hero}>
-                <img className={discoverStyles.artistImage} src={selectedPack.artwork} alt="" />
-                <div className={styles.packShade} />
-                <div className={styles.heroCopy}>
-                  <h1>{selectedPack.name}</h1>
-                  <p>{selectedPack.description}</p>
-                  <div className={styles.meta}>
-                    <span>{selectedPack.bpm} BPM</span>
-                    <span>{selectedPack.key}</span>
-                    <span>{selectedPack.loops.length} layers</span>
-                  </div>
-                </div>
-              </div>
-              <div className={styles.sectionHeader}>
-                <h2>Layers</h2>
-                <span>{selectedPack.loops.length} loops</span>
-              </div>
-              <p className={styles.notice}>Preview pack · All layers share the same tempo and key. Audio is not yet available.</p>
               {selectedPack.loops.map((loop, index) => (
                 <div className={styles.loopRow} key={loop.id}>
                   <span className={styles.number}>{String(index + 1).padStart(2, "0")}</span>
