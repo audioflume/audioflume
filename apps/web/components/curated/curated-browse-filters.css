@@ -20,7 +20,7 @@
 
 .discover-mood-pill-list {
   display: flex;
-  width: min(calc(100% - (var(--filmwave-page-gutter) * 2)), 1320px);
+  width: min(calc(100% - (var(--discover-category-gutter, var(--filmwave-page-gutter)) * 2)), 1320px);
   overflow: visible;
   flex-wrap: wrap;
   align-items: center;
@@ -138,22 +138,15 @@
 }
 
 @media (max-width: 720px) {
-  .discover-category-description {
+  .discover-category-description:not(:where(.sound-fx-discover-top *)) {
     width: calc(100% - 40px);
   }
 
-  .discover-mood-pill-list,
+  .discover-mood-pill-list:not(:where(.sound-fx-discover-top *)),
   .curated-page-subfilter-list {
     width: calc(100% - (var(--filmwave-page-gutter) * 2));
     gap: 7px;
     padding-right: 4px;
     padding-left: 4px;
-  }
-
-  .sound-fx-discover-top .discover-category-filter-pill {
-    min-height: 22px;
-    padding-right: 10px;
-    padding-left: 10px;
-    font-size: 11px;
   }
 }
