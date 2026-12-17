@@ -171,7 +171,11 @@ export default function SoundFxPage() {
         }
 
         .sound-fx-discover-top .discover-category-search input::placeholder {
-          color: rgba(255, 255, 255, 0.55);
+          color: light-dark(#aaa, var(--filmwave-web-search-muted, #444444));
+          font-size: var(--filmwave-web-search-input-font-size);
+          font-weight: var(--filmwave-web-search-input-font-weight);
+          font-style: normal;
+          letter-spacing: normal;
           opacity: 1;
         }
 
@@ -218,12 +222,6 @@ export default function SoundFxPage() {
           .sound-fx-discover-top
           .discover-category-search input {
           color: var(--text-primary);
-        }
-
-        :where(html.light, html[data-theme="light"])
-          .sound-fx-discover-top
-          .discover-category-search input::placeholder {
-          color: var(--text-muted);
         }
 
         :where(html.light, html[data-theme="light"])
