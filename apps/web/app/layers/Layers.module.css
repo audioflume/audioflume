@@ -75,6 +75,21 @@
   }
 }
 
+.packItem {
+  min-width: 0;
+  flex: 0 0 auto;
+}
+
+.packDetails {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  color: var(--filmwave-song-secondary, var(--text-secondary));
+  font-size: .75rem;
+  font-weight: 400;
+}
+
 .packButton {
   display: block;
   width: 100%;
@@ -386,7 +401,7 @@
     scrollbar-width: thin;
   }
 
-  .packButton {
+  .packItem {
     flex: 0 0 220px;
   }
 
