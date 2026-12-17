@@ -139,9 +139,7 @@ export default function SoundFxPage() {
         }
 
         .sound-fx-dropdown-list {
-          width: min(calc(100% - (var(--discover-category-gutter) * 2)), 1320px);
-          justify-content: center;
-          margin-top: 16px;
+          margin-inline: var(--discover3-gutter);
         }
 
         .sound-fx-discover-top .discover-category-search {
@@ -288,60 +286,60 @@ export default function SoundFxPage() {
                 </button>
               ))}
             </div>
-            <div className={`${layerStyles.filterRow} sound-fx-dropdown-list`} aria-label="Sound FX filters">
-              {SOUND_FX_FILTER_GROUPS.map((group) => (
-                <DropdownShell
-                  key={group.id}
-                  open={openFilter === group.id}
-                  onOpenChange={(open) => setOpenFilter((current) => open ? group.id : current === group.id ? null : current)}
-                  placement="bottom-start"
-                  className={layerStyles.filterMenu}
-                  elevateTrigger={false}
-                  trigger={({ open }) => (
-                    <button
-                      type="button"
-                      className={`filmwave-web-discovery-pill ${layerStyles.filterPill}`}
-                      aria-expanded={open}
-                      aria-controls={open ? `sound-fx-filter-${group.id}` : undefined}
-                      data-active={(filters[group.id]?.length ?? 0) > 0}
-                    >
-                      {group.label}{(filters[group.id]?.length ?? 0) > 0 ? ` (${(filters[group.id]?.length ?? 0)})` : ""}
-                      <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
-                        <path d="M2.5 4L5.5 7L8.5 4" stroke="currentColor" strokeWidth="1" strokeLinecap="butt" strokeLinejoin="miter" />
-                      </svg>
-                    </button>
-                  )}
-                >
-                  <div id={`sound-fx-filter-${group.id}`} className={layerStyles.filterOptions} role="group" aria-label={group.label}>
-                    {group.options.map((option) => {
-                      const selected = (filters[group.id] ?? []).includes(option);
-                      return (
-                        <button
-                          key={option}
-                          type="button"
-                          aria-pressed={selected}
-                          className={`fw-filter-option${selected ? " is-selected" : ""}`}
-                          onClick={() => toggleFilter(group.id, option)}
-                        >
-                          <span className="fw-filter-option-check" aria-hidden="true">
-                            {selected && (
-                              <svg viewBox="0 0 24 24" width="10" height="10" fill="none" aria-hidden="true">
-                                <path d="M5 12.5L9.5 17L19 7" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-                              </svg>
-                            )}
-                          </span>
-                          <span className="fw-filter-option-label">{option}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </DropdownShell>
-              ))}
-            </div>
           </div>
         </div>
 
         <section className="sound-fx-song-list audioflume-home-reference-new-songs" aria-label="Sound effect layout preview">
+          <div className={`${layerStyles.filterRow} sound-fx-dropdown-list`} aria-label="Sound FX filters">
+            {SOUND_FX_FILTER_GROUPS.map((group) => (
+              <DropdownShell
+                key={group.id}
+                open={openFilter === group.id}
+                onOpenChange={(open) => setOpenFilter((current) => open ? group.id : current === group.id ? null : current)}
+                placement="bottom-start"
+                className={layerStyles.filterMenu}
+                elevateTrigger={false}
+                trigger={({ open }) => (
+                  <button
+                    type="button"
+                    className={`filmwave-web-discovery-pill ${layerStyles.filterPill}`}
+                    aria-expanded={open}
+                    aria-controls={open ? `sound-fx-filter-${group.id}` : undefined}
+                    data-active={(filters[group.id]?.length ?? 0) > 0}
+                  >
+                    {group.label}{(filters[group.id]?.length ?? 0) > 0 ? ` (${(filters[group.id]?.length ?? 0)})` : ""}
+                    <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
+                      <path d="M2.5 4L5.5 7L8.5 4" stroke="currentColor" strokeWidth="1" strokeLinecap="butt" strokeLinejoin="miter" />
+                    </svg>
+                  </button>
+                )}
+              >
+                <div id={`sound-fx-filter-${group.id}`} className={layerStyles.filterOptions} role="group" aria-label={group.label}>
+                  {group.options.map((option) => {
+                    const selected = (filters[group.id] ?? []).includes(option);
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        aria-pressed={selected}
+                        className={`fw-filter-option${selected ? " is-selected" : ""}`}
+                        onClick={() => toggleFilter(group.id, option)}
+                      >
+                        <span className="fw-filter-option-check" aria-hidden="true">
+                          {selected && (
+                            <svg viewBox="0 0 24 24" width="10" height="10" fill="none" aria-hidden="true">
+                              <path d="M5 12.5L9.5 17L19 7" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                            </svg>
+                          )}
+                        </span>
+                        <span className="fw-filter-option-label">{option}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </DropdownShell>
+            ))}
+          </div>
           <div className={`${discoverStyles.songRows} audioflume-discover-music-rows ${layerStyles.loopList}`}>
             <MusicListShell title={null}>
               {previewSoundEffects.map((effect, index) => (
