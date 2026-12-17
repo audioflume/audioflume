@@ -242,24 +242,221 @@
   --layers-mixer-height: var(--filmwave-player-height, 72px);
 }
 
-.selectedLayerAction {
+.mixWorkspace {
+  max-width: 960px;
+  margin-inline: auto;
+  padding-top: 12px;
+}
+
+.packHeader {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: var(--filmwave-section-title-margin-bottom, 20px);
+}
+
+.mixArtwork {
+  display: block;
+  width: 144px;
+  height: 144px;
+  flex: 0 0 144px;
+  object-fit: cover;
+}
+
+.mixIntro {
+  display: grid;
+  min-width: 0;
+  gap: 10px;
+}
+
+.mixTitle {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.1;
+  letter-spacing: -.025em;
+  font-weight: 500;
+}
+
+.mixDetails {
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.arrangements {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.arrangementButton {
   display: inline-flex;
-  width: 28px;
-  height: 28px;
-  flex: 0 0 28px;
   align-items: center;
   justify-content: center;
-  padding: 0;
+  min-height: 32px;
+  padding: 0 14px;
   border: 0;
-  border-radius: 50%;
-  background: #222;
-  color: #fff;
+  border-radius: 999px;
+  background: var(--bg-hover);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
   cursor: pointer;
 }
 
-.selectedLayerAction svg {
-  width: 18px;
-  height: 18px;
+.arrangementButton:hover {
+  color: var(--text-primary);
+}
+
+.arrangementButton[aria-pressed="true"] {
+  background: var(--text-primary);
+  color: var(--bg-primary);
+}
+
+.mixListHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.levelsToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.levelsToggle[aria-expanded="true"] {
+  color: var(--text-primary);
+}
+
+.levelsToggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
+.mixRows {
+  display: grid;
+  gap: 4px;
+  padding-top: 4px;
+}
+
+.mixRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 76px 32px;
+  align-items: center;
+  gap: 24px;
+  min-height: 68px;
+  padding: 10px 16px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--border);
+}
+
+.mixRows[data-levels="true"] .mixRow {
+  grid-template-columns: minmax(0, 1fr) minmax(100px, 220px) 76px 32px;
+}
+
+.mixRow[data-active="true"] {
+  background: var(--bg-hover);
+}
+
+.mixRowCopy,
+.mixPlayerCopy {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.mixRowCopy span,
+.mixPlayerCopy span {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.mixRowCopy small,
+.mixPlayerCopy small,
+.mixRowBars {
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.mixRowCopy span,
+.mixRowCopy small,
+.mixPlayerCopy span,
+.mixPlayerCopy small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mixRowBars {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.mixLayerToggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  box-sizing: border-box;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.mixLayerToggle:hover {
+  background: var(--bg-hover);
+}
+
+.mixLayerToggle[aria-pressed="true"] {
+  border-color: var(--text-primary);
+  background: var(--text-primary);
+  color: var(--bg-primary);
+}
+
+.layerLevel,
+.masterLevel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.layerLevel input,
+.masterLevel input {
+  min-width: 0;
+  width: 100%;
+  cursor: pointer;
+  accent-color: var(--text-primary);
+}
+
+.layerLevel input:disabled {
+  cursor: default;
+  opacity: .35;
+}
+
+.layerLevel span {
+  flex: 0 0 36px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .mixer {
@@ -270,7 +467,8 @@
   z-index: calc(var(--filmwave-z-search-filter, 60) + 1);
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 24px;
+  overflow-x: auto;
   height: var(--layers-mixer-height);
   box-sizing: border-box;
   padding: 0 var(--layers-gutter);
@@ -287,94 +485,91 @@
   cursor: not-allowed;
 }
 
-.slotCopy {
-  display: grid;
-  min-width: 0;
-  gap: 3px;
-}
-
-.emptySlot,
-.slotCopy small {
-  color: var(--filmwave-song-secondary, var(--text-secondary));
-  font-size: 11px;
-  font-weight: 400;
-}
-
-.slotRemove {
-  border: 0;
-  background: transparent;
-  color: var(--text-primary);
-  cursor: pointer;
-}
-
-.mixerSlots {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(150px, 1fr);
-  flex: 1 1 auto;
-  min-width: 0;
-  gap: 8px;
-  overflow-x: auto;
-  min-height: 0;
-}
-
-.mixerSlot {
+.mixPlayerInfo {
   display: flex;
-  min-width: 0;
-  height: 52px;
-  box-sizing: border-box;
+  flex: 1 1 180px;
+  min-width: 160px;
   align-items: center;
-  gap: 8px;
-  padding: 8px;
-  border: 1px dashed var(--border);
-  border-radius: 7px;
+  gap: 12px;
 }
 
-.mixerSlot[data-filled="true"] {
-  border-style: solid;
-  background: var(--bg-hover);
-}
-
-.emptySlot {
-  margin: auto;
-}
-
-.slotArtwork {
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
+.mixPlayerInfo img {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
   object-fit: cover;
 }
 
-.slotCopy {
-  flex: 1 1 auto;
+.masterLevel {
+  flex: 0 0 160px;
 }
 
-.slotCopy span,
-.slotCopy small {
-  overflow: hidden;
-  text-overflow: ellipsis;
+.mixActions {
+  display: flex;
+  flex: 1 0 auto;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.mixSave,
+.mixDownload {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12px;
   white-space: nowrap;
 }
 
-.slotCopy span {
-  font-size: 12px;
-  font-weight: 500;
+.mixDownload {
+  border-color: var(--text-primary);
+  background: var(--text-primary);
+  color: var(--bg-primary);
 }
 
-.slotRemove {
-  display: inline-flex;
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
+.mixActions button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
 }
 
 @media (max-width: 690px) {
+  .packHeader {
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .mixArtwork {
+    width: 88px;
+    height: 88px;
+    flex-basis: 88px;
+  }
+
+  .mixTitle {
+    font-size: 22px;
+  }
+
+  .mixRow,
+  .mixRows[data-levels="true"] .mixRow {
+    gap: 12px;
+    padding-inline: 8px;
+  }
+
+  .mixRows[data-levels="true"] .mixRow {
+    grid-template-columns: minmax(0, 1fr) minmax(84px, 140px) 32px;
+  }
+
+  .mixRows[data-levels="true"] .mixRowBars {
+    display: none;
+  }
+
   .mixer {
-    gap: 10px;
+    gap: 16px;
     padding-inline: 12px;
   }
 
