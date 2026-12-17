@@ -175,8 +175,11 @@ export default function LayersPage() {
                     </span>
                     <span className={styles.packCopy}>
                       <strong>{pack.name}</strong>
-                      <span>{pack.genres.join(", ")}</span>
-                      <span>{pack.key} · {pack.bpm} BPM · {pack.loops.length} layers</span>
+                      <span className={styles.packDetails}>
+                        <span className="filmwave-web-discovery-pill">{pack.key}</span>
+                        <span className="filmwave-web-discovery-pill">{pack.bpm} BPM</span>
+                        <span className="filmwave-web-discovery-pill">{pack.loops.length} {pack.loops.length === 1 ? "layer" : "layers"}</span>
+                      </span>
                     </span>
                   </button>
                 ))}
