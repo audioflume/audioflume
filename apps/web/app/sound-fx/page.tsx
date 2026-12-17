@@ -1,6 +1,6 @@
 "use client";
 
-import { MusicListShell, MusicQuickChip, SongActionButton, SongCardShell, SongCardWaveform } from "@filmwave/shared";
+import { MusicListShell, SongActionButton, SongCardShell, SongCardWaveform } from "@filmwave/shared";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useMemo, useState } from "react";
 import discoverStyles from "../discover3/Discover3.module.css";
@@ -99,30 +99,27 @@ export default function SoundFxPage() {
 
   return (
     <main className={`sound-fx-discover-top min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] ${styles.page}`}>
-      <div className="audioflume-music-page-searchbar">
-        <GlobalMusicSearchField
-          variant="standard"
-          className={styles.searchField}
-          value={search}
-          onChange={setSearch}
-          onClear={() => {
-            setSearch("");
-            router.push("/sound-fx");
-          }}
-          onSubmit={handleSubmit}
-          placeholder="Search sound effects"
-          ariaLabel="Search the sound effects library"
-        />
-      </div>
-
       <section className={styles.content}>
         <div className={styles.browserControls}>
+          <GlobalMusicSearchField
+            variant="standard"
+            className={styles.searchField}
+            value={search}
+            onChange={setSearch}
+            onClear={() => {
+              setSearch("");
+              router.push("/sound-fx");
+            }}
+            onSubmit={handleSubmit}
+            placeholder="Search sound effects"
+            ariaLabel="Search the sound effects library"
+          />
           <div className={styles.filterTriggers} role="group" aria-label="Sound FX filters">
             {SOUND_FX_FILTER_GROUPS.map((group) => (
               <button
                 key={group.id}
                 type="button"
-                className={styles.filterTrigger}
+                className={`filmwave-web-discovery-pill ${styles.filterTrigger}`}
                 aria-expanded={openFilter === group.id}
                 aria-controls={`sound-fx-filter-${group.id}`}
                 data-active={(filters[group.id]?.length ?? 0) > 0}
@@ -145,13 +142,15 @@ export default function SoundFxPage() {
               hidden={openFilter !== group.id}
             >
               {group.options.map((option) => (
-                <MusicQuickChip
+                <button
                   key={option}
-                  active={(filters[group.id] ?? []).includes(option)}
+                  type="button"
+                  className={`filmwave-web-discovery-pill ${styles.filterOption}`}
+                  aria-pressed={(filters[group.id] ?? []).includes(option)}
                   onClick={() => toggleFilter(group.id, option)}
                 >
                   {option}
-                </MusicQuickChip>
+                </button>
               ))}
             </div>
           ))}

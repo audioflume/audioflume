@@ -4,14 +4,14 @@
 }
 
 .searchField {
-  grid-column: 1 / -1;
   width: 100%;
-  margin: 12px 0;
+  height: calc(var(--filmwave-searchbar-height, 75px) - 24px - 1.25px);
+  margin: 0 0 28px;
 }
 
 .content {
   min-height: 100vh;
-  padding-top: 24px;
+  padding-top: 40px;
 }
 
 .browserControls {
@@ -22,22 +22,18 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 24px;
+  gap: 8px;
 }
 
-.filterTrigger {
-  display: inline-flex;
-  align-items: center;
+.filterTrigger,
+.filterOption {
   gap: 8px;
-  border: 0;
-  padding: 0;
-  background: transparent;
-  color: var(--text-secondary);
-  font-family: var(--font-aktiv-grotesk), sans-serif;
-  font-size: var(--filmwave-web-search-filter-font-size);
-  font-weight: var(--filmwave-web-search-control-font-weight);
-  white-space: nowrap;
   cursor: pointer;
+}
+
+.filterOption[aria-pressed="true"] {
+  background: var(--text-primary);
+  color: var(--bg-primary);
 }
 
 .filterTrigger:is(:hover, :focus-visible, [aria-expanded="true"], [data-active="true"]) {
