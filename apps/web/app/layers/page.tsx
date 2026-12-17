@@ -46,10 +46,10 @@ export default function LayersPage() {
   );
   const selectedPack = visiblePacks.find((pack) => pack.id === selectedId) ?? visiblePacks[0];
   const mixerPack = previewLayerPacks.find((pack) => pack.loops.some((loop) => addedLayers.includes(loop.id)));
-  const slotCount = 4;
-  const slots = Array.from({ length: slotCount }, (_, index) =>
-    mixerPack?.loops.find((loop) => loop.id === addedLayers[index])
-  );
+  const activeLayers = mixerPack ? addedLayers.flatMap((id) => {
+    const loop = mixerPack.loops.find((item) => item.id === id);
+    return loop ? [loop] : [];
+  }) : [];
 
   function toggleLayer(id: string, packId: string) {
     setAddedLayers((current) => {
@@ -57,13 +57,12 @@ export default function LayersPage() {
       const pack = previewLayerPacks.find((item) => item.id === packId);
       if (!pack) return current;
       const compatibleLayers = current.filter((item) => pack.loops.some((loop) => loop.id === item));
-      if (compatibleLayers.length >= slotCount) return current;
       return [...compatibleLayers, id];
     });
   }
 
   return (
-    <main className={styles.page} data-mixer-open={addedLayers.length > 0}>
+    <main className={styles.page}>
       <div className={`audioflume-music-page-searchbar ${styles.searchbar}`}>
         <div className="audioflume-home-reference-searchbar-filters" role="group" aria-label="Layers view">
           <button
@@ -104,9 +103,9 @@ export default function LayersPage() {
         />
       </div>
 
-      <div className={styles.layout}>
+      <div className={styles.layout} data-mixer-open={Boolean(mixerPack)}>
         <section className={styles.content} aria-label={view === "packs" ? "Layer packs" : "Selected layer pack"}>
-          <div className={styles.filterRow} aria-label="Layer filters">
+          <div className={styles.filterRow} data-view={view} aria-label="Layer filters">
             {filterGroups.map((group) => (
               <DropdownShell
                 key={group.id}
@@ -219,8 +218,7 @@ export default function LayersPage() {
                         ) : (
                           <SongActionButton
                             label="Add layer"
-                            title={mixerPack?.id === selectedPack.id && addedLayers.length >= slotCount ? "All four layer slots are occupied" : mixerPack && mixerPack.id !== selectedPack.id ? "Start a mix with this pack" : "Add layer"}
-                            disabled={mixerPack?.id === selectedPack.id && addedLayers.length >= slotCount}
+                            title={mixerPack && mixerPack.id !== selectedPack.id ? "Start a mix with this pack" : "Add layer"}
                             aria-pressed={false}
                             onClick={() => toggleLayer(loop.id, selectedPack.id)}
                           >
@@ -240,40 +238,48 @@ export default function LayersPage() {
           )}
           <Footer pageGutter={false} showTopBorder={false} />
         </section>
-      </div>
-      {mixerPack && (
-        <section className={styles.mixer} aria-label="Layers player">
-          <div className={`filmwave-player-controls ${styles.mixerHeader}`}>
-            <button type="button" className={styles.mixerPlay} aria-label="Playback unavailable" title="Audio not yet available" disabled>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <polygon points="5,3 19,12 5,21" />
-              </svg>
-            </button>
-          </div>
-          <div className={styles.mixerSlots}>
-            {slots.map((loop, index) => (
-              <div className={styles.mixerSlot} data-filled={Boolean(loop)} key={index}>
-                {loop ? (
-                  <>
-                    <img className={styles.slotArtwork} src={mixerPack.artwork} alt="" />
-                    <div className={styles.slotCopy}>
-                      <span>{loop.name}</span>
-                      <small>{loop.instrument}</small>
-                    </div>
-                    <button type="button" className={styles.slotRemove} aria-label={`Remove ${loop.name}`} onClick={() => toggleLayer(loop.id, mixerPack.id)}>
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" strokeWidth="1.8" />
-                      </svg>
-                    </button>
-                  </>
-                ) : (
-                  <span className={styles.emptySlot}>Layer {index + 1}</span>
-                )}
+        {mixerPack && (
+          <aside className={styles.mixer} aria-label="Layers player">
+            <div className={styles.mixerHeader}>
+              <div className={styles.mixerHeading}>
+                <span>Mix</span>
+                <small>{activeLayers.length} {activeLayers.length === 1 ? "layer" : "layers"}</small>
               </div>
-            ))}
-          </div>
-        </section>
-      )}
+              <div className="filmwave-player-controls">
+                <button type="button" className={styles.mixerPlay} aria-label="Playback unavailable" title="Audio not yet available" disabled>
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <polygon points="5,3 19,12 5,21" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div className={styles.mixerSlots}>
+              {activeLayers.map((loop) => (
+                <div className={styles.mixerSlot} key={loop.id}>
+                  <img className={styles.slotArtwork} src={mixerPack.artwork} alt="" />
+                  <div className={styles.slotCopy}>
+                    <span>{loop.name}</span>
+                    <small>{loop.instrument}</small>
+                  </div>
+                  <button type="button" className={styles.slotRemove} aria-label={`Remove ${loop.name}`} title={`Remove ${loop.name}`} onClick={() => toggleLayer(loop.id, mixerPack.id)}>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" strokeWidth="1.8" />
+                    </svg>
+                  </button>
+                </div>
+              ))}
+              {activeLayers.length < mixerPack.loops.length && (
+                <div className={styles.emptySlot}>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth="1.5" />
+                  </svg>
+                  <span>Select another layer</span>
+                </div>
+              )}
+            </div>
+          </aside>
+        )}
+      </div>
     </main>
   );
 }
