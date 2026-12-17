@@ -115,58 +115,48 @@ export default function SoundFxPage() {
   return (
     <main className="sound-fx-discover-top min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)]">
       <style>{`
-        .sound-fx-discover-content {
-          --discover3-gutter: var(--filmwave-page-gutter, 60px);
+        .sound-fx-discover-top .sound-fx-discover-content {
           min-height: 100vh;
-          padding-top: calc(var(--filmwave-header-height, 75px) + 40px);
+          padding-top: calc(
+            var(--filmwave-header-height, 75px) + 60px
+          );
           transition: margin-left 200ms ease;
         }
 
-        .sound-fx-browser-controls {
-          margin-inline: var(--discover3-gutter);
-        }
-
-        .sound-fx-browser-title {
-          margin: 0 0 24px;
-          font-size: 32px;
-          font-weight: 500;
-          line-height: 1.2;
-          letter-spacing: -0.03em;
-        }
-
-        .sound-fx-search {
-          display: grid;
-          width: 100%;
-          height: 64px;
-          grid-template-columns: minmax(0, 1fr) 58px;
-          align-items: center;
-          margin-bottom: 28px;
-          border: 0;
-          border-radius: 0;
-          background: var(--filmwave-neutral-surface);
-        }
-
-        .sound-fx-categories {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          gap: 8px;
-        }
-
-        .sound-fx-results-summary {
-          margin: 32px var(--discover3-gutter) 0;
-          padding-bottom: 16px;
-          border-bottom: 1px solid var(--filmwave-border-color);
-          color: var(--text-muted);
-          font-size: 14px;
-        }
-
-        .sound-fx-song-list {
-          margin-top: 16px;
+        .sound-fx-discover-top .sound-fx-song-list {
+          --discover3-gutter: var(--filmwave-page-gutter, clamp(22px, 4vw, 80px));
+          margin-top: 60px;
           padding-bottom: calc(60px + var(--filmwave-sidebar-bottom-offset, 0px));
         }
 
-        .sound-fx-search input {
+        .sound-fx-discover-top .discover-category-hero-controls {
+          --discover-category-gutter: 20px;
+          display: flex;
+          width: 100%;
+          flex-direction: column;
+          align-items: center;
+          pointer-events: auto;
+        }
+
+        .sound-fx-dropdown-list {
+          width: min(calc(100% - (var(--discover-category-gutter) * 2)), 1320px);
+          justify-content: center;
+        }
+
+        .sound-fx-discover-top .discover-category-search {
+          display: grid;
+          width: min(calc(100% - (var(--discover-category-gutter) * 2)), 800px);
+          height: 68px;
+          grid-template-columns: minmax(0, 1fr) 58px;
+          align-items: center;
+          margin-top: 10px;
+          border: 0;
+          border-radius: 28px;
+          background: var(--filmwave-neutral-surface);
+          box-shadow: 0 18px 42px rgba(0, 0, 0, 0.18);
+        }
+
+        .sound-fx-discover-top .discover-category-search input {
           width: 100%;
           min-width: 0;
           height: 100%;
@@ -180,12 +170,12 @@ export default function SoundFxPage() {
           font-weight: 400;
         }
 
-        .sound-fx-search input::placeholder {
+        .sound-fx-discover-top .discover-category-search input::placeholder {
           color: rgba(255, 255, 255, 0.55);
           opacity: 1;
         }
 
-        .sound-fx-search button {
+        .sound-fx-discover-top .discover-category-search button {
           display: inline-flex;
           width: 40px;
           height: 40px;
@@ -208,8 +198,8 @@ export default function SoundFxPage() {
             transform 150ms ease;
         }
 
-        .sound-fx-search button:hover,
-        .sound-fx-search button:focus-visible {
+        .sound-fx-discover-top .discover-category-search button:hover,
+        .sound-fx-discover-top .discover-category-search button:focus-visible {
           background: #2b2b2b;
           color: var(--filmwave-white);
           transform: translateX(1px);
@@ -218,31 +208,37 @@ export default function SoundFxPage() {
 
 
         :where(html.light, html[data-theme="light"])
-          .sound-fx-search {
+          .sound-fx-discover-top
+          .discover-category-search {
           background: var(--filmwave-neutral-surface);
           box-shadow: none;
         }
 
         :where(html.light, html[data-theme="light"])
-          .sound-fx-search input {
+          .sound-fx-discover-top
+          .discover-category-search input {
           color: var(--text-primary);
         }
 
         :where(html.light, html[data-theme="light"])
-          .sound-fx-search input::placeholder {
+          .sound-fx-discover-top
+          .discover-category-search input::placeholder {
           color: var(--text-muted);
         }
 
         :where(html.light, html[data-theme="light"])
-          .sound-fx-search button {
+          .sound-fx-discover-top
+          .discover-category-search button {
           background: var(--filmwave-neutral-surface);
           color: color-mix(in srgb, var(--filmwave-black) 62%, transparent);
         }
 
         :where(html.light, html[data-theme="light"])
-          .sound-fx-search button:hover,
+          .sound-fx-discover-top
+          .discover-category-search button:hover,
         :where(html.light, html[data-theme="light"])
-          .sound-fx-search button:focus-visible {
+          .sound-fx-discover-top
+          .discover-category-search button:focus-visible {
           background: color-mix(
             in srgb,
             var(--filmwave-neutral-surface) 88%,
@@ -255,14 +251,13 @@ export default function SoundFxPage() {
       `}</style>
 
       <section className="sound-fx-discover-content">
-        <div className="sound-fx-browser-controls">
-          <h1 className="sound-fx-browser-title">Sound FX</h1>
-          <form className="sound-fx-search" onSubmit={handleSubmit}>
+        <div className="discover-category-hero-controls">
+          <form className="discover-category-search" onSubmit={handleSubmit}>
             <input
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search sound effects"
+              placeholder="Describe a scene, mood, or feeling"
               aria-label="Search the sound effects library"
             />
             <button type="submit" aria-label="Search the sound effects library">
@@ -270,76 +265,81 @@ export default function SoundFxPage() {
             </button>
           </form>
 
-          <div className={layerStyles.filterRow} aria-label="Sound FX filters">
-            {SOUND_FX_FILTER_GROUPS.map((group) => (
-              <DropdownShell
-                key={group.id}
-                open={openFilter === group.id}
-                onOpenChange={(open) => setOpenFilter((current) => open ? group.id : current === group.id ? null : current)}
-                placement="bottom-start"
-                className={layerStyles.filterMenu}
-                elevateTrigger={false}
-                trigger={({ open }) => (
-                  <button
-                    type="button"
-                    className={`filmwave-web-discovery-pill ${layerStyles.filterPill}`}
-                    aria-expanded={open}
-                    aria-controls={open ? `sound-fx-filter-${group.id}` : undefined}
-                    data-active={(filters[group.id]?.length ?? 0) > 0}
-                  >
-                    {group.label}{(filters[group.id]?.length ?? 0) > 0 ? ` (${(filters[group.id]?.length ?? 0)})` : ""}
-                    <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
-                      <path d="M2.5 4L5.5 7L8.5 4" stroke="currentColor" strokeWidth="1" strokeLinecap="butt" strokeLinejoin="miter" />
-                    </svg>
-                  </button>
-                )}
-              >
-                <div id={`sound-fx-filter-${group.id}`} className={layerStyles.filterOptions} role="group" aria-label={group.label}>
-                  {group.options.map((option) => {
-                    const selected = (filters[group.id] ?? []).includes(option);
-                    return (
-                      <button
-                        key={option}
-                        type="button"
-                        aria-pressed={selected}
-                        className={`fw-filter-option${selected ? " is-selected" : ""}`}
-                        onClick={() => toggleFilter(group.id, option)}
-                      >
-                        <span className="fw-filter-option-check" aria-hidden="true">
-                          {selected && (
-                            <svg viewBox="0 0 24 24" width="10" height="10" fill="none" aria-hidden="true">
-                              <path d="M5 12.5L9.5 17L19 7" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-                            </svg>
-                          )}
-                        </span>
-                        <span className="fw-filter-option-label">{option}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </DropdownShell>
-            ))}
-          </div>
+          <div className="discover-mood-browser">
+            <p className="discover-category-description">
+              A highly curated library of royalty-free audio and sound effects
+              made with intention for filmmakers.
+            </p>
 
-          <div
-            className="sound-fx-categories"
-            role="group"
-            aria-label="Sound FX categories"
-          >
-            {SOUND_FX_CATEGORIES.map((option) => (
-              <button
-                key={option}
-                type="button"
-                className="filmwave-web-discovery-pill audioflume-music-active-filter-pill"
-                onClick={() => handleCategoryFilterClick(option)}
-              >
-                {option}
-              </button>
-            ))}
+            <div className={`${layerStyles.filterRow} sound-fx-dropdown-list`} aria-label="Sound FX filters">
+              {SOUND_FX_FILTER_GROUPS.map((group) => (
+                <DropdownShell
+                  key={group.id}
+                  open={openFilter === group.id}
+                  onOpenChange={(open) => setOpenFilter((current) => open ? group.id : current === group.id ? null : current)}
+                  placement="bottom-start"
+                  className={layerStyles.filterMenu}
+                  elevateTrigger={false}
+                  trigger={({ open }) => (
+                    <button
+                      type="button"
+                      className={`filmwave-web-discovery-pill ${layerStyles.filterPill}`}
+                      aria-expanded={open}
+                      aria-controls={open ? `sound-fx-filter-${group.id}` : undefined}
+                      data-active={(filters[group.id]?.length ?? 0) > 0}
+                    >
+                      {group.label}{(filters[group.id]?.length ?? 0) > 0 ? ` (${(filters[group.id]?.length ?? 0)})` : ""}
+                      <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
+                        <path d="M2.5 4L5.5 7L8.5 4" stroke="currentColor" strokeWidth="1" strokeLinecap="butt" strokeLinejoin="miter" />
+                      </svg>
+                    </button>
+                  )}
+                >
+                  <div id={`sound-fx-filter-${group.id}`} className={layerStyles.filterOptions} role="group" aria-label={group.label}>
+                    {group.options.map((option) => {
+                      const selected = (filters[group.id] ?? []).includes(option);
+                      return (
+                        <button
+                          key={option}
+                          type="button"
+                          aria-pressed={selected}
+                          className={`fw-filter-option${selected ? " is-selected" : ""}`}
+                          onClick={() => toggleFilter(group.id, option)}
+                        >
+                          <span className="fw-filter-option-check" aria-hidden="true">
+                            {selected && (
+                              <svg viewBox="0 0 24 24" width="10" height="10" fill="none" aria-hidden="true">
+                                <path d="M5 12.5L9.5 17L19 7" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                              </svg>
+                            )}
+                          </span>
+                          <span className="fw-filter-option-label">{option}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </DropdownShell>
+              ))}
+            </div>
+
+            <div
+              className="discover-mood-pill-list"
+              role="group"
+              aria-label="Sound FX categories"
+            >
+              {SOUND_FX_CATEGORIES.map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  className="filmwave-web-discovery-pill audioflume-music-active-filter-pill"
+                  onClick={() => handleCategoryFilterClick(option)}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
-
-        <div className="sound-fx-results-summary">{previewSoundEffects.length} sound effects</div>
 
         <section className="sound-fx-song-list audioflume-home-reference-new-songs" aria-label="Sound effect layout preview">
           <div className={`${discoverStyles.songRows} audioflume-discover-music-rows ${layerStyles.loopList}`}>
