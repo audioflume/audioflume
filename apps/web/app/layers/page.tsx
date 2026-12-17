@@ -65,24 +65,36 @@ export default function LayersPage() {
   return (
     <main className={styles.page} data-mixer-open={addedLayers.length > 0}>
       <div className={`audioflume-music-page-searchbar ${styles.searchbar}`}>
-        <button
-          type="button"
-          className="audioflume-home-reference-searchbar-filters"
-          aria-label={view === "packs" ? "Switch to Layers view" : "Switch to Packs view"}
-          title={view === "packs" ? "Switch to Layers" : "Switch to Packs"}
-          onClick={() => setView((current) => current === "packs" ? "layers" : "packs")}
-        >
-          <span className="audioflume-music-filter-button-icon" aria-hidden="true">
-            {view === "packs" ? (
+        <div className="audioflume-home-reference-searchbar-filters" role="group" aria-label="Layers view">
+          <button
+            type="button"
+            className={styles.viewButton}
+            aria-label="Packs"
+            aria-pressed={view === "packs"}
+            title="Packs"
+            onClick={() => setView("packs")}
+          >
+            <span className="audioflume-music-filter-button-icon" aria-hidden="true">
               <GridViewIcon size={22} />
-            ) : (
+            </span>
+            <span>Packs</span>
+          </button>
+          <button
+            type="button"
+            className={styles.viewButton}
+            aria-label="Layers"
+            aria-pressed={view === "layers"}
+            title="Layers"
+            onClick={() => setView("layers")}
+          >
+            <span className="audioflume-music-filter-button-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24">
                 <path d="M12 3 22 8.5 12 14 2 8.5 12 3Z M2 12.5 12 18 22 12.5 M2 16.5 12 22 22 16.5" strokeLinejoin="round" />
               </svg>
-            )}
-          </span>
-          <span>{view === "packs" ? "Packs" : "Layers"}</span>
-        </button>
+            </span>
+            <span>Layers</span>
+          </button>
+        </div>
         <GlobalMusicSearchField
           variant="standard"
           value={search}
