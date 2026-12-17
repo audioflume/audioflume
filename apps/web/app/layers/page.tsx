@@ -63,7 +63,7 @@ export default function LayersPage() {
   }
 
   return (
-    <main className={styles.page} data-mixer-open={addedLayers.length > 0} data-packs-open={packsOpen}>
+    <main className={styles.page} data-packs-open={packsOpen}>
       <div className={`audioflume-music-page-searchbar${packsOpen ? " is-filters-open" : ""} ${styles.searchbar}`}>
         <button
           type="button"
@@ -112,6 +112,37 @@ export default function LayersPage() {
         </aside>
 
         <section className={styles.content} aria-label="Selected layer pack">
+          <section className={styles.mixer} aria-label="Layers workspace">
+            <div className={`filmwave-player-controls ${styles.mixerHeader}`}>
+              <button type="button" className={styles.mixerPlay} aria-label="Playback unavailable" title="Audio not yet available" disabled>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="5,3 19,12 5,21" />
+                </svg>
+              </button>
+            </div>
+            <div className={styles.mixerSlots}>
+              {slots.map((loop, index) => (
+                <div className={styles.mixerSlot} data-filled={Boolean(loop)} key={index}>
+                  {loop && mixerPack ? (
+                    <>
+                      <img className={styles.slotArtwork} src={mixerPack.artwork} alt="" />
+                      <div className={styles.slotCopy}>
+                        <span>{loop.name}</span>
+                        <small>{loop.instrument}</small>
+                      </div>
+                      <button type="button" className={styles.slotRemove} aria-label={`Remove ${loop.name}`} onClick={() => toggleLayer(loop.id, mixerPack.id)}>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                          <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" strokeWidth="1.8" />
+                        </svg>
+                      </button>
+                    </>
+                  ) : (
+                    <span className={styles.emptySlot}>Layer {index + 1}</span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
           <div className={styles.filterRow} aria-label="Layer filters">
             {filterGroups.map((group) => (
               <DropdownShell
@@ -220,39 +251,6 @@ export default function LayersPage() {
           <Footer pageGutter={false} showTopBorder={false} />
         </section>
       </div>
-      {mixerPack && (
-        <section className={styles.mixer} aria-label="Layers player">
-          <div className={`filmwave-player-controls ${styles.mixerHeader}`}>
-            <button type="button" className={styles.mixerPlay} aria-label="Playback unavailable" title="Audio not yet available" disabled>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <polygon points="5,3 19,12 5,21" />
-              </svg>
-            </button>
-          </div>
-          <div className={styles.mixerSlots}>
-            {slots.map((loop, index) => (
-              <div className={styles.mixerSlot} data-filled={Boolean(loop)} key={index}>
-                {loop ? (
-                  <>
-                    <img className={styles.slotArtwork} src={mixerPack.artwork} alt="" />
-                    <div className={styles.slotCopy}>
-                      <span>{loop.name}</span>
-                      <small>{loop.instrument}</small>
-                    </div>
-                    <button type="button" className={styles.slotRemove} aria-label={`Remove ${loop.name}`} onClick={() => toggleLayer(loop.id, mixerPack.id)}>
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path d="M6 6L18 18M18 6L6 18" stroke="currentColor" strokeWidth="1.8" />
-                      </svg>
-                    </button>
-                  </>
-                ) : (
-                  <span className={styles.emptySlot}>Layer {index + 1}</span>
-                )}
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
     </main>
   );
 }
