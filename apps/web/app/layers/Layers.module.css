@@ -103,6 +103,13 @@
   font-weight: 500;
 }
 
+.packDetails {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
 .content {
   min-width: 0;
 }
