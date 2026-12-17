@@ -7,6 +7,7 @@ import discoverStyles from "../discover3/Discover3.module.css";
 import layerStyles from "../layers/Layers.module.css";
 import { previewLayerPacks } from "../layers/previewLayerPacks";
 import DropdownShell from "@/components/DropdownShell";
+import PlayIconSmall from "@/components/icons/PlayIconSmall";
 
 import "@/components/curated/curated-browse-filters.css";
 import "../home-page.css";
@@ -14,36 +15,12 @@ import "../web-music-song-cards.css";
 import "../music/music-library-redesign.css";
 import styles from "./SoundFx.module.css";
 
-const SOUND_FX_CATEGORIES = [
-  "Ambience",
-  "Atmospheres",
-  "Downlifters",
-  "Drones",
-  "Environmental",
-  "Foley",
-  "Glitches",
-  "Hits",
-  "Human",
-  "Impacts",
-  "Interface",
-  "Mechanical",
-  "Nature",
-  "Pulses",
-  "Rhythmic Elements",
-  "Risers",
-  "Sonic Accents",
-  "Sound Design",
-  "Stingers",
-  "Tonal Textures",
-  "Transitions",
-  "Whooshes",
-] as const;
-
 const SOUND_FX_FILTER_GROUPS = [
-  { id: "instrument", label: "Instruments", options: [...new Set(previewLayerPacks.flatMap((pack) => pack.loops.map((loop) => loop.instrument)))].sort() },
-  { id: "genre", label: "Genres", options: [...new Set(previewLayerPacks.flatMap((pack) => pack.genres))].sort() },
-  { id: "key", label: "Key", options: [...new Set(previewLayerPacks.map((pack) => pack.key))].sort() },
-  { id: "bpm", label: "BPM", options: [...new Set(previewLayerPacks.map((pack) => pack.bpm))].sort((a, b) => a - b).map(String) },
+  { id: "environment", label: "Environments", options: ["Ambience", "Atmospheres", "Environmental", "Nature"] },
+  { id: "designed", label: "Designed FX", options: ["Downlifters", "Glitches", "Hits", "Impacts", "Risers", "Sonic Accents", "Sound Design", "Stingers", "Transitions", "Whooshes"] },
+  { id: "source", label: "Foley & Sources", options: ["Foley", "Human", "Interface", "Mechanical"] },
+  { id: "tonal", label: "Tonal & Rhythmic", options: ["Drones", "Pulses", "Rhythmic Elements", "Tonal Textures"] },
+  { id: "format", label: "Format", options: ["Loopable", "One-shot", "Sustained"] },
 ] as const;
 
 type FilterId = typeof SOUND_FX_FILTER_GROUPS[number]["id"];
@@ -79,7 +56,7 @@ function PlaceholderWaveform({ variation }: { variation: number }) {
   }), [variation]);
 
   return (
-    <div className={`filmwave-song-wave-wrap ${styles.placeholderWaveform}`} aria-hidden="true">
+    <div className={styles.placeholderWaveform} aria-hidden="true">
       <div className="filmwave-song-wave">
         <SongCardWaveform peaks={peaks} progress={0} options={PLACEHOLDER_WAVEFORM_OPTIONS} />
       </div>
@@ -114,9 +91,15 @@ export default function SoundFxPage() {
     );
   }
 
-  function handleCategoryFilterClick(option: string) {
-    router.push(`/sound-fx?category=${encodeURIComponent(option)}`);
-  }
+  const selectedCategories = SOUND_FX_FILTER_GROUPS
+    .filter((group) => group.id !== "format")
+    .flatMap((group) => filters[group.id] ?? []);
+  const query = search.trim().toLowerCase();
+  const visibleSoundEffects = previewSoundEffects.filter((effect) =>
+    (!query || [effect.name, effect.category, effect.format].some((value) => value.toLowerCase().includes(query))) &&
+    (!selectedCategories.length || selectedCategories.includes(effect.category)) &&
+    (!filters.format?.length || filters.format.includes(effect.format))
+  );
 
   return (
     <main className="sound-fx-discover-top min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)]">
@@ -152,15 +135,8 @@ export default function SoundFxPage() {
           background: var(--filmwave-neutral-surface);
         }
 
-        .sound-fx-categories {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: center;
-          gap: 8px;
-        }
-
         .sound-fx-results-summary {
-          margin: 32px var(--discover3-gutter) 0;
+          margin: 20px var(--discover3-gutter) 0;
           padding-bottom: 16px;
           border-bottom: 1px solid var(--filmwave-border-color);
           color: var(--text-muted);
@@ -326,43 +302,28 @@ export default function SoundFxPage() {
             ))}
           </div>
 
-          <div
-            className="sound-fx-categories"
-            role="group"
-            aria-label="Sound FX categories"
-          >
-            {SOUND_FX_CATEGORIES.map((option) => (
-              <button
-                key={option}
-                type="button"
-                className="filmwave-web-discovery-pill audioflume-music-active-filter-pill"
-                onClick={() => handleCategoryFilterClick(option)}
-              >
-                {option}
-              </button>
-            ))}
-          </div>
         </div>
 
-        <div className="sound-fx-results-summary">{previewSoundEffects.length} sound effects</div>
+        <div className="sound-fx-results-summary" aria-live="polite">{visibleSoundEffects.length} {visibleSoundEffects.length === 1 ? "sound effect" : "sound effects"}</div>
 
         <section className="sound-fx-song-list audioflume-home-reference-new-songs" aria-label="Sound effect layout preview">
           <div className={`${discoverStyles.songRows} audioflume-discover-music-rows ${layerStyles.loopList}`}>
             <MusicListShell title={null}>
-              {previewSoundEffects.map((effect, index) => (
-                <article className={`filmwave-song-card is-music-layout ${layerStyles.loopRow}`} key={effect.id}>
-                  <div className="filmwave-song-cover">
-                    <img src={effect.artwork} alt="" />
-                  </div>
-                  <div className="filmwave-song-info">
-                    <span className="filmwave-song-title">{effect.name}</span>
-                    <span className="filmwave-song-artist">{effect.category}</span>
-                  </div>
-                  <PlaceholderWaveform variation={index} />
-                  <div className={`filmwave-song-key-bpm filmwave-song-meta ${layerStyles.loopMeta}`}>
-                    <span>{effect.format}</span>
-                  </div>
-                  <span className={`filmwave-song-duration ${layerStyles.barCount}`}>{effect.duration}</span>
+              {visibleSoundEffects.map((effect) => (
+                <article className={styles.soundRow} key={effect.id}>
+                  <button
+                    type="button"
+                    className={styles.playButton}
+                    aria-label={`Play ${effect.name} (audio unavailable)`}
+                    title="Sound effect audio not yet available"
+                    disabled
+                  >
+                    <PlayIconSmall size={20} />
+                  </button>
+                  <span className={styles.soundTitle}>{effect.name}</span>
+                  <PlaceholderWaveform variation={previewSoundEffects.indexOf(effect)} />
+                  <span className={styles.duration}>{effect.duration}</span>
+                  <span className={styles.soundDetails}>{effect.category} · {effect.format}</span>
                   <div className="filmwave-song-actions">
                     <SongActionButton label="Add sound effect" title="Sound effect audio not yet available" disabled>
                       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -372,6 +333,9 @@ export default function SoundFxPage() {
                   </div>
                 </article>
               ))}
+              {visibleSoundEffects.length === 0 && (
+                <p className={styles.empty}>No sound effects match your search or filters.</p>
+              )}
             </MusicListShell>
           </div>
         </section>
