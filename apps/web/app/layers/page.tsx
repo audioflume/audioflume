@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { MusicListShell, SongCardWaveform } from "@filmwave/shared";
+import { useMemo, useState } from "react";
 import DropdownShell from "@/components/DropdownShell";
 import GlobalMusicSearchField from "@/components/GlobalMusicSearchField";
 import Footer from "@/components/Footer";
@@ -10,6 +11,8 @@ import CheckIcon from "@/components/icons/CheckIcon";
 import PlusIcon from "@/components/icons/PlusIcon";
 import PlayIconSmall from "@/components/icons/PlayIconSmall";
 import { previewLayerPacks } from "./previewLayerPacks";
+import "../home-page.css";
+import "../web-music-song-cards.css";
 import "../music/music-library-redesign.css";
 import styles from "./Layers.module.css";
 
@@ -21,6 +24,25 @@ const filterGroups = [
 ] as const;
 
 type FilterId = typeof filterGroups[number]["id"];
+
+const PREVIEW_WAVEFORM_OPTIONS = { barWidth: 1, barGap: 1.5 };
+
+function LayerPreviewWaveform({ variation }: { variation: number }) {
+  const peaks = useMemo(() => Array.from({ length: 240 }, (_, index) => {
+    const noise = Math.sin((index + 1) * 12.9898 + variation * 78.233) * 43758.5453;
+    const peak = 0.1 + 0.9 * (noise - Math.floor(noise));
+    const dynamics = 0.65 + 0.35 * Math.sin(index * 0.13 + variation);
+    return peak * dynamics;
+  }), [variation]);
+
+  return (
+    <div className={`filmwave-song-wave-wrap ${styles.previewWaveform}`} aria-hidden="true">
+      <div className="filmwave-song-wave">
+        <SongCardWaveform peaks={peaks} progress={0} options={PREVIEW_WAVEFORM_OPTIONS} />
+      </div>
+    </div>
+  );
+}
 
 export default function LayersPage() {
   const [selectedId, setSelectedId] = useState(previewLayerPacks[0].id);
@@ -201,78 +223,102 @@ export default function LayersPage() {
               <p className={styles.empty}>No packs found.</p>
             )
           ) : selectedPack ? (
-            <div className={styles.mixWorkspace}>
-              <header className={styles.packHeader}>
-                <img className={styles.mixArtwork} src={selectedPack.artwork} alt="" />
-                <div className={styles.mixIntro}>
-                  <h1 className={styles.mixTitle}>{selectedPack.name}</h1>
-                  <span className={styles.mixDetails}>{selectedPack.bpm} BPM · {selectedPack.key}</span>
-                  <div className={styles.arrangements} role="group" aria-label="Mix arrangements">
-                    {arrangements.map((arrangement) => {
-                      const active = selectedLayers.length === arrangement.layerIds.length &&
-                        arrangement.layerIds.every((id) => selectedLayers.includes(id));
+            <div className={styles.layersWorkspace}>
+              <aside className={styles.packSidebar} aria-label="Layer packs">
+                {visiblePacks.map((pack) => (
+                  <button
+                    key={pack.id}
+                    type="button"
+                    className={`${styles.sidebarPack} ${discoverStyles.artistCard}`}
+                    aria-pressed={selectedPack.id === pack.id}
+                    onClick={() => setSelectedId(pack.id)}
+                  >
+                    <img className={discoverStyles.artistImage} src={pack.artwork} alt="" />
+                    <span className={styles.sidebarPackName}>{pack.name}</span>
+                  </button>
+                ))}
+              </aside>
+              <div className={styles.mixWorkspace}>
+                <header className={styles.packHeader}>
+                  <img className={styles.mixArtwork} src={selectedPack.artwork} alt="" />
+                  <div className={styles.mixIntro}>
+                    <h1 className={styles.mixTitle}>{selectedPack.name}</h1>
+                    <span className={styles.mixDetails}>{selectedPack.bpm} BPM · {selectedPack.key}</span>
+                    <div className={styles.arrangements} role="group" aria-label="Mix arrangements">
+                      {arrangements.map((arrangement) => {
+                        const active = selectedLayers.length === arrangement.layerIds.length &&
+                          arrangement.layerIds.every((id) => selectedLayers.includes(id));
+                        return (
+                          <button
+                            key={arrangement.name}
+                            type="button"
+                            className={styles.arrangementButton}
+                            aria-pressed={active}
+                            onClick={() => applyArrangement(selectedPack.id, arrangement.layerIds)}
+                          >
+                            {arrangement.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </header>
+                <div className={styles.mixListHeader}>
+                  <span>{selectedLayers.length} {selectedLayers.length === 1 ? "active layer" : "active layers"}</span>
+                  <button type="button" className={styles.levelsToggle} aria-expanded={showLevels} onClick={() => setShowLevels((current) => !current)}>
+                    Layer levels
+                    <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
+                      <path d="M2.5 4L5.5 7L8.5 4" stroke="currentColor" strokeWidth="1" strokeLinecap="butt" strokeLinejoin="miter" />
+                    </svg>
+                  </button>
+                </div>
+                <div className={`audioflume-home-reference-new-songs audioflume-discover-music-rows ${styles.loopList}`}>
+                  <MusicListShell title={null}>
+                    {selectedPack.loops.filter((loop) => !filters.instrument.length || filters.instrument.includes(loop.instrument)).map((loop) => {
+                      const enabled = selectedLayers.includes(loop.id);
+                      const level = layerLevels[loop.id] ?? 100;
                       return (
-                        <button
-                          key={arrangement.name}
-                          type="button"
-                          className={styles.arrangementButton}
-                          aria-pressed={active}
-                          onClick={() => applyArrangement(selectedPack.id, arrangement.layerIds)}
-                        >
-                          {arrangement.name}
-                        </button>
+                        <article className={`filmwave-song-card is-music-layout ${styles.loopRow}${enabled ? ` ${styles.activeLayerRow}` : ""}`} key={loop.id}>
+                          <div className="filmwave-song-cover">
+                            <img src={selectedPack.artwork} alt="" />
+                          </div>
+                          <div className="filmwave-song-info">
+                            <span className="filmwave-song-title">{loop.name}</span>
+                            <span className="filmwave-song-artist">{loop.instrument}</span>
+                          </div>
+                          <LayerPreviewWaveform variation={selectedPack.loops.indexOf(loop)} />
+                          {showLevels && (
+                            <label className={styles.layerLevel}>
+                              <input
+                                type="range"
+                                min={0}
+                                max={100}
+                                value={level}
+                                aria-label={`${loop.name} volume`}
+                                disabled={!enabled}
+                                onChange={(event) => setLayerLevels((current) => ({ ...current, [loop.id]: Number(event.target.value) }))}
+                              />
+                              <span>{level}%</span>
+                            </label>
+                          )}
+                          <span className={`filmwave-song-duration ${styles.barCount}`}>{loop.bars} bars</span>
+                          <div className="filmwave-song-actions">
+                            <button
+                              type="button"
+                              className={styles.mixLayerToggle}
+                              aria-label={`${enabled ? "Disable" : "Enable"} ${loop.name}`}
+                              title={enabled ? "Disable layer" : "Enable layer"}
+                              aria-pressed={enabled}
+                              onClick={() => toggleLayer(loop.id, selectedPack.id)}
+                            >
+                              {enabled ? <CheckIcon size={17} strokeWidth={2} strokeLinecap="butt" /> : <PlusIcon size={17} strokeWidth={1.8} />}
+                            </button>
+                          </div>
+                        </article>
                       );
                     })}
-                  </div>
+                  </MusicListShell>
                 </div>
-              </header>
-              <div className={styles.mixListHeader}>
-                <span>{selectedLayers.length} {selectedLayers.length === 1 ? "active layer" : "active layers"}</span>
-                <button type="button" className={styles.levelsToggle} aria-expanded={showLevels} onClick={() => setShowLevels((current) => !current)}>
-                  Layer levels
-                  <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
-                    <path d="M2.5 4L5.5 7L8.5 4" stroke="currentColor" strokeWidth="1" strokeLinecap="butt" strokeLinejoin="miter" />
-                  </svg>
-                </button>
-              </div>
-              <div className={styles.mixRows} data-levels={showLevels}>
-                {selectedPack.loops.filter((loop) => !filters.instrument.length || filters.instrument.includes(loop.instrument)).map((loop) => {
-                  const enabled = selectedLayers.includes(loop.id);
-                  const level = layerLevels[loop.id] ?? 100;
-                  return (
-                    <article className={styles.mixRow} data-active={enabled} key={loop.id}>
-                      <div className={styles.mixRowCopy}>
-                        <span>{loop.name}</span>
-                        <small>{loop.instrument}</small>
-                      </div>
-                      {showLevels && (
-                        <label className={styles.layerLevel}>
-                          <input
-                            type="range"
-                            min={0}
-                            max={100}
-                            value={level}
-                            aria-label={`${loop.name} volume`}
-                            disabled={!enabled}
-                            onChange={(event) => setLayerLevels((current) => ({ ...current, [loop.id]: Number(event.target.value) }))}
-                          />
-                          <span>{level}%</span>
-                        </label>
-                      )}
-                      <span className={styles.mixRowBars}>{loop.bars} bars</span>
-                      <button
-                        type="button"
-                        className={styles.mixLayerToggle}
-                        aria-label={`${enabled ? "Disable" : "Enable"} ${loop.name}`}
-                        title={enabled ? "Disable layer" : "Enable layer"}
-                        aria-pressed={enabled}
-                        onClick={() => toggleLayer(loop.id, selectedPack.id)}
-                      >
-                        {enabled ? <CheckIcon size={17} strokeWidth={2} strokeLinecap="butt" /> : <PlusIcon size={17} strokeWidth={1.8} />}
-                      </button>
-                    </article>
-                  );
-                })}
               </div>
             </div>
           ) : (
