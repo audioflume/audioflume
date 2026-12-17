@@ -93,20 +93,26 @@ export default function LayersPage() {
       <div className={styles.layout}>
         <aside id="layers-packs" className={styles.packs} aria-label="Layer packs" aria-hidden={!packsOpen} inert={!packsOpen}>
           {visiblePacks.map((pack) => (
-            <button
-              key={pack.id}
-              type="button"
-              className={`${discoverStyles.artistCard} ${styles.packButton}`}
-              data-active={selectedPack?.id === pack.id}
-              aria-pressed={selectedPack?.id === pack.id}
-              onClick={() => setSelectedId(pack.id)}
-            >
-              <img className={discoverStyles.artistImage} src={pack.artwork} alt="" />
-              <span className={styles.packShade} />
-              <span className={styles.packCopy}>
-                <strong>{pack.name}</strong>
-              </span>
-            </button>
+            <div key={pack.id} className={styles.packItem}>
+              <button
+                type="button"
+                className={`${discoverStyles.artistCard} ${styles.packButton}`}
+                data-active={selectedPack?.id === pack.id}
+                aria-pressed={selectedPack?.id === pack.id}
+                aria-describedby={`layer-pack-details-${pack.id}`}
+                onClick={() => setSelectedId(pack.id)}
+              >
+                <img className={discoverStyles.artistImage} src={pack.artwork} alt="" />
+                <span className={styles.packShade} />
+                <span className={styles.packCopy}>
+                  <strong>{pack.name}</strong>
+                </span>
+              </button>
+              <div id={`layer-pack-details-${pack.id}`} className={styles.packDetails}>
+                <span>{pack.key}</span>
+                <span>{pack.bpm} BPM</span>
+              </div>
+            </div>
           ))}
           {!visiblePacks.length && <p className={styles.empty}>No packs found.</p>}
         </aside>
