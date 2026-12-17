@@ -1,18 +1,4 @@
 .placeholderWaveform {
-  display: flex;
-  width: 100%;
-  min-width: 0;
-  height: 32px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1px;
-  overflow: hidden;
+  max-width: 300px;
   cursor: default;
-  color: var(--filmwave-song-muted, var(--text-muted));
-}
-
-.placeholderWaveform span {
-  width: 1px;
-  flex: 0 0 1px;
-  background: currentColor;
 }

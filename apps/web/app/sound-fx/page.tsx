@@ -1,8 +1,8 @@
 "use client";
 
-import { MusicListShell, SongActionButton } from "@filmwave/shared";
+import { MusicListShell, SongActionButton, SongCardWaveform } from "@filmwave/shared";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useMemo, useState } from "react";
 import discoverStyles from "../discover3/Discover3.module.css";
 import layerStyles from "../layers/Layers.module.css";
 import { previewLayerPacks } from "../layers/previewLayerPacks";
@@ -62,20 +62,26 @@ const previewSoundEffects = [
   { id: "metal-whoosh", name: "Metallic Whoosh", category: "Whooshes", format: "One-shot", duration: "2.6s", artwork: previewLayerPacks[1].artwork },
 ] as const;
 
+const PLACEHOLDER_WAVEFORM_OPTIONS = { barWidth: 1, barGap: 1.5 };
+
 function PlaceholderWaveform({ variation }: { variation: number }) {
+  const peaks = useMemo(() => Array.from({ length: 240 }, (_, index) => {
+    const progress = index / 239;
+    const envelope = variation % 3 === 0
+      ? 0.35 + 0.65 * Math.sin(progress * Math.PI)
+      : variation % 3 === 1
+        ? Math.exp(-progress * 3)
+        : 0.15 + 0.85 * progress;
+    const noise = Math.sin((index + 1) * 12.9898 + variation * 78.233) * 43758.5453;
+    const peak = 0.1 + 0.9 * (noise - Math.floor(noise));
+    const dynamics = 0.65 + 0.35 * Math.sin(index * 0.13 + variation);
+    return peak * dynamics * envelope;
+  }), [variation]);
+
   return (
-    <div className="filmwave-song-wave-wrap" aria-hidden="true">
-      <div className={styles.placeholderWaveform}>
-        {Array.from({ length: 144 }, (_, index) => {
-          const progress = index / 143;
-          const envelope = variation % 3 === 0
-            ? 0.35 + 0.65 * Math.sin(progress * Math.PI)
-            : variation % 3 === 1
-              ? Math.exp(-progress * 3)
-              : 0.15 + 0.85 * progress;
-          const peak = Math.abs(Math.sin(index * 1.73 + variation) * Math.cos(index * 0.41 + variation * 2));
-          return <span key={index} style={{ height: `${Math.round(2 + peak * envelope * 26)}px` }} />;
-        })}
+    <div className={`filmwave-song-wave-wrap ${styles.placeholderWaveform}`} aria-hidden="true">
+      <div className="filmwave-song-wave">
+        <SongCardWaveform peaks={peaks} progress={0} options={PLACEHOLDER_WAVEFORM_OPTIONS} />
       </div>
     </div>
   );
