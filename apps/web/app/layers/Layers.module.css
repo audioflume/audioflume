@@ -9,11 +9,7 @@
 }
 
 .page .searchbar {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.viewButton {
-  cursor: pointer;
+  grid-template-columns: 154px minmax(0, 1fr);
 }
 
 .layout {
@@ -46,7 +42,7 @@
   display: block;
   width: 100%;
   aspect-ratio: 1;
-  border-radius: 8px;
+  border-radius: 0;
 }
 
 .packCopy {
@@ -303,6 +299,10 @@
 }
 
 @media (max-width: 690px) {
+  .page .searchbar {
+    grid-template-columns: calc(var(--audioflume-compact-similar-track) - 12px) minmax(0, 1fr);
+  }
+
   .mixer {
     gap: 10px;
     padding-inline: 12px;
