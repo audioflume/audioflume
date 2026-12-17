@@ -1,12 +1,12 @@
 "use client";
 
-import { MusicListShell, SongActionButton, SongCardWaveform } from "@filmwave/shared";
+import { MusicListShell, MusicQuickChip, SongActionButton, SongCardShell, SongCardWaveform } from "@filmwave/shared";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useMemo, useState } from "react";
 import discoverStyles from "../discover3/Discover3.module.css";
 import layerStyles from "../layers/Layers.module.css";
 import { previewLayerPacks } from "../layers/previewLayerPacks";
-import DropdownShell from "@/components/DropdownShell";
+import GlobalMusicSearchField from "@/components/GlobalMusicSearchField";
 import PlayIconSmall from "@/components/icons/PlayIconSmall";
 
 import "@/components/curated/curated-browse-filters.css";
@@ -56,11 +56,7 @@ function PlaceholderWaveform({ variation }: { variation: number }) {
   }), [variation]);
 
   return (
-    <div className={styles.placeholderWaveform} aria-hidden="true">
-      <div className="filmwave-song-wave">
-        <SongCardWaveform peaks={peaks} progress={0} options={PLACEHOLDER_WAVEFORM_OPTIONS} />
-      </div>
-    </div>
+    <SongCardWaveform peaks={peaks} progress={0} options={PLACEHOLDER_WAVEFORM_OPTIONS} />
   );
 }
 
@@ -102,236 +98,94 @@ export default function SoundFxPage() {
   );
 
   return (
-    <main className="sound-fx-discover-top min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)]">
-      <style>{`
-        .sound-fx-discover-content {
-          --discover3-gutter: var(--filmwave-page-gutter, 60px);
-          min-height: 100vh;
-          padding-top: calc(var(--filmwave-header-height, 75px) + 40px);
-          transition: margin-left 200ms ease;
-        }
+    <main className={`sound-fx-discover-top min-h-screen bg-[var(--bg-primary)] text-[var(--text-primary)] ${styles.page}`}>
+      <div className="audioflume-music-page-searchbar">
+        <GlobalMusicSearchField
+          variant="standard"
+          className={styles.searchField}
+          value={search}
+          onChange={setSearch}
+          onClear={() => {
+            setSearch("");
+            router.push("/sound-fx");
+          }}
+          onSubmit={handleSubmit}
+          placeholder="Search sound effects"
+          ariaLabel="Search the sound effects library"
+        />
+      </div>
 
-        .sound-fx-browser-controls {
-          margin-inline: var(--discover3-gutter);
-        }
-
-        .sound-fx-browser-title {
-          margin: 0 0 24px;
-          font-size: 32px;
-          font-weight: 500;
-          line-height: 1.2;
-          letter-spacing: -0.03em;
-        }
-
-        .sound-fx-search {
-          display: grid;
-          width: 100%;
-          height: 64px;
-          grid-template-columns: minmax(0, 1fr) 58px;
-          align-items: center;
-          margin-bottom: 28px;
-          border: 0;
-          border-radius: 0;
-          background: var(--filmwave-neutral-surface);
-        }
-
-        .sound-fx-results-summary {
-          margin: 20px var(--discover3-gutter) 0;
-          padding-bottom: 16px;
-          border-bottom: 1px solid var(--filmwave-border-color);
-          color: var(--text-muted);
-          font-size: 14px;
-        }
-
-        .sound-fx-song-list {
-          margin-top: 16px;
-          padding-bottom: calc(60px + var(--filmwave-sidebar-bottom-offset, 0px));
-        }
-
-        .sound-fx-search input {
-          width: 100%;
-          min-width: 0;
-          height: 100%;
-          border: 0;
-          outline: 0;
-          background: transparent;
-          color: var(--filmwave-white);
-          padding: 0 12px 0 30px;
-          font-family: var(--font-aktiv-grotesk), sans-serif;
-          font-size: 17px;
-          font-weight: 400;
-        }
-
-        .sound-fx-search input::placeholder {
-          color: light-dark(#aaa, var(--filmwave-web-search-muted, #444444));
-          font-size: var(--filmwave-web-search-input-font-size);
-          font-weight: var(--filmwave-web-search-input-font-weight);
-          font-style: normal;
-          letter-spacing: normal;
-          opacity: 1;
-        }
-
-        .sound-fx-search button {
-          display: inline-flex;
-          width: 40px;
-          height: 40px;
-          align-items: center;
-          justify-content: center;
-          justify-self: end;
-          margin-right: 12px;
-          padding: 0;
-          cursor: pointer;
-          border: 0;
-          border-radius: 999px;
-          background: #202020;
-          color: rgba(255, 255, 255, 0.62);
-          font-family: var(--font-aktiv-grotesk), sans-serif;
-          font-size: 22px;
-          line-height: 1;
-          transition:
-            background-color 150ms ease,
-            color 150ms ease,
-            transform 150ms ease;
-        }
-
-        .sound-fx-search button:hover,
-        .sound-fx-search button:focus-visible {
-          background: #2b2b2b;
-          color: var(--filmwave-white);
-          transform: translateX(1px);
-        }
-
-
-
-        :where(html.light, html[data-theme="light"])
-          .sound-fx-search {
-          background: var(--filmwave-neutral-surface);
-          box-shadow: none;
-        }
-
-        :where(html.light, html[data-theme="light"])
-          .sound-fx-search input {
-          color: var(--text-primary);
-        }
-
-        :where(html.light, html[data-theme="light"])
-          .sound-fx-search button {
-          background: var(--filmwave-neutral-surface);
-          color: color-mix(in srgb, var(--filmwave-black) 62%, transparent);
-        }
-
-        :where(html.light, html[data-theme="light"])
-          .sound-fx-search button:hover,
-        :where(html.light, html[data-theme="light"])
-          .sound-fx-search button:focus-visible {
-          background: color-mix(
-            in srgb,
-            var(--filmwave-neutral-surface) 88%,
-            var(--filmwave-black) 12%
-          );
-          color: var(--filmwave-black);
-        }
-
-
-      `}</style>
-
-      <section className="sound-fx-discover-content">
-        <div className="sound-fx-browser-controls">
-          <h1 className="sound-fx-browser-title">Sound FX</h1>
-          <form className="sound-fx-search" onSubmit={handleSubmit}>
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search sound effects"
-              aria-label="Search the sound effects library"
-            />
-            <button type="submit" aria-label="Search the sound effects library">
-              <span aria-hidden="true">→</span>
-            </button>
-          </form>
-
-          <div className={layerStyles.filterRow} aria-label="Sound FX filters">
+      <section className={styles.content}>
+        <div className={styles.browserControls}>
+          <div className={styles.filterTriggers} role="group" aria-label="Sound FX filters">
             {SOUND_FX_FILTER_GROUPS.map((group) => (
-              <DropdownShell
+              <button
                 key={group.id}
-                open={openFilter === group.id}
-                onOpenChange={(open) => setOpenFilter((current) => open ? group.id : current === group.id ? null : current)}
-                placement="bottom-start"
-                className={layerStyles.filterMenu}
-                elevateTrigger={false}
-                trigger={({ open }) => (
-                  <button
-                    type="button"
-                    className={`filmwave-web-discovery-pill ${layerStyles.filterPill}`}
-                    aria-expanded={open}
-                    aria-controls={open ? `sound-fx-filter-${group.id}` : undefined}
-                    data-active={(filters[group.id]?.length ?? 0) > 0}
-                  >
-                    {group.label}{(filters[group.id]?.length ?? 0) > 0 ? ` (${(filters[group.id]?.length ?? 0)})` : ""}
-                    <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
-                      <path d="M2.5 4L5.5 7L8.5 4" stroke="currentColor" strokeWidth="1" strokeLinecap="butt" strokeLinejoin="miter" />
-                    </svg>
-                  </button>
-                )}
+                type="button"
+                className={styles.filterTrigger}
+                aria-expanded={openFilter === group.id}
+                aria-controls={`sound-fx-filter-${group.id}`}
+                data-active={(filters[group.id]?.length ?? 0) > 0}
+                onClick={() => setOpenFilter((current) => current === group.id ? null : group.id)}
               >
-                <div id={`sound-fx-filter-${group.id}`} className={layerStyles.filterOptions} role="group" aria-label={group.label}>
-                  {group.options.map((option) => {
-                    const selected = (filters[group.id] ?? []).includes(option);
-                    return (
-                      <button
-                        key={option}
-                        type="button"
-                        aria-pressed={selected}
-                        className={`fw-filter-option${selected ? " is-selected" : ""}`}
-                        onClick={() => toggleFilter(group.id, option)}
-                      >
-                        <span className="fw-filter-option-check" aria-hidden="true">
-                          {selected && (
-                            <svg viewBox="0 0 24 24" width="10" height="10" fill="none" aria-hidden="true">
-                              <path d="M5 12.5L9.5 17L19 7" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-                            </svg>
-                          )}
-                        </span>
-                        <span className="fw-filter-option-label">{option}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </DropdownShell>
+                {group.label}{(filters[group.id]?.length ?? 0) > 0 ? ` (${(filters[group.id]?.length ?? 0)})` : ""}
+                <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true">
+                  <path d="M2.5 4L5.5 7L8.5 4" stroke="currentColor" strokeWidth="1" strokeLinecap="butt" strokeLinejoin="miter" />
+                </svg>
+              </button>
             ))}
           </div>
-
+          {SOUND_FX_FILTER_GROUPS.map((group) => (
+            <div
+              key={group.id}
+              id={`sound-fx-filter-${group.id}`}
+              className={styles.filterOptions}
+              role="group"
+              aria-label={group.label}
+              hidden={openFilter !== group.id}
+            >
+              {group.options.map((option) => (
+                <MusicQuickChip
+                  key={option}
+                  active={(filters[group.id] ?? []).includes(option)}
+                  onClick={() => toggleFilter(group.id, option)}
+                >
+                  {option}
+                </MusicQuickChip>
+              ))}
+            </div>
+          ))}
         </div>
 
-        <div className="sound-fx-results-summary" aria-live="polite">{visibleSoundEffects.length} {visibleSoundEffects.length === 1 ? "sound effect" : "sound effects"}</div>
+        <div className={styles.resultsSummary} aria-live="polite">{visibleSoundEffects.length} {visibleSoundEffects.length === 1 ? "sound effect" : "sound effects"}</div>
 
-        <section className="sound-fx-song-list audioflume-home-reference-new-songs" aria-label="Sound effect layout preview">
+        <section className={`audioflume-home-reference-new-songs ${styles.songList}`} aria-label="Sound effect layout preview">
           <div className={`${discoverStyles.songRows} audioflume-discover-music-rows ${layerStyles.loopList}`}>
             <MusicListShell title={null}>
               {visibleSoundEffects.map((effect) => (
-                <article className={styles.soundRow} key={effect.id}>
-                  <button
-                    type="button"
-                    className={styles.playButton}
-                    aria-label={`Play ${effect.name} (audio unavailable)`}
-                    title="Sound effect audio not yet available"
-                    disabled
-                  >
-                    <PlayIconSmall size={20} />
-                  </button>
-                  <span className={styles.soundTitle}>{effect.name}</span>
-                  <PlaceholderWaveform variation={previewSoundEffects.indexOf(effect)} />
-                  <span className={styles.duration}>{effect.duration}</span>
-                  <span className={styles.soundDetails}>{effect.category} · {effect.format}</span>
-                  <div className="filmwave-song-actions">
-                    <SongActionButton label="Add sound effect" title="Sound effect audio not yet available" disabled>
-                      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                        <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.8} style={{ strokeWidth: 1.8 }} strokeLinecap="round" />
-                      </svg>
-                    </SongActionButton>
-                  </div>
-                </article>
+                <fieldset className={styles.previewCard} key={effect.id} disabled>
+                  <SongCardShell
+                    musicLayout
+                    showDivider={false}
+                    className="group w-full scroll-mt-48 scroll-mb-40 transition-colors"
+                    coverLabel={`Play ${effect.name} (audio unavailable)`}
+                    cover={<img src={effect.artwork} alt="" />}
+                    playOverlay={<PlayIconSmall />}
+                    title={effect.name}
+                    artist={effect.category}
+                    artistLink={effect.category}
+                    genre={effect.format}
+                    waveform={<PlaceholderWaveform variation={previewSoundEffects.indexOf(effect)} />}
+                    duration={effect.duration}
+                    actions={
+                      <SongActionButton label="Add sound effect" title="Sound effect audio not yet available" disabled>
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                          <path d="M12 4v16M4 12h16" stroke="currentColor" strokeWidth={1.8} style={{ strokeWidth: 1.8 }} strokeLinecap="round" />
+                        </svg>
+                      </SongActionButton>
+                    }
+                  />
+                </fieldset>
               ))}
               {visibleSoundEffects.length === 0 && (
                 <p className={styles.empty}>No sound effects match your search or filters.</p>
