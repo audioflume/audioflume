@@ -8,20 +8,42 @@
 }
 
 .page .searchbar {
-  grid-template-columns: max-content minmax(0, 1fr);
-  column-gap: 30px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.viewSwitch {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-aktiv-grotesk), sans-serif;
+  font-size: var(--filmwave-web-search-filter-font-size);
+  font-weight: var(--filmwave-web-search-control-font-weight);
+  letter-spacing: normal;
+  white-space: nowrap;
 }
 
 .viewButton {
   display: inline-flex;
   align-items: center;
-  gap: 18px;
+  gap: 7px;
   border: 0;
   background: transparent;
   padding: 0;
   color: var(--text-secondary);
   font: inherit;
   cursor: pointer;
+}
+
+.viewIcon {
+  display: inline-flex;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  align-items: center;
+  justify-content: center;
 }
 
 .viewButton:is([aria-pressed="true"], :hover, :focus-visible) {
@@ -362,18 +384,6 @@
 }
 
 @media (max-width: 690px) {
-  .page .searchbar {
-    column-gap: 12px;
-  }
-
-  .viewButton {
-    padding-inline: 12px;
-  }
-
-  .viewButton > span:last-child {
-    display: none;
-  }
-
   .loopRow .loopMeta {
     display: none;
   }
