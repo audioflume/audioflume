@@ -1,6 +1,5 @@
 .page {
   --layers-gutter: var(--filmwave-page-gutter, clamp(22px, 4vw, 80px));
-  --layers-mixer-height: 0px;
   min-height: 100vh;
   padding-top: var(--filmwave-header-height, 75px);
   background: light-dark(#fff, #111);
@@ -30,8 +29,15 @@
 }
 
 .layout {
-  padding: 24px var(--layers-gutter) calc(60px + var(--layers-mixer-height) + var(--filmwave-sidebar-bottom-offset, 0px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 24px var(--layers-gutter) calc(60px + var(--filmwave-sidebar-bottom-offset, 0px));
   min-height: calc(100dvh - var(--filmwave-header-height, 75px) - var(--filmwave-searchbar-height, 75px));
+}
+
+.layout[data-mixer-open="true"] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+  column-gap: 32px;
 }
 
 .packs {
@@ -88,6 +94,10 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 16px;
+}
+
+.filterRow[data-view="packs"] {
+  margin-bottom: 32px;
 }
 
 .filterPill {
@@ -181,10 +191,6 @@
   padding: 30px 0;
 }
 
-.page[data-mixer-open="true"] {
-  --layers-mixer-height: var(--filmwave-player-height, 72px);
-}
-
 .selectedLayerAction {
   display: inline-flex;
   width: 28px;
@@ -206,23 +212,41 @@
 }
 
 .mixer {
-  position: fixed;
-  right: 0;
-  bottom: var(--filmwave-sidebar-bottom-offset, 0px);
-  left: 0;
-  z-index: calc(var(--filmwave-z-search-filter, 60) + 1);
+  --layers-mixer-top: calc(var(--filmwave-header-height, 75px) + var(--filmwave-searchbar-height, 75px) + 24px);
+  position: sticky;
+  top: var(--layers-mixer-top);
+  align-self: start;
   display: flex;
-  align-items: center;
-  gap: 18px;
-  height: var(--layers-mixer-height);
+  flex-direction: column;
+  gap: 16px;
+  max-height: calc(100dvh - var(--layers-mixer-top) - 24px - var(--filmwave-sidebar-bottom-offset, 0px));
+  min-width: 0;
   box-sizing: border-box;
-  padding: 0 var(--layers-gutter);
-  border-top: 1px solid var(--border);
+  padding-left: 24px;
+  border-left: 1px solid var(--border);
   background: var(--bg-primary);
 }
 
 .mixerHeader {
   --filmwave-player-transport-icon-color: light-dark(var(--filmwave-black), var(--filmwave-white));
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mixerHeading {
+  display: grid;
+  gap: 4px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.mixerHeading small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-secondary);
 }
 
 .mixerPlay:disabled {
@@ -230,67 +254,43 @@
   cursor: not-allowed;
 }
 
-.slotCopy {
-  display: grid;
-  min-width: 0;
-  gap: 3px;
-}
-
-.emptySlot,
-.slotCopy small {
-  color: var(--filmwave-song-secondary, var(--text-secondary));
-  font-size: 11px;
-  font-weight: 400;
-}
-
-.slotRemove {
-  border: 0;
-  background: transparent;
-  color: var(--text-primary);
-  cursor: pointer;
-}
-
 .mixerSlots {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(150px, 1fr);
+  display: flex;
+  flex-direction: column;
   flex: 1 1 auto;
-  min-width: 0;
   gap: 8px;
-  overflow-x: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-width: 0;
   min-height: 0;
 }
 
 .mixerSlot {
   display: flex;
+  flex: 0 0 auto;
   min-width: 0;
-  height: 52px;
+  min-height: 66px;
   box-sizing: border-box;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
   padding: 8px;
-  border: 1px dashed var(--border);
   border-radius: 7px;
-}
-
-.mixerSlot[data-filled="true"] {
-  border-style: solid;
   background: var(--bg-hover);
 }
 
-.emptySlot {
-  margin: auto;
-}
-
 .slotArtwork {
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
+  width: 50px;
+  height: 50px;
+  flex: 0 0 50px;
   object-fit: cover;
+  border-radius: 3px;
 }
 
 .slotCopy {
+  display: grid;
   flex: 1 1 auto;
+  min-width: 0;
+  gap: 4px;
 }
 
 .slotCopy span,
@@ -301,18 +301,64 @@
 }
 
 .slotCopy span {
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 500;
+}
+
+.slotCopy small {
+  color: var(--filmwave-song-secondary, var(--text-secondary));
+  font-size: 12px;
+  font-weight: 400;
 }
 
 .slotRemove {
   display: inline-flex;
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
   align-items: center;
   justify-content: center;
   padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.slotRemove:is(:hover, :focus-visible) {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+.emptySlot {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 58px;
+  box-sizing: border-box;
+  border: 1px dashed var(--border);
+  border-radius: 7px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 900px) {
+  .layout[data-mixer-open="true"] {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 24px;
+  }
+
+  .mixer {
+    grid-row: 1;
+    position: static;
+    max-height: 45dvh;
+    padding: 0 0 16px;
+    border-left: 0;
+    border-bottom: 1px solid var(--border);
+  }
 }
 
 @media (max-width: 690px) {
@@ -326,11 +372,6 @@
 
   .viewButton > span:last-child {
     display: none;
-  }
-
-  .mixer {
-    gap: 10px;
-    padding-inline: 12px;
   }
 
   .loopRow .loopMeta {
