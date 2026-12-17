@@ -14,6 +14,7 @@ export type LayerPack = {
   description: string;
   genres: readonly string[];
   loops: readonly LayerLoop[];
+  arrangements: readonly { name: string; layerIds: readonly string[] }[];
 };
 
 // Illustrative catalogue for the Layers layout. These are not published audio assets.
@@ -26,6 +27,11 @@ export const previewLayerPacks: readonly LayerPack[] = [
     bpm: 84,
     key: "D minor",
     description: "Atmospheric textures, delicate melodies and understated rhythm.",
+    arrangements: [
+      { name: "Minimal", layerIds: ["still-piano", "still-pad"] },
+      { name: "Atmospheric", layerIds: ["still-pad", "still-cello", "still-air"] },
+      { name: "Rhythmic", layerIds: ["still-bass", "still-percussion", "still-pad"] },
+    ],
     loops: [
       { id: "still-pad", name: "Atmospheric Pad", instrument: "Synth", bars: 8 },
       { id: "still-piano", name: "Soft Piano", instrument: "Piano", bars: 8 },
@@ -43,6 +49,11 @@ export const previewLayerPacks: readonly LayerPack[] = [
     bpm: 110,
     key: "A minor",
     description: "Driving rhythmic layers for movement and momentum.",
+    arrangements: [
+      { name: "Minimal", layerIds: ["forward-synth", "forward-pad"] },
+      { name: "Atmospheric", layerIds: ["forward-pad", "forward-bass"] },
+      { name: "Rhythmic", layerIds: ["forward-kick", "forward-tops", "forward-bass", "forward-synth"] },
+    ],
     loops: [
       { id: "forward-kick", name: "Kick Pattern", instrument: "Drums", bars: 8 },
       { id: "forward-tops", name: "Percussion Tops", instrument: "Percussion", bars: 8 },
@@ -59,6 +70,11 @@ export const previewLayerPacks: readonly LayerPack[] = [
     bpm: 72,
     key: "G major",
     description: "Organic acoustic layers and warm cinematic harmonies.",
+    arrangements: [
+      { name: "Minimal", layerIds: ["open-guitar", "open-piano"] },
+      { name: "Atmospheric", layerIds: ["open-strings", "open-piano", "open-drone"] },
+      { name: "Rhythmic", layerIds: ["open-guitar", "open-percussion", "open-piano"] },
+    ],
     loops: [
       { id: "open-guitar", name: "Acoustic Guitar", instrument: "Guitar", bars: 8 },
       { id: "open-piano", name: "Felt Piano", instrument: "Piano", bars: 8 },
