@@ -360,7 +360,7 @@ export default function SoundFxPage() {
                   </div>
                   <PlaceholderWaveform variation={index} />
                   <div className={`filmwave-song-key-bpm filmwave-song-meta ${layerStyles.loopMeta}`}>
-                    <span className="filmwave-song-key">{effect.format}</span>
+                    <span>{effect.format}</span>
                   </div>
                   <span className={`filmwave-song-duration ${layerStyles.barCount}`}>{effect.duration}</span>
                   <div className="filmwave-song-actions">
