@@ -60,6 +60,10 @@
   column-gap: 32px;
 }
 
+.layout[data-mixer-open="true"][data-mixer-collapsed="true"] {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 72px);
+}
+
 .packs {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
@@ -234,9 +238,7 @@
 
 .mixerRail {
   min-width: 0;
-  padding: 24px 0 24px 24px;
-  border-left: 1px solid var(--border);
-  background: var(--bg-primary);
+  padding-block: 24px;
 }
 
 .mixer {
@@ -246,13 +248,39 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-height: calc(100dvh - var(--layers-mixer-top) - 24px - var(--filmwave-sidebar-bottom-offset, 0px));
+  height: calc(100dvh - var(--layers-mixer-top) - 24px - var(--filmwave-sidebar-bottom-offset, 0px));
   min-width: 0;
+  min-height: 0;
   box-sizing: border-box;
+  padding: 10px;
+  background: var(--bg-primary);
+  box-shadow: 0 2px 14px rgba(0,0,0,.055), 0 0 1px rgba(0,0,0,.14);
+}
+
+.mixerCollapse {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 100%;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: color-mix(in srgb, var(--text-primary) 40%, var(--bg-primary));
+  cursor: pointer;
+}
+
+.mixerCollapse svg {
+  transform: rotate(-90deg);
+}
+
+.mixer[data-collapsed="true"] .mixerCollapse svg {
+  transform: rotate(90deg);
 }
 
 .mixerHeader {
-  --filmwave-player-transport-icon-color: #fff;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -289,24 +317,6 @@
   font-size: 24px;
   font-weight: 500;
   letter-spacing: -.025em;
-}
-
-.mixerTransport {
-  display: flex;
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid rgba(255, 255, 255, .36);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, .16);
-  cursor: not-allowed;
-}
-
-.mixerPlay:disabled {
-  opacity: .5;
-  cursor: not-allowed;
 }
 
 .mixerSlots {
@@ -422,21 +432,75 @@
   color: var(--text-secondary);
 }
 
-@media (max-width: 900px) {
+.mixer[data-collapsed="true"] {
+  gap: 12px;
+}
+
+.mixer[data-collapsed="true"] .mixerHeader {
+  justify-content: center;
+  min-height: 52px;
+  padding: 0;
+  gap: 0;
+}
+
+.mixer[data-collapsed="true"] .mixerHeading,
+.mixer[data-collapsed="true"] .slotBlock,
+.mixer[data-collapsed="true"] .emptySlot {
+  display: none;
+}
+
+.mixer[data-collapsed="true"] .mixerSlots {
+  scrollbar-width: none;
+  overflow-x: hidden;
+}
+
+.mixer[data-collapsed="true"] .mixerSlot {
+  min-height: 52px;
+}
+
+.mixer[data-collapsed="true"] .slotArtwork {
+  width: 52px;
+  height: 52px;
+  flex-basis: 52px;
+}
+
+@media (min-width: 901px) and (prefers-reduced-motion: no-preference) {
   .layout[data-mixer-open="true"] {
+    transition: grid-template-columns 180ms ease;
+  }
+}
+
+@media (max-width: 900px) {
+  .layout[data-mixer-open="true"],
+  .layout[data-mixer-open="true"][data-mixer-collapsed="true"] {
     grid-template-columns: minmax(0, 1fr);
   }
 
   .mixerRail {
     grid-row: 1;
-    padding: 24px 0 16px;
-    border-left: 0;
-    border-bottom: 1px solid var(--border);
+    padding: 24px 0 0;
   }
 
   .mixer {
-    position: static;
+    position: relative;
+    top: auto;
+    height: auto;
     max-height: 45dvh;
+  }
+
+  .mixer[data-collapsed="true"] {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .mixer[data-collapsed="true"] .mixerHeader {
+    flex-basis: 52px;
+  }
+
+  .mixer[data-collapsed="true"] .mixerSlots {
+    flex-direction: row;
+    overflow-x: auto;
+    overflow-y: hidden;
   }
 }
 
