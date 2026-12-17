@@ -23,7 +23,6 @@ const TOP_NAV_LINKS = [
   { href: "/discover", label: "Discover" },
   { href: "/music", label: "Music" },
   { href: "/playlists", label: "Playlists" },
-  { href: "/layers", label: "Layers" },
   { href: "/sound-fx", label: "Sound FX" },
 ];
 
@@ -52,7 +51,6 @@ const MOBILE_NAV_GROUPS = [
       { href: "/discover", label: "Discover" },
       { href: "/music", label: "Music" },
       { href: "/artists", label: "Artists" },
-      { href: "/layers", label: "Layers" },
       { href: "/sound-fx", label: "Sound FX" },
     ],
   },
