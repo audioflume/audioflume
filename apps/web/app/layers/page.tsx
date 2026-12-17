@@ -6,7 +6,7 @@ import DropdownShell from "@/components/DropdownShell";
 import GlobalMusicSearchField from "@/components/GlobalMusicSearchField";
 import Footer from "@/components/Footer";
 import discoverStyles from "../discover3/Discover3.module.css";
-import modeStyles from "../discover/Explore.module.css";
+import GridViewIcon from "@/components/icons/GridViewIcon";
 import { previewLayerPacks } from "./previewLayerPacks";
 import "../music/music-library-redesign.css";
 import styles from "./Layers.module.css";
@@ -65,6 +65,24 @@ export default function LayersPage() {
   return (
     <main className={styles.page} data-mixer-open={addedLayers.length > 0}>
       <div className={`audioflume-music-page-searchbar ${styles.searchbar}`}>
+        <button
+          type="button"
+          className="audioflume-home-reference-searchbar-filters"
+          aria-label={view === "packs" ? "Switch to Layers view" : "Switch to Packs view"}
+          title={view === "packs" ? "Switch to Layers" : "Switch to Packs"}
+          onClick={() => setView((current) => current === "packs" ? "layers" : "packs")}
+        >
+          <span className="audioflume-music-filter-button-icon" aria-hidden="true">
+            {view === "packs" ? (
+              <GridViewIcon size={22} />
+            ) : (
+              <svg viewBox="0 0 24 24">
+                <path d="M12 3 22 8.5 12 14 2 8.5 12 3Z M2 12.5 12 18 22 12.5 M2 16.5 12 22 22 16.5" strokeLinejoin="round" />
+              </svg>
+            )}
+          </span>
+          <span>{view === "packs" ? "Packs" : "Layers"}</span>
+        </button>
         <GlobalMusicSearchField
           variant="standard"
           value={search}
@@ -73,11 +91,6 @@ export default function LayersPage() {
           placeholder="Search layers by pack, instrument, tempo or key"
         />
       </div>
-
-      <nav className={modeStyles.modeNav} aria-label="Layers view">
-        <button type="button" className={`filmwave-web-discovery-pill ${modeStyles.modePill} ${styles.viewButton}`} aria-current={view === "packs" ? "page" : undefined} onClick={() => setView("packs")}>Packs</button>
-        <button type="button" className={`filmwave-web-discovery-pill ${modeStyles.modePill} ${styles.viewButton}`} aria-current={view === "layers" ? "page" : undefined} onClick={() => setView("layers")}>Layers</button>
-      </nav>
 
       <div className={styles.layout}>
         <section className={styles.content} aria-label={view === "packs" ? "Layer packs" : "Selected layer pack"}>
