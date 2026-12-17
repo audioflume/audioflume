@@ -64,36 +64,6 @@ export default function LayersPage() {
   return (
     <main className={styles.page}>
       <div className={`audioflume-music-page-searchbar ${styles.searchbar}`}>
-        <div className="audioflume-home-reference-searchbar-filters" role="group" aria-label="Layers view">
-          <button
-            type="button"
-            className={styles.viewButton}
-            aria-label="Packs"
-            aria-pressed={view === "packs"}
-            title="Packs"
-            onClick={() => setView("packs")}
-          >
-            <span className="audioflume-music-filter-button-icon" aria-hidden="true">
-              <GridViewIcon size={22} />
-            </span>
-            <span>Packs</span>
-          </button>
-          <button
-            type="button"
-            className={styles.viewButton}
-            aria-label="Layers"
-            aria-pressed={view === "layers"}
-            title="Layers"
-            onClick={() => setView("layers")}
-          >
-            <span className="audioflume-music-filter-button-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24">
-                <path d="M12 3 22 8.5 12 14 2 8.5 12 3Z M2 12.5 12 18 22 12.5 M2 16.5 12 22 22 16.5" strokeLinejoin="round" />
-              </svg>
-            </span>
-            <span>Layers</span>
-          </button>
-        </div>
         <GlobalMusicSearchField
           variant="standard"
           value={search}
@@ -105,6 +75,36 @@ export default function LayersPage() {
 
       <div className={styles.layout} data-mixer-open={Boolean(mixerPack)}>
         <section className={styles.content} aria-label={view === "packs" ? "Layer packs" : "Selected layer pack"}>
+          <div className={styles.viewSwitch} role="group" aria-label="Layers view">
+            <button
+              type="button"
+              className={styles.viewButton}
+              aria-label="Packs"
+              aria-pressed={view === "packs"}
+              title="Packs"
+              onClick={() => setView("packs")}
+            >
+              <span className={styles.viewIcon} aria-hidden="true">
+                <GridViewIcon size={17} />
+              </span>
+              <span>Packs</span>
+            </button>
+            <button
+              type="button"
+              className={styles.viewButton}
+              aria-label="Layers"
+              aria-pressed={view === "layers"}
+              title="Layers"
+              onClick={() => setView("layers")}
+            >
+              <span className={styles.viewIcon} aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+                  <path d="M12 3 22 8.5 12 14 2 8.5 12 3Z M2 12.5 12 18 22 12.5 M2 16.5 12 22 22 16.5" strokeLinejoin="round" />
+                </svg>
+              </span>
+              <span>Layers</span>
+            </button>
+          </div>
           <div className={styles.filterRow} data-view={view} aria-label="Layer filters">
             {filterGroups.map((group) => (
               <DropdownShell
