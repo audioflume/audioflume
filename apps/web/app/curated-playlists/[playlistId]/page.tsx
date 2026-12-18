@@ -328,10 +328,6 @@ export default function CuratedPlaylistDetailPage() {
                         ))}
                       </div>
                     )}
-                    <button className={`audioflume-home-intro-primary ${styles.playAllButton}`} type="button" disabled={!playlistSong} aria-label={playlistPlaying ? "Pause all tracks" : "Play all tracks"} data-audio-preload-source={playlistSong?.playbackUrl || undefined} onClick={() => { if (!playlistSong) return; setQueue(playableSongs); togglePlayPause(playlistSong); }}>
-                      <PlaybackStateIcon playing={playlistPlaying} size={16} />
-                      <span>{playlistPlaying ? "Pause all tracks" : "Play all tracks"}</span>
-                    </button>
                   </div>
                 <div className={styles.actions}>
                   {playlist && (

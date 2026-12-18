@@ -156,18 +156,6 @@
   position: relative;
 }
 
-.playAllButton {
-  margin-top: 10px;
-  border: 0;
-  border-radius: 0;
-  cursor: pointer;
-}
-
-.playAllButton:disabled {
-  opacity: .45;
-  cursor: default;
-}
-
 @media (max-width: 690px) {
   :global(body):has(.page .hero) :global(.filmwave-web-header:not(.is-page-scrolled):not(.has-open-mobile-nav)) {
     --audioflume-home-header-background: transparent;
@@ -220,7 +208,7 @@
   .artworkColumn {
     position: absolute;
     inset: 0;
-    z-index: -1;
+    z-index: 0;
     pointer-events: none;
   }
 
@@ -238,10 +226,12 @@
   }
 
   .playButton {
-    display: none;
+    z-index: 1;
+    pointer-events: auto;
   }
 
   .playlistHeading {
+    z-index: 1;
     flex-wrap: wrap;
     gap: 24px;
   }
@@ -266,6 +256,11 @@
     --filmwave-web-pill-color: rgba(255,255,255,.75);
   }
 
+  .genrePills :global(.filmwave-web-discovery-pill) {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+
   .hero .roundAction {
     border-color: rgba(255,255,255,.45);
     color: #fff;
@@ -277,10 +272,6 @@
 
   .headingCopy {
     width: 100%;
-  }
-
-  .playAllButton {
-    margin-top: 28px;
   }
 
   .hero .actions {
