@@ -2,7 +2,7 @@
   --discover3-founding-mark-width: 134px;
   --discover3-featured-card-width: min(1204px, calc(100cqw - 28px - var(--discover3-gutter)));
   --discover3-watching-mark-width: 100px;
-  --discover3-gutter: clamp(22px, 4vw, var(--filmwave-page-gutter-max, 80px));
+  --discover3-gutter: clamp(22px, var(--filmwave-page-gutter-fluid, 4vw), var(--filmwave-page-gutter-max, 80px));
   --audioflume-music-field-icon-color: light-dark(#999, var(--filmwave-web-search-muted, #555));
   --audioflume-music-field-placeholder-color: light-dark(#aaa, var(--filmwave-web-search-muted, #555));
   min-height: 100vh;
@@ -16,7 +16,7 @@
 .intro {
   text-align: center;
   font-family: var(--font-aktiv-grotesk), sans-serif;
-  margin: 0 var(--discover3-gutter, clamp(22px, 4vw, var(--filmwave-page-gutter-max, 80px)));
+  margin: 0 var(--discover3-gutter, clamp(22px, var(--filmwave-page-gutter-fluid, 4vw), var(--filmwave-page-gutter-max, 80px)));
   padding: 115px 0 32px;
   min-height: var(--audioflume-catalogue-intro-height);
   box-sizing: border-box;
