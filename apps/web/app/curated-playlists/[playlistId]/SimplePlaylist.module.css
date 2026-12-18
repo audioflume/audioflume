@@ -5,11 +5,12 @@
 }
 
 .content {
+  --playlist-page-gutter: clamp(22px, max(4vw, calc(11.65vw - 52.76px)), 115px);
   --playlist-hero-surface: light-dark(#fff, #111111);
 }
 
 .error {
-  padding: 24px var(--discover3-gutter);
+  padding: 24px var(--playlist-page-gutter);
 }
 
 .backLink {
@@ -48,7 +49,7 @@
 .songRows {
   --discover-new-songs-surface: transparent;
   min-width: 0;
-  margin: 60px var(--discover3-gutter) 40px;
+  margin: 60px var(--playlist-page-gutter) 40px;
 }
 
 .songRows :global(.fw-song-list) {
@@ -56,7 +57,7 @@
 }
 
 .shelfBack {
-  margin: 24px var(--discover3-gutter) 0;
+  margin: 24px var(--playlist-page-gutter) 0;
 }
 
 .integratedLayout {
@@ -64,7 +65,7 @@
   grid-template-columns: 280px minmax(0, 1fr);
   align-items: center;
   gap: 40px;
-  margin: 40px var(--discover3-gutter) 0;
+  margin: 40px var(--playlist-page-gutter) 0;
 }
 
 .artworkColumn {
@@ -324,7 +325,7 @@
 .actions {
   position: absolute;
   top: 40px;
-  right: var(--discover3-gutter);
+  right: var(--playlist-page-gutter);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
