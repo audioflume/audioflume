@@ -101,6 +101,8 @@ function HeaderCircleMark() {
   );
 }
 
+const SHOW_ARTIST_CTA_BAR = false;
+
 export default function Header() {
   const { user, isLoaded, signOut } = useAccountSession();
   const pathname = usePathname();
@@ -1526,7 +1528,7 @@ export default function Header() {
         }
       `}</style>
 
-      {!isBackendPage && <div className={`audioflume-artist-cta-bar${transparentAtTop && !headerIsSolid ? " is-home-transparent" : ""}`}>
+      {SHOW_ARTIST_CTA_BAR && !isBackendPage && <div className={`audioflume-artist-cta-bar${transparentAtTop && !headerIsSolid ? " is-home-transparent" : ""}`}>
         <div className="audioflume-artist-cta-copy">
           <span>Join Audioflume as a founding artist — Apply today</span>
         </div>
