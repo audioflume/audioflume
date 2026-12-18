@@ -26,6 +26,10 @@
   --audioflume-cta-bar-height: 0px;
 }
 
+:root:has(.filmwave-web-header.has-wide-page-gutter) {
+  --filmwave-page-gutter-max: 115px;
+}
+
 :root:has(.audioflume-artist-cta-bar) {
   --audioflume-cta-bar-height: 37px;
   --audioflume-web-header-row-height: 62px;
