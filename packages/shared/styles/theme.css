@@ -68,7 +68,7 @@
   --filmwave-top-chrome-initial-bottom: calc(
     28px + var(--filmwave-header-height, 75px)
   );
-  --filmwave-page-gutter: clamp(16px, var(--filmwave-page-gutter-fluid, 4vw), var(--filmwave-page-gutter-max, 80px));
+  --filmwave-page-gutter: clamp(16px, 4vw, 80px);
   --filmwave-page-width: calc(
     100vw - var(--filmwave-page-gutter) - var(--filmwave-page-gutter)
   );
