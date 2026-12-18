@@ -168,6 +168,10 @@
     padding-top: 0;
   }
 
+  .songRows {
+    margin-top: 0;
+  }
+
   .hero {
     position: relative;
     isolation: isolate;
