@@ -125,18 +125,17 @@ function HomeIntroSection({ homeFlashImages }: { homeFlashImages: string[] }) {
   const [flashImages, setFlashImages] = useState<string[]>([]);
   const [flashIndex, setFlashIndex] = useState(0);
 
-  useEffect(() => {
-    let active = true;
-    Promise.all(homeFlashImages.map((url) => new Promise<string | null>((resolve) => {
-      const image = new window.Image();
-      image.onload = () => resolve(url);
-      image.onerror = () => resolve(null);
-      image.src = url;
-    }))).then((images) => {
-      if (active) setFlashImages(images.filter((url): url is string => url !== null));
-    });
-    return () => { active = false; };
-  }, [homeFlashImages]);
+  async function markFlashImageReady(url: string, image: HTMLImageElement) {
+    try {
+      await image.decode();
+    } catch {
+      return;
+    }
+    if (!image.isConnected) return;
+    setFlashImages((ready) =>
+      ready.includes(url) ? ready : homeFlashImages.filter((candidate) => candidate === url || ready.includes(candidate)),
+    );
+  }
 
   useEffect(() => {
     if (!desktopLayout || !hovered || flashImages.length <= 1 ||
@@ -164,9 +163,23 @@ function HomeIntroSection({ homeFlashImages }: { homeFlashImages: string[] }) {
               onFocus={() => { if (!hovered) setFlashIndex(0); setHovered(true); }}
               onBlur={() => setHovered(false)}
             >
-              {desktopLayout && flashImages.length > 0 ? (
+              {desktopLayout && homeFlashImages.length > 0 ? (
                 <span className={flashStyles.flashMedia} aria-hidden="true">
-                  <img src={flashImages[flashIndex % flashImages.length]} alt="" />
+                  {homeFlashImages.map((url) => (
+                    <img
+                      key={url}
+                      src={url}
+                      alt=""
+                      loading="eager"
+                      decoding="async"
+                      onLoad={(event) => void markFlashImageReady(url, event.currentTarget)}
+                      style={{
+                        position: "absolute",
+                        inset: 0,
+                        visibility: url === flashImages[flashIndex % flashImages.length] ? "visible" : "hidden",
+                      }}
+                    />
+                  ))}
                 </span>
               ) : null}
               <span>Explore music library</span>
