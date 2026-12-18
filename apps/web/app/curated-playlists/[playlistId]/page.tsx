@@ -292,8 +292,10 @@ export default function CuratedPlaylistDetailPage() {
                 <div className={styles.headingPlaceholder} aria-hidden="true" />
               </div>
               </div>
-              <div className={`${styles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
-                <MusicListShell title={null}><SkeletonSongList count={10} musicLayout showWideMusicMeta showDivider={false} animated={false} /></MusicListShell>
+              <div className={styles.songPanel}>
+                <div className={`${styles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
+                  <MusicListShell title={null}><SkeletonSongList count={10} musicLayout showWideMusicMeta showDivider={false} animated={false} /></MusicListShell>
+                </div>
               </div>
             </div>
           ) : error ? (
@@ -340,6 +342,7 @@ export default function CuratedPlaylistDetailPage() {
                 </div>
               </div>
               </div>
+              <div className={styles.songPanel}>
                 <section className={`${styles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
                   {songs.length === 0 ? (
                     <div className="playlist-detail-empty">
@@ -367,6 +370,7 @@ export default function CuratedPlaylistDetailPage() {
                     </MusicListShell>
                   )}
                 </section>
+              </div>
             </div>
           )}
         </div>

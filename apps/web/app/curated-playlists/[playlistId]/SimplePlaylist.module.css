@@ -5,12 +5,11 @@
 }
 
 .content {
-  --playlist-page-gutter: clamp(22px, max(4vw, calc(11.65vw - 52.76px)), 115px);
   --playlist-hero-surface: light-dark(#fff, #111111);
 }
 
 .error {
-  padding: 24px var(--playlist-page-gutter);
+  padding: 24px var(--discover3-gutter);
 }
 
 .backLink {
@@ -46,10 +45,18 @@
   background: var(--playlist-hero-surface);
 }
 
+.songPanel {
+  --playlist-song-panel-inset: 15.375px;
+  min-width: 0;
+  margin: 60px calc(var(--discover3-gutter) - var(--playlist-song-panel-inset)) 40px;
+  padding-inline: var(--playlist-song-panel-inset);
+  background: light-dark(#fff, var(--filmwave-song-card-state-surface, var(--bg-secondary)));
+  box-shadow: 0 4px 24px light-dark(rgba(0, 0, 0, .10), transparent);
+}
+
 .songRows {
   --discover-new-songs-surface: transparent;
   min-width: 0;
-  margin: 60px var(--playlist-page-gutter) 40px;
 }
 
 .songRows :global(.fw-song-list) {
@@ -57,7 +64,7 @@
 }
 
 .shelfBack {
-  margin: 24px var(--playlist-page-gutter) 0;
+  margin: 24px var(--discover3-gutter) 0;
 }
 
 .integratedLayout {
@@ -65,7 +72,7 @@
   grid-template-columns: 280px minmax(0, 1fr);
   align-items: center;
   gap: 40px;
-  margin: 40px var(--playlist-page-gutter) 0;
+  margin: 40px var(--discover3-gutter) 0;
 }
 
 .artworkColumn {
@@ -157,17 +164,6 @@
   position: relative;
 }
 
-@media (width > 690px) {
-  .hero::after {
-    content: "";
-    position: absolute;
-    inset-inline: var(--playlist-page-gutter);
-    bottom: -30px;
-    border-top: 1px solid var(--border);
-    pointer-events: none;
-  }
-}
-
 @media (max-width: 690px) {
   :global(body):has(.page .hero) :global(.filmwave-web-header:not(.is-page-scrolled):not(.has-open-mobile-nav)) {
     --audioflume-home-header-background: transparent;
@@ -180,7 +176,7 @@
     padding-top: 0;
   }
 
-  .songRows {
+  .songPanel {
     margin-top: 32px;
   }
 
@@ -336,7 +332,7 @@
 .actions {
   position: absolute;
   top: 40px;
-  right: var(--playlist-page-gutter);
+  right: var(--discover3-gutter);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
