@@ -152,8 +152,35 @@
   background: var(--bg-hover);
 }
 
-.hero .mobilePlayButton {
-  display: none;
+.hero {
+  position: relative;
+}
+
+.playAllButton {
+  display: inline-flex;
+  height: 42px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 0;
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.playAllButton:hover:not(:disabled) {
+  opacity: .85;
+}
+
+.playAllButton:disabled {
+  opacity: .45;
+  cursor: default;
 }
 
 @media (max-width: 690px) {
@@ -263,25 +290,30 @@
     border-color: #fff;
   }
 
-  .hero .mobilePlayButton {
-    display: inline-flex;
-    width: 42px;
-    height: 42px;
-    box-sizing: border-box;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: #fff;
-    color: #111;
-    cursor: pointer;
+  .headingCopy {
+    width: 100%;
   }
 
-  .hero .mobilePlayButton:disabled {
-    opacity: .45;
-    cursor: default;
+  .hero .playAllButton {
+    width: 100%;
+    height: 52px;
+    gap: 6px;
+    margin-top: 28px;
+    padding: 0 16px;
+    background: #fff;
+    color: #111;
   }
+
+  .hero .playAllButton:hover:not(:disabled) {
+    background: #e5e5df;
+    opacity: 1;
+  }
+
+  .hero .actions {
+    top: calc(var(--filmwave-header-height, 75px) + 24px);
+    right: clamp(24px, 6.7vw, 46px);
+  }
+
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -315,6 +347,9 @@
 }
 
 .actions {
+  position: absolute;
+  top: 0;
+  right: var(--discover3-gutter);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
