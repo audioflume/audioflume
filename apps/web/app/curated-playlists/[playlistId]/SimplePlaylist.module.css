@@ -232,17 +232,21 @@
 
   .playlistHeading {
     z-index: 1;
-    flex-wrap: wrap;
-    gap: 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 10px 12px;
+    align-items: end;
   }
 
   .playlistTitle {
+    grid-column: 1 / -1;
     line-height: 1.02;
     letter-spacing: -.055em;
     color: #fff;
   }
 
   .songCount {
+    grid-column: 1 / -1;
     color: rgba(255,255,255,.88);
     font-size: 15px;
     font-weight: 400;
@@ -271,12 +275,14 @@
   }
 
   .headingCopy {
-    width: 100%;
+    display: contents;
   }
 
   .hero .actions {
-    top: calc(var(--filmwave-header-height, 75px) + 24px);
-    right: clamp(24px, 6.7vw, 46px);
+    position: static;
+    grid-column: 2;
+    grid-row: 3;
+    flex-wrap: nowrap;
   }
 
 }
