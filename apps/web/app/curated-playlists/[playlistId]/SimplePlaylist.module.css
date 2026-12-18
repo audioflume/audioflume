@@ -61,7 +61,7 @@
 
 .integratedLayout {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
+  grid-template-columns: 280px minmax(0, 1fr);
   align-items: center;
   gap: 40px;
   margin: 40px var(--discover3-gutter) 0;

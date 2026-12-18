@@ -31,26 +31,6 @@ type SimilarSoundTag = {
   value: string;
 };
 
-function SouthwestArrowGlyph() {
-  return (
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M17 17L7 7"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-      <path
-        d="M15 7H7V15"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 function ShareGlyph() {
   return (
     <svg width="15" height="15" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -305,12 +285,6 @@ export default function CuratedPlaylistDetailPage() {
           {loading ? (
             <div className={styles.layout}>
               <div className={styles.hero}>
-              <div className={styles.shelfBack}>
-                <Link href="/curated-playlists" className={styles.backLink}>
-                  <SouthwestArrowGlyph />
-                  Back to playlists
-                </Link>
-              </div>
               <div className={styles.integratedLayout}>
                 <aside className={styles.artworkColumn}>
                   <div className={styles.artworkFrame} aria-hidden="true" />
@@ -324,10 +298,6 @@ export default function CuratedPlaylistDetailPage() {
             </div>
           ) : error ? (
             <div className={styles.error}>
-              <Link href="/curated-playlists" className={styles.backLink}>
-                <SouthwestArrowGlyph />
-                Back to playlists
-              </Link>
               <div className="playlist-detail-empty">
                 <h2>Couldn&apos;t load playlist</h2>
                 <p>{error}</p>
@@ -336,12 +306,6 @@ export default function CuratedPlaylistDetailPage() {
           ) : (
             <div className={styles.layout}>
               <div className={styles.hero}>
-              <div className={styles.shelfBack}>
-                <Link href="/curated-playlists" className={styles.backLink}>
-                  <SouthwestArrowGlyph />
-                  Back to playlists
-                </Link>
-              </div>
               <div className={styles.integratedLayout}>
                 <aside className={styles.artworkColumn}>
                   <div className={styles.artworkFrame}>
