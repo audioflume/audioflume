@@ -157,6 +157,17 @@
   position: relative;
 }
 
+@media (width > 690px) {
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset-inline: var(--playlist-page-gutter);
+    bottom: -30px;
+    border-top: 1px solid var(--border);
+    pointer-events: none;
+  }
+}
+
 @media (max-width: 690px) {
   :global(body):has(.page .hero) :global(.filmwave-web-header:not(.is-page-scrolled):not(.has-open-mobile-nav)) {
     --audioflume-home-header-background: transparent;
