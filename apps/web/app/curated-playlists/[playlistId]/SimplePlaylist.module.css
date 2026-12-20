@@ -163,7 +163,8 @@
 
 @media (width > 690px) {
   .integratedLayout.withTrackPreview {
-    grid-template-columns: minmax(0, min(280px, 20vw)) minmax(0, 1fr) 50%;
+    --playlist-cover-size: min(280px, 20vw);
+    grid-template-columns: minmax(0, var(--playlist-cover-size)) minmax(0, 1fr) 50%;
     gap: clamp(16px, 2.9vw, 40px);
   }
 
@@ -176,7 +177,7 @@
     display: block;
     position: relative;
     min-width: 0;
-    aspect-ratio: 12 / 7;
+    height: var(--playlist-cover-size);
     overflow: hidden;
     background: var(--bg-hover);
   }
