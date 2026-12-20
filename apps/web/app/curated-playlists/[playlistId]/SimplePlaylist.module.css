@@ -270,6 +270,10 @@
     transition: opacity 160ms ease;
   }
 
+  .playButton[aria-label="Play playlist"] > :first-child {
+    margin-inline-start: -6.6667px;
+  }
+
   .playButton:hover:not(:disabled),
   .playButton:focus-visible:not(:disabled) {
     opacity: .8;
