@@ -318,9 +318,6 @@ export default function CuratedPlaylistDetailPage() {
                     {(playlist?.cover_image_url || playlist?.feature_cover_image_url) && (
                       <img className={styles.squareArtwork} src={playlist.cover_image_url || playlist.feature_cover_image_url || ""} alt={playlist.name} loading="eager" decoding="sync" fetchPriority="high" />
                     )}
-                    <button className={styles.playButton} type="button" disabled={!playlistSong} aria-label={playlistPlaying ? "Pause playlist" : "Play playlist"} data-audio-preload-source={playlistSong?.playbackUrl || undefined} onClick={() => { if (!playlistSong) return; setQueue(playableSongs); togglePlayPause(playlistSong); }}>
-                      <PlaybackStateIcon playing={playlistPlaying} size={20} />
-                    </button>
                   </div>
                 </aside>
                 <div className={styles.playlistHeading}>
@@ -335,6 +332,9 @@ export default function CuratedPlaylistDetailPage() {
                         <ShareGlyph />
                       </button>
                     </div>
+                    <button className={styles.playButton} type="button" disabled={!playlistSong} aria-label={playlistPlaying ? "Pause playlist" : "Play playlist"} data-audio-preload-source={playlistSong?.playbackUrl || undefined} onClick={() => { if (!playlistSong) return; setQueue(playableSongs); togglePlayPause(playlistSong); }}>
+                      <PlaybackStateIcon playing={playlistPlaying} size={20} />
+                    </button>
                   </div>
                 </div>
                 {previewSong && (
