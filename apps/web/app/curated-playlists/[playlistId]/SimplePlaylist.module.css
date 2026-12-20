@@ -222,7 +222,7 @@
     display: grid;
     place-items: center;
     flex: 0 0 auto;
-    width: clamp(38px, 4.4vw, 60px);
+    width: clamp(34px, 3.7vw, 50px);
     aspect-ratio: 1;
     padding: 0;
     border: 0;
