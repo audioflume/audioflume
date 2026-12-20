@@ -11,9 +11,7 @@ import FilterTags from "@/components/FilterTags";
 import SearchIcon from "@/components/icons/SearchIcon";
 import Link from "next/link";
 import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
-import CardPlayingWaveform from "@/components/playlists/CardPlayingWaveform";
-import NextTrackIcon from "@/components/icons/NextTrackIcon";
-import { usePlayer, usePlayerProgress, useIsCurrentSong } from "@/context/PlayerContext";
+import { usePlayer } from "@/context/PlayerContext";
 import { useUserPreferences } from "@/context/UserPreferencesContext";
 import type { CuratedPlaylist, CuratedPlaylistSong } from "@/lib/curatedPlaylists";
 import { useParams } from "next/navigation";
@@ -27,6 +25,14 @@ import "@/app/web-music-song-cards.css";
 import discoverStyles from "@/app/discover3/Discover3.module.css";
 import styles from "./SimplePlaylist.module.css";
 
+
+type FeaturedArtist = {
+  id: string;
+  name: string;
+  slug: string;
+  image: string | null;
+  trackCount: number;
+};
 
 type SimilarSoundTag = {
   type: "genre" | "mood";
@@ -103,20 +109,6 @@ function formatSongCount(songs: CuratedPlaylistSong[]) {
 
 
 
-function TrackPreviewProgress({ songId }: { songId: string }) {
-  const { currentTime, duration } = usePlayerProgress();
-  const isCurrent = useIsCurrentSong(songId);
-  const progress = isCurrent && Number.isFinite(currentTime) && Number.isFinite(duration) && duration > 0
-    ? Math.max(0, Math.min(1, currentTime / duration))
-    : 0;
-
-  return (
-    <div className={styles.previewProgress} role="progressbar" aria-label="Track playback progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
-      <span key={`${songId}:${isCurrent}`} className={styles.previewProgressFill} style={{ transform: `scaleX(${progress})` }} />
-    </div>
-  );
-}
-
 export default function CuratedPlaylistDetailPage() {
   const params = useParams();
   const { currentSong, isPlaying, setQueue, togglePlayPause } = usePlayer();
@@ -128,6 +120,7 @@ export default function CuratedPlaylistDetailPage() {
 
   const [playlist, setPlaylist] = useState<CuratedPlaylist | null>(null);
   const [songs, setSongs] = useState<CuratedPlaylistSong[]>([]);
+  const [featuredArtists, setFeaturedArtists] = useState<FeaturedArtist[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
@@ -178,6 +171,35 @@ export default function CuratedPlaylistDetailPage() {
     };
   }, [playlistId]);
 
+  useEffect(() => {
+    const desktop = window.matchMedia("(width > 690px)");
+    let controller: AbortController | undefined;
+
+    function loadFeaturedArtists() {
+      controller?.abort();
+      if (!desktop.matches || !playlistId) return;
+      const request = new AbortController();
+      controller = request;
+      setFeaturedArtists(null);
+      void fetch(`/api/curated-playlists/${encodeURIComponent(playlistId)}/featured-artists`, { signal: request.signal })
+        .then(async (response) => {
+          if (!response.ok) throw new Error("Unable to load featured artists");
+          const data = await response.json();
+          if (!request.signal.aborted) setFeaturedArtists(Array.isArray(data) ? data : []);
+        })
+        .catch(() => {
+          if (!request.signal.aborted) setFeaturedArtists([]);
+        });
+    }
+
+    loadFeaturedArtists();
+    desktop.addEventListener("change", loadFeaturedArtists);
+    return () => {
+      controller?.abort();
+      desktop.removeEventListener("change", loadFeaturedArtists);
+    };
+  }, [playlistId]);
+
   const searchedSongs = useMemo(() => {
     const query = search.trim().toLowerCase();
     if (!query) return songs;
@@ -203,10 +225,7 @@ export default function CuratedPlaylistDetailPage() {
   const playableSongs = filteredSongs.filter(song => Boolean(song.audioUrl));
   const playlistSong = playableSongs.find(song => song.id === currentSong?.id) ?? playableSongs[0];
   const playlistPlaying = Boolean(playlistSong && playlistSong.id === currentSong?.id && isPlaying);
-  const previewSong = playlistSong ?? filteredSongs[0];
-  const nextPreviewSong = playlistSong
-    ? playableSongs[playableSongs.findIndex(song => song.id === playlistSong.id) + 1]
-    : undefined;
+  const hasFeaturedArtists = featuredArtists === null || featuredArtists.length > 0;
 
   const similarSoundTags = useMemo(() => getTopSimilarSoundTags(songs), [songs]);
   const similarSoundsHref = useMemo(
@@ -300,7 +319,7 @@ export default function CuratedPlaylistDetailPage() {
           {loading ? (
             <div className={styles.layout}>
               <div className={styles.hero}>
-              <div className={`${styles.integratedLayout} ${styles.withTrackPreview}`}>
+              <div className={`${styles.integratedLayout} ${styles.withFeaturedArtists}`}>
                 <Link href="/curated-playlists" className={styles.backLink}>
                   <SouthwestArrowGlyph />
                   Back to playlists
@@ -309,7 +328,7 @@ export default function CuratedPlaylistDetailPage() {
                   <div className={styles.artworkFrame} aria-hidden="true" />
                 </aside>
                 <div className={styles.headingPlaceholder} aria-hidden="true" />
-                <div className={styles.trackPreviewPlaceholder} aria-hidden="true" />
+                <div className={styles.featuredArtistsPlaceholder} aria-hidden="true" />
               </div>
               </div>
               <div className={`${styles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
@@ -326,7 +345,7 @@ export default function CuratedPlaylistDetailPage() {
           ) : (
             <div className={styles.layout}>
               <div className={styles.hero}>
-              <div className={`${styles.integratedLayout}${previewSong ? ` ${styles.withTrackPreview}` : ""}`}>
+              <div className={`${styles.integratedLayout}${hasFeaturedArtists ? ` ${styles.withFeaturedArtists}` : ""}`}>
                 <Link href="/curated-playlists" className={styles.backLink}>
                   <SouthwestArrowGlyph />
                   Back to playlists
@@ -355,36 +374,27 @@ export default function CuratedPlaylistDetailPage() {
                     </button>
                   </div>
                 </div>
-                {previewSong && (
-                  <div className={styles.trackPreview} aria-label="Playlist track preview">
-                    {previewSong.coverArt && <img className={styles.trackPreviewArtwork} src={previewSong.coverArt} alt="" />}
-                    <div className={styles.trackPreviewFooter}>
-                      <div className={styles.trackPreviewDetails}>
-                        <div className={styles.previewCurrent}>
-                          <button className={styles.previewPlayButton} type="button" disabled={!playlistSong} aria-label={`${playlistPlaying ? "Pause" : "Play"} ${previewSong.title}`} data-audio-preload-source={playlistSong?.playbackUrl || undefined} onClick={() => { if (!playlistSong) return; setQueue(playableSongs); togglePlayPause(playlistSong); }}>
-                            {playlistPlaying ? <CardPlayingWaveform /> : <PlaybackStateIcon playing={false} size={20} />}
-                          </button>
-                          <div className={styles.previewTrackCopy}>
-                            <span className={styles.previewTrackTitle} title={previewSong.title}>{previewSong.title}</span>
-                            <span className={styles.previewArtist}>{previewSong.artist}</span>
+                {featuredArtists === null ? (
+                  <div className={styles.featuredArtistsPlaceholder} aria-hidden="true" />
+                ) : featuredArtists.length > 0 && (
+                  <section className={styles.featuredArtists} aria-labelledby="playlist-featured-artists">
+                    <h2 id="playlist-featured-artists" className={styles.featuredArtistsTitle}>Featured artists</h2>
+                    <div className={styles.featuredArtistList}>
+                      {featuredArtists.map((artist) => (
+                        <Link key={artist.id} href={`/artists/${artist.slug}`} className={styles.featuredArtistCard}>
+                          <div className={styles.featuredArtistArtwork}>
+                            {artist.image ? (
+                              <img src={artist.image} alt="" loading="lazy" />
+                            ) : (
+                              <span aria-hidden="true">{artist.name.slice(0, 1)}</span>
+                            )}
                           </div>
-                        </div>
-                        {nextPreviewSong && (
-                          <button className={styles.previewNext} type="button" aria-label={`Skip to ${nextPreviewSong.title}`} data-audio-preload-source={nextPreviewSong.playbackUrl || undefined} onClick={() => { setQueue(playableSongs); togglePlayPause(nextPreviewSong); }}>
-                            <span className={styles.previewNextArtwork}>
-                              {nextPreviewSong.coverArt && <img src={nextPreviewSong.coverArt} alt="" />}
-                              <NextTrackIcon size={16} className={styles.previewNextIcon} />
-                            </span>
-                            <span className={styles.previewTrackCopy}>
-                              <span className={styles.previewTrackTitle} title={nextPreviewSong.title}>Next: {nextPreviewSong.title}</span>
-                              <span className={styles.previewArtist}>{nextPreviewSong.artist}</span>
-                            </span>
-                          </button>
-                        )}
-                      </div>
-                      <TrackPreviewProgress songId={previewSong.id} />
+                          <span className={styles.featuredArtistName}>{artist.name}</span>
+                          <span className={styles.featuredArtistMeta}>{artist.trackCount} track{artist.trackCount === 1 ? "" : "s"}</span>
+                        </Link>
+                      ))}
                     </div>
-                  </div>
+                  </section>
                 )}
               </div>
               </div>
