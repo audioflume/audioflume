@@ -11,6 +11,7 @@ import FilterTags from "@/components/FilterTags";
 import SearchIcon from "@/components/icons/SearchIcon";
 import Link from "next/link";
 import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
+import NextTrackIcon from "@/components/icons/NextTrackIcon";
 import { usePlayer } from "@/context/PlayerContext";
 import { useUserPreferences } from "@/context/UserPreferencesContext";
 import type { CuratedPlaylist, CuratedPlaylistSong } from "@/lib/curatedPlaylists";
@@ -178,6 +179,10 @@ export default function CuratedPlaylistDetailPage() {
   const playableSongs = filteredSongs.filter(song => Boolean(song.audioUrl));
   const playlistSong = playableSongs.find(song => song.id === currentSong?.id) ?? playableSongs[0];
   const playlistPlaying = Boolean(playlistSong && playlistSong.id === currentSong?.id && isPlaying);
+  const previewSong = playlistSong ?? filteredSongs[0];
+  const nextPreviewSong = playlistSong
+    ? playableSongs[playableSongs.findIndex(song => song.id === playlistSong.id) + 1]
+    : undefined;
 
   const playlistGenres = useMemo(() => {
     const counts = new Map<string, { label: string; count: number }>();
@@ -285,11 +290,12 @@ export default function CuratedPlaylistDetailPage() {
           {loading ? (
             <div className={styles.layout}>
               <div className={styles.hero}>
-              <div className={styles.integratedLayout}>
+              <div className={`${styles.integratedLayout} ${styles.withTrackPreview}`}>
                 <aside className={styles.artworkColumn}>
                   <div className={styles.artworkFrame} aria-hidden="true" />
                 </aside>
                 <div className={styles.headingPlaceholder} aria-hidden="true" />
+                <div className={styles.trackPreviewPlaceholder} aria-hidden="true" />
               </div>
               </div>
               <div className={`${styles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
@@ -306,12 +312,7 @@ export default function CuratedPlaylistDetailPage() {
           ) : (
             <div className={styles.layout}>
               <div className={styles.hero}>
-                {(playlist?.cover_image_url || playlist?.feature_cover_image_url) && (
-                  <div className={styles.fadedBanner} aria-hidden="true">
-                    <img src={playlist.cover_image_url || playlist.feature_cover_image_url || ""} alt="" />
-                  </div>
-                )}
-              <div className={styles.integratedLayout}>
+              <div className={`${styles.integratedLayout}${previewSong ? ` ${styles.withTrackPreview}` : ""}`}>
                 <aside className={styles.artworkColumn}>
                   <div className={styles.artworkFrame}>
                     {(playlist?.cover_image_url || playlist?.feature_cover_image_url) && (
@@ -343,6 +344,34 @@ export default function CuratedPlaylistDetailPage() {
                   </button>
                 </div>
                 </div>
+                {previewSong && (
+                  <div className={styles.trackPreview} aria-label="Playlist track preview">
+                    {previewSong.coverArt && <img className={styles.trackPreviewArtwork} src={previewSong.coverArt} alt="" />}
+                    <div className={styles.trackPreviewFooter}>
+                      <div className={styles.previewCurrent}>
+                        <button className={styles.previewPlayButton} type="button" disabled={!playlistSong} aria-label={`${playlistPlaying ? "Pause" : "Play"} ${previewSong.title}`} data-audio-preload-source={playlistSong?.playbackUrl || undefined} onClick={() => { if (!playlistSong) return; setQueue(playableSongs); togglePlayPause(playlistSong); }}>
+                          <PlaybackStateIcon playing={playlistPlaying} size={20} />
+                        </button>
+                        <div className={styles.previewTrackCopy}>
+                          <span className={styles.previewTrackTitle} title={previewSong.title}>{previewSong.title}</span>
+                          <span className={styles.previewArtist}>{previewSong.artist}</span>
+                        </div>
+                      </div>
+                      {nextPreviewSong && (
+                        <button className={styles.previewNext} type="button" aria-label={`Skip to ${nextPreviewSong.title}`} data-audio-preload-source={nextPreviewSong.playbackUrl || undefined} onClick={() => { setQueue(playableSongs); togglePlayPause(nextPreviewSong); }}>
+                          <span className={styles.previewNextArtwork}>
+                            {nextPreviewSong.coverArt && <img src={nextPreviewSong.coverArt} alt="" />}
+                            <NextTrackIcon size={18} className={styles.previewNextIcon} />
+                          </span>
+                          <span className={styles.previewTrackCopy}>
+                            <span className={styles.previewTrackTitle} title={nextPreviewSong.title}>Next: {nextPreviewSong.title}</span>
+                            <span className={styles.previewArtist}>{nextPreviewSong.artist}</span>
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
               </div>
                 <section className={`${styles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
