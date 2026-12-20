@@ -196,15 +196,6 @@
     z-index: -2;
   }
 
-  .trackPreview::after {
-    position: absolute;
-    inset: 0;
-    content: "";
-    background: linear-gradient(to bottom, transparent 45%, rgba(0,0,0,.65) 100%);
-    z-index: -1;
-    pointer-events: none;
-  }
-
   .trackPreviewFooter {
     position: absolute;
     inset: auto 0 0;
@@ -295,7 +286,6 @@
     display: flex;
     flex-direction: column;
     min-width: 0;
-    gap: 3px;
   }
 
   .previewTrackTitle,
@@ -303,16 +293,19 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
+    line-height: 1.35;
   }
 
   .previewTrackTitle {
-    font-size: 14px;
+    margin: 0;
+    font-size: .925rem;
     font-weight: 500;
   }
 
   .previewArtist {
+    margin: 2px 0 0;
     color: rgba(255,255,255,.68);
-    font-size: 13px;
+    font-size: .8rem;
     font-weight: 400;
   }
 

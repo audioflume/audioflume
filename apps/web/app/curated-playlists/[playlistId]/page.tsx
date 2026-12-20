@@ -11,6 +11,7 @@ import FilterTags from "@/components/FilterTags";
 import SearchIcon from "@/components/icons/SearchIcon";
 import Link from "next/link";
 import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
+import CardPlayingWaveform from "@/components/playlists/CardPlayingWaveform";
 import NextTrackIcon from "@/components/icons/NextTrackIcon";
 import { usePlayer } from "@/context/PlayerContext";
 import { useUserPreferences } from "@/context/UserPreferencesContext";
@@ -350,7 +351,7 @@ export default function CuratedPlaylistDetailPage() {
                     <div className={styles.trackPreviewFooter}>
                       <div className={styles.previewCurrent}>
                         <button className={styles.previewPlayButton} type="button" disabled={!playlistSong} aria-label={`${playlistPlaying ? "Pause" : "Play"} ${previewSong.title}`} data-audio-preload-source={playlistSong?.playbackUrl || undefined} onClick={() => { if (!playlistSong) return; setQueue(playableSongs); togglePlayPause(playlistSong); }}>
-                          <PlaybackStateIcon playing={playlistPlaying} size={20} />
+                          {playlistPlaying ? <CardPlayingWaveform /> : <PlaybackStateIcon playing={false} size={20} />}
                         </button>
                         <div className={styles.previewTrackCopy}>
                           <span className={styles.previewTrackTitle} title={previewSong.title}>{previewSong.title}</span>
