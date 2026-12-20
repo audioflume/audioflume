@@ -3238,7 +3238,7 @@ body:has(.audioflume-home-landing)
 
 /* Discover-only secondary artist shelf, sized to the former plan cards. */
 .audioflume-home-mockup.is-discover-page:not(.discover2-active-banner) {
-  --audioflume-home-canvas: var(--bg-primary);
+  --audioflume-home-canvas: light-dark(#fff, #111111);
   --audioflume-experiment-search-bottom-padding: 0px;
 }
 
@@ -4136,16 +4136,16 @@ body:has(.audioflume-home-landing)
   transform: translateY(-50%);
 }
 .audioflume-home-landing .audioflume-home-reference-hero-shade {
-  /* Keep the image fade aligned with the dark canvas while retaining
-     the original dark hero fade in light mode. */
+  /* A single gradient darkens the photo and resolves to the exact
+     #111 background of the following section, avoiding a color seam. */
   background: linear-gradient(
     180deg,
     rgba(0, 0, 0, .24) 0%,
     rgba(0, 0, 0, .22) 28%,
-    light-dark(rgba(17, 17, 17, .35), rgba(0, 0, 0, .35)) 48%,
-    light-dark(rgba(17, 17, 17, .72), rgba(0, 0, 0, .72)) 72%,
-    light-dark(rgba(17, 17, 17, .96), rgba(0, 0, 0, .96)) 91%,
-    light-dark(#111, var(--bg-primary)) 100%
+    rgba(17, 17, 17, .35) 48%,
+    rgba(17, 17, 17, .72) 72%,
+    rgba(17, 17, 17, .96) 91%,
+    #111 100%
   );
 }
 .audioflume-home-hero-responsive-break {
@@ -4203,7 +4203,7 @@ body:has(.audioflume-home-landing)
   flex-direction: column;
   justify-content: space-between;
   align-items: center;
-  background: var(--bg-primary);
+  background: #111;
   padding: 0 0 22px;
 }
 .audioflume-home-landing-search-group {
@@ -4228,9 +4228,9 @@ body:has(.audioflume-home-landing)
   left: 0;
   width: 100%;
   box-sizing: border-box;
-  background: light-dark(#1b1b1b, var(--filmwave-neutral-surface));
+  background: #1b1b1b;
   color: #e5e5df;
-  border: 1px solid light-dark(#373737, #303030);
+  border: 1px solid #373737;
   padding: 0;
   box-shadow: 0 16px 35px rgba(0,0,0,.2);
 }
@@ -4338,7 +4338,7 @@ body:has(.audioflume-home-landing)
 }
 .audioflume-home-landing-search-preview-row:hover,
 .audioflume-home-landing-search-preview-row:focus-visible {
-  background: light-dark(#2b2b2b, #232323);
+  background: #2b2b2b;
 }
 .audioflume-home-landing-search-preview-artwork {
   position: relative;
@@ -4673,7 +4673,7 @@ body:has(.audioflume-home-landing)
   display: none;
   width: 100%;
   overflow: hidden;
-  background: var(--bg-primary);
+  background: #111;
   padding-top: 0;
   padding-bottom: 118px;
   cursor: grab;
@@ -4789,7 +4789,7 @@ body:has(.audioflume-home-landing)
 }
 .audioflume-home-landing-skeleton-shape {
   display: block;
-  background: #212121;
+  background: #292929;
   animation: audioflume-home-skeleton-pulse 1.6s ease-in-out infinite;
 }
 :where(html.light, html[data-theme="light"]) .audioflume-home-landing-skeleton-shape {
@@ -4954,7 +4954,7 @@ body:has(.audioflume-home-landing)
   .audioflume-home-authentic-left,
 :where(html:not(.light):not([data-theme="light"]), html[data-theme="dark"])
   .audioflume-home-authentic-right {
-  background: #060606;
+  background: #151515;
 }
 :where(html:not(.light):not([data-theme="light"]), html[data-theme="dark"])
   .audioflume-home-authentic-left {
@@ -5007,7 +5007,7 @@ body:has(.audioflume-home-landing)
 }
 :where(html:not(.light):not([data-theme="light"]), html[data-theme="dark"])
   .audioflume-home-authentic-right::after {
-  background: #060606;
+  background: #151515;
 }
 .audioflume-home-authentic-flash-media {
   position: absolute;
@@ -5474,7 +5474,7 @@ body:has(.audioflume-home-landing)
   background: #ffffff;
 }
 :where(html.dark, html[data-theme="dark"]) .audioflume-home-founders-section {
-  background: var(--bg-primary);
+  background: #111111;
 }
 .audioflume-home-founders-banner {
   position: relative;
@@ -5665,14 +5665,14 @@ body:has(:is(.audioflume-home-experiment, .audioflume-home-mockup.is-discover-pa
   --audioflume-home-content-text: #fff;
   --audioflume-home-search-surface: var(--audioflume-home-songs-surface);
   --audioflume-home-search-text: #fff;
-  --audioflume-home-search-divider: #282828;
+  --audioflume-home-search-divider: #303030;
   --audioflume-home-search-icon: var(--filmwave-web-search-muted, #555);
   --audioflume-home-search-active: #fff;
   --audioflume-home-search-placeholder: var(--filmwave-web-search-muted, #555);
   --audioflume-home-search-clear: #777;
   --audioflume-home-find-similar-background: #e5e5df;
   --audioflume-home-find-similar-text: #111;
-  --audioflume-home-songs-surface: #1d1d1d;
+  --audioflume-home-songs-surface: #262626;
   --audioflume-home-songs-link: #fff;
 }
 
