@@ -14,7 +14,7 @@
   --home-reference-width: calc(100vw - var(--filmwave-page-gutter) - var(--filmwave-page-gutter));
   min-height: 100vh;
   padding-top: var(--filmwave-header-height, 60px);
-  background: var(--bg-primary);
+  background: light-dark(#fff, #111111);
   color: var(--text-primary);
 }
 
@@ -829,7 +829,7 @@
 .headingSearchMeasure {
   white-space: nowrap;
   padding-inline: min(28px, 1cqw);
- color: light-dark(#c5c5c5, #282828);
+ color: light-dark(#c5c5c5, #303030);
   pointer-events: none;
 }
 
