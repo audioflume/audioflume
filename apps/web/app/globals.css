@@ -139,7 +139,7 @@ html.light, html[data-theme="light"] {
   --filmwave-neutral-surface: #0f0f0f;
   --filmwave-search-surface: #0f0f0f;
   --filmwave-admin-canvas: #000000;
-  --filmwave-border-color: color-mix(in srgb, var(--filmwave-white) 8%, transparent);
+  --filmwave-border-color: color-mix(in srgb, var(--filmwave-white) 5%, transparent);
   --bg-tertiary-hover: #1c1c1c;
   --bg-panel-2: #181818;
   --filmwave-web-search-muted: #3d3d3d;
