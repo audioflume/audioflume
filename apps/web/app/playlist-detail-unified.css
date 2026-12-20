@@ -533,7 +533,7 @@
   --bg-secondary: var(--filmwave-black);
   --bg-tertiary: var(--filmwave-neutral-surface);
   --bg-hover: var(--filmwave-neutral-surface);
-  --bg-hover-strong: #232426;
+  --bg-hover-strong: #1a1b1d;
   --text-primary: var(--filmwave-white);
   --text-secondary: color-mix(in srgb, var(--filmwave-white) 40%, transparent);
   --text-muted: color-mix(in srgb, var(--filmwave-white) 30%, transparent);
@@ -542,7 +542,7 @@
   --border: color-mix(in srgb, var(--filmwave-white) 5%, transparent);
   --border-subtle: color-mix(in srgb, var(--filmwave-white) 5%, transparent);
   --filmwave-border-color: color-mix(in srgb, var(--filmwave-white) 5%, transparent);
-  --waveform-color: #2d2d2d;
+  --waveform-color: #252525;
   --waveform-progress: var(--filmwave-white);
   background: var(--playlist-dark-list-surface, var(--filmwave-black));
   color: var(--filmwave-white);
