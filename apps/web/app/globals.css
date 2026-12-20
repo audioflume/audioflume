@@ -136,16 +136,16 @@ html.light, html[data-theme="light"] {
 /* Website-only dark palette: darker canvas with raised surfaces kept distinct. */
 :root:not(.light):not([data-theme="light"]) {
   --filmwave-black: #0a0a0a;
-  --filmwave-neutral-surface: #0f0f0f;
-  --filmwave-search-surface: #0f0f0f;
+  --filmwave-neutral-surface: #171717;
+  --filmwave-search-surface: #171717;
   --filmwave-admin-canvas: #0a0a0a;
   --filmwave-border-color: color-mix(in srgb, var(--filmwave-white) 5%, transparent);
   --bg-tertiary-hover: #1c1c1c;
   --bg-panel-2: #181818;
-  --filmwave-web-search-muted: #3d3d3d;
-  --filmwave-song-secondary: #3d3d3d;
+  --filmwave-web-search-muted: #666666;
+  --filmwave-song-secondary: #666666;
   --filmwave-song-muted: #313131;
-  --filmwave-filter-secondary: #3d3d3d;
+  --filmwave-filter-secondary: #666666;
   --filmwave-filter-muted: #313131;
   --waveform-color: #252525;
 }
