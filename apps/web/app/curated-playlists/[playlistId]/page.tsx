@@ -9,6 +9,7 @@ import SongCard from "@/components/SongCard";
 import Toast from "@/components/Toast";
 import FilterTags from "@/components/FilterTags";
 import SearchIcon from "@/components/icons/SearchIcon";
+import Link from "next/link";
 import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
 import CardPlayingWaveform from "@/components/playlists/CardPlayingWaveform";
 import NextTrackIcon from "@/components/icons/NextTrackIcon";
@@ -31,6 +32,15 @@ type SimilarSoundTag = {
   type: "genre" | "mood";
   value: string;
 };
+
+function SouthwestArrowGlyph() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M17 17L7 7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M15 7H7V15" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 function ShareGlyph() {
   return (
@@ -291,6 +301,10 @@ export default function CuratedPlaylistDetailPage() {
             <div className={styles.layout}>
               <div className={styles.hero}>
               <div className={`${styles.integratedLayout} ${styles.withTrackPreview}`}>
+                <Link href="/curated-playlists" className={styles.backLink}>
+                  <SouthwestArrowGlyph />
+                  Back to playlists
+                </Link>
                 <aside className={styles.artworkColumn}>
                   <div className={styles.artworkFrame} aria-hidden="true" />
                 </aside>
@@ -313,6 +327,10 @@ export default function CuratedPlaylistDetailPage() {
             <div className={styles.layout}>
               <div className={styles.hero}>
               <div className={`${styles.integratedLayout}${previewSong ? ` ${styles.withTrackPreview}` : ""}`}>
+                <Link href="/curated-playlists" className={styles.backLink}>
+                  <SouthwestArrowGlyph />
+                  Back to playlists
+                </Link>
                 <aside className={styles.artworkColumn}>
                   <div className={styles.artworkFrame}>
                     {(playlist?.cover_image_url || playlist?.feature_cover_image_url) && (
