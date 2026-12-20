@@ -89,7 +89,7 @@
 .playButton {
   display: grid;
   place-items: center;
-  width: 60px;
+  width: 50px;
   aspect-ratio: 1;
   padding: 0;
   border: 0;
@@ -267,7 +267,7 @@
     display: grid;
     place-items: center;
     flex: 0 0 auto;
-    width: clamp(34px, 3.7vw, 50px);
+    width: 50px;
     aspect-ratio: 1;
     padding: 0;
     border: 0;
