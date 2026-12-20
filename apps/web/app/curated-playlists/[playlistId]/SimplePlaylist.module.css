@@ -154,8 +154,8 @@
     isolation: isolate;
     box-sizing: border-box;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: 42px minmax(0, 1fr) 42px;
-    gap: 12px 20px;
+    grid-template-rows: 42px minmax(0, 1fr) auto;
+    gap: 18px 20px;
     height: 320px;
     padding: 39px;
     overflow: hidden;
@@ -212,15 +212,15 @@
     z-index: 1;
     grid-column: 1 / -1;
     grid-row: 2;
-    align-self: center;
-    justify-self: center;
+    align-self: end;
+    justify-self: start;
   }
 
   .playlistTitle {
     max-width: 100%;
     color: #fff;
-    text-align: center;
-    font-size: 64px;
+    text-align: left;
+    font-size: 28px;
     font-weight: 400;
     line-height: 1;
     letter-spacing: -.06em;
