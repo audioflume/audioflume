@@ -170,7 +170,7 @@
     display: block;
     position: absolute;
     inset: 0 0 auto;
-    height: calc(100% + 60px);
+    height: clamp(440px, 40vw, 580px);
     z-index: -1;
     overflow: hidden;
     pointer-events: none;
