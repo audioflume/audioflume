@@ -6,7 +6,6 @@ import DropdownShell from "@/components/DropdownShell";
 import MoreIcon from "@/components/icons/MoreIcon";
 import PlusIcon from "@/components/icons/PlusIcon";
 import ListRowStatusCount from "@/components/ListRowStatusCount";
-import { FolderGlyph } from "@/components/project-browser/ProjectBrowserGlyphs";
 import Toast from "@/components/Toast";
 import { usePlayer } from "@/context/PlayerContext";
 import { useProjectsContext } from "@/context/ProjectsContext";
@@ -25,6 +24,12 @@ const PROJECT_STATUS_OPTIONS: Array<{
   { value: "active", label: "Active" },
   { value: "all", label: "All Projects" },
   { value: "archived", label: "Archived" },
+];
+
+const PROJECT_BANNER_PLACEHOLDERS = [
+  "https://images.audioflume.com/images/home/jimmy-whitson-LKdN0yuScT8-unsplash.jpg",
+  "https://images.audioflume.com/images/home/kriss-films-I8OoRxdxCqk-unsplash.jpg",
+  "https://images.audioflume.com/images/home/1746637466005-3b4a2be8450f-gigapixel-low%20resolution%20v2-2x.jpeg",
 ];
 
 function getProjectTimestamp(project: Project) {
@@ -150,14 +155,15 @@ function ProjectCard({
   onToggleArchive,
 }: ProjectRowProps) {
   const fileCount = formatFileCount(getProjectFileCount(project));
+  const cover = PROJECT_BANNER_PLACEHOLDERS[Math.abs(project.id) % PROJECT_BANNER_PLACEHOLDERS.length];
 
   return (
     <article className={`project-grid-card${isRenaming ? " is-renaming" : ""}`}>
+      <div className="project-grid-card-artwork" aria-hidden="true">
+        <img src={cover} alt="" loading="lazy" decoding="async" />
+      </div>
       {isRenaming ? (
         <div className="project-grid-card-link project-grid-card-link-static">
-          <div className="project-grid-card-icon" aria-hidden="true">
-            <FolderGlyph />
-          </div>
           <div className="project-grid-card-copy">
             <div className="project-grid-card-rename">
               <input
@@ -196,9 +202,6 @@ function ProjectCard({
         </div>
       ) : (
         <Link href={`/projects/${project.id}`} className="project-grid-card-link">
-          <div className="project-grid-card-icon" aria-hidden="true">
-            <FolderGlyph />
-          </div>
           <div className="project-grid-card-copy">
             <span className="project-grid-card-title">{project.name}</span>
             <span className="project-grid-card-meta">{fileCount}</span>
@@ -227,7 +230,7 @@ function ProjectCard({
           trigger={({ open }) => (
             <button
               type="button"
-              className={`project-toolbar-icon-button ${open ? "is-active" : ""}`}
+              className={`project-grid-card-menu-button${open ? " is-active" : ""}`}
               aria-label={`More actions for ${project.name}`}
               aria-expanded={open}
               title="More"
@@ -278,10 +281,11 @@ function ProjectSkeletonList() {
     <section className="projects-grid" aria-label="Loading projects">
       {Array.from({ length: 7 }, (_, index) => (
         <div key={index} className="project-grid-card project-grid-card-skeleton">
-          <div className="projects-skeleton-block project-grid-skeleton-folder" />
-          <div className="project-grid-card-copy">
-            <div className="projects-skeleton-block project-grid-skeleton-title" />
-            <div className="projects-skeleton-block project-grid-skeleton-meta" />
+          <div className="project-grid-card-link project-grid-card-link-static">
+            <div className="project-grid-card-copy">
+              <div className="projects-skeleton-block project-grid-skeleton-title" />
+              <div className="projects-skeleton-block project-grid-skeleton-meta" />
+            </div>
           </div>
         </div>
       ))}
@@ -603,115 +607,130 @@ export default function ProjectsPage() {
         }
         .projects-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+          grid-template-columns: minmax(0, 1fr);
           gap: 16px;
           margin-top: 0;
           margin-right: calc(var(--projects-control-gutter, var(--filmwave-page-gutter)) - 32px);
           margin-left: calc(var(--projects-control-gutter, var(--filmwave-page-gutter)) - 32px);
         }
         .project-grid-card {
+          --project-banner-padding: 39px;
+          --project-banner-height: 320px;
           position: relative;
+          isolation: isolate;
           box-sizing: border-box;
           min-width: 0;
-          min-height: 184px;
-          border: 0;
-          border-radius: 0;
-          background: transparent;
-          color: var(--text-primary);
+          height: var(--project-banner-height);
+          background: #171717;
+          color: #fff;
           text-align: left;
-          transition: background 0.15s ease;
         }
-
-        .project-grid-card {
-          border: 1.25px solid var(--border);
+        .project-grid-card-artwork {
+          position: absolute;
+          inset: 0;
+          z-index: 0;
+          overflow: hidden;
+          pointer-events: none;
+          background: #171717;
         }
-        .project-grid-card:hover {
-          background: var(--bg-hover);
+        .project-grid-card-artwork img {
+          display: block;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+        .project-grid-card-artwork::after {
+          position: absolute;
+          inset: 0;
+          content: "";
+          background: linear-gradient(180deg, rgba(0,0,0,.18), transparent 26%, transparent 72%, rgba(0,0,0,.22));
+          box-shadow: var(--audioflume-image-inset-border);
         }
         .project-grid-card-link {
+          position: relative;
+          z-index: 1;
           display: flex;
+          box-sizing: border-box;
           width: 100%;
-          min-height: 184px;
+          height: 100%;
           flex-direction: column;
-          align-items: flex-start;
-          justify-content: space-between;
-          padding: 22px;
+          justify-content: flex-end;
+          padding: var(--project-banner-padding);
           color: inherit;
           text-decoration: none;
+        }
+        .project-grid-card-link:focus-visible {
+          outline: 2px solid #fff;
+          outline-offset: -2px;
         }
         .project-grid-card-link-static {
           cursor: default;
         }
-        .project-grid-card-icon {
-          display: flex;
-          width: 74px;
-          height: 64px;
-          align-items: center;
-          justify-content: flex-start;
-          color: var(--text-primary);
-        }
-        .project-grid-card-icon > svg {
-          width: 74px;
-          height: auto;
-        }
         .project-grid-card-copy {
-          display: flex;
+          display: grid;
           min-width: 0;
-          flex-direction: column;
-          gap: 3px;
+          grid-template-columns: minmax(0, 1fr) auto;
+          align-items: end;
+          gap: 18px 20px;
         }
         .project-grid-card-title {
+          grid-column: 1;
           overflow: hidden;
-          color: var(--text-primary);
+          color: #fff;
           font-family: var(--font-aktiv-grotesk), sans-serif;
-          font-size: 14px;
-          font-weight: 500;
-          line-height: 1.25;
+          font-size: 28px;
+          font-weight: 400;
+          line-height: 1;
+          letter-spacing: -.06em;
           text-overflow: ellipsis;
           white-space: nowrap;
         }
         .project-grid-card-meta {
-          color: var(--text-muted);
-          font-size: 11.5px;
-          font-weight: 400;
-          line-height: 1.4;
+          grid-column: 2;
+          color: #fff;
+          font-size: 11.34px;
+          font-weight: 300;
+          line-height: 1.3;
+          white-space: nowrap;
         }
         .project-grid-card-actions {
           position: absolute;
-          top: 12px;
-          right: 12px;
+          top: var(--project-banner-padding);
+          right: var(--project-banner-padding);
           z-index: 3;
           display: inline-flex;
         }
-        .project-grid-card-actions .project-toolbar-icon-button {
+        .project-grid-card-menu-button {
           display: inline-flex;
-          width: 32px;
-          min-width: 32px;
-          height: 32px;
+          width: 42px;
+          height: 42px;
           align-items: center;
           justify-content: center;
-          border: 0;
-          border-radius: 0;
+          border: 1.25px solid rgba(255,255,255,.45);
+          border-radius: 999px;
           background: transparent;
           padding: 0;
-          color: var(--icon-color);
+          color: #fff;
           cursor: pointer;
+          transition: border-color 150ms ease, background-color 150ms ease;
         }
-        .project-grid-card-actions .project-toolbar-icon-button:hover,
-        .project-grid-card-actions .project-toolbar-icon-button.is-active {
-          background: var(--icon-button-hover);
-          color: var(--text-primary);
+        .project-grid-card-menu-button:hover,
+        .project-grid-card-menu-button:focus-visible,
+        .project-grid-card-menu-button.is-active {
+          border-color: #fff;
         }
         .project-grid-card-status {
           position: absolute;
-          right: 21px;
-          bottom: 18px;
+          right: calc(var(--project-banner-padding) + 54px);
+          top: calc(var(--project-banner-padding) + 14px);
+          z-index: 2;
           display: inline-flex;
           width: 14px;
           height: 14px;
           align-items: center;
           justify-content: center;
-          color: var(--text-muted);
+          color: #fff;
+          pointer-events: none;
         }
         .project-grid-card-rename {
           min-width: 0;
@@ -719,48 +738,42 @@ export default function ProjectsPage() {
         .project-grid-card-rename-input {
           box-sizing: border-box;
           width: 100%;
-          height: 17.5px;
-          transform: translateY(2px);
+          min-width: 0;
           border: 0;
           border-radius: 0;
           outline: 0;
           background: transparent;
           padding: 0;
-          color: var(--text-primary);
+          color: #fff;
           font-family: var(--font-aktiv-grotesk), sans-serif;
-          font-size: 14px;
-          font-weight: 500;
-          line-height: 1.25;
+          font-size: 28px;
+          font-weight: 400;
+          line-height: 1;
+          letter-spacing: -.06em;
         }
         .project-grid-card-skeleton {
           pointer-events: none;
+          background: var(--bg-tertiary);
           animation: skeleton-fade-in 0.3s ease-out both;
         }
         .project-grid-card-skeleton:nth-child(2) { animation-delay: 0.04s; }
         .project-grid-card-skeleton:nth-child(3) { animation-delay: 0.08s; }
         .project-grid-card-skeleton:nth-child(4) { animation-delay: 0.12s; }
         .project-grid-card-skeleton:nth-child(n + 5) { animation-delay: 0.16s; }
-        .project-grid-skeleton-folder {
-          width: 74px;
-          height: 58px;
-        }
         .project-grid-skeleton-title {
-          width: 120px;
-          height: 10px;
+          width: min(220px, 100%);
+          height: 20px;
         }
         .project-grid-skeleton-meta {
           width: 58px;
           height: 8px;
         }
-        @media (max-width: 760px) {
+        @media (max-width: 690px) {
           .projects-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 12px;
           }
-        }
-        @media (max-width: 520px) {
-          .projects-grid {
-            grid-template-columns: 1fr;
+          .project-grid-card {
+            --project-banner-padding: 24px;
           }
         }
         .projects-empty-space { flex: 1 1 auto; display: flex; min-height: 340px; align-items: center; justify-content: center; }
