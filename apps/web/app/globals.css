@@ -138,7 +138,7 @@ html.light, html[data-theme="light"] {
   --filmwave-black: #0a0a0a;
   --filmwave-neutral-surface: #171717;
   --filmwave-search-surface: #171717;
-  --filmwave-admin-canvas: #000000;
+  --filmwave-admin-canvas: #0a0a0a;
   --filmwave-border-color: color-mix(in srgb, var(--filmwave-white) 5%, transparent);
   --bg-tertiary-hover: #1c1c1c;
   --bg-panel-2: #181818;
