@@ -421,7 +421,7 @@ export default function Header() {
           align-items: center;
           justify-content: space-between;
           gap: 24px;
-          background: var(--audioflume-home-cta-background, var(--filmwave-black));
+          background: var(--audioflume-home-cta-background, #111111);
           transition: background-color 180ms ease;
           padding: 0 24px;
           color: #fff;
