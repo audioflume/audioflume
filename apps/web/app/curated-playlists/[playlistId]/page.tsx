@@ -35,7 +35,7 @@ type SimilarSoundTag = {
 
 function PlaylistArtworkCollage({ images }: { images: string[] }) {
   const collageRef = useRef<HTMLDivElement>(null);
-  const [aspectRatio, setAspectRatio] = useState(4);
+  const [collageSize, setCollageSize] = useState({ width: 1280, height: 320 });
 
   useEffect(() => {
     const collage = collageRef.current;
@@ -43,7 +43,7 @@ function PlaylistArtworkCollage({ images }: { images: string[] }) {
 
     const measure = () => {
       const { width, height } = collage.getBoundingClientRect();
-      if (width > 0 && height > 0) setAspectRatio(width / height);
+      if (width > 0 && height > 0) setCollageSize({ width, height });
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -51,8 +51,10 @@ function PlaylistArtworkCollage({ images }: { images: string[] }) {
     return () => observer.disconnect();
   }, []);
 
+  const aspectRatio = collageSize.width / collageSize.height;
   const columns = Math.max(aspectRatio > 1.5 ? 6 : 3, Math.ceil(Math.sqrt(images.length * aspectRatio)));
-  const rows = Math.max(Math.ceil(columns / aspectRatio), Math.ceil(images.length / columns));
+  const tileWidth = (collageSize.width - (columns - 1) * 4) / columns;
+  const rows = Math.max(Math.ceil((collageSize.height + 4) / (tileWidth + 4)), Math.ceil(images.length / columns)) + 1;
 
   return (
     <div
@@ -65,7 +67,7 @@ function PlaylistArtworkCollage({ images }: { images: string[] }) {
         <div
           key={column}
           className={styles.collageColumn}
-          style={{ transform: column % 2 === 1 ? `translateY(-${50 / rows}%)` : undefined }}
+          style={{ transform: column % 2 === 1 ? `translateY(-${(tileWidth + 4) / 2}px)` : undefined }}
         >
           {Array.from({ length: rows + (column % 2 === 1 ? 1 : 0) }, (_, row) => (
             <img
@@ -74,7 +76,6 @@ function PlaylistArtworkCollage({ images }: { images: string[] }) {
               alt=""
               decoding="async"
               draggable={false}
-              style={{ height: `calc((100% - ${(rows - 1) * 4}px) / ${rows})` }}
             />
           ))}
         </div>
