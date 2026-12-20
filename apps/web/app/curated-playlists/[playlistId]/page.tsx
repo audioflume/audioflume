@@ -33,6 +33,56 @@ type SimilarSoundTag = {
   value: string;
 };
 
+function PlaylistArtworkCollage({ images }: { images: string[] }) {
+  const collageRef = useRef<HTMLDivElement>(null);
+  const [aspectRatio, setAspectRatio] = useState(4);
+
+  useEffect(() => {
+    const collage = collageRef.current;
+    if (!collage) return;
+
+    const measure = () => {
+      const { width, height } = collage.getBoundingClientRect();
+      if (width > 0 && height > 0) setAspectRatio(width / height);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(collage);
+    return () => observer.disconnect();
+  }, []);
+
+  const columns = Math.max(aspectRatio > 1.5 ? 6 : 3, Math.ceil(Math.sqrt(images.length * aspectRatio)));
+  const rows = Math.max(Math.ceil(columns / aspectRatio), Math.ceil(images.length / columns));
+
+  return (
+    <div
+      ref={collageRef}
+      className={styles.collage}
+      aria-hidden="true"
+      style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+    >
+      {Array.from({ length: columns }, (_, column) => (
+        <div
+          key={column}
+          className={styles.collageColumn}
+          style={{ transform: column % 2 === 1 ? `translateY(-${50 / rows}%)` : undefined }}
+        >
+          {Array.from({ length: rows + (column % 2 === 1 ? 1 : 0) }, (_, row) => (
+            <img
+              key={row}
+              src={images[(row * columns + column) % images.length]}
+              alt=""
+              decoding="async"
+              draggable={false}
+              style={{ height: `calc((100% - ${(rows - 1) * 4}px) / ${rows})` }}
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function SouthwestArrowGlyph() {
   return (
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -187,6 +237,34 @@ export default function CuratedPlaylistDetailPage() {
 
   const filteredSongs = useMemo(() => [...searchedSongs].sort((a, b) => a.position - b.position), [searchedSongs]);
 
+  const collageImages = useMemo(() => [...songs]
+    .sort((a, b) => a.position - b.position)
+    .map(song => song.coverArt?.trim())
+    .filter((url): url is string => Boolean(url)), [songs]);
+
+  const [readyCollage, setReadyCollage] = useState<{ source: string[]; images: string[] } | null>(null);
+
+  useEffect(() => {
+    if (collageImages.length === 0) return;
+    let cancelled = false;
+    const pending = collageImages.map(url => {
+      const image = new window.Image();
+      image.src = url;
+      return image.decode().then(() => url, () => null);
+    });
+    void Promise.all(pending).then(results => {
+      if (!cancelled) {
+        setReadyCollage({
+          source: collageImages,
+          images: results.filter((url): url is string => url !== null),
+        });
+      }
+    });
+    return () => { cancelled = true; };
+  }, [collageImages]);
+
+  const loadedCollageImages = readyCollage?.source === collageImages ? readyCollage.images : null;
+
   const playableSongs = filteredSongs.filter(song => Boolean(song.audioUrl));
   const playlistSong = playableSongs.find(song => song.id === currentSong?.id) ?? playableSongs[0];
   const playlistPlaying = Boolean(playlistSong && playlistSong.id === currentSong?.id && isPlaying);
@@ -317,9 +395,13 @@ export default function CuratedPlaylistDetailPage() {
                 </Link>
                 <aside className={styles.artworkColumn}>
                   <div className={styles.artworkFrame}>
-                    {(playlist?.cover_image_url || playlist?.feature_cover_image_url) && (
+                    {loadedCollageImages && loadedCollageImages.length > 1 ? (
+                      <PlaylistArtworkCollage images={loadedCollageImages} />
+                    ) : loadedCollageImages?.length === 1 ? (
+                      <img className={styles.squareArtwork} src={loadedCollageImages[0]} alt="" />
+                    ) : (playlist?.cover_image_url || playlist?.feature_cover_image_url) ? (
                       <img className={styles.squareArtwork} src={playlist.cover_image_url || playlist.feature_cover_image_url || ""} alt={playlist.name} loading="eager" decoding="sync" fetchPriority="high" />
-                    )}
+                    ) : null}
                   </div>
                 </aside>
                 <div className={styles.playlistHeading}>
