@@ -178,7 +178,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    min-height: min(100svh, 640px);
+    min-height: min(82svh, 520px);
     box-sizing: border-box;
     padding: calc(var(--filmwave-header-height, 75px) + 24px) clamp(24px, 6.7vw, 46px) 30px;
     background: #111;
@@ -206,7 +206,7 @@
     justify-content: flex-end;
     flex: 1;
     gap: 0;
-    margin: clamp(70px, 22svh, 190px) 0 0;
+    margin: clamp(70px, 16svh, 130px) 0 0;
   }
 
   .artworkColumn {
