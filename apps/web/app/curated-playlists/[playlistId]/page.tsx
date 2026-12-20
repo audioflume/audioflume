@@ -26,14 +26,6 @@ import discoverStyles from "@/app/discover3/Discover3.module.css";
 import styles from "./SimplePlaylist.module.css";
 
 
-type FeaturedArtist = {
-  id: string;
-  name: string;
-  slug: string | null;
-  image: string | null;
-  trackCount: number;
-};
-
 type SimilarSoundTag = {
   type: "genre" | "mood";
   value: string;
@@ -120,7 +112,6 @@ export default function CuratedPlaylistDetailPage() {
 
   const [playlist, setPlaylist] = useState<CuratedPlaylist | null>(null);
   const [songs, setSongs] = useState<CuratedPlaylistSong[]>([]);
-  const [featuredArtists, setFeaturedArtists] = useState<FeaturedArtist[] | null>(null);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
@@ -171,35 +162,6 @@ export default function CuratedPlaylistDetailPage() {
     };
   }, [playlistId]);
 
-  useEffect(() => {
-    const desktop = window.matchMedia("(width > 690px)");
-    let controller: AbortController | undefined;
-
-    function loadFeaturedArtists() {
-      controller?.abort();
-      if (!desktop.matches || !playlistId) return;
-      const request = new AbortController();
-      controller = request;
-      setFeaturedArtists(null);
-      void fetch(`/api/curated-playlists/${encodeURIComponent(playlistId)}/featured-artists`, { signal: request.signal })
-        .then(async (response) => {
-          if (!response.ok) throw new Error("Unable to load featured artists");
-          const data = await response.json();
-          if (!request.signal.aborted) setFeaturedArtists(Array.isArray(data) ? data : []);
-        })
-        .catch(() => {
-          if (!request.signal.aborted) setFeaturedArtists([]);
-        });
-    }
-
-    loadFeaturedArtists();
-    desktop.addEventListener("change", loadFeaturedArtists);
-    return () => {
-      controller?.abort();
-      desktop.removeEventListener("change", loadFeaturedArtists);
-    };
-  }, [playlistId]);
-
   const searchedSongs = useMemo(() => {
     const query = search.trim().toLowerCase();
     if (!query) return songs;
@@ -225,53 +187,6 @@ export default function CuratedPlaylistDetailPage() {
   const playableSongs = filteredSongs.filter(song => Boolean(song.audioUrl));
   const playlistSong = playableSongs.find(song => song.id === currentSong?.id) ?? playableSongs[0];
   const playlistPlaying = Boolean(playlistSong && playlistSong.id === currentSong?.id && isPlaying);
-  const displayFeaturedArtists = useMemo(() => {
-    const profiles = featuredArtists ?? [];
-    const credits = new Map<string, FeaturedArtist & { songIds: Set<string> }>();
-
-    for (const song of [...songs].sort((a, b) => a.position - b.position)) {
-      const name = song.artist.trim();
-      if (!name) continue;
-      const key = name.toLowerCase();
-      const credit = credits.get(key) ?? {
-        id: `credit:${key}`,
-        name,
-        slug: null,
-        image: null,
-        trackCount: 0,
-        songIds: new Set<string>(),
-      };
-      credit.songIds.add(song.id);
-      credit.trackCount = credit.songIds.size;
-      credit.slug = credit.slug || song.artistSlug || null;
-      credit.image = credit.image || song.coverArt || null;
-      credits.set(key, credit);
-    }
-
-    const combined = profiles.map((profile) => ({
-      ...profile,
-      image: profile.image || credits.get(profile.name.trim().toLowerCase())?.image || null,
-    }));
-    for (const credit of credits.values()) {
-      if (profiles.some((profile) =>
-        (credit.slug && credit.slug === profile.slug) ||
-        credit.name.toLowerCase() === profile.name.trim().toLowerCase()
-      )) continue;
-      combined.push({
-        id: credit.id,
-        name: credit.name,
-        slug: credit.slug,
-        image: credit.image,
-        trackCount: credit.trackCount,
-      });
-    }
-    return combined
-      .sort((a, b) => b.trackCount - a.trackCount || a.name.localeCompare(b.name))
-      .slice(0, 3);
-  }, [songs, featuredArtists]);
-
-  const hasFeaturedArtists = displayFeaturedArtists.length > 0 || featuredArtists === null;
-
   const similarSoundTags = useMemo(() => getTopSimilarSoundTags(songs), [songs]);
   const similarSoundsHref = useMemo(
     () => buildSimilarSoundsHref(similarSoundTags),
@@ -364,7 +279,7 @@ export default function CuratedPlaylistDetailPage() {
           {loading ? (
             <div className={styles.layout}>
               <div className={styles.hero}>
-              <div className={`${styles.integratedLayout} ${styles.withFeaturedArtists}`}>
+              <div className={styles.integratedLayout}>
                 <Link href="/curated-playlists" className={styles.backLink}>
                   <SouthwestArrowGlyph />
                   Back to playlists
@@ -373,7 +288,6 @@ export default function CuratedPlaylistDetailPage() {
                   <div className={styles.artworkFrame} aria-hidden="true" />
                 </aside>
                 <div className={styles.headingPlaceholder} aria-hidden="true" />
-                <div className={styles.featuredArtistsPlaceholder} aria-hidden="true" />
               </div>
               </div>
               <div className={`${styles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>
@@ -390,7 +304,7 @@ export default function CuratedPlaylistDetailPage() {
           ) : (
             <div className={styles.layout}>
               <div className={styles.hero}>
-              <div className={`${styles.integratedLayout}${hasFeaturedArtists ? ` ${styles.withFeaturedArtists}` : ""}`}>
+              <div className={styles.integratedLayout}>
                 <Link href="/curated-playlists" className={styles.backLink}>
                   <SouthwestArrowGlyph />
                   Back to playlists
@@ -419,39 +333,7 @@ export default function CuratedPlaylistDetailPage() {
                     </button>
                   </div>
                 </div>
-                {featuredArtists === null && displayFeaturedArtists.length === 0 ? (
-                  <div className={styles.featuredArtistsPlaceholder} aria-hidden="true" />
-                ) : displayFeaturedArtists.length > 0 && (
-                  <section className={styles.featuredArtists} aria-labelledby="playlist-featured-artists">
-                    <h2 id="playlist-featured-artists" className={styles.featuredArtistsTitle}>Featured artists</h2>
-                    <div className={styles.featuredArtistList}>
-                      {displayFeaturedArtists.map((artist) => {
-                        const content = (
-                          <>
-                            <div className={styles.featuredArtistArtwork}>
-                              {artist.image ? (
-                                <img src={artist.image} alt="" loading="lazy" />
-                              ) : (
-                                <span aria-hidden="true">{artist.name.slice(0, 1)}</span>
-                              )}
-                            </div>
-                            <span className={styles.featuredArtistName}>{artist.name}</span>
-                            <span className={styles.featuredArtistMeta}>{artist.trackCount} track{artist.trackCount === 1 ? "" : "s"}</span>
-                          </>
-                        );
-                        return artist.slug ? (
-                          <Link key={artist.id} href={`/artists/${artist.slug}`} className={styles.featuredArtistCard}>
-                            {content}
-                          </Link>
-                        ) : (
-                          <div key={artist.id} className={styles.featuredArtistCard}>
-                            {content}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </section>
-                )}
+
               </div>
               </div>
                 <section className={`${styles.songRows} audioflume-home-reference-new-songs audioflume-discover-music-rows`}>

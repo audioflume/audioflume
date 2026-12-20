@@ -144,11 +144,6 @@
   position: relative;
 }
 
-.featuredArtists,
-.featuredArtistsPlaceholder {
-  display: none;
-}
-
 @media (width > 690px) {
   .integratedLayout {
     grid-template-rows: 32px 1fr;
@@ -173,104 +168,10 @@
     grid-row: 2;
   }
 
-  .integratedLayout.withFeaturedArtists {
-    grid-template-columns: minmax(0, min(280px, 19vw)) minmax(0, 1fr) 42%;
-    column-gap: clamp(16px, 2.9vw, 40px);
-  }
-
   .playButton {
     display: none;
   }
 
-  .featuredArtists,
-  .featuredArtistsPlaceholder {
-    display: block;
-    grid-column: 3;
-    grid-row: 2;
-    min-width: 0;
-    align-self: center;
-  }
-
-  .featuredArtistsPlaceholder {
-    width: 100%;
-    height: 160px;
-    background: var(--bg-hover);
-  }
-
-  .featuredArtistsTitle {
-    margin: 0 0 18px;
-    font-size: 1.125rem;
-    font-weight: 500;
-    color: var(--text-primary);
-  }
-
-  .featuredArtistList {
-    display: flex;
-    align-items: flex-start;
-    gap: 16px;
-  }
-
-  .featuredArtistCard {
-    display: flex;
-    flex-direction: column;
-    flex: 1 1 0;
-    min-width: 0;
-    max-width: 160px;
-    color: var(--text-primary);
-    text-decoration: none;
-  }
-
-  .featuredArtistArtwork {
-    display: grid;
-    place-items: center;
-    width: 100%;
-    aspect-ratio: 1;
-    overflow: hidden;
-    background: var(--bg-hover);
-    color: var(--text-secondary);
-    font-size: 2rem;
-  }
-
-  .featuredArtistArtwork img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: filter 150ms ease;
-  }
-
-  a.featuredArtistCard:hover .featuredArtistArtwork img {
-    filter: brightness(.85);
-  }
-
-  .featuredArtistName {
-    margin-top: 10px;
-    font-size: .925rem;
-    font-weight: 500;
-    line-height: 1.35;
-    overflow-wrap: anywhere;
-  }
-
-  .featuredArtistMeta {
-    margin-top: 2px;
-    font-size: .8rem;
-    line-height: 1.35;
-    color: var(--text-secondary);
-  }
-}
-
-@media (690px < width <= 1100px) {
-  .integratedLayout.withFeaturedArtists {
-    grid-template-columns: minmax(0, min(280px, 30vw)) minmax(0, 1fr);
-    grid-template-rows: 32px auto auto;
-    row-gap: 24px;
-  }
-
-  .featuredArtists,
-  .featuredArtistsPlaceholder {
-    grid-column: 1 / -1;
-    grid-row: 3;
-  }
 }
 
 @media (max-width: 690px) {
@@ -403,7 +304,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .playButton, .featuredArtistArtwork img { transition: none; }
+  .playButton { transition: none; }
 }
 
 .roundAction {
