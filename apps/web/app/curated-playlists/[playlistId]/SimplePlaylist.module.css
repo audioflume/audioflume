@@ -209,8 +209,11 @@
 
   .previewProgressFill {
     display: block;
+    width: 100%;
     height: 100%;
     background: #fff;
+    transform-origin: left center;
+    transition: transform 250ms linear;
   }
 
   .previewCurrent,
@@ -445,7 +448,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .playButton, .previewPlayButton, .previewNextArtwork img { transition: none; }
+  .playButton, .previewPlayButton, .previewNextArtwork img, .previewProgressFill { transition: none; }
 }
 
 .roundAction {

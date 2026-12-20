@@ -102,7 +102,7 @@ function TrackPreviewProgress({ songId }: { songId: string }) {
 
   return (
     <div className={styles.previewProgress} role="progressbar" aria-label="Track playback progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
-      <span className={styles.previewProgressFill} style={{ width: `${progress * 100}%` }} />
+      <span key={`${songId}:${isCurrent}`} className={styles.previewProgressFill} style={{ transform: `scaleX(${progress})` }} />
     </div>
   );
 }
