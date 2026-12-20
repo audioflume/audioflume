@@ -539,9 +539,8 @@
   --text-muted: color-mix(in srgb, var(--filmwave-white) 30%, transparent);
   --text-subtle: color-mix(in srgb, var(--filmwave-white) 40%, transparent);
   --icon-color: color-mix(in srgb, var(--filmwave-white) 40%, transparent);
-  --border: color-mix(in srgb, var(--filmwave-white) 5%, transparent);
-  --border-subtle: color-mix(in srgb, var(--filmwave-white) 5%, transparent);
-  --filmwave-border-color: color-mix(in srgb, var(--filmwave-white) 5%, transparent);
+  --border: var(--filmwave-border-color);
+  --border-subtle: var(--filmwave-border-color);
   --waveform-color: #252525;
   --waveform-progress: var(--filmwave-white);
   background: var(--playlist-dark-list-surface, var(--filmwave-black));
