@@ -239,7 +239,7 @@
     transition: filter 150ms ease;
   }
 
-  .featuredArtistCard:hover .featuredArtistArtwork img {
+  a.featuredArtistCard:hover .featuredArtistArtwork img {
     filter: brightness(.85);
   }
 
