@@ -48,7 +48,7 @@
 .songRows {
   --discover-new-songs-surface: transparent;
   min-width: 0;
-  margin: 24px var(--discover3-gutter) 40px;
+  margin: 40px var(--discover3-gutter) 40px;
 }
 
 .songRows :global(.fw-song-list) {
