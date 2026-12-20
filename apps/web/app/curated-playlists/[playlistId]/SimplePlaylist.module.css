@@ -109,6 +109,8 @@
 .collageColumn img {
   display: block;
   width: 100%;
+  height: auto;
+  aspect-ratio: 1;
   flex-shrink: 0;
   object-fit: cover;
 }
