@@ -273,30 +273,9 @@ function ProjectCard({
   );
 }
 
-function NewProjectCard({ onClick }: { onClick: () => void }) {
-  return (
-    <button type="button" className="project-grid-create-card" onClick={onClick}>
-      <span className="project-grid-create-icon" aria-hidden="true">
-        <PlusIcon size={20} />
-      </span>
-      <span className="project-grid-create-copy">
-        <strong>New Project</strong>
-        <span>Create a workspace</span>
-      </span>
-    </button>
-  );
-}
-
 function ProjectSkeletonList() {
   return (
     <section className="projects-grid" aria-label="Loading projects">
-      <div className="project-grid-create-card project-grid-card-skeleton">
-        <div className="projects-skeleton-block project-grid-skeleton-icon" />
-        <div className="project-grid-create-copy">
-          <div className="projects-skeleton-block project-grid-skeleton-title" />
-          <div className="projects-skeleton-block project-grid-skeleton-meta" />
-        </div>
-      </div>
       {Array.from({ length: 7 }, (_, index) => (
         <div key={index} className="project-grid-card project-grid-card-skeleton">
           <div className="projects-skeleton-block project-grid-skeleton-folder" />
@@ -630,8 +609,7 @@ export default function ProjectsPage() {
           margin-right: calc(var(--projects-control-gutter, var(--filmwave-page-gutter)) - 32px);
           margin-left: calc(var(--projects-control-gutter, var(--filmwave-page-gutter)) - 32px);
         }
-        .project-grid-card,
-        .project-grid-create-card {
+        .project-grid-card {
           position: relative;
           box-sizing: border-box;
           min-width: 0;
@@ -650,17 +628,7 @@ export default function ProjectsPage() {
         .project-grid-card:hover {
           background: var(--bg-hover);
         }
-        .project-grid-create-card {
-          border: 1.25px dashed var(--border);
-          border-radius: 0;
-          background: color-mix(in srgb, var(--bg-primary) 96%, var(--text-primary) 4%);
-        }
-        .project-grid-create-card:hover {
-          border-color: var(--border-hover);
-          background: color-mix(in srgb, var(--bg-primary) 93%, var(--text-primary) 7%);
-        }
-        .project-grid-card-link,
-        .project-grid-create-card {
+        .project-grid-card-link {
           display: flex;
           width: 100%;
           min-height: 184px;
@@ -686,15 +654,13 @@ export default function ProjectsPage() {
           width: 74px;
           height: auto;
         }
-        .project-grid-card-copy,
-        .project-grid-create-copy {
+        .project-grid-card-copy {
           display: flex;
           min-width: 0;
           flex-direction: column;
           gap: 3px;
         }
-        .project-grid-card-title,
-        .project-grid-create-copy strong {
+        .project-grid-card-title {
           overflow: hidden;
           color: var(--text-primary);
           font-family: var(--font-aktiv-grotesk), sans-serif;
@@ -704,8 +670,7 @@ export default function ProjectsPage() {
           text-overflow: ellipsis;
           white-space: nowrap;
         }
-        .project-grid-card-meta,
-        .project-grid-create-copy span {
+        .project-grid-card-meta {
           color: var(--text-muted);
           font-size: 11.5px;
           font-weight: 400;
@@ -767,19 +732,6 @@ export default function ProjectsPage() {
           font-weight: 500;
           line-height: 1.25;
         }
-        .project-grid-create-card {
-          cursor: pointer;
-          font-family: inherit;
-        }
-        .project-grid-create-icon {
-          display: inline-flex;
-          width: 54px;
-          height: 54px;
-          align-items: center;
-          justify-content: center;
-          background: color-mix(in srgb, var(--text-primary) 8%, transparent);
-          color: var(--text-primary);
-        }
         .project-grid-card-skeleton {
           pointer-events: none;
           animation: skeleton-fade-in 0.3s ease-out both;
@@ -791,10 +743,6 @@ export default function ProjectsPage() {
         .project-grid-skeleton-folder {
           width: 74px;
           height: 58px;
-        }
-        .project-grid-skeleton-icon {
-          width: 54px;
-          height: 54px;
         }
         .project-grid-skeleton-title {
           width: 120px;
@@ -1093,11 +1041,8 @@ export default function ProjectsPage() {
             </div>
           ) : loading ? (
             <ProjectSkeletonList />
-          ) : displayedProjects.length > 0 || !cleanQuery ? (
+          ) : displayedProjects.length > 0 ? (
             <section className="projects-grid" aria-label="Projects">
-              {!cleanQuery ? (
-                <NewProjectCard onClick={() => setCreateProjectOpen(true)} />
-              ) : null}
               {displayedProjects.map((project) => (
                 <ProjectCard
                   key={project.id}
@@ -1128,8 +1073,8 @@ export default function ProjectsPage() {
           ) : (
             <div className="projects-empty-space">
               <div className="projects-empty">
-                <h2>No matching projects</h2>
-                <p>Try searching for a different project name.</p>
+                <h2>{cleanQuery ? "No matching projects" : projectStatusMode === "archived" ? "No archived projects" : projectStatusMode === "active" && projects.length > 0 ? "No active projects" : "No projects yet"}</h2>
+                {cleanQuery ? <p>Try searching for a different project name.</p> : projects.length === 0 ? <p>Use New Project to create your first project.</p> : null}
               </div>
             </div>
           )}
