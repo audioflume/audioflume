@@ -362,7 +362,7 @@ export default function CuratedPlaylistDetailPage() {
                         <button className={styles.previewNext} type="button" aria-label={`Skip to ${nextPreviewSong.title}`} data-audio-preload-source={nextPreviewSong.playbackUrl || undefined} onClick={() => { setQueue(playableSongs); togglePlayPause(nextPreviewSong); }}>
                           <span className={styles.previewNextArtwork}>
                             {nextPreviewSong.coverArt && <img src={nextPreviewSong.coverArt} alt="" />}
-                            <NextTrackIcon size={18} className={styles.previewNextIcon} />
+                            <NextTrackIcon size={16} className={styles.previewNextIcon} />
                           </span>
                           <span className={styles.previewTrackCopy}>
                             <span className={styles.previewTrackTitle} title={nextPreviewSong.title}>Next: {nextPreviewSong.title}</span>

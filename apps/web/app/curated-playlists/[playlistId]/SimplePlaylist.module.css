@@ -163,8 +163,7 @@
 
 @media (width > 690px) {
   .integratedLayout.withTrackPreview {
-    --playlist-cover-size: min(280px, 20vw);
-    grid-template-columns: minmax(0, var(--playlist-cover-size)) minmax(0, 1fr) 50%;
+    grid-template-columns: minmax(0, min(280px, 20vw)) minmax(0, 1fr) 50%;
     gap: clamp(16px, 2.9vw, 40px);
   }
 
@@ -177,7 +176,7 @@
     display: block;
     position: relative;
     min-width: 0;
-    height: var(--playlist-cover-size);
+    aspect-ratio: 12 / 7;
     overflow: hidden;
     background: var(--bg-hover);
   }
@@ -272,6 +271,7 @@
     height: 100%;
     object-fit: cover;
     filter: brightness(.7);
+    transition: filter 150ms ease;
   }
 
   .previewNextIcon {
@@ -464,7 +464,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .playButton, .previewPlayButton { transition: none; }
+  .playButton, .previewPlayButton, .previewNextArtwork img { transition: none; }
 }
 
 .roundAction {
