@@ -324,7 +324,7 @@
   }
 
   .previewNext:hover .previewNextArtwork img {
-    filter: brightness(.5);
+    filter: brightness(.75);
   }
 
   .previewTrackCopy {
