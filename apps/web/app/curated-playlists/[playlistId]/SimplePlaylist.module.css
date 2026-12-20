@@ -86,6 +86,41 @@
   object-fit: cover;
 }
 
+.collage {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 4px;
+  overflow: hidden;
+  background: #171717;
+  pointer-events: none;
+}
+
+.collageColumn {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.collageColumn img {
+  display: block;
+  width: 100%;
+  flex-shrink: 0;
+  object-fit: cover;
+}
+
+.collage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, .45);
+  pointer-events: none;
+}
+
 .playButton {
   display: grid;
   place-items: center;
