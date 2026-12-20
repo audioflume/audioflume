@@ -12,7 +12,7 @@ import SearchIcon from "@/components/icons/SearchIcon";
 import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
 import CardPlayingWaveform from "@/components/playlists/CardPlayingWaveform";
 import NextTrackIcon from "@/components/icons/NextTrackIcon";
-import { usePlayer } from "@/context/PlayerContext";
+import { usePlayer, usePlayerProgress, useIsCurrentSong } from "@/context/PlayerContext";
 import { useUserPreferences } from "@/context/UserPreferencesContext";
 import type { CuratedPlaylist, CuratedPlaylistSong } from "@/lib/curatedPlaylists";
 import { useParams } from "next/navigation";
@@ -92,6 +92,20 @@ function formatSongCount(songs: CuratedPlaylistSong[]) {
 }
 
 
+
+function TrackPreviewProgress({ songId }: { songId: string }) {
+  const { currentTime, duration } = usePlayerProgress();
+  const isCurrent = useIsCurrentSong(songId);
+  const progress = isCurrent && Number.isFinite(currentTime) && Number.isFinite(duration) && duration > 0
+    ? Math.max(0, Math.min(1, currentTime / duration))
+    : 0;
+
+  return (
+    <div className={styles.previewProgress} role="progressbar" aria-label="Track playback progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
+      <span className={styles.previewProgressFill} style={{ width: `${progress * 100}%` }} />
+    </div>
+  );
+}
 
 export default function CuratedPlaylistDetailPage() {
   const params = useParams();
@@ -327,27 +341,30 @@ export default function CuratedPlaylistDetailPage() {
                   <div className={styles.trackPreview} aria-label="Playlist track preview">
                     {previewSong.coverArt && <img className={styles.trackPreviewArtwork} src={previewSong.coverArt} alt="" />}
                     <div className={styles.trackPreviewFooter}>
-                      <div className={styles.previewCurrent}>
-                        <button className={styles.previewPlayButton} type="button" disabled={!playlistSong} aria-label={`${playlistPlaying ? "Pause" : "Play"} ${previewSong.title}`} data-audio-preload-source={playlistSong?.playbackUrl || undefined} onClick={() => { if (!playlistSong) return; setQueue(playableSongs); togglePlayPause(playlistSong); }}>
-                          {playlistPlaying ? <CardPlayingWaveform /> : <PlaybackStateIcon playing={false} size={20} />}
-                        </button>
-                        <div className={styles.previewTrackCopy}>
-                          <span className={styles.previewTrackTitle} title={previewSong.title}>{previewSong.title}</span>
-                          <span className={styles.previewArtist}>{previewSong.artist}</span>
+                      <div className={styles.trackPreviewDetails}>
+                        <div className={styles.previewCurrent}>
+                          <button className={styles.previewPlayButton} type="button" disabled={!playlistSong} aria-label={`${playlistPlaying ? "Pause" : "Play"} ${previewSong.title}`} data-audio-preload-source={playlistSong?.playbackUrl || undefined} onClick={() => { if (!playlistSong) return; setQueue(playableSongs); togglePlayPause(playlistSong); }}>
+                            {playlistPlaying ? <CardPlayingWaveform /> : <PlaybackStateIcon playing={false} size={20} />}
+                          </button>
+                          <div className={styles.previewTrackCopy}>
+                            <span className={styles.previewTrackTitle} title={previewSong.title}>{previewSong.title}</span>
+                            <span className={styles.previewArtist}>{previewSong.artist}</span>
+                          </div>
                         </div>
+                        {nextPreviewSong && (
+                          <button className={styles.previewNext} type="button" aria-label={`Skip to ${nextPreviewSong.title}`} data-audio-preload-source={nextPreviewSong.playbackUrl || undefined} onClick={() => { setQueue(playableSongs); togglePlayPause(nextPreviewSong); }}>
+                            <span className={styles.previewNextArtwork}>
+                              {nextPreviewSong.coverArt && <img src={nextPreviewSong.coverArt} alt="" />}
+                              <NextTrackIcon size={16} className={styles.previewNextIcon} />
+                            </span>
+                            <span className={styles.previewTrackCopy}>
+                              <span className={styles.previewTrackTitle} title={nextPreviewSong.title}>Next: {nextPreviewSong.title}</span>
+                              <span className={styles.previewArtist}>{nextPreviewSong.artist}</span>
+                            </span>
+                          </button>
+                        )}
                       </div>
-                      {nextPreviewSong && (
-                        <button className={styles.previewNext} type="button" aria-label={`Skip to ${nextPreviewSong.title}`} data-audio-preload-source={nextPreviewSong.playbackUrl || undefined} onClick={() => { setQueue(playableSongs); togglePlayPause(nextPreviewSong); }}>
-                          <span className={styles.previewNextArtwork}>
-                            {nextPreviewSong.coverArt && <img src={nextPreviewSong.coverArt} alt="" />}
-                            <NextTrackIcon size={16} className={styles.previewNextIcon} />
-                          </span>
-                          <span className={styles.previewTrackCopy}>
-                            <span className={styles.previewTrackTitle} title={nextPreviewSong.title}>Next: {nextPreviewSong.title}</span>
-                            <span className={styles.previewArtist}>{nextPreviewSong.artist}</span>
-                          </span>
-                        </button>
-                      )}
+                      <TrackPreviewProgress songId={previewSong.id} />
                     </div>
                   </div>
                 )}

@@ -192,10 +192,29 @@
     position: absolute;
     inset: auto 0 0;
     display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: clamp(12px, 2vw, 28px);
+  }
+
+  .trackPreviewDetails {
+    display: flex;
     align-items: center;
     justify-content: space-between;
     gap: clamp(10px, 1.4vw, 20px);
-    padding: clamp(12px, 2vw, 28px);
+    min-width: 0;
+  }
+
+  .previewProgress {
+    height: 2px;
+    width: 100%;
+    background: rgba(255,255,255,.35);
+  }
+
+  .previewProgressFill {
+    display: block;
+    height: 100%;
+    background: #fff;
   }
 
   .previewCurrent,
