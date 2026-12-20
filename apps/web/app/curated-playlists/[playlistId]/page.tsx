@@ -354,11 +354,10 @@ export default function CuratedPlaylistDetailPage() {
                     </div>
                   ) : (
                     <MusicListShell title={null}>
-                      {filteredSongs.map((song, index) => (
+                      {filteredSongs.map((song) => (
                         <SongCard
                           key={song.id}
                           song={song}
-                          trackNumber={index + 1}
                           musicLayout
                           showWideMusicMeta
                           showPlaybackStateIcon

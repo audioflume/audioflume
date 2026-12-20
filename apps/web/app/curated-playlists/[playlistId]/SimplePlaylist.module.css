@@ -220,7 +220,7 @@
     max-width: 100%;
     color: #fff;
     text-align: center;
-    font-size: clamp(30px, 5.8vw, 84px);
+    font-size: 64px;
     font-weight: 400;
     line-height: 1;
     letter-spacing: -.06em;
@@ -466,19 +466,4 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-}
-
-.songRows :global(.filmwave-song-track-number) {
-  flex: 0 0 auto;
-  min-width: 2ch;
-  font-family: var(--font-roboto-mono-filmwave), monospace;
-  font-size: 36px;
-  font-weight: 300;
-  line-height: 1;
-  text-align: left;
-  color: light-dark(#ccc, var(--filmwave-song-secondary, var(--text-secondary)));
-}
-
-.songRows :global(.filmwave-song-card:nth-child(-n+9 of .filmwave-song-card) > .filmwave-song-track-number)::before {
-  content: "0";
 }
