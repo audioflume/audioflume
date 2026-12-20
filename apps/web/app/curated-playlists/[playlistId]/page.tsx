@@ -9,6 +9,7 @@ import SongCard from "@/components/SongCard";
 import Toast from "@/components/Toast";
 import FilterTags from "@/components/FilterTags";
 import SearchIcon from "@/components/icons/SearchIcon";
+import GlobalSearchBar from "@/components/GlobalSearchBar";
 import Link from "next/link";
 import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
 import { usePlayer } from "@/context/PlayerContext";
@@ -23,6 +24,7 @@ import "./curated-playlist-detail.css";
 import "@/app/home-page.css";
 import "@/app/web-music-song-cards.css";
 import discoverStyles from "@/app/discover3/Discover3.module.css";
+import catalogueStyles from "@/app/artist2/page.module.css";
 import styles from "./SimplePlaylist.module.css";
 
 
@@ -230,6 +232,9 @@ export default function CuratedPlaylistDetailPage() {
       <RecentPlaylistTracker />
 
       <main className={`${discoverStyles.page} ${styles.page}`}>
+        <div className={catalogueStyles.searchbarBackground}>
+          <GlobalSearchBar musicFieldStyle darkSimilarButton />
+        </div>
         <div className="playlist-detail-shell">
           <div className="playlist-detail-search-sticky">
             <div

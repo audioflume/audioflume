@@ -300,17 +300,6 @@
 }
 
 @media (max-width: 690px) {
-  :global(body):has(.page .hero) :global(.filmwave-web-header:not(.is-page-scrolled):not(.has-open-mobile-nav)) {
-    --audioflume-home-header-background: transparent;
-    --audioflume-home-header-border: transparent;
-    --audioflume-home-header-text: #fff;
-    --audioflume-home-header-muted-link: #fff;
-  }
-
-  .page:has(.hero) {
-    padding-top: 0;
-  }
-
   .songRows {
     margin-top: 32px;
   }
@@ -323,7 +312,7 @@
     justify-content: space-between;
     min-height: min(82svh, 520px);
     box-sizing: border-box;
-    padding: calc(var(--filmwave-header-height, 75px) + 24px) clamp(24px, 6.7vw, 46px) 30px;
+    padding: 24px clamp(24px, 6.7vw, 46px) 30px;
     background: #111;
     color: #fff;
   }
