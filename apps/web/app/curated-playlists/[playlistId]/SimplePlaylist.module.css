@@ -157,6 +157,62 @@
   position: relative;
 }
 
+.fadedBanner {
+  display: none;
+}
+
+@media (width > 690px) {
+  .hero {
+    isolation: isolate;
+  }
+
+  .fadedBanner {
+    display: block;
+    position: absolute;
+    inset: 0 0 auto;
+    height: calc(100% + 60px);
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 25%,
+      rgba(0,0,0,0.9888) 28.75%,
+      rgba(0,0,0,0.9570) 32.5%,
+      rgba(0,0,0,0.9077) 36.25%,
+      rgba(0,0,0,0.8438) 40%,
+      rgba(0,0,0,0.7681) 43.75%,
+      rgba(0,0,0,0.6836) 47.5%,
+      rgba(0,0,0,0.5933) 51.25%,
+      rgba(0,0,0,0.5000) 55%,
+      rgba(0,0,0,0.4067) 58.75%,
+      rgba(0,0,0,0.3164) 62.5%,
+      rgba(0,0,0,0.2319) 66.25%,
+      rgba(0,0,0,0.1563) 70%,
+      rgba(0,0,0,0.0923) 73.75%,
+      rgba(0,0,0,0.0430) 77.5%,
+      rgba(0,0,0,0.0112) 81.25%,
+      transparent 85%,
+      transparent 100%
+    );
+  }
+
+  .fadedBanner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: light-dark(rgba(255,255,255,.65), rgba(0,0,0,.55));
+  }
+
+  .fadedBanner > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
 @media (max-width: 690px) {
   :global(body):has(.page .hero) :global(.filmwave-web-header:not(.is-page-scrolled):not(.has-open-mobile-nav)) {
     --audioflume-home-header-background: transparent;

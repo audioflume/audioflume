@@ -306,6 +306,11 @@ export default function CuratedPlaylistDetailPage() {
           ) : (
             <div className={styles.layout}>
               <div className={styles.hero}>
+                {(playlist?.cover_image_url || playlist?.feature_cover_image_url) && (
+                  <div className={styles.fadedBanner} aria-hidden="true">
+                    <img src={playlist.cover_image_url || playlist.feature_cover_image_url || ""} alt="" />
+                  </div>
+                )}
               <div className={styles.integratedLayout}>
                 <aside className={styles.artworkColumn}>
                   <div className={styles.artworkFrame}>
