@@ -210,6 +210,15 @@
     z-index: -2;
   }
 
+  .trackPreview::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background: linear-gradient(to bottom, transparent 45%, rgba(0,0,0,.35) 100%);
+    z-index: -1;
+    pointer-events: none;
+  }
+
   .trackPreviewFooter {
     position: absolute;
     inset: auto 0 0;
