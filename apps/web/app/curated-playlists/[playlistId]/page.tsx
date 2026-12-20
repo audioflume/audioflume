@@ -9,7 +9,6 @@ import SongCard from "@/components/SongCard";
 import Toast from "@/components/Toast";
 import FilterTags from "@/components/FilterTags";
 import SearchIcon from "@/components/icons/SearchIcon";
-import Link from "next/link";
 import PlaybackStateIcon from "@/components/icons/PlaybackStateIcon";
 import CardPlayingWaveform from "@/components/playlists/CardPlayingWaveform";
 import NextTrackIcon from "@/components/icons/NextTrackIcon";
@@ -185,20 +184,6 @@ export default function CuratedPlaylistDetailPage() {
     ? playableSongs[playableSongs.findIndex(song => song.id === playlistSong.id) + 1]
     : undefined;
 
-  const playlistGenres = useMemo(() => {
-    const counts = new Map<string, { label: string; count: number }>();
-    for (const song of songs) {
-      for (const genre of song.genres) {
-        const label = genre.trim();
-        if (!label) continue;
-        const key = label.toLowerCase();
-        const existing = counts.get(key);
-        counts.set(key, { label: existing?.label ?? label, count: (existing?.count ?? 0) + 1 });
-      }
-    }
-    return [...counts.values()].sort((a, b) => b.count - a.count).slice(0, 3).map(({ label }) => label);
-  }, [songs]);
-
   const similarSoundTags = useMemo(() => getTopSimilarSoundTags(songs), [songs]);
   const similarSoundsHref = useMemo(
     () => buildSimilarSoundsHref(similarSoundTags),
@@ -328,22 +313,15 @@ export default function CuratedPlaylistDetailPage() {
                   <div className={styles.headingCopy}>
                     <h1 className={styles.playlistTitle}>{playlist?.name || "Playlist"}</h1>
                     <span className={styles.songCount}>{formatSongCount(filteredSongs)}</span>
-                    {playlistGenres.length > 0 && (
-                      <div className={styles.genrePills} aria-label="Playlist genres">
-                        {playlistGenres.map((genre) => (
-                          <Link key={genre} href={`/music?genre=${encodeURIComponent(genre)}`} className="filmwave-web-discovery-pill">{genre}</Link>
-                        ))}
-                      </div>
-                    )}
+                    <div className={styles.actions}>
+                      {playlist && (
+                        <CuratedPlaylistBookmarkButton playlist={playlist} className={styles.roundAction} />
+                      )}
+                      <button type="button" onClick={() => void sharePlaylist()} className={styles.roundAction} aria-label={`Share ${playlist?.name || "playlist"}`}>
+                        <ShareGlyph />
+                      </button>
+                    </div>
                   </div>
-                <div className={styles.actions}>
-                  {playlist && (
-                    <CuratedPlaylistBookmarkButton playlist={playlist} className={styles.roundAction} />
-                  )}
-                  <button type="button" onClick={() => void sharePlaylist()} className={styles.roundAction} aria-label={`Share ${playlist?.name || "playlist"}`}>
-                    <ShareGlyph />
-                  </button>
-                </div>
                 </div>
                 {previewSong && (
                   <div className={styles.trackPreview} aria-label="Playlist track preview">

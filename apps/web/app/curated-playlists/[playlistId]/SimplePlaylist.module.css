@@ -123,14 +123,6 @@
   gap: 10px;
 }
 
-.genrePills {
-  margin-top: 6px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
 .songCount {
   font-size: 14px;
   font-weight: 300;
@@ -310,22 +302,6 @@
     font-weight: 400;
   }
 
-  .withTrackPreview .actions {
-    z-index: 1;
-    top: 56px;
-    right: calc(var(--discover3-gutter) + 16px);
-  }
-
-  .withTrackPreview .roundAction {
-    color: #fff;
-    border-color: rgba(255,255,255,.45);
-    background: rgba(0,0,0,.18);
-    backdrop-filter: blur(10px);
-  }
-
-  .withTrackPreview .roundAction:hover {
-    border-color: #fff;
-  }
 }
 
 @media (max-width: 690px) {
@@ -430,17 +406,6 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  .genrePills {
-    color-scheme: dark;
-    --filmwave-web-pill-background: rgba(255,255,255,.14);
-    --filmwave-web-pill-color: rgba(255,255,255,.75);
-  }
-
-  .genrePills :global(.filmwave-web-discovery-pill) {
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-  }
-
   .hero .roundAction {
     border-color: rgba(255,255,255,.45);
     color: #fff;
@@ -455,8 +420,7 @@
   }
 
   .hero .actions {
-    position: static;
-    grid-column: 2;
+    grid-column: 1 / -1;
     grid-row: 3;
     flex-wrap: nowrap;
   }
@@ -494,9 +458,7 @@
 }
 
 .actions {
-  position: absolute;
-  top: 40px;
-  right: var(--discover3-gutter);
+  margin-top: 6px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
