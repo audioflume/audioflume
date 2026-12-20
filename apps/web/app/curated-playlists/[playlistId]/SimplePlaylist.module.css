@@ -154,7 +154,7 @@
     isolation: isolate;
     box-sizing: border-box;
     grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: 42px minmax(0, 1fr) auto;
+    grid-template-rows: 42px minmax(0, 1fr) 42px;
     gap: 12px 20px;
     height: 320px;
     padding: 39px;
@@ -191,7 +191,7 @@
     grid-column: 1;
     grid-row: 1;
     justify-self: start;
-    align-self: center;
+    align-self: start;
     color: #fff;
     border-color: rgba(255,255,255,.45);
   }
