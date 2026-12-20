@@ -52,9 +52,9 @@ function PlaylistArtworkCollage({ images }: { images: string[] }) {
   }, []);
 
   const aspectRatio = collageSize.width / collageSize.height;
-  const columns = Math.max(aspectRatio > 1.5 ? 6 : 3, Math.ceil(Math.sqrt(images.length * aspectRatio)));
+  const columns = Math.max(aspectRatio > 1.5 ? 6 : 3, Math.ceil(Math.sqrt(images.length * aspectRatio))) + 1;
   const tileWidth = (collageSize.width - (columns - 1) * 4) / columns;
-  const rows = Math.max(Math.ceil((collageSize.height + 4) / (tileWidth + 4)), Math.ceil(images.length / columns)) + 1;
+  const rows = Math.max(Math.ceil((collageSize.height + 4) / (tileWidth + 4)), Math.ceil(images.length / columns));
 
   return (
     <div
