@@ -135,10 +135,10 @@ html.light, html[data-theme="light"] {
 
 /* Website-only dark palette: darker canvas with raised surfaces kept distinct. */
 :root:not(.light):not([data-theme="light"]) {
-  --filmwave-black: #000000;
+  --filmwave-black: #0a0a0a;
   --filmwave-neutral-surface: #0f0f0f;
   --filmwave-search-surface: #0f0f0f;
-  --filmwave-admin-canvas: #000000;
+  --filmwave-admin-canvas: #0a0a0a;
   --filmwave-border-color: color-mix(in srgb, var(--filmwave-white) 5%, transparent);
   --bg-tertiary-hover: #1c1c1c;
   --bg-panel-2: #181818;
