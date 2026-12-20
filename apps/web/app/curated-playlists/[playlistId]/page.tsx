@@ -92,10 +92,11 @@ function buildSimilarSoundsHref(tags: SimilarSoundTag[]) {
   return `/music?${params.toString()}`;
 }
 
-function formatSongCount(songs: CuratedPlaylistSong[]) {
+function formatSongCount(songs: CuratedPlaylistSong[], banner = false) {
   const totalSeconds = Math.round(songs.reduce((total, song) => total + (Number.isFinite(song.duration) ? Math.max(0, song.duration) : 0), 0));
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = String(totalSeconds % 60).padStart(2, "0");
+  if (banner) return `${songs.length} song${songs.length === 1 ? "" : "s"}   |   ${minutes}:${seconds} mins`;
   return `${songs.length} track${songs.length === 1 ? "" : "s"} - ${minutes}:${seconds} min`;
 }
 
@@ -319,7 +320,10 @@ export default function CuratedPlaylistDetailPage() {
                 <div className={styles.playlistHeading}>
                   <div className={styles.headingCopy}>
                     <h1 className={styles.playlistTitle}>{playlist?.name || "Playlist"}</h1>
-                    <span className={styles.songCount}>{formatSongCount(filteredSongs)}</span>
+                    <span className={styles.songCount}>
+                      <span className={styles.mobileSongCount}>{formatSongCount(filteredSongs)}</span>
+                      <span className={styles.bannerSongCount}>{formatSongCount(filteredSongs, true)}</span>
+                    </span>
                     <div className={styles.actions}>
                       {playlist && (
                         <CuratedPlaylistBookmarkButton playlist={playlist} className={styles.roundAction} />
@@ -330,6 +334,7 @@ export default function CuratedPlaylistDetailPage() {
                     </div>
                     <button className={styles.playButton} type="button" disabled={!playlistSong} aria-label={playlistPlaying ? "Pause playlist" : "Play playlist"} data-audio-preload-source={playlistSong?.playbackUrl || undefined} onClick={() => { if (!playlistSong) return; setQueue(playableSongs); togglePlayPause(playlistSong); }}>
                       <PlaybackStateIcon playing={playlistPlaying} size={20} />
+                      <span className={styles.bannerPlayText}>{playlistPlaying ? "Pause playlist" : "Play all songs"}</span>
                     </button>
                   </div>
                 </div>
