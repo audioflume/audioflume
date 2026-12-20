@@ -315,7 +315,6 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: brightness(.7);
     transition: filter 150ms ease;
   }
 
