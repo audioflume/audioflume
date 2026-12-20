@@ -5,7 +5,7 @@
 }
 
 .content {
-  --playlist-hero-surface: var(--bg-primary);
+  --playlist-hero-surface: light-dark(#fff, #111111);
 }
 
 .error {
