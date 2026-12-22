@@ -331,3 +331,36 @@
     height: calc(78vw / 2.38);
   }
 }
+
+.editorialImage {
+  height: var(--editorial-artwork-height, 320px);
+  aspect-ratio: auto;
+  isolation: isolate;
+}
+
+.editorialCopy {
+  position: absolute;
+  z-index: 2;
+  right: 82px;
+  bottom: clamp(20px, 3vw, 44px);
+  left: clamp(20px, 3vw, 44px);
+  display: grid;
+  gap: 10px;
+  color: #fff;
+}
+
+.editorialCopy h3 {
+  margin: 0;
+  font-family: var(--font-aktiv-grotesk), sans-serif;
+  font-size: clamp(22px, 3.2vw, 48px);
+  font-weight: 300;
+  letter-spacing: -.045em;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.editorialCopy span {
+  font-size: 12px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, .82);
+}
