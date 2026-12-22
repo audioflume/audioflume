@@ -62,7 +62,7 @@ export default function Discover3Page() {
           </h2>
           <Link href="/music" className="audioflume-arrow-text-link inline-flex items-center gap-[5px] font-normal antialiased tracking-[-.015rem]">Explore music<ArrowUpRightIcon size={18} strokeWidth={1.5} className="translate-y-[2px]" /></Link>
         </div>
-        <Discover2MixedCarousel songs={songs} variant="discover3" sideArrows />
+        <Discover2MixedCarousel songs={songs} variant="discover3" sideArrows newestFirst songsLoading={loading} />
       </section>
       <section className={`${styles.newMusic} audioflume-home-reference-new-songs`} aria-label="Newly added music">
         <h2 className={`${styles.sectionHeading} discover3-heading-scope`}>
