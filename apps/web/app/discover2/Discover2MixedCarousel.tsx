@@ -22,9 +22,19 @@ type Artist = {
   hero_image_position_x: number;
   hero_image_position_y: number;
   track_count: number;
+  created_at?: string | null;
 };
-type Playlist = { id: number; name: string; song_count: number; songs: Song[] };
+type Playlist = { id: number; name: string; song_count: number; songs: Song[]; created_at?: string | null };
 type Item = { kind: "artist"; data: Artist } | { kind: "playlist"; data: Playlist } | { kind: "song"; data: Song };
+
+function addedAt(value?: string | null) {
+  const time = value ? Date.parse(value) : NaN;
+  return Number.isFinite(time) ? time : 0;
+}
+
+function itemAddedAt(item: Item) {
+  return addedAt(item.kind === "song" ? item.data.createdAt : item.data.created_at);
+}
 
 function SeekableCarouselWaveform({ song, bars, active, onSeek }: { song: Song; bars: number[]; active: boolean; onSeek: (progress: number) => void }) {
   const { currentTime, duration } = usePlayerProgress();
@@ -78,7 +88,7 @@ function SeekableCarouselWaveform({ song, bars, active, onSeek }: { song: Song; 
   );
 }
 
-export default function Discover2MixedCarousel({ songs, variant = "discover2", sideArrows = true, fullWidthScrollbar = false }: { songs: Song[]; variant?: "discover2" | "discover3"; sideArrows?: boolean; fullWidthScrollbar?: boolean }) {
+export default function Discover2MixedCarousel({ songs, variant = "discover2", sideArrows = true, fullWidthScrollbar = false, newestFirst = false, songsLoading = false }: { songs: Song[]; variant?: "discover2" | "discover3"; sideArrows?: boolean; fullWidthScrollbar?: boolean; newestFirst?: boolean; songsLoading?: boolean }) {
   const carouselStyles = variant === "discover3" ? discover3Styles : styles;
   const artistLimit = variant === "discover3" ? 12 : 6;
   const playlistLimit = variant === "discover3" ? 10 : 3;
@@ -101,6 +111,10 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
     const artistRequest = get("/api/artists/directory").then((data) => {
       if (!controller.signal.aborted && Array.isArray(data?.artists)) {
         const available: Artist[] = data.artists.filter((artist: Artist) => artist.hero_image_url || artist.profile_image_url);
+        if (newestFirst) {
+          setArtists(available.sort((a, b) => addedAt(b.created_at) - addedAt(a.created_at)).slice(0, artistLimit));
+          return;
+        }
         const judah = available.find((artist) => artist.name.toLowerCase() === "judah earl");
         const others = available.filter((artist) => artist !== judah);
         setArtists(judah ? [...others.slice(0, 1), judah, ...others.slice(1, artistLimit - 1)] : available.slice(0, artistLimit));
@@ -109,7 +123,9 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
     const playlistRequest = get("/api/curated-playlists").then(async (data) => {
       if (!Array.isArray(data)) return;
       const preferred = data.find((playlist) => /emotive.*cinematic/i.test(playlist.name));
-      const selected = (preferred ? [preferred, ...data.filter((playlist) => playlist.id !== preferred.id)] : data).slice(0, playlistLimit);
+      const selected = (newestFirst
+        ? [...data].sort((a, b) => addedAt(b.created_at) - addedAt(a.created_at))
+        : preferred ? [preferred, ...data.filter((playlist) => playlist.id !== preferred.id)] : data).slice(0, playlistLimit);
       const entries = await Promise.all(selected.map(async (playlist) => {
         try {
           const tracks = await get("/api/curated-playlists/" + encodeURIComponent(String(playlist.id)) + "/songs");
@@ -122,13 +138,14 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
       if (!controller.signal.aborted) setLoading(false);
     });
     return () => controller.abort();
-  }, [artistLimit, playlistLimit]);
+  }, [artistLimit, playlistLimit, newestFirst]);
 
   const playable = useMemo(() => {
     const available = songs.filter((song) => song.audioUrl && song.coverArt);
+    if (newestFirst) return available.sort((a, b) => addedAt(b.createdAt) - addedAt(a.createdAt)).slice(0, songLimit);
     const preferred = available.find((song) => song.title.toLowerCase() === "the final crossing");
     return (preferred ? [preferred, ...available.filter((song) => song.id !== preferred.id)] : available).slice(0, songLimit);
-  }, [songs, songLimit]);
+  }, [songs, songLimit, newestFirst]);
   const waveformBars = useMemo(() => new Map(playable.map((song) => [
     song.id,
     buildWaveformBars(parseWaveformPeaks(song.waveformPeaks), 160, { barWidth: 1, barGap: 1.5, minBarHeight: 1, maxBarHeight: 24 }),
@@ -141,14 +158,14 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
       if (artists[index + 1]) result.push({ kind: "artist", data: artists[index + 1] });
       if (playable[index]) result.push({ kind: "song", data: playable[index] });
     }
-    return result;
-  }, [artists, playlists, playable]);
+    return newestFirst ? result.sort((a, b) => itemAddedAt(b) - itemAddedAt(a)) : result;
+  }, [artists, playlists, playable, newestFirst]);
 
   const loopEnabled = items.length >= 5;
   const loopItems = useMemo(() => loopEnabled ? [...items, ...items, ...items] : items, [items, loopEnabled]);
 
   useEffect(() => {
-    if (loading || !scroller.current || !items.length) return;
+    if (loading || songsLoading || !scroller.current || !items.length) return;
     const element = scroller.current;
     const cycleWidth = () => {
       const first = element.children[0];
@@ -161,12 +178,13 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
       element.scrollLeft += card.getBoundingClientRect().left - element.getBoundingClientRect().left - (element.clientWidth - card.offsetWidth) / 2;
     };
 
+    const initialIndex = newestFirst ? 0 : Math.min(2, items.length - 1);
     if (loopEnabled) {
       if (!initialized.current || element.scrollLeft < cycleWidth() / 2) {
-        centerCard(items.length + Math.min(2, items.length - 1));
+        centerCard(items.length + initialIndex);
       }
     } else if (!initialized.current) {
-      centerCard(Math.min(2, items.length - 1));
+      centerCard(initialIndex);
     }
     initialized.current = true;
 
@@ -203,7 +221,7 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
       element.removeEventListener("scrollend", onScrollEnd);
       element.removeEventListener("scroll", onScroll);
     };
-  }, [loading, items.length, loopEnabled]);
+  }, [loading, songsLoading, items.length, loopEnabled, newestFirst]);
 
   function moveCarousel(direction: "prev" | "next") {
     const element = scroller.current;
@@ -215,7 +233,7 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
     element.scrollBy({ left: (direction === "next" ? 1 : -1) * step, behavior: "smooth" });
   }
 
-  if (loading) return <section className={carouselStyles.shelf} role="status" aria-label="Loading discovery cards"><div className={carouselStyles.scroller} aria-hidden="true">{Array.from({ length: 6 }, (_, index) => <article className={carouselStyles.item} key={index}><div className={carouselStyles.card} style={{ background: "var(--bg-secondary)" }}><span className={`${skeletonStyles.block} ${skeletonStyles.cover}`} /></div>{variant !== "discover3" && <div className={carouselStyles.caption}><span className={skeletonStyles.block}>Explore</span><span className={skeletonStyles.block}>View content</span></div>}</article>)}</div></section>;
+  if (loading || songsLoading) return <section className={carouselStyles.shelf} role="status" aria-label="Loading discovery cards"><div className={carouselStyles.scroller} aria-hidden="true">{Array.from({ length: 6 }, (_, index) => <article className={carouselStyles.item} key={index}><div className={carouselStyles.card} style={{ background: "var(--bg-secondary)" }}><span className={`${skeletonStyles.block} ${skeletonStyles.cover}`} /></div>{variant !== "discover3" && <div className={carouselStyles.caption}><span className={skeletonStyles.block}>Explore</span><span className={skeletonStyles.block}>View content</span></div>}</article>)}</div></section>;
   if (!items.length) return null;
   return (
     <section className={carouselStyles.shelf} aria-label="Discover artists, songs and playlists" style={sideArrows ? { "--discover-side-navigation-top": "var(--lift)", "--discover-side-navigation-bottom": "var(--caption-feather)" } as React.CSSProperties : undefined}>
