@@ -5,7 +5,7 @@ import styles from "@/app/artist2/page.module.css";
 
 export default function CatalogueHeadingSearch({ title, description, placeholder, searchLabel, query, onQueryChange }: {
   title: string;
-  description: string;
+  description?: string;
   placeholder: string;
   searchLabel: string;
   query: string;
@@ -52,9 +52,11 @@ export default function CatalogueHeadingSearch({ title, description, placeholder
               </div>
             </div>
           </div>
-          <div className={styles.introMeta}>
-            <p>{description}</p>
-          </div>
+          {description && (
+            <div className={styles.introMeta}>
+              <p>{description}</p>
+            </div>
+          )}
         </header>
   );
 }
