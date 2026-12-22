@@ -55,12 +55,14 @@ export function CuratedPlaylistCard({
   variant = "default",
   discoverPlaybackIcon = true,
   rectangularMedia = false,
+  featureArtworkUrl,
 }: {
   playlist: CuratedPlaylistCardItem;
   index: number;
-  variant?: "default" | "home" | "curatedPage";
+  variant?: "default" | "home" | "curatedPage" | "editorial";
   discoverPlaybackIcon?: boolean;
   rectangularMedia?: boolean;
+  featureArtworkUrl?: string | null;
 }) {
   const href = playlist.href || `/curated-playlists/${playlist.id}`;
   const fallbackGradient =
@@ -68,38 +70,46 @@ export function CuratedPlaylistCard({
 
   const isHomeVariant = variant === "home";
   const isCuratedPageVariant = variant === "curatedPage";
-  const usesHomeLayout = isHomeVariant || isCuratedPageVariant;
+  const isEditorialVariant = variant === "editorial";
+  const usesPreview = isCuratedPageVariant || isEditorialVariant;
+  const usesHomeLayout = isHomeVariant || usesPreview;
+  const artworkUrl = isEditorialVariant ? featureArtworkUrl || playlist.cover_image_url : playlist.cover_image_url;
 
   return (
     <div className={cardStyles.shell}>
       <PlaylistCardShell
         href={href}
-        className={`${cardStyles.card}${usesHomeLayout ? ` ${cardStyles.homeCard}` : ""}${isCuratedPageVariant ? ` ${cardWaveformStyles.cardHost}` : ""}`}
-        mediaClassName={`${cardStyles.image}${isHomeVariant ? ` ${cardStyles.homeImage}` : ""}`}
+        className={`${cardStyles.card}${usesHomeLayout ? ` ${cardStyles.homeCard}` : ""}${usesPreview ? ` ${cardWaveformStyles.cardHost}` : ""}`}
+        mediaClassName={`${cardStyles.image}${isHomeVariant ? ` ${cardStyles.homeImage}` : ""}${isEditorialVariant ? ` ${cardStyles.editorialImage}` : ""}`}
         squareMedia={isCuratedPageVariant && !rectangularMedia}
         mediaDataAttribute="data-curated-playlist-image"
         mediaStyle={{
-          background: playlist.cover_image_url
+          background: artworkUrl
             ? "var(--media-overlay-solid)"
             : fallbackGradient,
         }}
         media={
           <>
-            {playlist.cover_image_url && (
+            {artworkUrl && (
               <Image
-                src={playlist.cover_image_url}
+                src={artworkUrl}
                 alt={playlist.name}
                 fill
-                sizes="(min-width: 1280px) 420px, (min-width: 900px) 32vw, (min-width: 560px) 48vw, 100vw"
+                sizes={isEditorialVariant ? "(min-width: 760px) 60vw, 100vw" : "(min-width: 1280px) 420px, (min-width: 900px) 32vw, (min-width: 560px) 48vw, 100vw"}
                 className={cardStyles.media}
                 unoptimized
               />
             )}
 
-            {isHomeVariant ? (
+            {isHomeVariant || isEditorialVariant ? (
               <>
                 <span className={cardStyles.homeShade} />
-                <strong className={cardStyles.homeTitle}>{playlist.name}</strong>
+                {isEditorialVariant ? (
+                  <div className={cardStyles.editorialCopy}>
+                    <h3>{playlist.name}</h3>
+                    <span>{formatSongCount(playlist.song_count)}</span>
+                  </div>
+                ) : <strong className={cardStyles.homeTitle}>{playlist.name}</strong>}
               </>
             ) : null}
           </>
@@ -113,14 +123,14 @@ export function CuratedPlaylistCard({
             <CuratedPlaylistPlayButton
               playlistId={playlist.id}
               playlistName={playlist.name}
-              previewEnabled={isCuratedPageVariant}
+              previewEnabled={usesPreview}
               discoverPlaybackIcon={discoverPlaybackIcon}
-              className={`${cardStyles.playButton}${usesHomeLayout ? ` ${cardStyles.homePlayButton}` : ""}${isCuratedPageVariant ? ` ${cardStyles.curatedPagePlayButton}` : ""}`}
+              className={`${cardStyles.playButton}${usesHomeLayout ? ` ${cardStyles.homePlayButton}` : ""}${usesPreview ? ` ${cardStyles.curatedPagePlayButton}` : ""}`}
             />
           </>
         }
         details={
-          !isHomeVariant ? (
+          !isHomeVariant && !isEditorialVariant ? (
             <Link href={href} className={cardStyles.details} aria-label={`View playlist ${playlist.name}`}>
               <div className={cardStyles.copy}>
                 <h3>{playlist.name}</h3>
