@@ -4,11 +4,10 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import { CuratedPlaylistCard, CuratedPlaylistCardSkeleton } from "@/components/curated/CuratedPlaylistShelf";
-import XIcon from "@/components/icons/XIcon";
 import Footer from "@/components/Footer";
 import GlobalSearchBar from "@/components/GlobalSearchBar";
-import styles from "../discover3/Discover3.module.css";
-import editorial from "./EditorialPlaylistPage.module.css";
+import CatalogueHeadingSearch from "@/components/CatalogueHeadingSearch";
+import styles from "../artist2/page.module.css";
 import { MusicLibraryEmptyState } from "@filmwave/shared";
 import type {
   CuratedPlaylist,
@@ -30,12 +29,21 @@ function sortNewestFirst(a: CuratedPlaylist, b: CuratedPlaylist) {
   return b.id - a.id;
 }
 
+function CuratedPlaylistsLoadingSkeleton() {
+  return (
+    <div className={styles.grid} aria-label="Loading playlists">
+      {Array.from({ length: 9 }, (_, index) => (
+        <CuratedPlaylistCardSkeleton key={index} />
+      ))}
+    </div>
+  );
+}
+
 export default function CuratedPlaylistsPage() {
   const [playlists, setPlaylists] = useState<CuratedPlaylistWithBrowseAssignments[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortOrder, setSortOrder] = useState<"newest" | "name">("newest");
 
   useEffect(() => {
     let cancelled = false;
@@ -93,76 +101,77 @@ export default function CuratedPlaylistsPage() {
         )
       : [...playlists];
 
-    return results.sort(
-      sortOrder === "name"
-        ? (a, b) => a.name.localeCompare(b.name) || sortNewestFirst(a, b)
-        : sortNewestFirst,
-    );
+    return results.sort(sortNewestFirst);
   }, [
     playlists,
     searchQuery,
-    sortOrder,
   ]);
 
   const hasActiveSearch = searchQuery.trim().length > 0;
 
   return (
-    <main className={styles.page}>
-      <GlobalSearchBar position="flow" musicFieldStyle darkSimilarButton />
-      <div className={`${styles.stackedSectionRow} ${styles.firstSectionRow} filmwave-section-heading-row ${editorial.headingRow}`}>
-        <div className={editorial.heading}>
-          <h1 className={styles.stackedSectionHeading}>Curated playlists</h1>
-          {!loading && !error && <span className={editorial.count}>{visiblePlaylists.length} {visiblePlaylists.length === 1 ? "playlist" : "playlists"}</span>}
-        </div>
-        <div className={editorial.controls}>
-          <div className={editorial.search} role="search">
-            <input
-              type="search"
-              aria-label="Search playlists"
-              placeholder="Search playlists"
-              value={searchQuery}
-              onChange={(event) => setSearchQuery(event.target.value)}
-              onKeyDown={(event) => { if (event.key === "Escape") setSearchQuery(""); }}
-            />
-            {searchQuery && <button type="button" aria-label="Clear playlist search" onClick={() => setSearchQuery("")}><XIcon size={14} /></button>}
-          </div>
-          <label className={editorial.sort}>
-            <span>Sort by</span>
-            <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value === "name" ? "name" : "newest")}>
-              <option value="newest">Newest</option>
-              <option value="name">A–Z</option>
-            </select>
-          </label>
-        </div>
+    <main className={`${styles.page} artist2-page-root`}>
+      <div className={styles.searchbarBackground}>
+        <GlobalSearchBar musicFieldStyle darkSimilarButton />
       </div>
+      <div className={styles.content}>
+        <CatalogueHeadingSearch
+          title="Curated playlists made for the edit."
+          description="A highly curated collection of playlists built around moods, genres, scenes, and production styles."
+          placeholder="search by playlist, genre, or keyword"
+          searchLabel="Search playlists"
+          query={searchQuery}
+          onQueryChange={setSearchQuery}
+        />
+          {loading && <CuratedPlaylistsLoadingSkeleton />}
 
-      {loading && (
-        <div className={styles.playlistGrid} role="status" aria-label="Loading playlists">
-          {Array.from({ length: 8 }, (_, index) => <CuratedPlaylistCardSkeleton key={index} squareMedia={false} />)}
-        </div>
-      )}
+          {!loading && error && (
+            <div className="mt-8 rounded-[18px] border border-[var(--border)] bg-[var(--bg-secondary)] p-8 text-[var(--text-secondary)]">
+              {error}
+            </div>
+          )}
 
-      {!loading && error && <div className={editorial.message}>{error}</div>}
-      {!loading && !error && playlists.length === 0 && (
-        <div className={editorial.message}>
-          No curated playlists have been published yet. Visit the admin{" "}
-          <Link href="/admin/playlist-manager" className="font-medium text-[var(--text-primary)] underline">Playlist Manager</Link>.
-        </div>
-      )}
-      {!loading && !error && playlists.length > 0 && hasActiveSearch && visiblePlaylists.length === 0 && (
-        <MusicLibraryEmptyState title="No playlists found" description="Search for something different." />
-      )}
+          {!loading && !error && playlists.length === 0 && (
+            <div className="mt-8 rounded-[18px] border border-[var(--border)] bg-[var(--bg-secondary)] p-8 text-[var(--text-secondary)]">
+              No curated playlists have been published yet. Visit the admin{" "}
+              <Link
+                href="/admin/playlist-manager"
+                className="font-medium text-[var(--text-primary)] underline"
+              >
+                Playlist Manager
+              </Link>
+              .
+            </div>
+          )}
 
-      {!loading && !error && visiblePlaylists.length > 0 && (
-        <section className={styles.playlistGrid} aria-label="Curated playlists">
-          {visiblePlaylists.map((playlist, index) => (
-            <CuratedPlaylistCard key={playlist.id} playlist={playlist} index={index} variant="curatedPage" rectangularMedia />
-          ))}
-        </section>
-      )}
-      <div className={styles.footer}>
-        <Footer showTopBorder={false} />
+          {!loading &&
+            !error &&
+            playlists.length > 0 &&
+            hasActiveSearch &&
+            visiblePlaylists.length === 0 && (
+              <MusicLibraryEmptyState
+                title="No playlists found"
+                description="Search for something different."
+              />
+            )}
+
+          {!loading &&
+            !error &&
+            visiblePlaylists.length > 0 && (
+              <section className={styles.grid} aria-label="Curated playlists">
+                  {visiblePlaylists.map((playlist, index) => (
+                    <CuratedPlaylistCard
+                      key={playlist.id}
+                      playlist={playlist}
+                      index={index}
+                      variant="curatedPage"
+                    />
+                  ))}
+              </section>
+            )}
+
       </div>
+      <Footer showTopBorder={false} />
     </main>
   );
 }
