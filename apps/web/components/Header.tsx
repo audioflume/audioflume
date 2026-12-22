@@ -620,8 +620,8 @@ export default function Header() {
           height: 36px;
           align-items: center;
           justify-content: center;
-          background: var(--text-primary);
-          color: var(--bg-primary);
+          background: light-dark(var(--filmwave-white), var(--text-primary));
+          color: light-dark(var(--filmwave-black), var(--bg-primary));
           padding: 0 18px;
           font-family: inherit;
           font-size: 11px;
@@ -752,11 +752,12 @@ export default function Header() {
         .filmwave-web-header.is-solid,
         :where(html.light, html[data-theme="light"])
           .filmwave-web-header.is-discover-route.is-transparent {
-          --filmwave-chrome-surface: var(--audioflume-home-header-background, var(--bg-primary));
+          --filmwave-chrome-surface: light-dark(var(--filmwave-black), var(--audioflume-home-header-background, var(--bg-primary)));
+          --filmwave-web-header-foreground: light-dark(var(--filmwave-white), var(--audioflume-home-header-text, var(--text-primary)));
           border-bottom-color: var(--filmwave-scrolled-header-border, var(--audioflume-mobile-menu-header-border, var(--audioflume-home-header-border, var(--border)))) !important;
-          background: var(--audioflume-home-header-background, var(--bg-primary)) !important;
-          background-color: var(--audioflume-home-header-background, var(--bg-primary)) !important;
-          color: var(--audioflume-home-header-text, var(--text-primary)) !important;
+          background: var(--filmwave-chrome-surface) !important;
+          background-color: var(--filmwave-chrome-surface) !important;
+          color: var(--filmwave-web-header-foreground) !important;
         }
 
         .filmwave-web-header.is-solid .filmwave-header-tonal-wordmark,
@@ -771,14 +772,14 @@ export default function Header() {
         :where(html.light, html[data-theme="light"])
           .filmwave-web-header.is-discover-route.is-transparent
           .filmwave-header-actions {
-          color: var(--audioflume-home-header-text, var(--text-primary)) !important;
+          color: var(--filmwave-web-header-foreground) !important;
         }
 
         .filmwave-web-header.is-solid .filmwave-header-nav-link,
         :where(html.light, html[data-theme="light"])
           .filmwave-web-header.is-discover-route.is-transparent
           .filmwave-header-nav-link {
-          color: var(--audioflume-home-header-text, var(--text-primary)) !important;
+          color: var(--filmwave-web-header-foreground) !important;
         }
 
         .filmwave-web-header.is-solid .filmwave-header-nav-link:hover,
@@ -791,7 +792,7 @@ export default function Header() {
           .filmwave-header-nav-link.is-active {
           background: transparent !important;
           background-color: transparent !important;
-          color: var(--audioflume-home-header-text, var(--text-primary)) !important;
+          color: var(--filmwave-web-header-foreground) !important;
         }
 
         .filmwave-header-nav-item-playlists.is-mounted .filmwave-playlists-mega-menu {
