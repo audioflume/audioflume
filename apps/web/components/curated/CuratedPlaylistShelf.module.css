@@ -24,6 +24,17 @@
   margin-left: auto;
 }
 
+.curatedPage {
+  --filmwave-curated-shelf-card-gap: 40px;
+  --shelf-side-navigation-background: transparent;
+  --shelf-side-navigation-backdrop: none;
+  --shelf-side-navigation-color: var(--text-primary);
+  --shelf-side-navigation-radius: 0px;
+  --discover-side-navigation-top: 0px;
+  --discover-side-navigation-bottom: auto;
+  --shelf-side-navigation-height: calc(var(--filmwave-curated-shelf-card-width) * 9 / 16);
+}
+
 .heading {
   display: flex;
   width: var(--filmwave-curated-shelf-content-width);
