@@ -54,11 +54,13 @@ export function CuratedPlaylistCard({
   index,
   variant = "default",
   discoverPlaybackIcon = true,
+  rectangularMedia = false,
 }: {
   playlist: CuratedPlaylistCardItem;
   index: number;
   variant?: "default" | "home" | "curatedPage";
   discoverPlaybackIcon?: boolean;
+  rectangularMedia?: boolean;
 }) {
   const href = playlist.href || `/curated-playlists/${playlist.id}`;
   const fallbackGradient =
@@ -74,7 +76,7 @@ export function CuratedPlaylistCard({
         href={href}
         className={`${cardStyles.card}${usesHomeLayout ? ` ${cardStyles.homeCard}` : ""}${isCuratedPageVariant ? ` ${cardWaveformStyles.cardHost}` : ""}`}
         mediaClassName={`${cardStyles.image}${isHomeVariant ? ` ${cardStyles.homeImage}` : ""}`}
-        squareMedia={isCuratedPageVariant}
+        squareMedia={isCuratedPageVariant && !rectangularMedia}
         mediaDataAttribute="data-curated-playlist-image"
         mediaStyle={{
           background: playlist.cover_image_url
@@ -135,10 +137,10 @@ export function CuratedPlaylistCard({
   );
 }
 
-export function CuratedPlaylistCardSkeleton() {
+export function CuratedPlaylistCardSkeleton({ squareMedia = true }: { squareMedia?: boolean } = {}) {
   return (
     <div className={cardStyles.shell} aria-hidden="true">
-      <PlaylistCardShell className={`${cardStyles.card} ${cardStyles.homeCard}`} squareMedia
+      <PlaylistCardShell className={`${cardStyles.card} ${cardStyles.homeCard}`} squareMedia={squareMedia}
         mediaClassName={cardStyles.image} media={<span className={`${skeletonStyles.block} ${skeletonStyles.cover}`} />}
         details={<div className={cardStyles.details}><div className={cardStyles.copy}><h3><span className={skeletonStyles.block}>Playlist name</span></h3><p><span className={skeletonStyles.block}>12 tracks</span></p></div></div>}
       />
@@ -216,7 +218,7 @@ export default function CuratedPlaylistShelf({
 
   return (
     <div className={className}>
-      <section className={shelfStyles.shelf}>
+      <section className={`${shelfStyles.shelf}${cardVariant === "curatedPage" ? ` ${shelfStyles.curatedPage}` : ""}`}>
         <div
           className={`${shelfStyles.heading}${viewAllHref ? " discover-section-header" : ""}`}
         >
@@ -242,6 +244,7 @@ export default function CuratedPlaylistShelf({
                 playlist={playlist}
                 index={index}
                 variant={cardVariant}
+                rectangularMedia={cardVariant === "curatedPage"}
               />
             ))}
 
