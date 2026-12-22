@@ -33,6 +33,7 @@ type CuratedPlaylistShelfProps = {
   viewAllHref?: string;
   viewAllLabel?: string;
   className?: string;
+  cardVariant?: "default" | "home" | "curatedPage";
 };
 
 const FALLBACK_GRADIENTS = [
@@ -151,6 +152,7 @@ export default function CuratedPlaylistShelf({
   viewAllHref,
   viewAllLabel = "View playlists",
   className = "mt-12",
+  cardVariant = "default",
 }: CuratedPlaylistShelfProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   function getCardStep(scroller: HTMLDivElement) {
@@ -239,6 +241,7 @@ export default function CuratedPlaylistShelf({
                 key={playlist.id}
                 playlist={playlist}
                 index={index}
+                variant={cardVariant}
               />
             ))}
 
