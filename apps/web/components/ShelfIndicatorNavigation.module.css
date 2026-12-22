@@ -108,6 +108,7 @@
 .sideNavigation {
   position: absolute;
   inset: var(--discover-side-navigation-top, 0px) 0 var(--discover-side-navigation-bottom, 0px);
+  height: var(--shelf-side-navigation-height, auto);
   z-index: 12;
   display: flex;
   align-items: center;
@@ -123,9 +124,9 @@
   height: 60px;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--shelf-side-navigation-radius, 999px);
   background: var(--shelf-side-navigation-background, color-mix(in srgb, var(--shelf-pill-tint, #555) calc(var(--shelf-pill-opacity, .52) * 100%), transparent));
-  color: #fff;
+  color: var(--shelf-side-navigation-color, #fff);
   -webkit-backdrop-filter: var(--shelf-side-navigation-backdrop, blur(40px) saturate(2.8));
   backdrop-filter: var(--shelf-side-navigation-backdrop, blur(40px) saturate(2.8));
   cursor: pointer;
