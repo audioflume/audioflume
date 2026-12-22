@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import { CuratedPlaylistCard, CuratedPlaylistCardSkeleton } from "@/components/curated/CuratedPlaylistShelf";
-import skeletonStyles from "@/components/FrontendSkeleton.module.css";
 import XIcon from "@/components/icons/XIcon";
 import Footer from "@/components/Footer";
 import GlobalSearchBar from "@/components/GlobalSearchBar";
@@ -17,7 +16,6 @@ import type {
 import type {
   CuratedBrowseAssignment,
 } from "@/lib/curatedBrowseTaxonomy";
-import type { CuratedPlaylistShelfState } from "@/lib/curatedPlaylistShelves";
 import "../home-page.css";
 
 type CuratedPlaylistWithBrowseAssignments = CuratedPlaylist & {
@@ -37,7 +35,7 @@ export default function CuratedPlaylistsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
-  const [manualShelves, setManualShelves] = useState<CuratedPlaylistShelfState | null>(null);
+  const [sortOrder, setSortOrder] = useState<"newest" | "name">("newest");
 
   useEffect(() => {
     let cancelled = false;
@@ -47,20 +45,13 @@ export default function CuratedPlaylistsPage() {
         setLoading(true);
         setError("");
 
-        const [playlistRes, shelfRes] = await Promise.all([
-          fetch("/api/curated-playlists"),
-          fetch("/api/curated-playlist-shelves").catch(() => null),
-        ]);
+        const playlistRes = await fetch("/api/curated-playlists");
 
         const playlistData = await playlistRes.json();
 
         if (!playlistRes.ok) {
           throw new Error(playlistData?.error || "Failed to load playlists");
         }
-
-        const shelfData: CuratedPlaylistShelfState | null = shelfRes?.ok
-          ? await shelfRes.json().catch(() => null)
-          : null;
 
         const visiblePlaylists: CuratedPlaylistWithBrowseAssignments[] =
           Array.isArray(playlistData)
@@ -69,7 +60,6 @@ export default function CuratedPlaylistsPage() {
 
         if (!cancelled) {
           setPlaylists(visiblePlaylists);
-          setManualShelves(shelfData);
         }
       } catch (err) {
         if (!cancelled) {
@@ -103,75 +93,52 @@ export default function CuratedPlaylistsPage() {
         )
       : [...playlists];
 
-    return results.sort(sortNewestFirst);
+    return results.sort(
+      sortOrder === "name"
+        ? (a, b) => a.name.localeCompare(b.name) || sortNewestFirst(a, b)
+        : sortNewestFirst,
+    );
   }, [
     playlists,
     searchQuery,
+    sortOrder,
   ]);
 
   const hasActiveSearch = searchQuery.trim().length > 0;
 
-  const { featured, collections } = useMemo(() => {
-    const groups: { name: string; playlists: CuratedPlaylistWithBrowseAssignments[] }[] = [];
-    if (hasActiveSearch) return { featured: [], collections: visiblePlaylists.length ? [{ name: "Search results", playlists: visiblePlaylists }] : [] };
-
-    const byId = new Map(visiblePlaylists.map((playlist) => [playlist.id, playlist]));
-    const selected = new Set<number>();
-    const take = (candidates: CuratedPlaylistWithBrowseAssignments[], limit = Infinity) => {
-      const result: CuratedPlaylistWithBrowseAssignments[] = [];
-      for (const playlist of candidates) {
-        if (result.length >= limit) break;
-        if (selected.has(playlist.id)) continue;
-        selected.add(playlist.id);
-        result.push(playlist);
-      }
-      return result;
-    };
-    const manual = (key: "featured" | "popular" | "trending") => (manualShelves?.[key] ?? [])
-      .map((item) => byId.get(item.playlist_id))
-      .filter((playlist): playlist is CuratedPlaylistWithBrowseAssignments => Boolean(playlist));
-
-    const featured = take([...manual("featured"), ...visiblePlaylists], 2);
-    const addGroup = (name: string, candidates: CuratedPlaylistWithBrowseAssignments[], limit = Infinity) => {
-      const playlists = take(candidates, limit);
-      if (playlists.length) groups.push({ name, playlists });
-    };
-    addGroup("Recently curated", visiblePlaylists, 4);
-    addGroup("Staff picks", manual("trending"));
-    addGroup("Popular right now", manual("popular"));
-    addGroup("More playlists", visiblePlaylists);
-    return { featured, collections: groups };
-  }, [hasActiveSearch, manualShelves, visiblePlaylists]);
-
   return (
     <main className={styles.page}>
       <GlobalSearchBar position="flow" musicFieldStyle darkSimilarButton />
-      <h1 className={styles.playlistHeading}>Curated playlists made for the edit</h1>
       <div className={`${styles.stackedSectionRow} ${styles.firstSectionRow} filmwave-section-heading-row ${editorial.headingRow}`}>
-        <h2 className={styles.stackedSectionHeading}>{hasActiveSearch ? "Search results" : "Featured playlists"}</h2>
-        <div className={editorial.search} role="search">
-          <input
-            type="search"
-            aria-label="Search playlists"
-            placeholder="Search by playlist, genre, or keyword"
-            value={searchQuery}
-            onChange={(event) => setSearchQuery(event.target.value)}
-            onKeyDown={(event) => { if (event.key === "Escape") setSearchQuery(""); }}
-          />
-          {searchQuery && <button type="button" aria-label="Clear playlist search" onClick={() => setSearchQuery("")}><XIcon size={14} /></button>}
+        <div className={editorial.heading}>
+          <h1 className={styles.stackedSectionHeading}>Curated playlists</h1>
+          {!loading && !error && <span className={editorial.count}>{visiblePlaylists.length} {visiblePlaylists.length === 1 ? "playlist" : "playlists"}</span>}
+        </div>
+        <div className={editorial.controls}>
+          <div className={editorial.search} role="search">
+            <input
+              type="search"
+              aria-label="Search playlists"
+              placeholder="Search playlists"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              onKeyDown={(event) => { if (event.key === "Escape") setSearchQuery(""); }}
+            />
+            {searchQuery && <button type="button" aria-label="Clear playlist search" onClick={() => setSearchQuery("")}><XIcon size={14} /></button>}
+          </div>
+          <label className={editorial.sort}>
+            <span>Sort by</span>
+            <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value === "name" ? "name" : "newest")}>
+              <option value="newest">Newest</option>
+              <option value="name">A–Z</option>
+            </select>
+          </label>
         </div>
       </div>
 
       {loading && (
-        <div role="status" aria-label="Loading playlists">
-          <div className={editorial.featuredGrid}>
-            {Array.from({ length: 2 }, (_, index) => (
-              <div key={index} className={editorial.featuredPlaceholder}><span className={`${skeletonStyles.block} ${skeletonStyles.cover}`} /></div>
-            ))}
-          </div>
-          <div className={`${styles.playlistGrid} ${editorial.loadingGrid}`}>
-            {Array.from({ length: 4 }, (_, index) => <CuratedPlaylistCardSkeleton key={index} squareMedia={false} />)}
-          </div>
+        <div className={styles.playlistGrid} role="status" aria-label="Loading playlists">
+          {Array.from({ length: 8 }, (_, index) => <CuratedPlaylistCardSkeleton key={index} squareMedia={false} />)}
         </div>
       )}
 
@@ -186,29 +153,13 @@ export default function CuratedPlaylistsPage() {
         <MusicLibraryEmptyState title="No playlists found" description="Search for something different." />
       )}
 
-      {!loading && !error && featured.length > 0 && (
-        <section className={editorial.featuredGrid} data-single={featured.length === 1 ? "true" : undefined} aria-label="Featured playlists">
-          {featured.map((playlist, index) => (
-            <CuratedPlaylistCard key={playlist.id} playlist={playlist} index={index}
-              variant="editorial" featureArtworkUrl={playlist.feature_cover_image_url} />
+      {!loading && !error && visiblePlaylists.length > 0 && (
+        <section className={styles.playlistGrid} aria-label="Curated playlists">
+          {visiblePlaylists.map((playlist, index) => (
+            <CuratedPlaylistCard key={playlist.id} playlist={playlist} index={index} variant="curatedPage" rectangularMedia />
           ))}
         </section>
       )}
-
-      {!loading && !error && collections.map((group) => (
-        <section key={group.name} aria-label={group.name}>
-          {!hasActiveSearch && (
-            <div className={`${styles.stackedSectionRow} filmwave-section-heading-row`}>
-              <h2 className={styles.stackedSectionHeading}>{group.name}</h2>
-            </div>
-          )}
-          <div className={styles.playlistGrid}>
-            {group.playlists.map((playlist, index) => (
-              <CuratedPlaylistCard key={playlist.id} playlist={playlist} index={index} variant="curatedPage" rectangularMedia />
-            ))}
-          </div>
-        </section>
-      ))}
       <div className={styles.footer}>
         <Footer showTopBorder={false} />
       </div>
