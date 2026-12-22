@@ -36,11 +36,11 @@ function sortNewestFirst(a: CuratedPlaylist, b: CuratedPlaylist) {
 
 function CuratedPlaylistsLoadingSkeleton() {
   return (
-    <div className={shelfStyles.shelf} aria-label="Loading playlists">
+    <div className={`${shelfStyles.shelf} ${shelfStyles.curatedPage}`} aria-label="Loading playlists">
       <div className={shelfStyles.viewport}>
         <div className={`flex overflow-hidden ${shelfStyles.scroller}`}>
           {Array.from({ length: 4 }, (_, index) => (
-            <CuratedPlaylistCardSkeleton key={index} />
+            <CuratedPlaylistCardSkeleton key={index} squareMedia={false} />
           ))}
         </div>
       </div>
@@ -187,7 +187,6 @@ export default function CuratedPlaylistsPage() {
       <div className={styles.content}>
         <CatalogueHeadingSearch
           title="Curated playlists made for the edit."
-          description="A highly curated collection of playlists built around moods, genres, scenes, and production styles."
           placeholder="search by playlist, genre, or keyword"
           searchLabel="Search playlists"
           query={searchQuery}
