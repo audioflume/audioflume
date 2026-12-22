@@ -33,7 +33,6 @@ type CuratedPlaylistShelfProps = {
   viewAllHref?: string;
   viewAllLabel?: string;
   className?: string;
-  cardVariant?: "default" | "home" | "curatedPage";
 };
 
 const FALLBACK_GRADIENTS = [
@@ -54,15 +53,11 @@ export function CuratedPlaylistCard({
   index,
   variant = "default",
   discoverPlaybackIcon = true,
-  rectangularMedia = false,
-  featureArtworkUrl,
 }: {
   playlist: CuratedPlaylistCardItem;
   index: number;
-  variant?: "default" | "home" | "curatedPage" | "editorial";
+  variant?: "default" | "home" | "curatedPage";
   discoverPlaybackIcon?: boolean;
-  rectangularMedia?: boolean;
-  featureArtworkUrl?: string | null;
 }) {
   const href = playlist.href || `/curated-playlists/${playlist.id}`;
   const fallbackGradient =
@@ -70,46 +65,38 @@ export function CuratedPlaylistCard({
 
   const isHomeVariant = variant === "home";
   const isCuratedPageVariant = variant === "curatedPage";
-  const isEditorialVariant = variant === "editorial";
-  const usesPreview = isCuratedPageVariant || isEditorialVariant;
-  const usesHomeLayout = isHomeVariant || usesPreview;
-  const artworkUrl = isEditorialVariant ? featureArtworkUrl || playlist.cover_image_url : playlist.cover_image_url;
+  const usesHomeLayout = isHomeVariant || isCuratedPageVariant;
 
   return (
     <div className={cardStyles.shell}>
       <PlaylistCardShell
         href={href}
-        className={`${cardStyles.card}${usesHomeLayout ? ` ${cardStyles.homeCard}` : ""}${usesPreview ? ` ${cardWaveformStyles.cardHost}` : ""}`}
-        mediaClassName={`${cardStyles.image}${isHomeVariant ? ` ${cardStyles.homeImage}` : ""}${isEditorialVariant ? ` ${cardStyles.editorialImage}` : ""}`}
-        squareMedia={isCuratedPageVariant && !rectangularMedia}
+        className={`${cardStyles.card}${usesHomeLayout ? ` ${cardStyles.homeCard}` : ""}${isCuratedPageVariant ? ` ${cardWaveformStyles.cardHost}` : ""}`}
+        mediaClassName={`${cardStyles.image}${isHomeVariant ? ` ${cardStyles.homeImage}` : ""}`}
+        squareMedia={isCuratedPageVariant}
         mediaDataAttribute="data-curated-playlist-image"
         mediaStyle={{
-          background: artworkUrl
+          background: playlist.cover_image_url
             ? "var(--media-overlay-solid)"
             : fallbackGradient,
         }}
         media={
           <>
-            {artworkUrl && (
+            {playlist.cover_image_url && (
               <Image
-                src={artworkUrl}
+                src={playlist.cover_image_url}
                 alt={playlist.name}
                 fill
-                sizes={isEditorialVariant ? "(min-width: 760px) 60vw, 100vw" : "(min-width: 1280px) 420px, (min-width: 900px) 32vw, (min-width: 560px) 48vw, 100vw"}
+                sizes="(min-width: 1280px) 420px, (min-width: 900px) 32vw, (min-width: 560px) 48vw, 100vw"
                 className={cardStyles.media}
                 unoptimized
               />
             )}
 
-            {isHomeVariant || isEditorialVariant ? (
+            {isHomeVariant ? (
               <>
                 <span className={cardStyles.homeShade} />
-                {isEditorialVariant ? (
-                  <div className={cardStyles.editorialCopy}>
-                    <h3>{playlist.name}</h3>
-                    <span>{formatSongCount(playlist.song_count)}</span>
-                  </div>
-                ) : <strong className={cardStyles.homeTitle}>{playlist.name}</strong>}
+                <strong className={cardStyles.homeTitle}>{playlist.name}</strong>
               </>
             ) : null}
           </>
@@ -123,14 +110,14 @@ export function CuratedPlaylistCard({
             <CuratedPlaylistPlayButton
               playlistId={playlist.id}
               playlistName={playlist.name}
-              previewEnabled={usesPreview}
+              previewEnabled={isCuratedPageVariant}
               discoverPlaybackIcon={discoverPlaybackIcon}
-              className={`${cardStyles.playButton}${usesHomeLayout ? ` ${cardStyles.homePlayButton}` : ""}${usesPreview ? ` ${cardStyles.curatedPagePlayButton}` : ""}`}
+              className={`${cardStyles.playButton}${usesHomeLayout ? ` ${cardStyles.homePlayButton}` : ""}${isCuratedPageVariant ? ` ${cardStyles.curatedPagePlayButton}` : ""}`}
             />
           </>
         }
         details={
-          !isHomeVariant && !isEditorialVariant ? (
+          !isHomeVariant ? (
             <Link href={href} className={cardStyles.details} aria-label={`View playlist ${playlist.name}`}>
               <div className={cardStyles.copy}>
                 <h3>{playlist.name}</h3>
@@ -147,10 +134,10 @@ export function CuratedPlaylistCard({
   );
 }
 
-export function CuratedPlaylistCardSkeleton({ squareMedia = true }: { squareMedia?: boolean } = {}) {
+export function CuratedPlaylistCardSkeleton() {
   return (
     <div className={cardStyles.shell} aria-hidden="true">
-      <PlaylistCardShell className={`${cardStyles.card} ${cardStyles.homeCard}`} squareMedia={squareMedia}
+      <PlaylistCardShell className={`${cardStyles.card} ${cardStyles.homeCard}`} squareMedia
         mediaClassName={cardStyles.image} media={<span className={`${skeletonStyles.block} ${skeletonStyles.cover}`} />}
         details={<div className={cardStyles.details}><div className={cardStyles.copy}><h3><span className={skeletonStyles.block}>Playlist name</span></h3><p><span className={skeletonStyles.block}>12 tracks</span></p></div></div>}
       />
@@ -164,7 +151,6 @@ export default function CuratedPlaylistShelf({
   viewAllHref,
   viewAllLabel = "View playlists",
   className = "mt-12",
-  cardVariant = "default",
 }: CuratedPlaylistShelfProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   function getCardStep(scroller: HTMLDivElement) {
@@ -228,7 +214,7 @@ export default function CuratedPlaylistShelf({
 
   return (
     <div className={className}>
-      <section className={`${shelfStyles.shelf}${cardVariant === "curatedPage" ? ` ${shelfStyles.curatedPage}` : ""}`}>
+      <section className={shelfStyles.shelf}>
         <div
           className={`${shelfStyles.heading}${viewAllHref ? " discover-section-header" : ""}`}
         >
@@ -253,8 +239,6 @@ export default function CuratedPlaylistShelf({
                 key={playlist.id}
                 playlist={playlist}
                 index={index}
-                variant={cardVariant}
-                rectangularMedia={cardVariant === "curatedPage"}
               />
             ))}
 
