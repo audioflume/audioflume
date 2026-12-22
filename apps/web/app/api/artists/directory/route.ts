@@ -16,6 +16,7 @@ type ArtistRow = {
   hero_image_url: string | null;
   hero_image_position_x: number | null;
   hero_image_position_y: number | null;
+  created_at: string | null;
 };
 
 type SongLink = { artist_id: string; song_id: string };
@@ -25,7 +26,7 @@ export async function GET() {
   try {
     const { data, error: artistError } = await supabaseServer
       .from("artists")
-      .select("id, name, slug, designation, intro_text, profile_image_url, hero_image_url, hero_image_position_x, hero_image_position_y")
+      .select("id, name, slug, designation, intro_text, profile_image_url, hero_image_url, hero_image_position_x, hero_image_position_y, created_at")
       .eq("status", "approved")
       .order("name", { ascending: true });
 
@@ -105,6 +106,7 @@ export async function GET() {
           hero_image_position_x: artist.hero_image_position_x ?? 50,
           hero_image_position_y: artist.hero_image_position_y ?? 50,
           genres: [...(genresByArtist.get(artist.id) ?? [])].sort((a, b) => a.localeCompare(b)),
+          created_at: artist.created_at,
           track_count: trackCounts.get(artist.id) ?? 0,
           songs: (songIdsByArtist.get(artist.id) ?? [])
             .map((songId) => songsById.get(songId))
