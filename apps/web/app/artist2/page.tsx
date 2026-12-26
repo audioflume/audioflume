@@ -48,7 +48,7 @@ function ArtistPreviewCard() {
         details={
           <div className={styles.artistDetails}>
             <div className={playlistCardStyles.copy}>
-              <h3>Artist preview</h3>
+              <h3 className={playlistCardStyles.oversizedTitle}>Artist preview</h3>
               <p>Layout placeholder</p>
             </div>
 
@@ -145,7 +145,7 @@ function ArtistCard({
         details={
           <Link className={styles.artistDetails} href={href} aria-label={`Explore artist ${artist.name}`}>
             <div className={playlistCardStyles.copy}>
-              <h3 className={styles.artistName}>{artist.name}</h3>
+              <h3 className={`${styles.artistName} ${playlistCardStyles.oversizedTitle}`}>{artist.name}</h3>
               {artist.designation ? <p>{artist.designation}</p> : null}
             </div>
             <span className={styles.artistExplore}>
@@ -221,7 +221,7 @@ export default function Artist2Page() {
               <div className={playlistCardStyles.shell} key={index} aria-hidden="true">
                 <PlaylistCardShell className={`${playlistCardStyles.card} ${styles.artistCard}`} squareMedia mediaClassName={styles.artistMedia}
                   media={<span className={`${skeletonStyles.block} ${skeletonStyles.cover}`} />}
-                  details={<div className={styles.artistDetails}><div className={playlistCardStyles.copy}><h3><span className={skeletonStyles.block}>Artist name</span></h3><p><span className={skeletonStyles.block}>Composer</span></p></div></div>}
+                  details={<div className={styles.artistDetails}><div className={playlistCardStyles.copy}><h3 className={playlistCardStyles.oversizedTitle}><span className={skeletonStyles.block}>Artist name</span></h3><p><span className={skeletonStyles.block}>Composer</span></p></div></div>}
                 />
               </div>
             ))}
