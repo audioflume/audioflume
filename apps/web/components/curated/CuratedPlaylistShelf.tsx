@@ -53,11 +53,13 @@ export function CuratedPlaylistCard({
   index,
   variant = "default",
   discoverPlaybackIcon = true,
+  oversizedTitle = false,
 }: {
   playlist: CuratedPlaylistCardItem;
   index: number;
   variant?: "default" | "home" | "curatedPage";
   discoverPlaybackIcon?: boolean;
+  oversizedTitle?: boolean;
 }) {
   const href = playlist.href || `/curated-playlists/${playlist.id}`;
   const fallbackGradient =
@@ -85,7 +87,7 @@ export function CuratedPlaylistCard({
             {playlist.cover_image_url && (
               <Image
                 src={playlist.cover_image_url}
-                alt={playlist.name}
+                alt={oversizedTitle ? "" : playlist.name}
                 fill
                 sizes="(min-width: 1280px) 420px, (min-width: 900px) 32vw, (min-width: 560px) 48vw, 100vw"
                 className={cardStyles.media}
@@ -93,7 +95,9 @@ export function CuratedPlaylistCard({
               />
             )}
 
-            {isHomeVariant ? (
+            {oversizedTitle ? (
+              <h3 className={cardStyles.oversizedTitle}>{playlist.name}</h3>
+            ) : isHomeVariant ? (
               <>
                 <span className={cardStyles.homeShade} />
                 <strong className={cardStyles.homeTitle}>{playlist.name}</strong>
@@ -120,7 +124,7 @@ export function CuratedPlaylistCard({
           !isHomeVariant ? (
             <Link href={href} className={cardStyles.details} aria-label={`View playlist ${playlist.name}`}>
               <div className={cardStyles.copy}>
-                <h3>{playlist.name}</h3>
+                {!oversizedTitle && <h3>{playlist.name}</h3>}
                 <p>{formatSongCount(playlist.song_count)}</p>
               </div>
               <span className={cardStyles.viewPlaylist}>
@@ -134,12 +138,12 @@ export function CuratedPlaylistCard({
   );
 }
 
-export function CuratedPlaylistCardSkeleton() {
+export function CuratedPlaylistCardSkeleton({ oversizedTitle = false }: { oversizedTitle?: boolean } = {}) {
   return (
     <div className={cardStyles.shell} aria-hidden="true">
       <PlaylistCardShell className={`${cardStyles.card} ${cardStyles.homeCard}`} squareMedia
         mediaClassName={cardStyles.image} media={<span className={`${skeletonStyles.block} ${skeletonStyles.cover}`} />}
-        details={<div className={cardStyles.details}><div className={cardStyles.copy}><h3><span className={skeletonStyles.block}>Playlist name</span></h3><p><span className={skeletonStyles.block}>12 tracks</span></p></div></div>}
+        details={<div className={cardStyles.details}><div className={cardStyles.copy}>{!oversizedTitle && <h3><span className={skeletonStyles.block}>Playlist name</span></h3>}<p><span className={skeletonStyles.block}>12 tracks</span></p></div></div>}
       />
     </div>
   );
