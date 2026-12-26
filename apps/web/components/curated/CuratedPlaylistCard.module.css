@@ -55,8 +55,8 @@
   overflow: hidden;
   color: var(--text-primary);
   font-family: var(--discover-playlist-card-title-font-family, inherit);
-  font-size: 16px;
-  font-weight: 400;
+  font-size: var(--curated-playlist-title-size, 16px);
+  font-weight: var(--curated-playlist-title-weight, 400);
   letter-spacing: -0.015em;
   line-height: 1.15;
   text-overflow: ellipsis;
@@ -209,22 +209,8 @@
 }
 
 .oversizedTitle {
-  position: absolute;
-  inset: 7% max(12%, 54px) 18% 7%;
-  z-index: 2;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  margin: 0;
-  color: #ffffff;
-  font-family: var(--discover-playlist-card-title-font-family, inherit);
-  font-size: clamp(24px, 12.5cqw, 76px);
-  font-weight: 500;
-  letter-spacing: -0.055em;
-  line-height: 0.98;
-  text-align: left;
-  overflow-wrap: normal;
-  mix-blend-mode: difference;
+  --curated-playlist-title-size: 22px;
+  --curated-playlist-title-weight: 500;
 }
 
 .homePlayButton {
