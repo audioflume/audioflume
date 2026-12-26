@@ -210,7 +210,7 @@
 
 .oversizedTitle {
   --curated-playlist-title-size: 22px;
-  --curated-playlist-title-weight: 500;
+  --curated-playlist-title-weight: 300;
 }
 
 .homePlayButton {
