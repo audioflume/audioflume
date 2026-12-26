@@ -31,8 +31,8 @@ function sortNewestFirst(a: CuratedPlaylist, b: CuratedPlaylist) {
 
 function CuratedPlaylistsLoadingSkeleton() {
   return (
-    <div className={styles.playlistGrid} aria-label="Loading playlists">
-      {Array.from({ length: 8 }, (_, index) => (
+    <div className={styles.grid} aria-label="Loading playlists">
+      {Array.from({ length: 9 }, (_, index) => (
         <CuratedPlaylistCardSkeleton key={index} />
       ))}
     </div>
@@ -158,7 +158,7 @@ export default function CuratedPlaylistsPage() {
           {!loading &&
             !error &&
             visiblePlaylists.length > 0 && (
-              <section className={styles.playlistGrid} aria-label="Curated playlists">
+              <section className={styles.grid} aria-label="Curated playlists">
                   {visiblePlaylists.map((playlist, index) => (
                     <CuratedPlaylistCard
                       key={playlist.id}
