@@ -33,7 +33,7 @@ function CuratedPlaylistsLoadingSkeleton() {
   return (
     <div className={styles.grid} aria-label="Loading playlists">
       {Array.from({ length: 9 }, (_, index) => (
-        <CuratedPlaylistCardSkeleton key={index} />
+        <CuratedPlaylistCardSkeleton key={index} oversizedTitle />
       ))}
     </div>
   );
@@ -165,6 +165,7 @@ export default function CuratedPlaylistsPage() {
                       playlist={playlist}
                       index={index}
                       variant="curatedPage"
+                      oversizedTitle
                     />
                   ))}
               </section>
