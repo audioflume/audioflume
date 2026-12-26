@@ -87,7 +87,7 @@ export function CuratedPlaylistCard({
             {playlist.cover_image_url && (
               <Image
                 src={playlist.cover_image_url}
-                alt={oversizedTitle ? "" : playlist.name}
+                alt={playlist.name}
                 fill
                 sizes="(min-width: 1280px) 420px, (min-width: 900px) 32vw, (min-width: 560px) 48vw, 100vw"
                 className={cardStyles.media}
@@ -95,9 +95,7 @@ export function CuratedPlaylistCard({
               />
             )}
 
-            {oversizedTitle ? (
-              <h3 className={cardStyles.oversizedTitle}>{playlist.name}</h3>
-            ) : isHomeVariant ? (
+            {isHomeVariant ? (
               <>
                 <span className={cardStyles.homeShade} />
                 <strong className={cardStyles.homeTitle}>{playlist.name}</strong>
@@ -124,7 +122,7 @@ export function CuratedPlaylistCard({
           !isHomeVariant ? (
             <Link href={href} className={cardStyles.details} aria-label={`View playlist ${playlist.name}`}>
               <div className={cardStyles.copy}>
-                {!oversizedTitle && <h3>{playlist.name}</h3>}
+                <h3 className={oversizedTitle ? cardStyles.oversizedTitle : undefined}>{playlist.name}</h3>
                 <p>{formatSongCount(playlist.song_count)}</p>
               </div>
               <span className={cardStyles.viewPlaylist}>
@@ -143,7 +141,7 @@ export function CuratedPlaylistCardSkeleton({ oversizedTitle = false }: { oversi
     <div className={cardStyles.shell} aria-hidden="true">
       <PlaylistCardShell className={`${cardStyles.card} ${cardStyles.homeCard}`} squareMedia
         mediaClassName={cardStyles.image} media={<span className={`${skeletonStyles.block} ${skeletonStyles.cover}`} />}
-        details={<div className={cardStyles.details}><div className={cardStyles.copy}>{!oversizedTitle && <h3><span className={skeletonStyles.block}>Playlist name</span></h3>}<p><span className={skeletonStyles.block}>12 tracks</span></p></div></div>}
+        details={<div className={cardStyles.details}><div className={cardStyles.copy}><h3 className={oversizedTitle ? cardStyles.oversizedTitle : undefined}><span className={skeletonStyles.block}>Playlist name</span></h3><p><span className={skeletonStyles.block}>12 tracks</span></p></div></div>}
       />
     </div>
   );
