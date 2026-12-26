@@ -160,21 +160,13 @@
   padding: 8px 18px;
 }
 
-.grid,
-.playlistGrid {
+.grid {
   --filmwave-curated-shelf-card-width: 100%;
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: start;
   column-gap: min(var(--filmwave-page-gutter), 48px);
   row-gap: 40px;
-}
-
-.grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.playlistGrid {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .artistCard {
@@ -186,7 +178,6 @@
 }
 
 .grid :global([data-curated-playlist-image]),
-.playlistGrid :global([data-curated-playlist-image]),
 .artistMedia {
   isolation: isolate;
 }
@@ -203,8 +194,7 @@
 }
 
 .artistMedia::after,
-.grid :global([data-curated-playlist-image])::after,
-.playlistGrid :global([data-curated-playlist-image])::after {
+.grid :global([data-curated-playlist-image])::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -356,15 +346,13 @@
 }
 
 @media (max-width: 900px) {
-  .grid,
-  .playlistGrid {
+  .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 520px) {
-  .grid,
-  .playlistGrid {
+  .grid {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -698,7 +686,7 @@
   .intro h1 { font-size: clamp(40px, 8vw, 60px); }
   .browser { padding: 20px 0 0; }
   .genrePills { gap: 7px; }
-  .grid, .playlistGrid { column-gap: min(var(--filmwave-page-gutter), 48px); row-gap: 32px; }
+  .grid { column-gap: min(var(--filmwave-page-gutter), 48px); row-gap: 32px; }
   .column { gap: 10px; }
   .cardShape0, .cardShape1, .cardShape2, .cardShape3, .cardShape4, .cardShape5 { aspect-ratio: 1 / 1.05; }
   .featuredCard { aspect-ratio: 1 / 1.2; }
