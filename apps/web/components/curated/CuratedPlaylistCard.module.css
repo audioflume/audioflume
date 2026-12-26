@@ -218,12 +218,13 @@
   margin: 0;
   color: #ffffff;
   font-family: var(--discover-playlist-card-title-font-family, inherit);
-  font-size: clamp(32px, 18cqw, 108px);
+  font-size: clamp(24px, 12.5cqw, 76px);
   font-weight: 500;
   letter-spacing: -0.055em;
   line-height: 0.98;
   text-align: left;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  mix-blend-mode: difference;
 }
 
 .homePlayButton {
