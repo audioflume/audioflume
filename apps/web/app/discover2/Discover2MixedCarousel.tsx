@@ -158,7 +158,20 @@ export default function Discover2MixedCarousel({ songs, variant = "discover2", s
       if (artists[index + 1]) result.push({ kind: "artist", data: artists[index + 1] });
       if (playable[index]) result.push({ kind: "song", data: playable[index] });
     }
-    return newestFirst ? result.sort((a, b) => itemAddedAt(b) - itemAddedAt(a)) : result;
+    if (!newestFirst) return result;
+
+    // Start with the newest item overall, then interleave the newest of each kind.
+    const groups = (["song", "artist", "playlist"] as const)
+      .map((kind) => result.filter((item) => item.kind === kind))
+      .filter((group) => group.length > 0)
+      .sort((a, b) => itemAddedAt(b[0]) - itemAddedAt(a[0]));
+    const mixed: Item[] = [];
+    for (let index = 0; index < Math.max(0, ...groups.map((group) => group.length)); index++) {
+      for (const group of groups) {
+        if (group[index]) mixed.push(group[index]);
+      }
+    }
+    return mixed;
   }, [artists, playlists, playable, newestFirst]);
 
   const loopEnabled = items.length >= 5;
