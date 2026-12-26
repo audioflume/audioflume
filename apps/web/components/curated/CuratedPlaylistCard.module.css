@@ -210,22 +210,20 @@
 
 .oversizedTitle {
   position: absolute;
-  inset: 14% 8% 20%;
+  inset: 7% max(12%, 54px) 18% 7%;
   z-index: 2;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-content: center;
+  align-content: start;
   margin: 0;
   color: #ffffff;
   font-family: var(--discover-playlist-card-title-font-family, inherit);
-  font-size: clamp(28px, 14cqw, 86px);
+  font-size: clamp(32px, 18cqw, 108px);
   font-weight: 500;
   letter-spacing: -0.055em;
   line-height: 0.98;
-  text-align: center;
-  text-wrap: balance;
+  text-align: left;
   overflow-wrap: anywhere;
-  text-shadow: 0 2px 22px rgba(0, 0, 0, 0.38);
 }
 
 .homePlayButton {
