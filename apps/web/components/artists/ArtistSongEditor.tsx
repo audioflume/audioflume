@@ -700,14 +700,14 @@ export default function ArtistSongEditor({
                         {warningsOpen ? "Hide warnings" : "Show warnings"}
                       </button>
                     ) : null}
+                    {warningsOpen && editWarnings.length > 1 ? (
+                      <ul className="mt-3 grid gap-1.5 text-[11px] leading-5">
+                        {editWarnings.map((warning) => (
+                          <li key={warning}>{warning}</li>
+                        ))}
+                      </ul>
+                    ) : null}
                   </div>
-                  {warningsOpen && editWarnings.length > 1 ? (
-                    <ul className="grid gap-1.5 rounded-[3px] border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] p-3 text-[11px] leading-5 text-[var(--text-secondary)]">
-                      {editWarnings.map((warning) => (
-                        <li key={warning}>{warning}</li>
-                      ))}
-                    </ul>
-                  ) : null}
                 </>
               ) : (
                 <div className="rounded-[3px] bg-[rgba(72,181,113,0.08)] p-3 text-xs font-medium text-[#48b571]">

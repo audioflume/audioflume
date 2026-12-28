@@ -1854,15 +1854,14 @@ export default function AdminSongForm({ mode, songId, isAdmin }: AdminSongFormPr
                           {warningsOpen ? "Hide warnings" : "Show warnings"}
                         </button>
                       )}
+                      {warningsOpen && uploadWarnings.length > 1 && (
+                        <ul className="mt-3 grid gap-1.5 text-[11px] leading-5">
+                          {uploadWarnings.map((warning) => (
+                            <li key={warning}>{warning}</li>
+                          ))}
+                        </ul>
+                      )}
                     </div>
-
-                    {warningsOpen && uploadWarnings.length > 1 && (
-                      <ul className="grid gap-1.5 rounded-lg border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] p-3 text-[11px] leading-5 text-[var(--text-secondary)]">
-                        {uploadWarnings.map((warning) => (
-                          <li key={warning}>{warning}</li>
-                        ))}
-                      </ul>
-                    )}
                   </>
                 ) : (
                   <div className="rounded-lg bg-[rgba(72,181,113,0.08)] p-3 text-xs font-medium text-[#48b571]">
