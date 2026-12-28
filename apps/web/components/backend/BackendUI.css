@@ -178,8 +178,11 @@ main:has(> aside[class*="admin-sidebar-width"])
 
 .filmwave-song-upload-drop[data-dragging="true"],
 .filmwave-song-upload-drop:hover:not(:disabled) {
-  background: var(--bg-hover);
   border-color: var(--text-secondary);
+}
+
+.filmwave-song-upload-drop[data-dragging="true"] {
+  background: var(--bg-hover);
 }
 
 .filmwave-song-upload-drop:disabled {
