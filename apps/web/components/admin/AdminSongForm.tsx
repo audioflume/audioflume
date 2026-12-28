@@ -713,7 +713,7 @@ function TextInput({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="h-9 w-full rounded-lg border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] px-3 pr-10 text-xs text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--text-secondary)]"
+          className="filmwave-backend-input filmwave-backend-input-end-control"
         />
 
         <div className="absolute right-2 top-1/2 flex -translate-y-1/2 flex-col">
@@ -745,7 +745,7 @@ function TextInput({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
-      className="h-9 w-full rounded-lg border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] px-3 text-xs text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-muted)] focus:border-[var(--text-secondary)]"
+      className="filmwave-backend-input"
     />
   );
 }
@@ -764,17 +764,10 @@ function SelectInput({
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`h-9 w-full appearance-none rounded-lg border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] px-3 pr-10 text-xs outline-none transition focus:border-[var(--text-secondary)] ${
-          value ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]"
-        }`}
+        className="filmwave-backend-select"
       >
         {children}
       </select>
-
-      <ChevronDownIcon
-        size={16}
-        className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"
-      />
     </div>
   );
 }
@@ -1603,7 +1596,7 @@ export default function AdminSongForm({ mode, songId, isAdmin }: AdminSongFormPr
         }}
       >
         <form
-          className="filmwave-song-form grid w-full gap-4 xl:grid-cols-[minmax(0,1fr)_340px]"
+          className="filmwave-song-form"
           onSubmit={(e) => {
             e.preventDefault();
 
@@ -1615,7 +1608,7 @@ export default function AdminSongForm({ mode, songId, isAdmin }: AdminSongFormPr
             handleSaveSong();
           }}
         >
-          <div className="grid min-w-0 gap-4">
+          <div className="filmwave-song-form-main">
             <BackendSongFileUpload
               audioFile={audioFile}
               onAudioFileChange={(file) => {
@@ -1884,7 +1877,7 @@ export default function AdminSongForm({ mode, songId, isAdmin }: AdminSongFormPr
               uploadedFiles.stems.length > 0) && (
               <div className="grid gap-3">
                   {saveStatus && (
-                    <div className="flex items-center gap-2 rounded-[3px] bg-[#e9e9e9] p-3">
+                    <div className="flex items-center gap-2 rounded-[3px] bg-[var(--bg-tertiary)] p-3">
                       <UploadStatusIcon
                         status={saveStatus}
                         isSaving={isSaving}
@@ -1959,7 +1952,7 @@ export default function AdminSongForm({ mode, songId, isAdmin }: AdminSongFormPr
                   disabled={isSaving || isGeneratingPeaks}
                   className="w-full"
                 >
-                  {!isSaving && <UploadIcon size={15} />}
+                  {!isSaving && (isEditMode ? <CheckMarkIcon size={15} strokeWidth={2} /> : <UploadIcon size={15} />)}
                   <span>{submitLabel}</span>
                 </BackendButton>
 

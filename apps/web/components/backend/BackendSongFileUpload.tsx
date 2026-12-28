@@ -8,7 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import BackendArtworkUpload from "@/components/backend/BackendArtworkUpload";
-import { SongUploadDropzone, SongUploadFileRow, songUploadFileSize } from "@/components/backend/SongUploadPanel";
+import { BackendUploadIllustration, SongUploadDropzone, SongUploadFileRow, songUploadFileSize } from "@/components/backend/SongUploadPanel";
 
 function fileKey(file: File) {
   return `${file.name}:${file.size}:${file.lastModified}`;
@@ -104,7 +104,7 @@ export default function BackendSongFileUpload({
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="filmwave-song-file-upload">
       {topAction ? <div className="flex justify-end">{topAction}</div> : null}
       <section className="filmwave-backend-section filmwave-song-form-card filmwave-song-upload-panel">
         <input
@@ -157,10 +157,11 @@ export default function BackendSongFileUpload({
         footer={artworkFooter}
       />
 
-      <section className="filmwave-backend-section filmwave-song-form-card p-5">
-        <h2 className="mb-3 font-[family-name:var(--font-aktiv-grotesk)] text-base font-medium leading-6 tracking-[-0.03em] text-[var(--text-primary)]">
-          Stems
-        </h2>
+      <section className="filmwave-backend-section filmwave-song-form-card">
+        <div className="filmwave-song-form-header">
+          <h2 className="filmwave-backend-section-title">Stems</h2>
+        </div>
+        <div className="filmwave-song-form-body">
         <input
           ref={stemsInputRef}
           type="file"
@@ -182,14 +183,11 @@ export default function BackendSongFileUpload({
             const files = Array.from(event.dataTransfer.files).filter((file) => file.type.startsWith("audio/"));
             if (files.length) appendStemFiles(files);
           }}
-          className="group flex min-h-[88px] w-full cursor-pointer items-center justify-center gap-4 rounded-[3px] border-[1.25px] border-dashed border-[var(--border)] bg-[var(--bg-secondary)] p-5 text-left transition hover:border-[var(--border-hover)] hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+          className="filmwave-song-upload-drop"
         >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center bg-[var(--bg-tertiary)] text-[var(--text-muted)]">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><path d="M12 16V4m-4.5 4.5L12 4l4.5 4.5M5 20h14" /></svg>
-          </span>
-          <span>
-            <span className="block text-xs font-medium text-[var(--text-primary)]">Drop stems here</span>
-            <span className="mt-1 block text-[11px] leading-4 text-[var(--text-secondary)]">Click to browse or drag and drop audio stems.</span>
+          <BackendUploadIllustration />
+          <span className="filmwave-song-upload-copy">
+            Drag and drop audio stems or <span className="filmwave-song-upload-choose">Choose files</span>
           </span>
         </button>
         {visibleStemLabels.length > 0 ? (
@@ -210,6 +208,7 @@ export default function BackendSongFileUpload({
             ) : null}
           </div>
         ) : null}
+        </div>
       </section>
     </div>
   );

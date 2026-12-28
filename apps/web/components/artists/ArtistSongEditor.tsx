@@ -2,6 +2,7 @@
 
 import PageLoading from "@/components/PageLoading";
 
+import CheckMarkIcon from "@/components/icons/CheckMarkIcon";
 import {
   type FormEvent,
   type ReactNode,
@@ -536,9 +537,9 @@ export default function ArtistSongEditor({
     <div>
       <form
         onSubmit={handleSubmit}
-        className="filmwave-song-form grid w-full gap-4 xl:grid-cols-[minmax(0,1fr)_340px]"
+        className="filmwave-song-form"
       >
-        <div className="filmwave-song-form-main grid min-w-0 gap-4">
+        <div className="filmwave-song-form-main">
           {beforeContent}
 
           {reviewFeedback?.notes ? (
@@ -554,7 +555,7 @@ export default function ArtistSongEditor({
 
           <SongFormSection
             title="Song Info"
-            bodyClassName="grid gap-3 px-5 pb-5 md:grid-cols-2 xl:grid-cols-4"
+            bodyClassName="grid md:grid-cols-2 xl:grid-cols-4"
           >
               <div>
                 <BackendInput
@@ -719,7 +720,7 @@ export default function ArtistSongEditor({
             <SongFormSection
               title="Save Status"
               divided
-              bodyClassName="grid gap-3 px-5 pb-5"
+              bodyClassName="grid"
             >
                 {error ? (
                   <div className="rounded-[3px] bg-[rgba(220,88,79,0.08)] p-3 text-xs leading-5 text-[#dc584f]">
@@ -741,6 +742,7 @@ export default function ArtistSongEditor({
                   disabled={saving || !title.trim()}
                   className="filmwave-backend-button filmwave-backend-button-primary w-full"
                 >
+                  {!saving && <CheckMarkIcon size={15} strokeWidth={2} />}
                   {saving ? "Saving..." : "Save Changes"}
                 </button>
               ) : null}

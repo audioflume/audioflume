@@ -795,10 +795,10 @@ export default function ArtistSongUploadForm({
   return (
     <div>
       <form
-        className="filmwave-song-form grid w-full gap-4 xl:grid-cols-[minmax(0,1fr)_340px]"
+        className="filmwave-song-form"
         onSubmit={handleSubmit}
       >
-        <div className="filmwave-song-form-main grid min-w-0 gap-4">
+        <div className="filmwave-song-form-main">
           <BackendSongFileUpload
             audioFile={audioFile}
             onAudioFileChange={(file) => void handleAudioFileChange(file)}
@@ -833,7 +833,7 @@ export default function ArtistSongUploadForm({
 
           <SongFormSection
             title="Song Info"
-            bodyClassName="grid gap-3 px-5 pb-5 md:grid-cols-2 xl:grid-cols-4"
+            bodyClassName="grid md:grid-cols-2 xl:grid-cols-4"
           >
               <div>
                 <BackendInput
@@ -949,7 +949,7 @@ export default function ArtistSongUploadForm({
           {createReleaseOpen ? (
             <SongFormSection
               title="New Release"
-              bodyClassName="grid gap-4 px-5 pb-5"
+              bodyClassName="grid"
             >
                 <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_180px_180px]">
                   <label className="block">
@@ -1109,7 +1109,7 @@ export default function ArtistSongUploadForm({
             <SongFormSection
               title="Upload Status"
               divided
-              bodyClassName="grid gap-3 px-5 pb-5"
+              bodyClassName="grid"
             >
                 {error ? (
                   <div className="rounded-[3px] bg-[rgba(220,88,79,0.08)] p-3 text-xs leading-5 text-[#dc584f]">

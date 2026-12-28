@@ -82,8 +82,8 @@ export function BackendSidebarShell({
       >
         {workspace && <div className="backend-workspace-brand">
           <Link className="backend-workspace-logo" href="/discover" aria-label="Audioflume — return to website">
-            <span className="backend-brand-full"><AudioflumeLogo /></span>
             <span className="backend-brand-mark"><AudioflumeMark /></span>
+            <span className="backend-brand-full"><AudioflumeLogo wordmarkOnly /></span>
           </Link>
           <button type="button" className="backend-collapse-toggle" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed} onClick={toggleCollapsed}>
             <svg width="11" height="11" viewBox="0 0 11 11" fill="none" aria-hidden="true"><path d="M2.5 4L5.5 7L8.5 4" stroke="currentColor" strokeWidth="1" strokeLinecap="butt" strokeLinejoin="miter" /></svg>

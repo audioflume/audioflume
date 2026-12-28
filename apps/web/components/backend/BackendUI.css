@@ -10,7 +10,14 @@
   --filmwave-backend-control-height: 40px;
   --filmwave-backend-compact-control-height: 32px;
   --filmwave-backend-control-radius: 3px;
-  --filmwave-backend-section-radius: 0px;
+  --filmwave-backend-section-radius: 5px;
+  --filmwave-backend-section-shadow: 0 4px 12px rgba(0, 0, 0, 0.035);
+  --filmwave-backend-field-height: 46px;
+  --filmwave-song-form-x: 20px;
+  --filmwave-song-form-bottom: 24px;
+  --filmwave-song-form-title-gap: 24px;
+  --filmwave-song-form-content-gap: 17px;
+  --filmwave-song-form-header-height: 56px;
   --filmwave-backend-content-max-width: 1180px;
   --status-success: #48b571;
   --status-success-soft: color-mix(
@@ -85,9 +92,10 @@ main:has(> aside[class*="admin-sidebar-width"])
 
 .filmwave-backend-section {
   overflow: hidden;
-  border: 1.25px solid var(--border);
+  border: 1px solid light-dark(transparent, var(--border));
   border-radius: var(--filmwave-backend-section-radius);
   background: var(--bg-primary);
+  box-shadow: var(--filmwave-backend-section-shadow);
 }
 
 .filmwave-backend-section-header,
@@ -105,99 +113,175 @@ main:has(> aside[class*="admin-sidebar-width"])
   color: var(--text-primary);
   font-family: var(--font-aktiv-grotesk), sans-serif;
   font-size: 16px;
-  font-weight: 500;
-  line-height: 24px;
-  letter-spacing: -0.03em;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --filmwave-song-form-x: 44px;
+    --filmwave-song-form-bottom: 48px;
+    --filmwave-song-form-title-gap: 38px;
+  }
 }
 
 .filmwave-song-form {
-  --filmwave-song-form-x: 20px;
-  --filmwave-song-form-bottom: 20px;
-  --filmwave-song-form-title-gap: 12px;
-  --filmwave-song-form-content-gap: 12px;
-  --filmwave-song-form-header-height: 56px;
+  display: grid;
+  width: 100%;
+  align-items: start;
+  gap: 32px;
 }
 
-.filmwave-song-form-card {
-  border-radius: 0;
-  background: var(--bg-primary);
+.filmwave-song-form-main,
+.filmwave-song-file-upload {
+  display: grid;
+  min-width: 0;
+  gap: 32px;
+}
+
+@media (min-width: 1280px) {
+  .filmwave-song-form {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    column-gap: clamp(32px, 4vw, 80px);
+  }
 }
 
 /* Song upload panel: shared by the detailed form and the draft queue. */
 .filmwave-song-upload-panel {
-  padding: 20px;
+  padding: var(--filmwave-song-form-title-gap) var(--filmwave-song-form-x)
+    var(--filmwave-song-form-bottom);
 }
 
 .filmwave-song-upload-drop {
   display: flex;
-  min-height: 224px;
+  width: 100%;
+  min-height: 188px;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 12px;
-  padding: 24px 16px;
-  border: 1.25px dashed var(--border);
-  border-radius: var(--filmwave-backend-control-radius);
-  background: var(--bg-secondary);
+  padding: 24px;
+  border: 1px dashed light-dark(#dedede, color-mix(in srgb, var(--text-primary) 22%, transparent));
+  border-radius: 0;
+  background: var(--bg-primary);
+  color: var(--text-primary);
   text-align: center;
+  cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease;
 }
 
-.filmwave-song-upload-drop[data-dragging="true"] {
+.filmwave-song-upload-drop[data-dragging="true"],
+.filmwave-song-upload-drop:hover:not(:disabled) {
   background: var(--bg-hover);
   border-color: var(--text-secondary);
 }
 
-.filmwave-song-upload-cloud {
-  display: flex;
-  color: var(--text-secondary);
-  margin-bottom: 2px;
+.filmwave-song-upload-drop:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
-.filmwave-song-upload-title {
-  margin: 0;
-  color: var(--text-primary);
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 24px;
+.filmwave-backend-upload-illustration {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 38px;
+}
+
+.filmwave-backend-upload-illustration > span {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: light-dark(#14213a, #d6dce6);
+  color: light-dark(#fff, #14213a);
+}
+
+.filmwave-backend-upload-illustration > span svg {
+  width: 12px;
+  height: 12px;
+}
+
+.filmwave-backend-upload-document {
+  fill: light-dark(#edf0f1, #41454b);
+}
+
+.filmwave-backend-upload-fold {
+  fill: light-dark(#c7c7c7, #72767b);
+}
+
+.filmwave-song-upload-choose {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .filmwave-song-upload-copy {
   margin: 0;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 400;
-  line-height: 20px;
+  line-height: 1.5;
 }
 
-.filmwave-song-upload-browse {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--filmwave-backend-control-height);
-  padding: 0 16px;
-  border: 1.25px solid var(--border);
-  border-radius: var(--filmwave-backend-control-radius);
-  background: var(--bg-primary);
-  color: var(--text-secondary);
-  font: inherit;
-  font-size: 12px;
-  font-weight: 400;
-  cursor: pointer;
+.filmwave-song-upload-copy:first-of-type {
+  color: var(--text-primary);
 }
 
-.filmwave-song-upload-browse:hover:not(:disabled) {
-  background: var(--bg-hover);
+.filmwave-backend-artwork-preview {
+  display: flex;
+  align-items: flex-start;
+  gap: 26px;
 }
 
-.filmwave-song-upload-browse:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.filmwave-backend-artwork-tile {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  width: min(180px, 100%);
+  aspect-ratio: 1;
+}
+
+.filmwave-backend-artwork-tile > button,
+.filmwave-backend-artwork-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.filmwave-backend-artwork-tile img {
+  object-fit: contain;
+}
+
+.filmwave-backend-artwork-details {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-self: stretch;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+@media (max-width: 720px) {
+  .filmwave-backend-artwork-preview {
+    flex-direction: column;
+  }
+
+  .filmwave-backend-artwork-details {
+    width: 100%;
+  }
 }
 
 .filmwave-song-upload-list {
   display: grid;
   gap: 12px;
-  margin-top: 16px;
+  margin-top: 27px;
 }
 
 .filmwave-song-upload-list-title {
@@ -213,16 +297,17 @@ main:has(> aside[class*="admin-sidebar-width"])
   gap: 12px;
   min-width: 0;
   min-height: 46px;
+  padding: 16px;
+  border-radius: 5px;
+  background: light-dark(#f3f5f6, var(--bg-tertiary));
 }
 
 .filmwave-song-upload-row-icon {
   display: grid;
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
   place-items: center;
-  border-radius: var(--filmwave-backend-control-radius);
-  background: var(--bg-tertiary);
   color: var(--text-secondary);
 }
 
@@ -254,16 +339,26 @@ main:has(> aside[class*="admin-sidebar-width"])
   text-align: right;
 }
 
+.filmwave-song-upload-progress-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
 .filmwave-song-upload-progress {
   display: block;
-  width: 100%;
-  height: 4px;
-  margin-top: 4px;
+  flex: 1;
+  min-width: 0;
+  height: 6px;
   overflow: hidden;
   appearance: none;
   border: 0;
   border-radius: 999px;
-  background: var(--bg-tertiary);
+  background: var(--bg-primary);
   color: var(--text-secondary);
 }
 
@@ -296,7 +391,11 @@ main:has(> aside[class*="admin-sidebar-width"])
 .filmwave-song-form-header {
   min-height: 0;
   border-bottom: 0;
-  padding: 20px var(--filmwave-song-form-x) 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: var(--filmwave-song-form-title-gap) var(--filmwave-song-form-x) 0;
 }
 
 .filmwave-song-form-card-divided .filmwave-song-form-header {
@@ -399,11 +498,11 @@ main:has(> aside[class*="admin-sidebar-width"])
 .filmwave-backend-select {
   box-sizing: border-box;
   width: 100%;
-  height: var(--filmwave-backend-control-height);
-  border: 1.25px solid var(--border);
+  height: var(--filmwave-backend-field-height);
+  border: 1px solid var(--border);
   border-radius: var(--filmwave-backend-control-radius);
   background: var(--bg-primary);
-  padding: 0 12px;
+  padding: 0 14px;
   color: var(--text-primary);
   font-family: inherit;
   font-size: 12px;
@@ -427,6 +526,7 @@ main:has(> aside[class*="admin-sidebar-width"])
 }
 
 .filmwave-backend-search-input {
+  height: var(--filmwave-backend-control-height);
   background: transparent;
   border-radius: var(--filmwave-backend-control-radius);
   padding-right: 44px;
@@ -468,10 +568,10 @@ main:has(> aside[class*="admin-sidebar-width"])
   box-sizing: border-box;
   width: 100%;
   resize: vertical;
-  border: 1.25px solid var(--border);
+  border: 1px solid var(--border);
   border-radius: var(--filmwave-backend-control-radius);
   background: var(--bg-primary);
-  padding: 10px 12px;
+  padding: 11px 14px;
   color: var(--text-primary);
   font-family: inherit;
   font-size: 12px;
@@ -589,15 +689,12 @@ main:has(> aside[class*="admin-sidebar-width"]):has(footer)
   padding-top: 64px;
 }
 
-/* Backend content uses sharp blocks and media; sidebar/profile and controls stay rounded. */
-main:has(> aside[class*="admin-sidebar-width"])
-  > section
-  .filmwave-backend-section,
+/* Legacy backend content keeps sharp corners; canonical sections own their radius. */
 main:has(> aside[class*="admin-sidebar-width"])
   > section
   :is(section, article, div, a)[class*="border"][class*="rounded-"]:not(
     [class~="rounded-full"]
-  ):not(.filmwave-backend-button):not(.admin-dashboard-quick-action):not(
+  ):not(.filmwave-backend-section):not(.filmwave-backend-button):not(.admin-dashboard-quick-action):not(
     :has(input[role="searchbox"])
   ) {
   border-radius: 0;
@@ -654,9 +751,9 @@ body:has(.backend-workspace-page) { background: light-dark(#f7f7f7, var(--filmwa
   border-bottom: 1px solid var(--border-subtle);
   color: var(--text-primary);
 }
-.backend-workspace-logo { display: flex; align-items: center; min-width: 0; }
-.backend-brand-full svg { width: 116px; height: auto; display: block; }
-.backend-brand-mark { display: none; }
+.backend-workspace-logo { display: flex; align-items: center; gap: 4.57px; min-width: 0; max-width: 100%; overflow: hidden; }
+.backend-brand-full svg { width: 90.21px; height: auto; display: block; }
+.backend-brand-mark { display: block; flex-shrink: 0; }
 .backend-brand-mark svg { width: 21.22px; height: auto; display: block; }
 .backend-collapse-toggle { display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 auto; border: 0; padding: 0; background: transparent; color: color-mix(in srgb, var(--text-primary) 40%, var(--bg-primary)); cursor: pointer; }
 .backend-collapse-toggle svg { transform: rotate(90deg); }
@@ -723,24 +820,24 @@ body:has(.backend-workspace-page) { background: light-dark(#f7f7f7, var(--filmwa
 
 @media (min-width: 768px) {
   .backend-floating-sidebar[data-collapsed="true"] { width: 72px; }
-  .backend-floating-sidebar[data-collapsed="true"] .backend-workspace-brand { padding: 0; justify-content: center; }
+  .backend-floating-sidebar .backend-workspace-brand { padding-left: 25.39px; }
   .backend-floating-sidebar .backend-collapse-toggle { position: absolute; top: 0; bottom: 0; left: 100%; width: 20px; height: auto; background: transparent; }
   .backend-floating-sidebar[data-collapsed="true"] .backend-collapse-toggle svg { transform: rotate(-90deg); }
   .backend-floating-sidebar[data-collapsed="true"] .backend-brand-full { display: none; }
-  .backend-floating-sidebar[data-collapsed="true"] .backend-brand-mark { display: block; }
-  .backend-floating-sidebar[data-collapsed="true"] .backend-sidebar-scroll { padding: 14px 8px; overflow-x: hidden; display: flex; flex-direction: column; gap: 1px; }
-  .backend-floating-sidebar[data-collapsed="true"] .backend-sidebar-scroll > div:not(.backend-sidebar-console),
-  .backend-floating-sidebar[data-collapsed="true"] .backend-sidebar-scroll > div:not(.backend-sidebar-console) > div:not(.backend-sidebar-heading),
-  .backend-floating-sidebar[data-collapsed="true"] .backend-sidebar-scroll > div:not(.backend-sidebar-console) > div > div:not(.backend-sidebar-heading) { display: contents; }
-  .backend-floating-sidebar[data-collapsed="true"] .backend-sidebar-heading,
+  .backend-floating-sidebar .backend-sidebar-scroll { padding: 14px 8px; overflow-x: hidden; display: flex; flex-direction: column; gap: 1px; }
+  .backend-floating-sidebar .backend-sidebar-scroll > div:not(.backend-sidebar-console),
+  .backend-floating-sidebar .backend-sidebar-scroll > div:not(.backend-sidebar-console) > div:not(.backend-sidebar-heading),
+  .backend-floating-sidebar .backend-sidebar-scroll > div:not(.backend-sidebar-console) > div > div:not(.backend-sidebar-heading) { display: contents; }
+  .backend-floating-sidebar .backend-sidebar-heading { position: absolute; width: 1px; height: 1px; padding: 0; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .backend-floating-sidebar[data-collapsed="true"] .backend-sidebar-console { display: none; }
-  .backend-floating-sidebar[data-collapsed="true"] .backend-sidebar-item { position: relative; justify-content: center; height: 44px; padding: 0; gap: 0; }
+  .backend-floating-sidebar .backend-sidebar-item { position: relative; flex-shrink: 0; height: 44px; padding-left: 20px; overflow: hidden; }
   .backend-floating-sidebar[data-collapsed="true"] .backend-sidebar-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .backend-floating-sidebar[data-collapsed="true"] .backend-sidebar-chevron { display: none; }
   .backend-floating-sidebar[data-collapsed="true"] .backend-sidebar-trailing { position: absolute; right: 2px; top: 1px; margin: 0; }
   .backend-floating-sidebar[data-collapsed="true"] .backend-sidebar-extra:not(:has(.rounded-full)) { display: none; }
   .backend-floating-sidebar[data-collapsed="true"] .backend-sidebar-extra .rounded-full { min-width: 16px; height: 16px; padding: 0 3px; font-size: 9px; }
-  .backend-floating-sidebar[data-collapsed="true"] .backend-profile-trigger { justify-content: center; padding: 0; }
+  .backend-floating-sidebar .backend-profile-footer { padding: 10px 8px; }
+  .backend-floating-sidebar .backend-profile-trigger { overflow: hidden; }
   .backend-floating-sidebar[data-collapsed="true"] .backend-profile-trigger > .backend-profile-text,
   .backend-floating-sidebar[data-collapsed="true"] .backend-profile-trigger > .backend-profile-more { display: none; }
   .backend-floating-sidebar[data-collapsed="true"] .backend-profile-popover { left: calc(100% + 8px); right: auto; bottom: 0; width: 260px; }

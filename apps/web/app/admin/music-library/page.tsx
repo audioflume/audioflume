@@ -424,8 +424,13 @@ export default function AdminMusicLibraryPage() {
         }
 
         .admin-song-edit-btn:hover,
-        .admin-song-row:hover .admin-song-edit-btn {
+        .admin-song-row:hover .admin-song-edit-btn,
+        .admin-song-row:focus-within .admin-song-edit-btn {
           opacity: 1;
+        }
+
+        @media (hover: none) {
+          .admin-song-edit-btn { opacity: 1; }
         }
 
         .admin-song-row.is-error {
@@ -459,7 +464,9 @@ export default function AdminMusicLibraryPage() {
           grid-template-columns: 22px 60px minmax(120px, 1fr) minmax(120px, 1fr) minmax(120px, 1fr) 64px 76px 96px 40px;
           column-gap: 16px;
           padding-left: 20px;
-          padding-right: 20px;
+          padding-right: 30px;
+          padding-top: 17px;
+          padding-bottom: 17px;
         }
       `}</style>
 
@@ -485,8 +492,8 @@ export default function AdminMusicLibraryPage() {
           </Link>
         </div>
 
-        <section className="overflow-hidden rounded-[10px] border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)]">
-          <div className="flex flex-col gap-3 px-5 py-5 lg:flex-row lg:items-center lg:justify-between">
+        <section>
+          <div className="flex flex-col gap-3 pb-5 lg:flex-row lg:items-center lg:justify-between">
             <div>
               <div className="text-base font-medium text-[var(--text-primary)]">
                 Music Library
@@ -547,7 +554,7 @@ export default function AdminMusicLibraryPage() {
           </div>
 
           {filtersOpen && (
-            <div className="mx-5 mb-4 rounded-[7px] border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] p-3">
+            <div className="mb-4 rounded-[7px] border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] p-3">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div className="flex items-center gap-3">
                   {songsLoading ? (
@@ -614,17 +621,11 @@ export default function AdminMusicLibraryPage() {
             <div className="overflow-x-auto overflow-y-hidden">
               <div className="admin-music-library-song-list min-w-[920px]">
                 {showSkeleton && (
-                  <div className="grid gap-0 border-t-[1.25px] border-[var(--border-subtle)]">
+                  <div className="admin-song-card-list">
                     {Array.from({ length: 10 }, (_, index) => (
                       <div
                         key={index}
-                        className="grid min-h-[72px] grid-cols-[22px_60px_minmax(120px,1fr)_minmax(120px,1fr)_minmax(120px,1fr)_64px_76px_96px_40px] items-center gap-4 px-5"
-                        style={{
-                          borderBottom:
-                            index === 9
-                              ? "none"
-                              : "1px solid var(--border-subtle)",
-                        }}
+                        className="admin-song-row-card grid min-h-[86px] grid-cols-[22px_60px_minmax(120px,1fr)_minmax(120px,1fr)_minmax(120px,1fr)_64px_76px_96px_40px] items-center gap-4 px-5 py-[17px]"
                       >
                         <div className="flex items-center">
                           <div className="h-4 w-4 rounded-[4px] bg-[var(--bg-tertiary)]" />
@@ -666,7 +667,7 @@ export default function AdminMusicLibraryPage() {
                 )}
 
                 {!songsError && !showSkeleton && visibleSongs.length > 0 && (
-                  <div className="admin-song-row-group border-t-[1.25px] border-[var(--border-subtle)]">
+                  <div className="admin-song-row-group admin-song-card-list">
                     {visibleSongs.map((song, index) => (
                       <AdminSongRow
                         key={song.id}
@@ -680,6 +681,7 @@ export default function AdminMusicLibraryPage() {
                         size="large"
                         showAddedDate
                         colorOnlyActions
+                        cardAppearance
                       />
                     ))}
                   </div>

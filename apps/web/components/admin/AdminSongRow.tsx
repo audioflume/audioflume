@@ -116,6 +116,7 @@ export default function AdminSongRow({
   size = "default",
   showAddedDate = false,
   colorOnlyActions = false,
+  cardAppearance = false,
 }: {
   song: Song;
   isLast: boolean;
@@ -128,6 +129,7 @@ export default function AdminSongRow({
   size?: "default" | "large";
   showAddedDate?: boolean;
   colorOnlyActions?: boolean;
+  cardAppearance?: boolean;
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [isAnalyzingEditPoints, setIsAnalyzingEditPoints] = useState(false);
@@ -227,8 +229,9 @@ export default function AdminSongRow({
   return (
     <div
       data-admin-song-id={song.id}
+      data-highlighted={cardAppearance ? selected || isCurrentSong : undefined}
       onClick={handleRowClick}
-      className={`admin-song-row group/admin-song-row grid ${largeRow ? "min-h-[76px]" : "min-h-[46px]"} cursor-pointer ${gridColumnsClass} items-center gap-3 px-6 text-xs transition ${
+      className={`admin-song-row ${cardAppearance ? "admin-song-row-card" : ""} group/admin-song-row grid ${largeRow ? "min-h-[76px]" : "min-h-[46px]"} cursor-pointer ${gridColumnsClass} items-center gap-3 px-6 text-xs transition ${
         rowHealth === "error" ? "is-error" : ""
       } ${rowHealth === "warning" ? "is-warning" : ""} ${
         isAnalyzingEditPoints ? "pointer-events-none opacity-45" : ""
@@ -239,7 +242,7 @@ export default function AdminSongRow({
             ? "bg-[var(--bg-hover)]"
             : ""
       }`}
-      style={{ borderBottom: isLast ? "none" : "1px solid var(--border-subtle)" }}
+      style={cardAppearance ? undefined : { borderBottom: isLast ? "none" : "1px solid var(--border-subtle)" }}
     >
       {showSelectionColumn ? (
         <div className="flex items-center" data-admin-song-checkbox>

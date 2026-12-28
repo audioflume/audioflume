@@ -25,6 +25,27 @@
   transform: scale(1.025);
 }
 
+/* Music library list uses the Filmscores-style individual track surfaces. */
+.admin-song-card-list {
+  display: grid;
+  gap: 10px;
+}
+
+.admin-song-row-card {
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.035);
+}
+
+.admin-song-row-card:not(.is-error):not(.is-warning):not([data-highlighted="true"]) {
+  background: var(--bg-primary);
+}
+
+.admin-song-row-card:not(.is-error):not(.is-warning):not([data-highlighted="true"]):hover {
+  background: light-dark(#fafafa, var(--bg-hover));
+}
+
 /* Frontend-matched admin song cover play state */
 .admin-song-row
   button[aria-label="Play song"]:not(:disabled)
@@ -108,11 +129,11 @@
   input:not([type="file"]):not([type="checkbox"]),
   select
 ) {
-  height: 40px;
+  height: var(--filmwave-backend-field-height);
 }
 
 .admin-song-upload-content-page form label[class~="h-9"] {
-  height: 40px;
+  height: var(--filmwave-backend-field-height);
   border-radius: var(--filmwave-backend-control-radius, 3px);
 }
 

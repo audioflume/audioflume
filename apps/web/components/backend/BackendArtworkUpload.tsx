@@ -6,7 +6,7 @@ import {
   MediaImageRemoveButton,
   MediaImageUploadOverlay,
 } from "@/components/MediaImageOverlayControls";
-import UploadIcon from "@/components/icons/UploadIcon";
+import { BackendUploadIllustration } from "@/components/backend/SongUploadPanel";
 
 type BackendArtworkUploadProps = {
   file?: File | null;
@@ -89,7 +89,7 @@ export default function BackendArtworkUpload({
           {input}
 
           <div
-            className="relative mt-1 overflow-hidden rounded-[7px] bg-[var(--bg-tertiary)]"
+            className="relative mt-1 overflow-hidden bg-[var(--bg-tertiary)]"
             style={{ width: compactSize, height: compactSize }}
             onDrop={handleDrop}
             onDragOver={(event) => event.preventDefault()}
@@ -158,7 +158,7 @@ export default function BackendArtworkUpload({
               onClick={() => inputRef.current?.click()}
               onDrop={handleDrop}
               onDragOver={(event) => event.preventDefault()}
-              className="relative h-full w-full cursor-pointer overflow-hidden rounded-[14px] border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] transition hover:border-[var(--border-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+              className="relative h-full w-full cursor-pointer overflow-hidden border border-[var(--border)] bg-[var(--bg-primary)] transition hover:border-[var(--border-hover)] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <img
                 src={previewUrl}
@@ -175,20 +175,12 @@ export default function BackendArtworkUpload({
             onClick={() => inputRef.current?.click()}
             onDrop={handleDrop}
             onDragOver={(event) => event.preventDefault()}
-            className="group mt-1 flex cursor-pointer items-center justify-center gap-3 rounded-[14px] border-[1.25px] border-dashed border-[var(--border)] bg-[var(--bg-primary)] px-3 transition hover:border-[var(--border-hover)] hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+            className="filmwave-song-upload-drop"
             style={{ minHeight: compactSize }}
           >
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-tertiary)] text-[var(--text-muted)] transition group-hover:bg-[var(--bg-primary)]">
-              <UploadIcon />
-            </span>
-            <span className="min-w-0 text-left">
-              <span className="block text-xs font-medium text-[var(--text-primary)]">
-                {dropTitle}
-              </span>
-              <span className="mt-1 block text-[11px] leading-4 text-[var(--text-secondary)]">
-                {dropDescription}
-              </span>
-            </span>
+            <BackendUploadIllustration />
+            <span className="filmwave-song-upload-copy">{dropTitle}</span>
+            <span className="filmwave-song-upload-copy">{dropDescription}</span>
           </button>
         )}
 
@@ -202,9 +194,9 @@ export default function BackendArtworkUpload({
   }
 
   return (
-    <section className="w-full border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] p-5">
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="font-[family-name:var(--font-aktiv-grotesk)] text-base font-medium leading-6 tracking-[-0.03em] text-[var(--text-primary)]">
+    <section className="filmwave-backend-section filmwave-song-form-card">
+      <div className="filmwave-song-form-header">
+        <h2 className="filmwave-backend-section-title">
           {title}
         </h2>
         {required ? (
@@ -212,11 +204,12 @@ export default function BackendArtworkUpload({
         ) : null}
       </div>
 
+      <div className="filmwave-song-form-body">
       {input}
 
       {previewUrl ? (
-        <div className="flex items-start gap-[18px] max-[720px]:flex-col">
-          <div className="group relative h-[180px] w-[180px] shrink-0 overflow-visible">
+        <div className="filmwave-backend-artwork-preview">
+          <div className="filmwave-backend-artwork-tile group">
             <button
               type="button"
               disabled={disabled}
@@ -229,13 +222,13 @@ export default function BackendArtworkUpload({
               <img
                 src={previewUrl}
                 alt={`${title} preview`}
-                className="h-full w-full object-cover"
+                className="h-full w-full object-contain"
               />
               <MediaImageUploadOverlay />
             </button>
           </div>
 
-          <div className="flex min-h-[180px] min-w-0 flex-1 flex-col justify-between gap-5 py-1 max-[720px]:min-h-0 max-[720px]:w-full">
+          <div className="filmwave-backend-artwork-details">
             <div>
               <div className="truncate text-xs font-medium text-[var(--text-primary)]">
                 {file?.name || `Current ${title.toLowerCase()}`}
@@ -250,7 +243,7 @@ export default function BackendArtworkUpload({
                 type="button"
                 disabled={disabled}
                 onClick={() => inputRef.current?.click()}
-                className="h-9 rounded-[3px] border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] px-3.5 text-[11px] font-normal text-[var(--text-secondary)] transition hover:text-[var(--text-primary)] disabled:opacity-50"
+                className="filmwave-backend-button filmwave-backend-button-secondary"
               >
                 Change image
               </button>
@@ -259,7 +252,7 @@ export default function BackendArtworkUpload({
                   type="button"
                   disabled={disabled}
                   onClick={onRemove}
-                  className="h-9 rounded-[3px] border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] px-3.5 text-[11px] font-normal text-[var(--text-secondary)] transition hover:text-[var(--text-primary)] disabled:opacity-50"
+                  className="filmwave-backend-button filmwave-backend-button-secondary"
                 >
                   Remove image
                 </button>
@@ -274,23 +267,18 @@ export default function BackendArtworkUpload({
           onClick={() => inputRef.current?.click()}
           onDrop={handleDrop}
           onDragOver={(event) => event.preventDefault()}
-          className="group flex min-h-[180px] w-full cursor-pointer items-center justify-center gap-4 rounded-[3px] border-[1.25px] border-dashed border-[var(--border)] bg-[var(--bg-secondary)] p-5 text-left transition hover:border-[var(--border-hover)] hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+          className="filmwave-song-upload-drop"
         >
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center bg-[var(--bg-tertiary)] text-[var(--text-muted)] transition group-hover:bg-[var(--bg-primary)]">
-            <UploadIcon size={18} />
+          <BackendUploadIllustration />
+          <span className="filmwave-song-upload-copy">
+            {dropTitle} or <span className="filmwave-song-upload-choose">Choose image</span>
           </span>
-          <span>
-            <span className="block text-xs font-medium text-[var(--text-primary)]">
-              {dropTitle}
-            </span>
-            <span className="mt-1 block text-[11px] leading-4 text-[var(--text-secondary)]">
-              {dropDescription}
-            </span>
-          </span>
+          <span className="filmwave-song-upload-copy">{dropDescription}</span>
         </button>
       )}
 
       {footer ? <div className="mt-4">{footer}</div> : null}
+      </div>
     </section>
   );
 }
