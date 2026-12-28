@@ -141,6 +141,7 @@ main:has(> aside[class*="admin-sidebar-width"])
 .filmwave-song-form-main,
 .filmwave-song-file-upload {
   display: grid;
+  grid-auto-rows: max-content;
   min-width: 0;
   gap: 32px;
 }
