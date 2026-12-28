@@ -171,7 +171,7 @@ function AdminHero({
 
   return (
     <section className="mb-4">
-      <div className="group relative min-h-[355px] overflow-hidden rounded-[10px] border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)]">
+      <div className="admin-dashboard-hero group relative min-h-[355px]">
         <img
           src={ADMIN_HERO_IMAGE}
           alt=""
@@ -592,7 +592,7 @@ function AdminDashboard({ user, clerkLoaded }: {
                   <div
                     key={status.key}
                     title={status.message}
-                    className="flex min-h-10 items-center gap-2.5 rounded-[7px] border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] px-3 text-xs text-[var(--text-secondary)]"
+                    className="flex min-h-10 items-center gap-2.5 text-xs text-[var(--text-secondary)]"
                   >
                     <StatusIcon tone={status.tone} />
                     <span>{status.label}</span>

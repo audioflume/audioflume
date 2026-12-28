@@ -25,6 +25,14 @@
   transform: scale(1.025);
 }
 
+/* Dashboard banner uses the same corner radius as backend panels. */
+.admin-dashboard-hero {
+  overflow: hidden;
+  border: 1.25px solid var(--border);
+  border-radius: var(--filmwave-backend-section-radius);
+  background: var(--bg-secondary);
+}
+
 /* Music library list uses the Filmscores-style individual track surfaces. */
 .admin-song-card-list {
   display: grid;
