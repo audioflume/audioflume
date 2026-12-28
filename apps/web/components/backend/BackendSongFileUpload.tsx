@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import BackendArtworkUpload from "@/components/backend/BackendArtworkUpload";
+import { SongFormSection } from "@/components/backend/SongFormSection";
 import { BackendUploadIllustration, SongUploadDropzone, SongUploadFileRow, songUploadFileSize } from "@/components/backend/SongUploadPanel";
 
 function fileKey(file: File) {
@@ -106,7 +107,7 @@ export default function BackendSongFileUpload({
   return (
     <div className="filmwave-song-file-upload">
       {topAction ? <div className="flex justify-end">{topAction}</div> : null}
-      <section className="filmwave-backend-section filmwave-song-form-card filmwave-song-upload-panel">
+      <SongFormSection title="Upload File">
         <input
           ref={audioInputRef}
           type="file"
@@ -144,7 +145,7 @@ export default function BackendSongFileUpload({
 
           </div>
         ) : null}
-      </section>
+      </SongFormSection>
 
       <BackendArtworkUpload
         file={artworkFile}
