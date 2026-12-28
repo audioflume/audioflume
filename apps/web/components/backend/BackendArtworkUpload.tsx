@@ -222,7 +222,7 @@ export default function BackendArtworkUpload({
               <img
                 src={previewUrl}
                 alt={`${title} preview`}
-                className="h-full w-full object-contain"
+                className="h-full w-full object-cover"
               />
               <MediaImageUploadOverlay />
             </button>

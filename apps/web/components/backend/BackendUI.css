@@ -259,7 +259,7 @@ main:has(> aside[class*="admin-sidebar-width"])
 }
 
 .filmwave-backend-artwork-tile img {
-  object-fit: contain;
+  object-fit: cover;
 }
 
 .filmwave-backend-artwork-details {
