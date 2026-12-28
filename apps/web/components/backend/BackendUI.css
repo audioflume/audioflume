@@ -181,10 +181,6 @@ main:has(> aside[class*="admin-sidebar-width"])
   border-color: var(--text-secondary);
 }
 
-.filmwave-song-upload-drop[data-dragging="true"] {
-  background: var(--bg-hover);
-}
-
 .filmwave-song-upload-drop:disabled {
   opacity: 0.5;
   cursor: not-allowed;
