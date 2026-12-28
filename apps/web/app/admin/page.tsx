@@ -128,8 +128,11 @@ function getIsAdmin(
 
 function ActionIcon({ icon }: { icon: QuickAction["icon"] }) {
   if (icon === "upload") return <UploadIcon size={13} />;
-  if (icon === "music") return <BackendSidebarGlyph name="music" />;
-  return <FolderIcon size={13} />;
+  return (
+    <span className="backend-sidebar-nav-icon inline-flex shrink-0 items-center justify-center">
+      {icon === "music" ? <BackendSidebarGlyph name="music" /> : <FolderIcon size={13} />}
+    </span>
+  );
 }
 
 function StatusIcon({ tone }: { tone: StatusTone }) {
