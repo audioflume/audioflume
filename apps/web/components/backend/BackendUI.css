@@ -396,10 +396,14 @@ main:has(> aside[class*="admin-sidebar-width"])
   min-height: 0;
   border-bottom: 0;
   display: flex;
-  align-items: center;
+  align-items: var(--filmwave-song-form-header-alignment, center);
   justify-content: space-between;
   gap: 12px;
   padding: var(--filmwave-song-form-title-gap) var(--filmwave-song-form-x) 0;
+}
+
+.filmwave-song-form-header-baseline {
+  --filmwave-song-form-header-alignment: baseline;
 }
 
 .filmwave-song-form-card-divided .filmwave-song-form-header {

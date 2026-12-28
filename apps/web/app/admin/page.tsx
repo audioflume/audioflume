@@ -15,7 +15,7 @@ import AlertIcon from "@/components/icons/AlertIcon";
 import CheckIcon from "@/components/icons/CheckIcon";
 import FailedIcon from "@/components/icons/FailedIcon";
 import FolderIcon from "@/components/icons/FolderIcon";
-import MusicIcon from "@/components/icons/MusicIcon";
+import BackendSidebarGlyph from "@/components/backend/BackendSidebarGlyph";
 import UploadIcon from "@/components/icons/UploadIcon";
 import { songHasIssue } from "@/lib/songHealth";
 
@@ -128,7 +128,7 @@ function getIsAdmin(
 
 function ActionIcon({ icon }: { icon: QuickAction["icon"] }) {
   if (icon === "upload") return <UploadIcon size={13} />;
-  if (icon === "music") return <MusicIcon size={13} />;
+  if (icon === "music") return <BackendSidebarGlyph name="music" />;
   return <FolderIcon size={13} />;
 }
 
@@ -240,6 +240,7 @@ function RecentSongsCard({
   return (
     <SongFormSection
         title="Recent Songs"
+        headerClassName="filmwave-song-form-header-baseline"
         action={
           <Link
             href="/admin/music-library"
