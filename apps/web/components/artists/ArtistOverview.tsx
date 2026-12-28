@@ -1,11 +1,13 @@
 "use client";
 
 import LoadingSpinner from "@/components/LoadingSpinner";
+import { SongFormSection } from "@/components/backend/SongFormSection";
 
 import { PremiumLabel } from "@filmwave/shared";
 import Link from "next/link";
 import {
   type CSSProperties,
+  type ReactNode,
   type PointerEvent as ReactPointerEvent,
   useEffect,
   useRef,
@@ -199,25 +201,32 @@ async function fetchJson<T>(url: string): Promise<T> {
   return (body || {}) as T;
 }
 
-function SectionHeader({
+function OverviewSection({
   title,
   href,
   linkLabel,
+  children,
 }: {
   title: string;
   href: string;
   linkLabel: string;
+  children: ReactNode;
 }) {
   return (
-    <div className="filmwave-backend-section-header-bordered">
-      <h2 className="filmwave-backend-section-title">{title}</h2>
-      <Link
-        href={href}
-        className="text-[11px] text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-      >
-        {linkLabel}
-      </Link>
-    </div>
+    <SongFormSection
+      title={title}
+      headerClassName="filmwave-song-form-header-baseline"
+      action={
+        <Link
+          href={href}
+          className="block text-xs font-normal antialiased text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]"
+        >
+          {linkLabel}
+        </Link>
+      }
+    >
+      {children}
+    </SongFormSection>
   );
 }
 
@@ -709,19 +718,18 @@ export default function ArtistOverview({
       </section>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(300px,0.85fr)]">
-        <section className="filmwave-backend-section overflow-hidden">
-          <SectionHeader
-            title="Recently added songs"
-            href={getArtistDashboardHref("music", artist.id)}
-            linkLabel="View music"
-          />
+        <OverviewSection
+          title="Recently added songs"
+          href={getArtistDashboardHref("music", artist.id)}
+          linkLabel="View music"
+        >
 
           {loading ? (
-            <div className="flex min-h-[260px] items-center justify-center px-5 text-xs text-[var(--text-muted)]">
+            <div className="flex min-h-[260px] items-center justify-center text-xs text-[var(--text-muted)]">
               <LoadingSpinner size={28} stroke={7} />
             </div>
           ) : recentSongs.length === 0 ? (
-            <div className="flex min-h-[220px] items-center justify-center px-5 text-center text-xs text-[var(--text-muted)]">
+            <div className="flex min-h-[220px] items-center justify-center text-center text-xs text-[var(--text-muted)]">
               No songs added yet.
             </div>
           ) : (
@@ -733,7 +741,7 @@ export default function ArtistOverview({
               return (
                 <div
                   key={song.id}
-                  className={`flex items-center gap-3 px-4 py-3 ${
+                  className={`flex items-center gap-3 py-3 ${
                     index < recentSongs.length - 1
                       ? "border-b-[1.25px] border-[var(--border-subtle)]"
                       : ""
@@ -799,16 +807,15 @@ export default function ArtistOverview({
               );
             })
           )}
-        </section>
+        </OverviewSection>
 
-        <section className="filmwave-backend-section overflow-hidden">
-          <SectionHeader
-            title="Analytics"
-            href={getArtistDashboardHref("analytics", artist.id)}
-            linkLabel="View analytics"
-          />
+        <OverviewSection
+          title="Analytics"
+          href={getArtistDashboardHref("analytics", artist.id)}
+          linkLabel="View analytics"
+        >
 
-          <div className="px-5 pb-5 pt-5">
+          <div className="pb-5">
             <div className="text-[11px] text-[var(--text-muted)]">Last 30 days</div>
             <div className="mt-2 font-[family-name:var(--font-aktiv-grotesk)] text-[36px] font-medium leading-none tracking-[-0.05em] text-[var(--text-primary)]">
               {loading ? "—" : formatNumber(period.total)}
@@ -818,17 +825,15 @@ export default function ArtistOverview({
             </div>
           </div>
 
-          <div className="grid grid-cols-3 border-t-[1.25px] border-[var(--border-subtle)]">
+          <div className="grid grid-cols-3 gap-3 border-t-[1.25px] border-[var(--border-subtle)]">
             {[
               { label: "Saves", value: period.saves },
               { label: "Playlist adds", value: period.playlist_adds },
               { label: "Project adds", value: period.project_adds },
-            ].map((metric, index) => (
+            ].map((metric) => (
               <div
                 key={metric.label}
-                className={`px-4 py-4 ${
-                  index < 2 ? "border-r-[1.25px] border-[var(--border-subtle)]" : ""
-                }`}
+                className="min-w-0 py-4"
               >
                 <div className="text-[9px] text-[var(--text-muted)]">
                   {metric.label}
@@ -840,13 +845,13 @@ export default function ArtistOverview({
             ))}
           </div>
 
-          <div className="flex items-center justify-between border-t-[1.25px] border-[var(--border-subtle)] px-5 py-4 text-[11px] text-[var(--text-secondary)]">
+          <div className="flex items-center justify-between border-t-[1.25px] border-[var(--border-subtle)] pt-4 text-[11px] text-[var(--text-secondary)]">
             <span>All-time downloads</span>
             <span className="font-medium text-[var(--text-primary)]">
               {loading ? "—" : formatNumber(totals.downloads)}
             </span>
           </div>
-        </section>
+        </OverviewSection>
       </div>
 
       <div
@@ -857,23 +862,22 @@ export default function ArtistOverview({
         }`}
       >
         {showEarnings ? (
-          <section className="filmwave-backend-section overflow-hidden">
-            <SectionHeader
-              title="Earnings"
-              href={getArtistDashboardHref("earnings", artist.id)}
-              linkLabel="View earnings"
-            />
+          <OverviewSection
+            title="Earnings"
+            href={getArtistDashboardHref("earnings", artist.id)}
+            linkLabel="View earnings"
+          >
 
             {loading ? (
-              <div className="flex min-h-[220px] items-center justify-center px-5 text-xs text-[var(--text-muted)]">
+              <div className="flex min-h-[220px] items-center justify-center text-xs text-[var(--text-muted)]">
                 <LoadingSpinner size={28} stroke={7} />
               </div>
             ) : currencies.length === 0 ? (
-              <div className="flex min-h-[220px] items-center justify-center px-5 text-center text-xs text-[var(--text-muted)]">
+              <div className="flex min-h-[220px] items-center justify-center text-center text-xs text-[var(--text-muted)]">
                 No earnings recorded yet.
               </div>
             ) : singleCurrency ? (
-              <div className="grid grid-cols-3">
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,90px),1fr))] gap-3">
                 {[
                   {
                     label: "Available",
@@ -887,12 +891,10 @@ export default function ArtistOverview({
                     label: "Total earned",
                     value: singleCurrency.total_earned_cents,
                   },
-                ].map((metric, index) => (
+                ].map((metric) => (
                   <div
                     key={metric.label}
-                    className={`px-4 py-6 ${
-                      index < 2 ? "border-r-[1.25px] border-[var(--border-subtle)]" : ""
-                    }`}
+                    className="min-w-0"
                   >
                     <div className="text-[9px] text-[var(--text-muted)]">
                       {metric.label}
@@ -910,7 +912,7 @@ export default function ArtistOverview({
               currencies.slice(0, 3).map((summary, index) => (
                 <div
                   key={summary.currency}
-                  className={`flex items-center justify-between gap-4 px-5 py-4 ${
+                  className={`flex items-center justify-between gap-4 py-4 ${
                     index < Math.min(currencies.length, 3) - 1
                       ? "border-b-[1.25px] border-[var(--border-subtle)]"
                       : ""
@@ -933,29 +935,28 @@ export default function ArtistOverview({
                 </div>
               ))
             )}
-          </section>
+          </OverviewSection>
         ) : null}
 
-        <section className="filmwave-backend-section overflow-hidden">
-          <SectionHeader
-            title="Recent notifications"
-            href={getArtistDashboardHref("notifications", artist.id)}
-            linkLabel="View notifications"
-          />
+        <OverviewSection
+          title="Recent notifications"
+          href={getArtistDashboardHref("notifications", artist.id)}
+          linkLabel="View notifications"
+        >
 
           {loading ? (
-            <div className="flex min-h-[220px] items-center justify-center px-5 text-xs text-[var(--text-muted)]">
+            <div className="flex min-h-[220px] items-center justify-center text-xs text-[var(--text-muted)]">
               <LoadingSpinner size={28} stroke={7} />
             </div>
           ) : recentNotifications.length === 0 ? (
-            <div className="flex min-h-[220px] items-center justify-center px-5 text-center text-xs text-[var(--text-muted)]">
+            <div className="flex min-h-[220px] items-center justify-center text-center text-xs text-[var(--text-muted)]">
               Nothing new yet.
             </div>
           ) : (
             recentNotifications.map((notification, index) => (
               <div
                 key={notification.id}
-                className={`flex items-start gap-3 px-5 py-4 ${
+                className={`flex items-start gap-3 py-4 ${
                   index < recentNotifications.length - 1
                     ? "border-b-[1.25px] border-[var(--border-subtle)]"
                     : ""
@@ -997,7 +998,7 @@ export default function ArtistOverview({
               </div>
             ))
           )}
-        </section>
+        </OverviewSection>
       </div>
     </div>
   );
