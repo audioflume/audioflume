@@ -160,13 +160,14 @@ export default function BackendSongFileUpload({
       </SongFormSection>
 
       {stemsVisible ? (
-        <section className="filmwave-backend-section filmwave-song-form-card">
+        <section className="relative filmwave-backend-section filmwave-song-form-card">
           <div className="filmwave-song-form-header">
             <h2 className="filmwave-backend-section-title">Stems</h2>
             {visibleStemLabels.length === 0 ? (
               <BackendIconButton
                 type="button"
                 colorOnly
+                className="absolute right-2 top-2"
                 disabled={disabled}
                 aria-label="Close stems"
                 onClick={() => setShowStems(false)}
