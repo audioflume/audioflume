@@ -167,7 +167,7 @@ export default function BackendSongFileUpload({
               <BackendIconButton
                 type="button"
                 colorOnly
-                className="absolute right-2 top-2"
+                className="absolute right-3 top-3"
                 disabled={disabled}
                 aria-label="Close stems"
                 onClick={() => setShowStems(false)}
