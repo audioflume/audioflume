@@ -592,7 +592,7 @@ function AdminDashboard({ user, clerkLoaded }: {
                   <div
                     key={status.key}
                     title={status.message}
-                    className="flex min-h-10 items-center gap-2.5 text-xs text-[var(--text-secondary)]"
+                    className="flex min-h-6 items-center gap-2.5 text-xs text-[var(--text-secondary)]"
                   >
                     <StatusIcon tone={status.tone} />
                     <span>{status.label}</span>
