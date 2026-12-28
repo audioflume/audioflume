@@ -249,8 +249,8 @@ export function ProfileImageUploader({ initials, value, onChange, fallbackSrc }:
 
   return (
     <div className="flex flex-col items-start gap-2">
-      <label className="group relative flex h-16 w-16 cursor-pointer items-center justify-center overflow-visible rounded-[10px] border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] text-sm font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-hover)]">
-        <AccountAvatar className="absolute inset-0 overflow-hidden rounded-[10px]" image={value} fallback={fallbackSrc} initials={initials} />
+      <label className="group relative flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center overflow-visible rounded-full bg-[var(--bg-primary)] text-[20px] font-normal text-[var(--text-primary)] transition hover:bg-[var(--bg-hover)]">
+        <AccountAvatar className="absolute inset-0 overflow-hidden rounded-full" image={value} fallback={fallbackSrc} initials={initials} />
         <span className="absolute -right-1.5 -top-1.5 flex h-6 w-6 items-center justify-center rounded-full border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] text-[var(--text-secondary)] opacity-0 shadow-sm transition group-hover:opacity-100 group-hover:text-[var(--text-primary)]"><PencilIcon /></span>
         <input type="file" accept="image/*" className="hidden" onChange={handleImageChange} />
       </label>

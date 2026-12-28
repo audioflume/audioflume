@@ -1,13 +1,58 @@
 "use client";
 
+import { useUser } from "@clerk/nextjs";
+import { useEffect, useState } from "react";
+import { supabaseAccountBrowser } from "@/lib/auth/supabaseAccountBrowser";
 import { useAccountSession } from "@/context/AccountSessionContext";
 import { accountInitials } from "@/components/AccountAvatar";
 import { Button, Feedback, Input, ProfileImageUploader } from "../AccountUI";
 import { useAccountProfile } from "../hooks/useAccountProfile";
 import { formatDate } from "../accountUtils";
+import styles from "./ProfileSection.module.css";
+
+function GoogleConnectionRow({ connected }: { connected: boolean | null }) {
+  if (connected === null) return <p>Checking connected accounts…</p>;
+  if (!connected) return <p>No Google account connected.</p>;
+
+  return (
+    <div className={styles.profileRow}>
+      <svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M43.6 24.5c0-1.4-.1-2.8-.4-4.1H24v7.8h11a9.4 9.4 0 0 1-4.1 6.2v5.1h6.6c3.9-3.6 6.1-8.8 6.1-15z"/><path fill="#34A853" d="M24 44c5.5 0 10.1-1.8 13.5-4.9l-6.6-5.1c-1.8 1.2-4.1 2-6.9 2-5.3 0-9.8-3.6-11.4-8.4H5.8v5.3A20 20 0 0 0 24 44z"/><path fill="#FBBC05" d="M12.6 27.6a12 12 0 0 1 0-7.2v-5.3H5.8a20 20 0 0 0 0 17.8z"/><path fill="#EA4335" d="M24 12c3 0 5.7 1 7.8 3.1l5.8-5.8A19.2 19.2 0 0 0 24 4 20 20 0 0 0 5.8 15.1l6.8 5.3C14.2 15.6 18.7 12 24 12z"/></svg>
+      <div className={styles.profileRowText}><strong>Google</strong><p>Connected for sign-in</p></div>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-label="Connected"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+    </div>
+  );
+}
+
+function ClerkConnectedAccounts() {
+  const { user, isLoaded } = useUser();
+  return <GoogleConnectionRow connected={isLoaded && user ? user.externalAccounts.some(account => ["google", "oauth_google"].includes(account.provider)) : null} />;
+}
+
+function SupabaseConnectedAccounts({ userId }: { userId: string }) {
+  const [connected, setConnected] = useState<boolean | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    void supabaseAccountBrowser.auth.getUser().then(({ data, error }) => {
+      if (!active) return;
+      if (error || !data.user || data.user.id !== userId) {
+        setFailed(true);
+        return;
+      }
+      setConnected(data.user.identities?.some(identity => identity.provider === "google") ?? false);
+    }).catch(() => {
+      if (active) setFailed(true);
+    });
+    return () => { active = false; };
+  }, [userId]);
+
+  if (failed) return <p>Connected accounts could not be loaded.</p>;
+  return <GoogleConnectionRow connected={connected} />;
+}
 
 export default function ProfileSection() {
-  const { user } = useAccountSession();
+  const { user, provider } = useAccountSession();
   const {
     profile,
     identityEmail,
@@ -25,130 +70,115 @@ export default function ProfileSection() {
   const email = identityEmail || user?.primaryEmailAddress?.emailAddress || "No email on file";
   const initials = accountInitials({ fullName: form.display_name || user?.fullName, firstName: form.first_name || user?.firstName, lastName: form.last_name || user?.lastName });
 
+  const personalName = [form.first_name, form.last_name].filter(Boolean).join(" ") || user?.fullName || fullName;
+
   return (
-    <div className="max-w-[860px]">
-      <section className="flex items-center gap-5">
-        <ProfileImageUploader
-          initials={initials}
-          value={form.avatar_url}
-          fallbackSrc={user?.fallbackImageUrl ?? user?.imageUrl}
-          onChange={(value) =>
-            setForm((current) => ({ ...current, avatar_url: value }))
-          }
-        />
-        <div className="min-w-0">
-          <div className="truncate font-[family-name:var(--font-aktiv-grotesk)] text-[20px] font-medium tracking-[-0.035em] text-[var(--text-primary)]">
-            {fullName}
+    <div className={styles.profileLayout}>
+      <form className={styles.profileGrid} onSubmit={saveProfile}>
+        <section className={styles.profilePanel} aria-label="User profile">
+          <div className={styles.profileIntro}>
+            <ProfileImageUploader
+              initials={initials}
+              value={form.avatar_url}
+              fallbackSrc={user?.fallbackImageUrl ?? user?.imageUrl}
+              onChange={(value) =>
+                setForm((current) => ({ ...current, avatar_url: value }))
+              }
+            />
+            <div><h3>{fullName}</h3><p>Personal account</p></div>
           </div>
-          <div className="mt-1 truncate text-[13px] text-[var(--text-muted)]">
-            {email}
+          <div className={styles.profileGroup}>
+            <h3>Personal information</h3>
+            <div className={styles.profileField}><span>Full name</span><p>{personalName}</p></div>
+            <div className={styles.profileField}><span>Email address</span><p>{email}</p></div>
           </div>
-        </div>
-      </section>
-
-      <section className="py-8">
-        <div className="mb-6">
-          <h2 className="font-[family-name:var(--font-aktiv-grotesk)] text-[18px] font-medium tracking-[-0.03em] text-[var(--text-primary)]">
-            Personal information
-          </h2>
-        </div>
-
-        <form onSubmit={saveProfile}>
-          <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2">
-            <Input
-              label="First name"
-              value={form.first_name}
-              placeholder="First name"
-              onChange={(value) =>
-                setForm((current) => ({ ...current, first_name: value }))
-              }
-            />
-            <Input
-              label="Last name"
-              value={form.last_name}
-              placeholder="Last name"
-              onChange={(value) =>
-                setForm((current) => ({ ...current, last_name: value }))
-              }
-            />
-            <Input
-              label="Display name"
-              value={form.display_name}
-              placeholder="Display name"
-              onChange={(value) =>
-                setForm((current) => ({ ...current, display_name: value }))
-              }
-            />
-            <Input label="Email address" value={email} readOnly />
-            <Input
-              label="Company / studio"
-              value={form.company_name}
-              placeholder="Add company name"
-              onChange={(value) =>
-                setForm((current) => ({ ...current, company_name: value }))
-              }
-            />
-            <Input
-              label="Primary use"
-              value={form.primary_use}
-              placeholder="Documentary, commercial, YouTube..."
-              onChange={(value) =>
-                setForm((current) => ({ ...current, primary_use: value }))
-              }
-            />
+          <div className={styles.profileGroup}>
+            <h3>Connected accounts</h3>
+            {provider === "clerk" ? <ClerkConnectedAccounts /> : user?.id ? <SupabaseConnectedAccounts key={user.id} userId={user.id} /> : <GoogleConnectionRow connected={null} />}
           </div>
-
-          <div className="mt-6 grid gap-3">
-            {message ? (
-              <Feedback tone={message.tone} message={message.text} />
-            ) : null}
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="submit"
-                disabled={saving || !profileChanged || loadState === "loading"}
-              >
-                {saving ? "Saving..." : "Save changes"}
-              </Button>
-              <Button
-                subtle
-                disabled={saving || !profileChanged}
-                onClick={resetProfileForm}
-              >
-                Cancel
-              </Button>
+          <div className={styles.profileGroup}>
+            <h3>Account management</h3>
+            <div className={styles.profileRow}>
+              <div className={styles.profileRowText}><strong>Delete account</strong><p>Permanently remove your account and personal information.</p></div>
+              <button type="button" className={styles.accountButton} disabled title="Account deletion is not yet available">Delete account</button>
             </div>
           </div>
-        </form>
-      </section>
+        </section>
 
-      <section className="pt-2">
-        <div className="mb-4">
-          <h2 className="font-[family-name:var(--font-aktiv-grotesk)] text-[18px] font-medium tracking-[-0.03em] text-[var(--text-primary)]">
-            Account details
-          </h2>
-        </div>
+        <section className={styles.profilePanel} aria-label="Edit profile and account details">
+          <div className={styles.editGroup}>
+            <h3>Edit profile</h3>
+            <div className="grid gap-5">
+              <Input
+                label="First name"
+                value={form.first_name}
+                placeholder="First name"
+                onChange={(value) =>
+                  setForm((current) => ({ ...current, first_name: value }))
+                }
+              />
+              <Input
+                label="Last name"
+                value={form.last_name}
+                placeholder="Last name"
+                onChange={(value) =>
+                  setForm((current) => ({ ...current, last_name: value }))
+                }
+              />
+              <Input
+                label="Display name"
+                value={form.display_name}
+                placeholder="Display name"
+                onChange={(value) =>
+                  setForm((current) => ({ ...current, display_name: value }))
+                }
+              />
+              <Input
+                label="Company / studio"
+                value={form.company_name}
+                placeholder="Add company name"
+                onChange={(value) =>
+                  setForm((current) => ({ ...current, company_name: value }))
+                }
+              />
+              <Input
+                label="Primary use"
+                value={form.primary_use}
+                placeholder="Documentary, commercial, YouTube..."
+                onChange={(value) =>
+                  setForm((current) => ({ ...current, primary_use: value }))
+                }
+              />
+            </div>
 
-        <dl className="border-t-[1.25px] border-[var(--border)]">
-          <div className="grid gap-1 border-b-[1.25px] border-[var(--border)] py-4 sm:grid-cols-[180px_1fr] sm:items-center">
-            <dt className="text-[12px] text-[var(--text-muted)]">Account type</dt>
-            <dd className="text-[13px] font-medium text-[var(--text-primary)]">
-              Audioflume Member
-            </dd>
+            <div className="mt-6 grid gap-3">
+              {message ? (
+                <Feedback tone={message.tone} message={message.text} />
+              ) : null}
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="submit"
+                  disabled={saving || !profileChanged || loadState === "loading"}
+                >
+                  {saving ? "Saving..." : "Save changes"}
+                </Button>
+                <Button
+                  subtle
+                  disabled={saving || !profileChanged}
+                  onClick={resetProfileForm}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
           </div>
-          <div className="grid gap-1 border-b-[1.25px] border-[var(--border)] py-4 sm:grid-cols-[180px_1fr] sm:items-center">
-            <dt className="text-[12px] text-[var(--text-muted)]">Company / studio</dt>
-            <dd className="text-[13px] font-medium text-[var(--text-primary)]">
-              {form.company_name || "Not set"}
-            </dd>
+          <div className={styles.profileGroup}>
+            <h3>Account details</h3>
+            <div className={styles.profileField}><span>Account type</span><p>Audioflume Member</p></div>
+            <div className={styles.profileField}><span>Member since</span><p>{formatDate(profile?.created_at)}</p></div>
           </div>
-          <div className="grid gap-1 border-b-[1.25px] border-[var(--border)] py-4 sm:grid-cols-[180px_1fr] sm:items-center">
-            <dt className="text-[12px] text-[var(--text-muted)]">Member since</dt>
-            <dd className="text-[13px] font-medium text-[var(--text-primary)]">
-              {formatDate(profile?.created_at)}
-            </dd>
-          </div>
-        </dl>
-      </section>
+        </section>
+      </form>
     </div>
   );
 }
