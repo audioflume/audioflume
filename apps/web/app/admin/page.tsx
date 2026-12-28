@@ -4,13 +4,13 @@ import PageLoading from "@/components/PageLoading";
 
 import type { Song } from "@/lib/types";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { useEffect, useMemo, useState } from "react";
 import { useUser } from "@clerk/nextjs";
 import { useAccountSession } from "@/context/AccountSessionContext";
 import Footer from "@/components/Footer";
 import AdminContentPage from "@/components/admin/AdminContentPage";
 import AdminSongRow from "@/components/admin/AdminSongRow";
+import { SongFormSection } from "@/components/backend/SongFormSection";
 import AlertIcon from "@/components/icons/AlertIcon";
 import CheckIcon from "@/components/icons/CheckIcon";
 import FailedIcon from "@/components/icons/FailedIcon";
@@ -126,29 +126,6 @@ function getIsAdmin(
   return isAdminByRole || isAdminByEmail;
 }
 
-function DashboardCard({ children }: { children: ReactNode }) {
-  return (
-    <section className="filmwave-backend-section">
-      {children}
-    </section>
-  );
-}
-
-function CardHeader({
-  title,
-  action,
-}: {
-  title: string;
-  action?: ReactNode;
-}) {
-  return (
-    <div className="filmwave-backend-section-header-bordered">
-      <h2 className="filmwave-backend-section-title">{title}</h2>
-      {action ? <div className="shrink-0">{action}</div> : null}
-    </div>
-  );
-}
-
 function ActionIcon({ icon }: { icon: QuickAction["icon"] }) {
   if (icon === "upload") return <UploadIcon size={13} />;
   if (icon === "music") return <MusicIcon size={13} />;
@@ -261,8 +238,7 @@ function RecentSongsCard({
   onDeleted: (songId: string) => void;
 }) {
   return (
-    <DashboardCard>
-      <CardHeader
+    <SongFormSection
         title="Recent Songs"
         action={
           <Link
@@ -272,17 +248,16 @@ function RecentSongsCard({
             View Library
           </Link>
         }
-      />
-
-      <div className="mb-5 overflow-hidden">
-        <div className="overflow-x-auto overflow-y-hidden lg:overflow-x-visible">
-          <div className="admin-dashboard-song-list min-w-[680px] lg:min-w-0">
+    >
+      <div className="overflow-hidden">
+        <div className="overflow-x-auto overflow-y-hidden">
+          <div className="admin-dashboard-song-list min-w-[680px]">
             {songsLoading && (
               <div className="grid gap-0">
                 {Array.from({ length: 6 }, (_, index) => (
                   <div
                     key={index}
-                    className="grid min-h-[72px] grid-cols-[68px_minmax(0,1.4fr)_minmax(0,1fr)_minmax(104px,140px)_48px_64px_56px] items-center gap-3 px-5"
+                    className="grid min-h-[72px] grid-cols-[68px_minmax(0,1.4fr)_minmax(0,1fr)_minmax(104px,140px)_48px_64px_56px] items-center gap-3"
                     style={{
                       borderBottom:
                         index === 5
@@ -330,7 +305,7 @@ function RecentSongsCard({
           </div>
         </div>
       </div>
-    </DashboardCard>
+    </SongFormSection>
   );
 }
 
@@ -536,8 +511,8 @@ function AdminDashboard({ user, clerkLoaded }: {
         .admin-dashboard-song-list .admin-song-row {
           grid-template-columns: 68px minmax(0, 1.4fr) minmax(0, 1fr) minmax(104px, 140px) 48px 64px 56px;
           column-gap: 12px;
-          padding-left: 20px;
-          padding-right: 20px;
+          padding-left: 0;
+          padding-right: 0;
         }
       `}</style>
 
@@ -611,9 +586,8 @@ function AdminDashboard({ user, clerkLoaded }: {
           />
 
           <div className="grid content-start gap-3">
-            <DashboardCard>
-              <CardHeader title="System Status" />
-              <div className="grid gap-2 px-5 pb-5">
+            <SongFormSection title="System Status">
+              <div className="grid gap-2">
                 {systemStatuses.map((status) => (
                   <div
                     key={status.key}
@@ -625,7 +599,7 @@ function AdminDashboard({ user, clerkLoaded }: {
                   </div>
                 ))}
               </div>
-            </DashboardCard>
+            </SongFormSection>
           </div>
         </div>
       </div>
