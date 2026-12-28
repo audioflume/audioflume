@@ -9,7 +9,8 @@ import {
   type ReactNode,
 } from "react";
 import BackendArtworkUpload from "@/components/backend/BackendArtworkUpload";
-import { BackendButton } from "@/components/backend/BackendControls";
+import { BackendButton, BackendIconButton } from "@/components/backend/BackendControls";
+import XIcon from "@/components/icons/XIcon";
 import { SongFormSection } from "@/components/backend/SongFormSection";
 import { BackendUploadIllustration, SongUploadDropzone, SongUploadFileRow, songUploadFileSize } from "@/components/backend/SongUploadPanel";
 
@@ -162,6 +163,17 @@ export default function BackendSongFileUpload({
         <section className="filmwave-backend-section filmwave-song-form-card">
           <div className="filmwave-song-form-header">
             <h2 className="filmwave-backend-section-title">Stems</h2>
+            {visibleStemLabels.length === 0 ? (
+              <BackendIconButton
+                type="button"
+                colorOnly
+                disabled={disabled}
+                aria-label="Close stems"
+                onClick={() => setShowStems(false)}
+              >
+                <XIcon />
+              </BackendIconButton>
+            ) : null}
           </div>
           <div className="filmwave-song-form-body">
           <input
