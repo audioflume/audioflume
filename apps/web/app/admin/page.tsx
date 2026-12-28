@@ -243,7 +243,7 @@ function RecentSongsCard({
         action={
           <Link
             href="/admin/music-library"
-            className="text-xs font-normal antialiased text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]"
+            className="block text-xs font-normal antialiased text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]"
           >
             View Library
           </Link>
