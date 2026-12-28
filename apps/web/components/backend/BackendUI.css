@@ -11,7 +11,8 @@
   --filmwave-backend-compact-control-height: 32px;
   --filmwave-backend-control-radius: 3px;
   --filmwave-backend-section-radius: 5px;
-  --filmwave-backend-section-shadow: 0 4px 12px rgba(0, 0, 0, 0.035);
+  --filmwave-backend-surface-edge: 0 0 1px rgba(0, 0, 0, 0.14);
+  --filmwave-backend-section-shadow: 0 4px 12px rgba(0, 0, 0, 0.035), var(--filmwave-backend-surface-edge);
   --filmwave-backend-field-height: 46px;
   --filmwave-song-form-x: 20px;
   --filmwave-song-form-bottom: 24px;
@@ -807,7 +808,7 @@ body:has(.backend-workspace-page) { background: light-dark(#f7f7f7, var(--filmwa
     bottom: calc(10px + var(--backend-player-clearance, 0px));
     width: var(--admin-sidebar-width); z-index: 30;
     display: flex; flex-direction: column;
-    box-shadow: 0 2px 14px rgba(0,0,0,.055), 0 0 1px rgba(0,0,0,.14);
+    box-shadow: 0 2px 14px rgba(0,0,0,.055), var(--filmwave-backend-surface-edge);
   }
   body:has(main.backend-workspace-page > .backend-floating-sidebar) > .backend-floating-sidebar { display: none; }
 }
