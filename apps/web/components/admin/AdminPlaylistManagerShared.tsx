@@ -250,7 +250,7 @@ export function PlaylistManagerCollapsibleSection({
   children,
 }: CollapsibleSectionProps) {
   return (
-    <section className="rounded-[10px] border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] p-4 sm:p-5">
+    <section className="filmwave-backend-surface p-4 sm:p-5">
       <div
         className={`${wrapHeader ? "flex flex-wrap" : "flex"} items-center justify-between gap-4`}
       >
@@ -337,7 +337,7 @@ export function PlaylistManagerLibrarySection({
   onDeletePlaylist,
 }: LibrarySectionProps) {
   return (
-    <section className="mt-0">
+    <section className="mt-0 filmwave-backend-surface p-4 sm:p-5">
       <div className="mb-4 flex items-end justify-between gap-4">
         <div>
           <h3 className="text-base font-medium tracking-[-0.03em] text-[var(--text-primary)]">

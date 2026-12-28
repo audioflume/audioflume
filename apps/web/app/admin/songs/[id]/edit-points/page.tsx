@@ -71,7 +71,7 @@ export default async function AdminSongEditPointsPage({ params }: PageProps) {
         compactHeader
         contentAreaBottomPadding={false}
       >
-        <section className="rounded-[10px] border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] p-5 text-xs text-[var(--text-secondary)]">
+        <section className="filmwave-backend-surface p-5 text-xs text-[var(--text-secondary)]">
           You do not have access to this admin page.
         </section>
         <Footer className="!px-0" playerPadding={false} showTopBorder={false} pageGutter={false} />
@@ -133,7 +133,7 @@ export default async function AdminSongEditPointsPage({ params }: PageProps) {
       </div>
 
       <div className="grid gap-3">
-        <section className="flex min-h-[80px] items-center gap-4 rounded-[10px] border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] p-5">
+        <section className="flex min-h-[80px] items-center gap-4 filmwave-backend-surface p-5">
           <div className="h-12 w-12 flex-shrink-0 overflow-hidden rounded-[7px] bg-[var(--bg-secondary)]">
             {typedSong.cover_url ? (
               <img

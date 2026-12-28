@@ -255,7 +255,7 @@ export default function AdminDiscoverPlaylistForm({
         onSubmit={handleSubmit}
         className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]"
       >
-        <section className="rounded-2xl border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] p-5">
+        <section className="filmwave-backend-surface p-5">
           <div className="mb-5">
             <h2 className="font-[family-name:var(--font-aktiv-grotesk)] text-2xl font-medium tracking-[-0.05em]">
               Discover content details
@@ -364,7 +364,7 @@ export default function AdminDiscoverPlaylistForm({
         </section>
 
         <aside className="grid gap-6">
-          <div className="rounded-2xl border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] p-5">
+          <div className="filmwave-backend-surface p-5">
             <AdminImageUpload
               currentUrl={coverImageUrl}
               onUploaded={setCoverImageUrl}
@@ -374,7 +374,7 @@ export default function AdminDiscoverPlaylistForm({
             />
           </div>
 
-          <div className="rounded-2xl border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] p-5">
+          <div className="filmwave-backend-surface p-5">
             <h3 className="font-[family-name:var(--font-aktiv-grotesk)] text-xl font-medium tracking-[-0.05em]">
               Card preview
             </h3>
@@ -414,7 +414,7 @@ export default function AdminDiscoverPlaylistForm({
       </form>
 
       {mode === "edit" && (
-        <section className="mt-6 rounded-2xl border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] p-5">
+        <section className="mt-6 filmwave-backend-surface p-5">
           <div className="mb-4 flex items-end justify-between gap-4">
             <div>
               <h2 className="font-[family-name:var(--font-aktiv-grotesk)] text-2xl font-medium tracking-[-0.05em]">

@@ -128,7 +128,7 @@ function getIsAdmin(
 
 function DashboardCard({ children }: { children: ReactNode }) {
   return (
-    <section className="overflow-hidden rounded-[10px] border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)]">
+    <section className="filmwave-backend-section">
       {children}
     </section>
   );
@@ -487,7 +487,7 @@ function AdminDashboard({ user, clerkLoaded }: {
         contentAreaClassName="bg-[var(--backend-workspace-canvas)]"
         contentAreaBottomPadding={false}
       >
-        <section className="rounded-[10px] border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] p-5 text-xs text-[var(--text-secondary)]">
+        <section className="filmwave-backend-surface p-5 text-xs text-[var(--text-secondary)]">
           You do not have access to this page.
         </section>
         <Footer className="!px-0" playerPadding={false} showTopBorder={false} pageGutter={false} />
@@ -631,7 +631,7 @@ function AdminDashboard({ user, clerkLoaded }: {
       </div>
 
       {songsError ? (
-        <section className="mt-3 rounded-[10px] border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)] p-5 text-xs text-[var(--text-secondary)]">
+        <section className="mt-3 filmwave-backend-surface p-5 text-xs text-[var(--text-secondary)]">
           {songsError}
         </section>
       ) : null}

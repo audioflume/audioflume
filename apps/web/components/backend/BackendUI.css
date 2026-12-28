@@ -92,6 +92,10 @@ main:has(> aside[class*="admin-sidebar-width"])
 
 .filmwave-backend-section {
   overflow: hidden;
+}
+
+.filmwave-backend-section,
+.filmwave-backend-surface {
   border: 1px solid light-dark(transparent, var(--border));
   border-radius: var(--filmwave-backend-section-radius);
   background: var(--bg-primary);
@@ -760,9 +764,6 @@ body:has(.backend-workspace-page) { background: light-dark(#f7f7f7, var(--filmwa
 .backend-sidebar-chevron { color: color-mix(in srgb, var(--text-primary) 40%, var(--bg-primary)); }
 .backend-sidebar-chevron svg { transform: rotate(-90deg); }
 .backend-collapse-toggle:hover { color: color-mix(in srgb, var(--text-primary) 40%, var(--bg-primary)); background: transparent; }
-.backend-floating-sidebar > .backend-workspace-brand + div {
-  padding: 20px 10px;
-}
 .backend-profile-footer { position: relative; flex-shrink: 0; border-top: 1px solid var(--border-subtle); padding: 10px; }
 .backend-profile-trigger, .backend-profile-action {
   display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box;
@@ -812,7 +813,7 @@ body:has(.backend-workspace-page) { background: light-dark(#f7f7f7, var(--filmwa
 }
 @media (max-width: 767px) {
   .backend-floating-sidebar { display: flex; flex-direction: column; margin: 10px; width: auto; }
-  .backend-floating-sidebar > .backend-workspace-brand + div { max-height: 180px; }
+  .backend-floating-sidebar .backend-sidebar-scroll { max-height: 180px; padding: 20px 10px; }
   .backend-profile-popover { bottom: auto; top: calc(100% + 6px); }
   body:has(main.backend-workspace-page > .backend-floating-sidebar) > .backend-floating-sidebar { display: none; }
 }

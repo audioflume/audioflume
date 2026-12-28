@@ -249,7 +249,7 @@ export default function AdminEditPointsPage() {
 
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="grid content-start gap-3">
-          <section className="overflow-hidden rounded-[10px] border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)]">
+          <section className="filmwave-backend-section">
             <div className="flex items-center justify-between gap-4 px-5 pb-3 pt-5">
               <h2 className="font-[family-name:var(--font-aktiv-grotesk)] text-base font-medium tracking-[-0.03em] text-[var(--text-primary)]">
                 Batch Analyzer
@@ -301,7 +301,7 @@ export default function AdminEditPointsPage() {
           </section>
 
           {result && (
-            <section className="overflow-hidden rounded-[10px] border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)]">
+            <section className="filmwave-backend-section">
               <div className="flex items-center justify-between gap-4 px-5 pb-3 pt-5">
                 <h2 className="font-[family-name:var(--font-aktiv-grotesk)] text-base font-medium tracking-[-0.03em] text-[var(--text-primary)]">
                   Recently Analyzed
@@ -362,7 +362,7 @@ export default function AdminEditPointsPage() {
           )}
         </div>
 
-        <section className="h-fit overflow-hidden rounded-[10px] border-[1.25px] border-[var(--border)] bg-[var(--bg-primary)]">
+        <section className="h-fit filmwave-backend-section">
           <div className="px-5 pb-3 pt-5">
             <h2 className="font-[family-name:var(--font-aktiv-grotesk)] text-base font-medium tracking-[-0.03em] text-[var(--text-primary)]">
               Run Summary

@@ -37,9 +37,6 @@ export default function AdminPlaylistPageStyles() {
       :is(.admin-playlist-create-content-page, .admin-playlist-edit-content-page)
         form
         + section {
-        border: 1.25px solid var(--border);
-        border-radius: 0;
-        background: var(--bg-primary);
         padding: 20px;
       }
 
@@ -281,50 +278,6 @@ export default function AdminPlaylistPageStyles() {
           [class~="rounded-lg"]
         ) {
         border-radius: 3px;
-      }
-
-      /* Large create/edit surfaces stay sharp while controls keep their own radii. */
-      main.filmwave-admin-content-page:is(
-          .admin-playlist-create-content-page,
-          .admin-playlist-edit-content-page
-        ):is(
-          .admin-playlist-create-content-page,
-          .admin-playlist-edit-content-page
-        ):is(
-          .admin-playlist-create-content-page,
-          .admin-playlist-edit-content-page
-        ) .admin-playlist-section-card,
-      main.filmwave-admin-content-page:is(
-          .admin-playlist-create-content-page,
-          .admin-playlist-edit-content-page
-        ):is(
-          .admin-playlist-create-content-page,
-          .admin-playlist-edit-content-page
-        ):is(
-          .admin-playlist-create-content-page,
-          .admin-playlist-edit-content-page
-        ) form > section,
-      main.filmwave-admin-content-page:is(
-          .admin-playlist-create-content-page,
-          .admin-playlist-edit-content-page
-        ):is(
-          .admin-playlist-create-content-page,
-          .admin-playlist-edit-content-page
-        ):is(
-          .admin-playlist-create-content-page,
-          .admin-playlist-edit-content-page
-        ) form > aside > div,
-      main.filmwave-admin-content-page:is(
-          .admin-playlist-create-content-page,
-          .admin-playlist-edit-content-page
-        ):is(
-          .admin-playlist-create-content-page,
-          .admin-playlist-edit-content-page
-        ):is(
-          .admin-playlist-create-content-page,
-          .admin-playlist-edit-content-page
-        ) form + section {
-        border-radius: 0;
       }
 
       /* Browse-filter subcategory options remain rounded controls. */
