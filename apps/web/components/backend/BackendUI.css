@@ -413,6 +413,16 @@ main:has(> aside[class*="admin-sidebar-width"])
     var(--filmwave-song-form-bottom);
 }
 
+.filmwave-song-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: light-dark(#fafafa, var(--bg-tertiary));
+  padding: 18px var(--filmwave-song-form-x) 28px;
+}
+
 .filmwave-song-form-body[class*="grid"] {
   gap: var(--filmwave-song-form-content-gap);
 }

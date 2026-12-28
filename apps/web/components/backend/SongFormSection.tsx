@@ -9,6 +9,7 @@ function joinClasses(...values: Array<string | false | null | undefined>) {
 type SongFormSectionProps = {
   title: ReactNode;
   action?: ReactNode;
+  footer?: ReactNode;
   children: ReactNode;
   divided?: boolean;
   className?: string;
@@ -19,6 +20,7 @@ type SongFormSectionProps = {
 export function SongFormSection({
   title,
   action,
+  footer,
   children,
   divided = false,
   className = "",
@@ -47,6 +49,7 @@ export function SongFormSection({
       <div className={joinClasses("filmwave-song-form-body", bodyClassName)}>
         {children}
       </div>
+      {footer ? <div className="filmwave-song-form-footer">{footer}</div> : null}
     </section>
   );
 }

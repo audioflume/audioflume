@@ -4,10 +4,12 @@ import {
   useEffect,
   useMemo,
   useRef,
+  useState,
   type ChangeEvent,
   type ReactNode,
 } from "react";
 import BackendArtworkUpload from "@/components/backend/BackendArtworkUpload";
+import { BackendButton } from "@/components/backend/BackendControls";
 import { SongFormSection } from "@/components/backend/SongFormSection";
 import { BackendUploadIllustration, SongUploadDropzone, SongUploadFileRow, songUploadFileSize } from "@/components/backend/SongUploadPanel";
 
@@ -66,12 +68,14 @@ export default function BackendSongFileUpload({
   const audioInputRef = useRef<HTMLInputElement | null>(null);
   const stemsInputRef = useRef<HTMLInputElement | null>(null);
 
+  const [showStems, setShowStems] = useState(false);
   const hasAudio = Boolean(audioFile || audioExistingLabel);
 
   const visibleStemLabels = useMemo(
     () => (stemFiles.length > 0 ? stemFiles.map((file) => file.name) : existingStemLabels),
     [existingStemLabels, stemFiles],
   );
+  const stemsVisible = showStems || visibleStemLabels.length > 0;
 
   useEffect(() => {
     if (!audioFile && audioInputRef.current) audioInputRef.current.value = "";
@@ -107,7 +111,14 @@ export default function BackendSongFileUpload({
   return (
     <div className="filmwave-song-file-upload">
       {topAction ? <div className="flex justify-end">{topAction}</div> : null}
-      <SongFormSection title="Upload File">
+      <SongFormSection
+        title="Upload File"
+        footer={!stemsVisible ? (
+          <BackendButton type="button" disabled={disabled} onClick={() => setShowStems(true)}>
+            Add stems
+          </BackendButton>
+        ) : null}
+      >
         <input
           ref={audioInputRef}
           type="file"
@@ -147,6 +158,62 @@ export default function BackendSongFileUpload({
         ) : null}
       </SongFormSection>
 
+      {stemsVisible ? (
+        <section className="filmwave-backend-section filmwave-song-form-card">
+          <div className="filmwave-song-form-header">
+            <h2 className="filmwave-backend-section-title">Stems</h2>
+          </div>
+          <div className="filmwave-song-form-body">
+          <input
+            ref={stemsInputRef}
+            type="file"
+            accept="audio/*"
+            multiple
+            disabled={disabled}
+            className="hidden"
+            onChange={handleStemInput}
+          />
+
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => stemsInputRef.current?.click()}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={(event) => {
+              event.preventDefault();
+              if (disabled) return;
+              const files = Array.from(event.dataTransfer.files).filter((file) => file.type.startsWith("audio/"));
+              if (files.length) appendStemFiles(files);
+            }}
+            className="filmwave-song-upload-drop"
+          >
+            <BackendUploadIllustration />
+            <span className="filmwave-song-upload-copy">
+              Drag and drop audio stems or <span className="filmwave-song-upload-choose">Choose files</span>
+            </span>
+          </button>
+          {visibleStemLabels.length > 0 ? (
+            <div className="filmwave-song-upload-list">
+              {visibleStemLabels.map((label, index) => (
+                <SongUploadFileRow
+                  key={`${label}-${index}`}
+                  name={label}
+                  detail={stemFiles[index] ? `Stem · ${songUploadFileSize(stemFiles[index])}` : "Current stem"}
+                  status={stemFiles.length > 0 ? "Selected" : "Current"}
+                  action={stemFiles.length > 0 ? (
+                    <button type="button" disabled={disabled} onClick={() => removeStem(index)} aria-label={`Remove ${label}`} className="text-[11px] text-[var(--text-secondary)] transition hover:text-[var(--danger)] disabled:opacity-50">Remove</button>
+                  ) : null}
+                />
+              ))}
+              {stemFiles.length === 0 && existingStemLabels.length > 0 && onClearExistingStems ? (
+                <button type="button" disabled={disabled} onClick={onClearExistingStems} className="justify-self-end text-[11px] text-[var(--text-secondary)] transition hover:text-[var(--danger)] disabled:opacity-50">Remove existing stems</button>
+              ) : null}
+            </div>
+          ) : null}
+          </div>
+        </section>
+      ) : null}
+
       <BackendArtworkUpload
         file={artworkFile}
         previewUrl={artworkPreviewUrl}
@@ -157,60 +224,6 @@ export default function BackendSongFileUpload({
         help={artworkHelp}
         footer={artworkFooter}
       />
-
-      <section className="filmwave-backend-section filmwave-song-form-card">
-        <div className="filmwave-song-form-header">
-          <h2 className="filmwave-backend-section-title">Stems</h2>
-        </div>
-        <div className="filmwave-song-form-body">
-        <input
-          ref={stemsInputRef}
-          type="file"
-          accept="audio/*"
-          multiple
-          disabled={disabled}
-          className="hidden"
-          onChange={handleStemInput}
-        />
-
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => stemsInputRef.current?.click()}
-          onDragOver={(event) => event.preventDefault()}
-          onDrop={(event) => {
-            event.preventDefault();
-            if (disabled) return;
-            const files = Array.from(event.dataTransfer.files).filter((file) => file.type.startsWith("audio/"));
-            if (files.length) appendStemFiles(files);
-          }}
-          className="filmwave-song-upload-drop"
-        >
-          <BackendUploadIllustration />
-          <span className="filmwave-song-upload-copy">
-            Drag and drop audio stems or <span className="filmwave-song-upload-choose">Choose files</span>
-          </span>
-        </button>
-        {visibleStemLabels.length > 0 ? (
-          <div className="filmwave-song-upload-list">
-            {visibleStemLabels.map((label, index) => (
-              <SongUploadFileRow
-                key={`${label}-${index}`}
-                name={label}
-                detail={stemFiles[index] ? `Stem · ${songUploadFileSize(stemFiles[index])}` : "Current stem"}
-                status={stemFiles.length > 0 ? "Selected" : "Current"}
-                action={stemFiles.length > 0 ? (
-                  <button type="button" disabled={disabled} onClick={() => removeStem(index)} aria-label={`Remove ${label}`} className="text-[11px] text-[var(--text-secondary)] transition hover:text-[var(--danger)] disabled:opacity-50">Remove</button>
-                ) : null}
-              />
-            ))}
-            {stemFiles.length === 0 && existingStemLabels.length > 0 && onClearExistingStems ? (
-              <button type="button" disabled={disabled} onClick={onClearExistingStems} className="justify-self-end text-[11px] text-[var(--text-secondary)] transition hover:text-[var(--danger)] disabled:opacity-50">Remove existing stems</button>
-            ) : null}
-          </div>
-        ) : null}
-        </div>
-      </section>
     </div>
   );
 }
