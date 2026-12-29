@@ -136,9 +136,9 @@ export default function ProfileSection() {
                 />
               </div>
             ) : (
-              <div className={styles.profileField}><span>Full name</span><p>{personalName}</p></div>
+              <div className={styles.profileField}><span className="filmwave-backend-field-label">Full name</span><p className="filmwave-backend-field-value">{personalName}</p></div>
             )}
-            <div className={styles.profileField}><span>Email address</span><p>{email}</p></div>
+            <div className={styles.profileField}><span className="filmwave-backend-field-label">Email address</span><p className="filmwave-backend-field-value">{email}</p></div>
             {editing === "profile" ? (
               <div className="mt-6 flex flex-wrap gap-2">
                 <Button type="submit" disabled={saving || !profileChanged}>
@@ -213,8 +213,8 @@ export default function ProfileSection() {
                 </div>
               ) : (
                 <>
-                  <div className={styles.profileField}><span>Company / studio</span><p>{form.company_name || "Not set"}</p></div>
-                  <div className={styles.profileField}><span>Primary use</span><p>{form.primary_use || "Not set"}</p></div>
+                  <div className={styles.profileField}><span className="filmwave-backend-field-label">Company / studio</span><p className="filmwave-backend-field-value">{form.company_name || "Not set"}</p></div>
+                  <div className={styles.profileField}><span className="filmwave-backend-field-label">Primary use</span><p className="filmwave-backend-field-value">{form.primary_use || "Not set"}</p></div>
                 </>
               )}
               {message && feedbackSection === "company" ? (
@@ -227,8 +227,8 @@ export default function ProfileSection() {
           <section className={`filmwave-backend-section ${styles.profilePanel}`} aria-label="Membership details">
             <div className={styles.detailsGroup}>
               <h3>Membership details</h3>
-              <div className={styles.profileField}><span>Account type</span><p>Audioflume Member</p></div>
-              <div className={styles.profileField}><span>Member since</span><p>{formatDate(profile?.created_at)}</p></div>
+              <div className={styles.profileField}><span className="filmwave-backend-field-label">Account type</span><p className="filmwave-backend-field-value">Audioflume Member</p></div>
+              <div className={styles.profileField}><span className="filmwave-backend-field-label">Member since</span><p className="filmwave-backend-field-value">{formatDate(profile?.created_at)}</p></div>
             </div>
           </section>
         </div>

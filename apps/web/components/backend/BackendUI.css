@@ -14,6 +14,8 @@
   --filmwave-backend-surface-edge: 0 0 1px rgba(0, 0, 0, 0.14);
   --filmwave-backend-section-shadow: 0 4px 12px rgba(0, 0, 0, 0.035), var(--filmwave-backend-surface-edge);
   --filmwave-backend-field-height: 46px;
+  --filmwave-backend-field-label-size: 11px;
+  --filmwave-backend-field-label-color: var(--text-secondary);
   --filmwave-song-form-x: 20px;
   --filmwave-song-form-bottom: 24px;
   --filmwave-song-form-title-gap: 24px;
@@ -40,7 +42,13 @@ main:has(> aside[class*="admin-sidebar-width"]) {
   --danger-hover: var(--status-error-soft);
 }
 
-/* Canonical labels for text/select/textarea fields across admin + artist backend. */
+/* Account fields follow the Filmscores upload label treatment. */
+.filmwave-account-content-page {
+  --filmwave-backend-field-label-size: 10px;
+  --filmwave-backend-field-label-color: light-dark(#a0a0a0, var(--text-secondary));
+}
+
+/* Canonical labels for text/select/textarea fields across the backend. */
 main:has(> aside[class*="admin-sidebar-width"])
   label:has(
     input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
@@ -48,9 +56,9 @@ main:has(> aside[class*="admin-sidebar-width"])
     textarea
   ) {
   row-gap: 6px;
-  color: var(--text-secondary);
+  color: var(--filmwave-backend-field-label-color);
   font-family: var(--font-aktiv-grotesk), sans-serif;
-  font-size: 11px;
+  font-size: var(--filmwave-backend-field-label-size);
   font-weight: 400;
   letter-spacing: 0;
   text-transform: none;
@@ -62,11 +70,12 @@ main:has(> aside[class*="admin-sidebar-width"])
     select,
     textarea
   )
-  > span:first-child {
+  > span:first-child,
+.filmwave-backend-field-label {
   margin: 0;
-  color: var(--text-secondary);
+  color: var(--filmwave-backend-field-label-color);
   font-family: var(--font-aktiv-grotesk), sans-serif;
-  font-size: 11px;
+  font-size: var(--filmwave-backend-field-label-size);
   font-weight: 400;
   line-height: 1.2;
   letter-spacing: 0;
@@ -511,6 +520,14 @@ main:has(> aside[class*="admin-sidebar-width"])
 
 .filmwave-backend-checkbox-box {
   border-radius: 4px;
+}
+
+.filmwave-backend-field-value {
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  overflow-wrap: anywhere;
 }
 
 .filmwave-backend-input,

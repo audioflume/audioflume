@@ -21,8 +21,8 @@ import { useMembershipData } from "../hooks/useMembershipData";
 function PlanDetail({ label, value, loading = false }: { label: string; value: string; loading?: boolean }) {
   return (
     <div>
-      <div className="text-xs font-medium text-[var(--text-muted)]">{label}</div>
-      <div className="mt-1 text-sm font-medium leading-5 text-[var(--text-primary)]">{loading ? <LoadingSpinner size={16} stroke={7} /> : value}</div>
+      <div className="filmwave-backend-field-label">{label}</div>
+      <div className="filmwave-backend-field-value mt-1">{loading ? <LoadingSpinner size={16} stroke={7} /> : value}</div>
     </div>
   );
 }
@@ -129,7 +129,7 @@ export default function MembershipSection() {
         <Card title="Current membership" description="Your active Audioflume plan and license coverage.">
           <div className="grid gap-4 md:grid-cols-[0.9fr_1.1fr]">
             <div>
-              <div className="text-xs font-medium text-[var(--text-muted)]">Plan</div>
+              <div className="filmwave-backend-field-label">Plan</div>
               <div className="mt-1 text-xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">
                 {currentPlanLabel}
               </div>
@@ -139,8 +139,8 @@ export default function MembershipSection() {
             </div>
 
             <div className="border-t-[1.25px] border-[var(--border)] pt-4 md:border-l-[1.25px] md:border-t-0 md:pl-4 md:pt-0">
-              <div className="text-xs font-medium text-[var(--text-muted)]">License</div>
-              <div className="mt-1 text-sm font-medium leading-5 text-[var(--text-primary)]">{licenseLabel}</div>
+              <div className="filmwave-backend-field-label">License</div>
+              <div className="filmwave-backend-field-value mt-1">{licenseLabel}</div>
               <p className="mt-2 text-xs leading-5 text-[var(--text-muted)]">
                 Covers eligible Audioflume downloads for client, commercial, and creator projects.
               </p>

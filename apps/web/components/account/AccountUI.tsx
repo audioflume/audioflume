@@ -126,7 +126,7 @@ export function Card({ children, className = "", title }: { children: React.Reac
 export function Input({ label, value, placeholder, onChange, readOnly = false, type = "text" }: { label: string; value?: string; placeholder?: string; onChange?: (value: string) => void; readOnly?: boolean; type?: string }) {
   return (
     <label className="grid gap-1.5">
-      <span>{label}</span>
+      <span className="filmwave-backend-field-label">{label}</span>
       <input
         type={type}
         value={value || ""}
@@ -142,8 +142,8 @@ export function Input({ label, value, placeholder, onChange, readOnly = false, t
 export function Info({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <div className="text-[11px] font-normal text-[var(--text-secondary)]">{label}</div>
-      <div className="mt-1 truncate text-[12px] font-medium text-[var(--text-primary)]">{value}</div>
+      <div className="filmwave-backend-field-label">{label}</div>
+      <div className="filmwave-backend-field-value mt-1 truncate">{value}</div>
     </div>
   );
 }
