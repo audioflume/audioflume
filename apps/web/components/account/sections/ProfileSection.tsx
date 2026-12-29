@@ -103,7 +103,7 @@ export default function ProfileSection() {
                 <button type="button" className={styles.editButton} aria-label="Edit personal information" title="Edit personal information" disabled={loadState !== "ready" || editing !== null} onClick={() => {
                   setFeedbackSection(null);
                   setEditing("profile");
-                }}><PencilIcon /></button>
+                }}><PencilIcon size={14} /></button>
               </div>
             ) : null}
           </div>
@@ -180,7 +180,7 @@ export default function ProfileSection() {
                   <button type="button" className={styles.editButton} aria-label="Edit company and usage details" title="Edit company and usage details" disabled={loadState !== "ready" || editing !== null} onClick={() => {
                     setFeedbackSection(null);
                     setEditing("company");
-                  }}><PencilIcon /></button>
+                  }}><PencilIcon size={14} /></button>
                 ) : null}
               </div>
               {editing === "company" ? (

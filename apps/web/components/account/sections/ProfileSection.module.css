@@ -18,12 +18,13 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 32px;
+  width: max-content;
   height: 32px;
+  padding: 0;
   border: 0;
   border-radius: 3px;
   background: none;
-  color: #888888;
+  color: light-dark(#9b9b9b, #585858);
   transition: color 150ms;
   cursor: pointer;
 }
