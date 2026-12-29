@@ -5,9 +5,7 @@ import { useEffect, useState } from "react";
 import { supabaseAccountBrowser } from "@/lib/auth/supabaseAccountBrowser";
 import { useAccountSession } from "@/context/AccountSessionContext";
 import AccountAvatar, { accountInitials } from "@/components/AccountAvatar";
-import { BackendIconButton } from "@/components/backend/BackendControls";
-import EditIcon from "@/components/icons/EditIcon";
-import { Button, Feedback, Input, ProfileImageUploader } from "../AccountUI";
+import { Button, Feedback, Input, PencilIcon, ProfileImageUploader } from "../AccountUI";
 import { useAccountProfile } from "../hooks/useAccountProfile";
 import { formatDate } from "../accountUtils";
 import styles from "./ProfileSection.module.css";
@@ -101,10 +99,10 @@ export default function ProfileSection() {
             <div className={styles.profileName}><h3>{fullName}</h3><p>Personal account</p></div>
             {editing !== "profile" ? (
               <div className={styles.profileAction}>
-                <BackendIconButton type="button" colorOnly className="disabled:opacity-50" aria-label="Edit personal information" title="Edit personal information" disabled={loadState !== "ready" || editing !== null} onClick={() => {
+                <button type="button" className={styles.editButton} aria-label="Edit personal information" title="Edit personal information" disabled={loadState !== "ready" || editing !== null} onClick={() => {
                   setFeedbackSection(null);
                   setEditing("profile");
-                }}><EditIcon /></BackendIconButton>
+                }}><PencilIcon /></button>
               </div>
             ) : null}
           </div>
@@ -178,10 +176,10 @@ export default function ProfileSection() {
               <div className={styles.detailsHeader}>
                 <h3>Company and usage details</h3>
                 {editing !== "company" ? (
-                  <BackendIconButton type="button" colorOnly className="disabled:opacity-50" aria-label="Edit company and usage details" title="Edit company and usage details" disabled={loadState !== "ready" || editing !== null} onClick={() => {
+                  <button type="button" className={styles.editButton} aria-label="Edit company and usage details" title="Edit company and usage details" disabled={loadState !== "ready" || editing !== null} onClick={() => {
                     setFeedbackSection(null);
                     setEditing("company");
-                  }}><EditIcon /></BackendIconButton>
+                  }}><PencilIcon /></button>
                 ) : null}
               </div>
               {editing === "company" ? (

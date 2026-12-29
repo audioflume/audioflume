@@ -13,6 +13,27 @@
 .profileIntro { display: flex; align-items: center; gap: 16px; padding-bottom: 24px; }
 .profileName { flex: 1; min-width: 0; }
 .profileAction { align-self: flex-start; flex: 0 0 auto; }
+.editButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 3px;
+  background: none;
+  color: #888888;
+  transition: color 150ms;
+  cursor: pointer;
+}
+.editButton:enabled:hover, .editButton:enabled:focus-visible {
+  color: var(--text-primary);
+}
+.editButton:disabled {
+  color: light-dark(#bdbdbd, #505050);
+  cursor: not-allowed;
+}
 .profileIntro h3 { margin: 0 0 4px; font-size: 20px; font-weight: 500; letter-spacing: -.035em; overflow-wrap: anywhere; }
 .profileIntro p, .profileGroup > p, .profileRowText p { margin: 0; font-size: 13px; color: light-dark(#777, var(--text-secondary)); overflow-wrap: anywhere; }
 .profileGroup { border-top: 1px solid light-dark(#e5e5e5, var(--border)); padding: 24px 0; }
