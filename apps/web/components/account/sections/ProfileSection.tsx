@@ -53,7 +53,8 @@ function SupabaseConnectedAccounts({ userId }: { userId: string }) {
 
 export default function ProfileSection() {
   const { user, provider } = useAccountSession();
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState<"profile" | "company" | null>(null);
+  const [feedbackSection, setFeedbackSection] = useState<"profile" | "company" | null>("profile");
   const {
     profile,
     identityEmail,
@@ -78,11 +79,12 @@ export default function ProfileSection() {
       <form className={styles.profileGrid} onSubmit={async (event) => {
         event.preventDefault();
         if (!editing || saving || !profileChanged || loadState !== "ready") return;
-        if (await saveProfile(event)) setEditing(false);
+        setFeedbackSection(editing);
+        if (await saveProfile(event)) setEditing(null);
       }}>
         <section className={`filmwave-backend-section ${styles.profilePanel}`} aria-label="User profile">
           <div className={styles.profileIntro}>
-            {editing ? (
+            {editing === "profile" ? (
               <ProfileImageUploader
                 initials={initials}
                 value={form.avatar_url}
@@ -95,15 +97,18 @@ export default function ProfileSection() {
               <AccountAvatar className="h-16 w-16 shrink-0 rounded-full text-[20px]" image={form.avatar_url} fallback={user?.fallbackImageUrl ?? user?.imageUrl} initials={initials} />
             )}
             <div className={styles.profileName}><h3>{fullName}</h3><p>Personal account</p></div>
-            {!editing ? (
+            {editing !== "profile" ? (
               <div className={styles.profileAction}>
-                <Button subtle disabled={loadState !== "ready"} onClick={() => setEditing(true)}>Edit</Button>
+                <Button subtle disabled={loadState !== "ready" || editing !== null} onClick={() => {
+                  setFeedbackSection(null);
+                  setEditing("profile");
+                }}>Edit</Button>
               </div>
             ) : null}
           </div>
           <div className={styles.profileGroup}>
             <h3>Personal information</h3>
-            {editing ? (
+            {editing === "profile" ? (
               <div className="mb-4 grid gap-4">
                 <Input
                   label="First name"
@@ -134,18 +139,19 @@ export default function ProfileSection() {
               <div className={styles.profileField}><span>Full name</span><p>{personalName}</p></div>
             )}
             <div className={styles.profileField}><span>Email address</span><p>{email}</p></div>
-            {editing ? (
+            {editing === "profile" ? (
               <div className="mt-6 flex flex-wrap gap-2">
                 <Button type="submit" disabled={saving || !profileChanged}>
                   {saving ? "Saving..." : "Save changes"}
                 </Button>
                 <Button subtle disabled={saving} onClick={() => {
                   resetProfileForm();
-                  setEditing(false);
+                  setEditing(null);
+                  setFeedbackSection(null);
                 }}>Cancel</Button>
               </div>
             ) : null}
-            {message ? (
+            {message && feedbackSection === "profile" ? (
               <div className="mt-4">
                 <Feedback tone={message.tone} message={message.text} />
               </div>
@@ -167,8 +173,16 @@ export default function ProfileSection() {
         <div className={styles.profileSide}>
           <section className={`filmwave-backend-section ${styles.profilePanel}`} aria-label="Company and usage details">
             <div className={styles.detailsGroup}>
-              <h3>Company and usage details</h3>
-              {editing ? (
+              <div className={styles.detailsHeader}>
+                <h3>Company and usage details</h3>
+                {editing !== "company" ? (
+                  <Button subtle disabled={loadState !== "ready" || editing !== null} onClick={() => {
+                    setFeedbackSection(null);
+                    setEditing("company");
+                  }}>Edit</Button>
+                ) : null}
+              </div>
+              {editing === "company" ? (
                 <div className="grid gap-4">
                   <Input
                     label="Company / studio"
@@ -186,6 +200,16 @@ export default function ProfileSection() {
                       setForm((current) => ({ ...current, primary_use: value }))
                     }
                   />
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="submit" disabled={saving || !profileChanged}>
+                      {saving ? "Saving..." : "Save changes"}
+                    </Button>
+                    <Button subtle disabled={saving} onClick={() => {
+                      resetProfileForm();
+                      setEditing(null);
+                      setFeedbackSection(null);
+                    }}>Cancel</Button>
+                  </div>
                 </div>
               ) : (
                 <>
@@ -193,6 +217,11 @@ export default function ProfileSection() {
                   <div className={styles.profileField}><span>Primary use</span><p>{form.primary_use || "Not set"}</p></div>
                 </>
               )}
+              {message && feedbackSection === "company" ? (
+                <div className="mt-4">
+                  <Feedback tone={message.tone} message={message.text} />
+                </div>
+              ) : null}
             </div>
           </section>
           <section className={`filmwave-backend-section ${styles.profilePanel}`} aria-label="Membership details">
