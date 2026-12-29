@@ -804,7 +804,7 @@ body:has(.backend-workspace-page) { background: light-dark(#f7f7f7, var(--filmwa
   padding: 10px 12px; min-height: 40px;
 }
 .backend-profile-trigger:hover, .backend-profile-action:hover, .backend-profile-action[aria-current="true"] { background: var(--bg-hover); color: var(--text-primary); }
-.backend-profile-trigger { min-height: 54px; color: var(--text-primary); }
+.backend-profile-trigger { height: 54px; padding-block: 0; color: var(--text-primary); }
 .backend-profile-avatar { width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--bg-tertiary); flex: 0 0 auto; }
 .backend-profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .backend-profile-text { min-width: 0; flex: 1; display: grid; gap: 3px; }
