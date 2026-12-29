@@ -5,7 +5,7 @@ import type { SecurityEvent } from "../accountTypes";
 import { formatDate } from "../accountUtils";
 import { useAccountSession } from "@/context/AccountSessionContext";
 import { supabaseAccountBrowser } from "@/lib/auth/supabaseAccountBrowser";
-import { Button, Card, CardTitle, Feedback, Info, Row } from "../AccountUI";
+import { Button, Card, Feedback, Info, Row } from "../AccountUI";
 
 export default function SupabaseSecuritySection() {
   const { user, isLoaded } = useAccountSession();
@@ -53,8 +53,7 @@ export default function SupabaseSecuritySection() {
   return (
     <>
       <div className="grid gap-4 lg:grid-cols-[1fr_0.9fr]">
-        <Card>
-          <CardTitle title="Sign-in security" />
+        <Card title="Sign-in security">
           <Row title="Password" description="Request a secure password reset email for your Supabase sign-in.">
             <Button subtle disabled={!isLoaded || !email || sending} onClick={() => void sendPasswordReset()}>
               {sending ? "Sending..." : "Reset password"}
@@ -67,26 +66,24 @@ export default function SupabaseSecuritySection() {
             <span className="text-xs text-[var(--text-muted)]">Not available yet</span>
           </Row>
           {feedback ? (
-            <div className="px-5 pb-4" role={feedback.tone === "error" ? "alert" : "status"}>
+            <div className="mt-4" role={feedback.tone === "error" ? "alert" : "status"}>
               <Feedback tone={feedback.tone} message={feedback.text} />
             </div>
           ) : null}
         </Card>
-        <Card>
-          <CardTitle title="Account access" />
-          <div className="grid gap-3 p-4">
+        <Card title="Account access">
+          <div className="grid gap-4">
             <Info label="Primary email" value={email ?? "Unavailable"} />
             <Info label="Email status" value="Not displayed" />
             <Info label="User ID" value={user?.id ?? "Unavailable"} />
           </div>
         </Card>
       </div>
-      <Card className="mt-4">
-        <CardTitle title="Recent security events" />
+      <Card className="mt-4" title="Recent security events">
         <div className="divide-y divide-[var(--border)]">
           {events.length > 0 ? (
             events.map((event) => (
-              <div key={event.id} className="grid gap-1 px-4 py-3.5 sm:grid-cols-[1fr_auto]">
+              <div key={event.id} className="grid gap-1 py-3.5 first:pt-0 last:pb-0 sm:grid-cols-[1fr_auto]">
                 <div>
                   <div className="text-sm font-medium text-[var(--text-primary)]">{event.event_type}</div>
                   {event.description ? <div className="mt-1 text-xs text-[var(--text-muted)]">{event.description}</div> : null}
@@ -97,7 +94,7 @@ export default function SupabaseSecuritySection() {
               </div>
             ))
           ) : (
-            <div className="px-4 py-6 text-sm text-[var(--text-muted)]">No Audioflume security events yet.</div>
+            <div className="text-sm text-[var(--text-muted)]">No Audioflume security events yet.</div>
           )}
         </div>
       </Card>

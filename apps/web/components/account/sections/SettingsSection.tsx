@@ -12,7 +12,6 @@ import {
 import FolderIcon from "@/components/icons/FolderIcon";
 import {
   Card,
-  CardTitle,
   Option,
   PlaylistSortIcon,
   PlaylistViewIcon,
@@ -36,11 +35,8 @@ export default function SettingsSection() {
   } = useUserPreferences();
 
   return (
-    <Card>
-      <CardTitle
-        title="Global preferences"
-        description={preferencesLoaded ? "Preferences loaded from your account." : "Loading saved preferences..."}
-      />
+    <Card title="Global preferences"
+        description={preferencesLoaded ? "Preferences loaded from your account." : "Loading saved preferences..."}>
       <Row icon={<ThemeIcon />} title="Theme" description="Controls the light or dark appearance across Filmwave.">
         <Option<ThemeMode> label="Dark" value="dark" active={theme === "dark"} onClick={() => setTheme("dark")} />
         <Option<ThemeMode> label="Light" value="light" active={theme === "light"} onClick={() => setTheme("light")} />

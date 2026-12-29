@@ -2,6 +2,7 @@
 
 import type React from "react";
 import AccountAvatar from "@/components/AccountAvatar";
+import { SongFormSection } from "@/components/backend/SongFormSection";
 import type { HeroConfig } from "./accountTypes";
 import { supportImages } from "./accountData";
 
@@ -112,15 +113,13 @@ export function SidebarSortIcon() {
   );
 }
 
-export function Card({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <div className={`filmwave-backend-section ${className}`}>{children}</div>;
-}
-
-export function CardTitle({ title }: { title: string; description?: string }) {
-  return (
-    <div className="filmwave-backend-section-header-bordered">
-      <h2 className="filmwave-backend-section-title">{title}</h2>
-    </div>
+export function Card({ children, className = "", title }: { children: React.ReactNode; className?: string; title?: string; description?: string }) {
+  return title ? (
+    <SongFormSection title={title} className={className} headerClassName="filmwave-song-form-header-baseline">
+      {children}
+    </SongFormSection>
+  ) : (
+    <div className={`filmwave-backend-section ${className}`}>{children}</div>
   );
 }
 
@@ -142,7 +141,7 @@ export function Input({ label, value, placeholder, onChange, readOnly = false, t
 
 export function Info({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-[var(--filmwave-backend-control-radius)] border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] px-3.5 py-3">
+    <div className="min-w-0">
       <div className="text-[11px] font-normal text-[var(--text-secondary)]">{label}</div>
       <div className="mt-1 truncate text-[12px] font-medium text-[var(--text-primary)]">{value}</div>
     </div>
@@ -185,7 +184,7 @@ export function Option<T extends string>({ label, value, active, onClick }: { la
 
 export function Row({ title, description, icon, children }: { title: string; description: string; icon?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className="grid gap-4 border-b-[1.25px] border-[var(--border-subtle)] px-5 py-4 last:border-b-0 md:grid-cols-[1fr_auto] md:items-center">
+    <div className="grid gap-4 border-b-[1.25px] border-[var(--border-subtle)] py-4 first:pt-0 last:border-b-0 last:pb-0 md:grid-cols-[1fr_auto] md:items-center">
       <div className="flex gap-3">
         {icon ? <div className="mt-0.5 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-[var(--filmwave-backend-control-radius)] border-[1.25px] border-[var(--border)] bg-[var(--bg-secondary)] text-[var(--text-secondary)]">{icon}</div> : null}
         <div>

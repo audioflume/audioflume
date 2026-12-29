@@ -12,7 +12,6 @@ import "./membership-lifetime.css";
 import { formatCount } from "../accountUtils";
 import {
   Card,
-  CardTitle,
   DangerButton,
   Feedback,
   Info,
@@ -127,9 +126,8 @@ export default function MembershipSection() {
       </section>
 
       <div className="grid gap-4 xl:grid-cols-[1.1fr_0.9fr]">
-        <Card>
-          <CardTitle title="Current membership" description="Your active Audioflume plan and license coverage." />
-          <div className="grid gap-4 p-4 md:grid-cols-[0.9fr_1.1fr]">
+        <Card title="Current membership" description="Your active Audioflume plan and license coverage.">
+          <div className="grid gap-4 md:grid-cols-[0.9fr_1.1fr]">
             <div>
               <div className="text-xs font-medium text-[var(--text-muted)]">Plan</div>
               <div className="mt-1 text-xl font-medium tracking-[-0.02em] text-[var(--text-primary)]">
@@ -149,15 +147,14 @@ export default function MembershipSection() {
             </div>
           </div>
 
-          <div className="grid gap-4 border-t-[1.25px] border-[var(--border)] p-4 sm:grid-cols-2">
+          <div className="mt-4 grid gap-4 border-t-[1.25px] border-[var(--border)] pt-4 sm:grid-cols-2">
             <PlanDetail label="Renewal" value={display?.renewal_label || "—"} loading={loadState === "idle" || loadState === "loading"} />
             <PlanDetail label="Downloads" value={display?.downloads_label || "—"} loading={loadState === "idle" || loadState === "loading"} />
           </div>
         </Card>
 
-        <Card>
-          <CardTitle title="Usage snapshot" description="Live account signals from your Audioflume workspace." />
-          <div className="grid gap-3 p-4 sm:grid-cols-2 xl:grid-cols-1">
+        <Card title="Usage snapshot" description="Live account signals from your Audioflume workspace.">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
             <Info label="Songs downloaded" value={formatCount(usage?.downloads ?? 0, "download")} />
             <Info label="Projects created" value={formatCount(usage?.projects ?? 0, "project")} />
             <Info label="Favorite tracks" value={formatCount(usage?.favorites ?? 0, "saved track")} />
@@ -167,7 +164,7 @@ export default function MembershipSection() {
       </div>
 
       <Card className="mt-4">
-        <div className="flex flex-wrap items-center justify-between gap-4 p-4">
+        <div className="filmwave-song-form-body flex flex-wrap items-center justify-between gap-4">
           <div>
             <div className="text-sm font-medium text-[var(--text-primary)]">Cancel membership</div>
             <p className="mt-1 max-w-2xl text-xs leading-5 text-[var(--text-muted)]">

@@ -7,7 +7,7 @@
 .profilePanel {
   min-width: 0;
   max-width: 680px;
-  padding: 24px;
+  padding: var(--filmwave-song-form-title-gap) var(--filmwave-song-form-x) var(--filmwave-song-form-bottom);
   color: light-dark(#171717, var(--text-primary));
 }
 .profileIntro { display: flex; align-items: center; gap: 16px; padding-bottom: 24px; }

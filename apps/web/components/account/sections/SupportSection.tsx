@@ -3,7 +3,6 @@
 import {
   Button,
   Card,
-  CardTitle,
   LicenseIcon,
   MailIcon,
   TicketIcon,
@@ -40,11 +39,11 @@ export default function SupportSection() {
 
   return (
     <>
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,270px),1fr))] gap-4">
         {cards.map((card, index) => (
           <Card key={card.title} className="group">
             <VisualPanel index={index} />
-            <div className="p-4">
+            <div className="filmwave-song-form-body">
               <div className="text-sm font-medium text-[var(--text-primary)]">{card.title}</div>
               <p className="mt-2 min-h-[66px] text-xs leading-5 text-[var(--text-muted)]">{card.description}</p>
               <div className="mt-4">
@@ -57,11 +56,10 @@ export default function SupportSection() {
         ))}
       </div>
 
-      <Card className="mt-4">
-        <CardTitle title="Frequently asked questions" />
+      <Card className="mt-4" title="Frequently asked questions">
         <div className="divide-y divide-[var(--border)]">
           {faqs.map(([question, answer]) => (
-            <div key={question} className="px-4 py-3.5">
+            <div key={question} className="py-3.5 first:pt-0 last:pb-0">
               <div className="text-sm font-medium text-[var(--text-primary)]">{question}</div>
               <p className="mt-2 text-xs leading-5 text-[var(--text-muted)]">{answer}</p>
             </div>
