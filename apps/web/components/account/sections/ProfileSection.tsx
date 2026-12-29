@@ -4,7 +4,7 @@ import { useUser } from "@clerk/nextjs";
 import { useEffect, useState } from "react";
 import { supabaseAccountBrowser } from "@/lib/auth/supabaseAccountBrowser";
 import { useAccountSession } from "@/context/AccountSessionContext";
-import { accountInitials } from "@/components/AccountAvatar";
+import AccountAvatar, { accountInitials } from "@/components/AccountAvatar";
 import { Button, Feedback, Input, ProfileImageUploader } from "../AccountUI";
 import { useAccountProfile } from "../hooks/useAccountProfile";
 import { formatDate } from "../accountUtils";
@@ -53,6 +53,7 @@ function SupabaseConnectedAccounts({ userId }: { userId: string }) {
 
 export default function ProfileSection() {
   const { user, provider } = useAccountSession();
+  const [editing, setEditing] = useState(false);
   const {
     profile,
     identityEmail,
@@ -74,23 +75,81 @@ export default function ProfileSection() {
 
   return (
     <div className={styles.profileLayout}>
-      <form className={styles.profileGrid} onSubmit={saveProfile}>
-        <section className={styles.profilePanel} aria-label="User profile">
+      <form className={styles.profileGrid} onSubmit={async (event) => {
+        event.preventDefault();
+        if (!editing || saving || !profileChanged || loadState !== "ready") return;
+        if (await saveProfile(event)) setEditing(false);
+      }}>
+        <section className={`filmwave-backend-section ${styles.profilePanel}`} aria-label="User profile">
           <div className={styles.profileIntro}>
-            <ProfileImageUploader
-              initials={initials}
-              value={form.avatar_url}
-              fallbackSrc={user?.fallbackImageUrl ?? user?.imageUrl}
-              onChange={(value) =>
-                setForm((current) => ({ ...current, avatar_url: value }))
-              }
-            />
-            <div><h3>{fullName}</h3><p>Personal account</p></div>
+            {editing ? (
+              <ProfileImageUploader
+                initials={initials}
+                value={form.avatar_url}
+                fallbackSrc={user?.fallbackImageUrl ?? user?.imageUrl}
+                onChange={(value) =>
+                  setForm((current) => ({ ...current, avatar_url: value }))
+                }
+              />
+            ) : (
+              <AccountAvatar className="h-16 w-16 shrink-0 rounded-full text-[20px]" image={form.avatar_url} fallback={user?.fallbackImageUrl ?? user?.imageUrl} initials={initials} />
+            )}
+            <div className={styles.profileName}><h3>{fullName}</h3><p>Personal account</p></div>
+            {!editing ? (
+              <div className={styles.profileAction}>
+                <Button subtle disabled={loadState !== "ready"} onClick={() => setEditing(true)}>Edit</Button>
+              </div>
+            ) : null}
           </div>
           <div className={styles.profileGroup}>
             <h3>Personal information</h3>
-            <div className={styles.profileField}><span>Full name</span><p>{personalName}</p></div>
+            {editing ? (
+              <div className="mb-4 grid gap-4">
+                <Input
+                  label="First name"
+                  value={form.first_name}
+                  placeholder="First name"
+                  onChange={(value) =>
+                    setForm((current) => ({ ...current, first_name: value }))
+                  }
+                />
+                <Input
+                  label="Last name"
+                  value={form.last_name}
+                  placeholder="Last name"
+                  onChange={(value) =>
+                    setForm((current) => ({ ...current, last_name: value }))
+                  }
+                />
+                <Input
+                  label="Display name"
+                  value={form.display_name}
+                  placeholder="Display name"
+                  onChange={(value) =>
+                    setForm((current) => ({ ...current, display_name: value }))
+                  }
+                />
+              </div>
+            ) : (
+              <div className={styles.profileField}><span>Full name</span><p>{personalName}</p></div>
+            )}
             <div className={styles.profileField}><span>Email address</span><p>{email}</p></div>
+            {editing ? (
+              <div className="mt-6 flex flex-wrap gap-2">
+                <Button type="submit" disabled={saving || !profileChanged}>
+                  {saving ? "Saving..." : "Save changes"}
+                </Button>
+                <Button subtle disabled={saving} onClick={() => {
+                  resetProfileForm();
+                  setEditing(false);
+                }}>Cancel</Button>
+              </div>
+            ) : null}
+            {message ? (
+              <div className="mt-4">
+                <Feedback tone={message.tone} message={message.text} />
+              </div>
+            ) : null}
           </div>
           <div className={styles.profileGroup}>
             <h3>Connected accounts</h3>
@@ -105,79 +164,45 @@ export default function ProfileSection() {
           </div>
         </section>
 
-        <section className={styles.profilePanel} aria-label="Edit profile and account details">
-          <div className={styles.editGroup}>
-            <h3>Edit profile</h3>
-            <div className="grid gap-5">
-              <Input
-                label="First name"
-                value={form.first_name}
-                placeholder="First name"
-                onChange={(value) =>
-                  setForm((current) => ({ ...current, first_name: value }))
-                }
-              />
-              <Input
-                label="Last name"
-                value={form.last_name}
-                placeholder="Last name"
-                onChange={(value) =>
-                  setForm((current) => ({ ...current, last_name: value }))
-                }
-              />
-              <Input
-                label="Display name"
-                value={form.display_name}
-                placeholder="Display name"
-                onChange={(value) =>
-                  setForm((current) => ({ ...current, display_name: value }))
-                }
-              />
-              <Input
-                label="Company / studio"
-                value={form.company_name}
-                placeholder="Add company name"
-                onChange={(value) =>
-                  setForm((current) => ({ ...current, company_name: value }))
-                }
-              />
-              <Input
-                label="Primary use"
-                value={form.primary_use}
-                placeholder="Documentary, commercial, YouTube..."
-                onChange={(value) =>
-                  setForm((current) => ({ ...current, primary_use: value }))
-                }
-              />
+        <div className={styles.profileSide}>
+          <section className={`filmwave-backend-section ${styles.profilePanel}`} aria-label="Company and usage details">
+            <div className={styles.detailsGroup}>
+              <h3>Company and usage details</h3>
+              {editing ? (
+                <div className="grid gap-4">
+                  <Input
+                    label="Company / studio"
+                    value={form.company_name}
+                    placeholder="Add company name"
+                    onChange={(value) =>
+                      setForm((current) => ({ ...current, company_name: value }))
+                    }
+                  />
+                  <Input
+                    label="Primary use"
+                    value={form.primary_use}
+                    placeholder="Documentary, commercial, YouTube..."
+                    onChange={(value) =>
+                      setForm((current) => ({ ...current, primary_use: value }))
+                    }
+                  />
+                </div>
+              ) : (
+                <>
+                  <div className={styles.profileField}><span>Company / studio</span><p>{form.company_name || "Not set"}</p></div>
+                  <div className={styles.profileField}><span>Primary use</span><p>{form.primary_use || "Not set"}</p></div>
+                </>
+              )}
             </div>
-
-            <div className="mt-6 grid gap-3">
-              {message ? (
-                <Feedback tone={message.tone} message={message.text} />
-              ) : null}
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  type="submit"
-                  disabled={saving || !profileChanged || loadState === "loading"}
-                >
-                  {saving ? "Saving..." : "Save changes"}
-                </Button>
-                <Button
-                  subtle
-                  disabled={saving || !profileChanged}
-                  onClick={resetProfileForm}
-                >
-                  Cancel
-                </Button>
-              </div>
+          </section>
+          <section className={`filmwave-backend-section ${styles.profilePanel}`} aria-label="Membership details">
+            <div className={styles.detailsGroup}>
+              <h3>Membership details</h3>
+              <div className={styles.profileField}><span>Account type</span><p>Audioflume Member</p></div>
+              <div className={styles.profileField}><span>Member since</span><p>{formatDate(profile?.created_at)}</p></div>
             </div>
-          </div>
-          <div className={styles.profileGroup}>
-            <h3>Account details</h3>
-            <div className={styles.profileField}><span>Account type</span><p>Audioflume Member</p></div>
-            <div className={styles.profileField}><span>Member since</span><p>{formatDate(profile?.created_at)}</p></div>
-          </div>
-        </section>
+          </section>
+        </div>
       </form>
     </div>
   );

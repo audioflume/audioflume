@@ -58,9 +58,11 @@ export function useAccountProfile() {
       setForm(profileToForm(payload.profile));
       setMessage({ tone: "success", text: "Profile saved." });
       window.dispatchEvent(new Event("filmwave-profile-image-change"));
+      return true;
     } catch (error) {
       console.error(error);
       setMessage({ tone: "error", text: error instanceof Error ? error.message : "Profile could not be saved." });
+      return false;
     } finally {
       setSaving(false);
     }
