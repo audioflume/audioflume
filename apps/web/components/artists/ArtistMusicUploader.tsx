@@ -465,7 +465,7 @@ export default function ArtistMusicUploader({
         ) : null}
 
         <div className="overflow-x-auto overflow-y-hidden">
-          <div className="min-w-[1140px]">
+          <div className="min-w-[1000px]">
             {loadState === "loading" ? (
               <div className="flex min-h-[180px] items-center justify-center px-5 text-xs text-[var(--text-muted)]">
                 <LoadingSpinner size={28} stroke={7} />
@@ -527,7 +527,7 @@ export default function ArtistMusicUploader({
                   return (
                     <div
                       key={song.id}
-                      className="grid min-h-[76px] grid-cols-[60px_minmax(220px,1.6fr)_76px_90px_76px_110px_124px_minmax(220px,auto)] items-center gap-4 px-5 text-xs"
+                      className="grid min-h-[76px] grid-cols-[60px_minmax(140px,1.6fr)_minmax(56px,0.45fr)_minmax(64px,0.5fr)_minmax(48px,0.4fr)_minmax(96px,0.65fr)_minmax(112px,0.6fr)_270px] items-center gap-4 px-5 text-xs"
                       style={{
                         borderBottom:
                           index === visibleSongs.length - 1
@@ -605,7 +605,7 @@ export default function ArtistMusicUploader({
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap justify-end gap-2">
+                      <div className="flex flex-nowrap justify-end gap-2">
                         {editable ? (
                           <button
                             type="button"
