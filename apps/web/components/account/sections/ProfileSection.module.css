@@ -7,7 +7,7 @@
 .profilePanel {
   min-width: 0;
   max-width: 680px;
-  padding: var(--filmwave-song-form-title-gap) var(--filmwave-song-form-x) var(--filmwave-song-form-bottom);
+  padding: 32px;
   color: light-dark(#171717, var(--text-primary));
 }
 .profileIntro { display: flex; align-items: center; gap: 16px; padding-bottom: 24px; }
@@ -36,7 +36,7 @@
   cursor: not-allowed;
 }
 .profileIntro h3 { margin: 0 0 4px; font-size: 20px; font-weight: 500; letter-spacing: -.035em; overflow-wrap: anywhere; }
-.profileIntro p, .profileGroup > p, .profileRowText p { margin: 0; font-size: 13px; color: light-dark(#777, var(--text-secondary)); overflow-wrap: anywhere; }
+.profileIntro p, .profileGroup > p, .profileRowText p { margin: 0; font-size: 13px; color: light-dark(#777, var(--text-secondary)); overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; }
 .profileGroup { border-top: 1px solid light-dark(#e5e5e5, var(--border)); padding: 24px 0; }
 .profileGroup:last-child { padding-bottom: 0; }
 .profileGroup h3, .detailsGroup h3 { font-size: 15px; font-weight: 500; }
@@ -45,9 +45,11 @@
 .detailsHeader h3 { margin: 0; }
 .profileField { display: grid; gap: 6px; }
 .profileField + .profileField { border-top: 1px solid light-dark(#ededed, var(--border-subtle)); margin-top: 16px; padding-top: 16px; }
+.profileField span { font-size: 12px; color: light-dark(#777, var(--text-secondary)); -webkit-font-smoothing: antialiased; }
+.profileField p { margin: 0; color: light-dark(#171717, var(--text-primary)); font-size: 14px; font-weight: 400; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; }
 .profileRow { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .profileRowText { flex: 1; min-width: min(160px, 100%); }
-.profileRowText strong { display: block; font-size: 14px; font-weight: 400; margin-bottom: 4px; }
+.profileRowText strong { display: block; font-size: 14px; font-weight: 400; margin-bottom: 4px; -webkit-font-smoothing: antialiased; }
 .accountButton {
   display: inline-flex;
   align-items: center;
@@ -61,6 +63,7 @@
   font-family: var(--font-aktiv-grotesk), sans-serif;
   font-size: 13px;
   font-weight: 400;
+  -webkit-font-smoothing: antialiased;
   opacity: .45;
   cursor: not-allowed;
 }
