@@ -441,6 +441,12 @@ main:has(> aside[class*="admin-sidebar-width"])
   gap: var(--filmwave-song-form-content-gap);
 }
 
+:where(.backend-workspace-page) button,
+.filmwave-backend-button,
+.filmwave-backend-choice-button {
+  white-space: nowrap;
+}
+
 .filmwave-backend-button {
   box-sizing: border-box;
   display: inline-flex;
