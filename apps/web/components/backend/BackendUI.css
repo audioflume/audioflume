@@ -569,7 +569,7 @@ main:has(> aside[class*="admin-sidebar-width"])
 
 .filmwave-backend-search-input {
   height: var(--filmwave-backend-control-height);
-  background: transparent;
+  background: var(--bg-primary);
   border-radius: var(--filmwave-backend-control-radius);
   padding-right: 44px;
   padding-left: 40px;
