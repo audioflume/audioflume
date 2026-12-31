@@ -30,7 +30,7 @@ const artistLinks = [
 ];
 
 const footerLinkClass =
-  "inline-flex w-fit text-[11px] font-normal leading-[1.75] text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] focus-visible:text-[var(--text-primary)] focus-visible:outline-none";
+  "inline-flex w-fit text-[11px] font-normal antialiased leading-[1.75] text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] focus-visible:text-[var(--text-primary)] focus-visible:outline-none";
 
 const footerHeadingClass =
   "m-0 text-[11px] font-medium leading-none text-[var(--text-primary)]";
@@ -190,7 +190,7 @@ export default function Footer({
 
             <div className="flex max-w-[370px] flex-col gap-5">
               <h2 className={footerHeadingClass}>Who is Audioflume?</h2>
-              <div className="flex flex-col gap-2 text-[11px] font-normal leading-[1.75] text-[var(--text-muted)]">
+              <div className="flex flex-col gap-2 text-[11px] font-normal antialiased leading-[1.75] text-[var(--text-muted)]">
                 <p className="m-0">
                   We are filmmakers, musicians and creative technologists building a more thoughtful way to find, organize and license music for moving images.
                 </p>
